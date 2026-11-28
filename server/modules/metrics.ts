@@ -6,7 +6,7 @@ import type { ServerResponse } from 'node:http'
 import { db, passkeys, sessions, users } from '../db/index.ts'
 import { config } from '../lib/config.ts'
 import { failedMetrics, requestIp } from '../lib/limits.ts'
-import { eventCounts, formatMetric } from '../lib/metrics.ts'
+import { deviceDays, eventCounts, formatMetric } from '../lib/metrics.ts'
 import type { AppServer } from '../lib/types.ts'
 
 function increase(counts: Record<string, number>, key: string): void {
@@ -24,14 +24,17 @@ function sendText(res: ServerResponse, status: number, text: string): void {
 
 async function collectAnalytics(server: AppServer): Promise<AnalyticsStats> {
   let online = new Set<string>()
+  let devices = new Set<string>()
   for (let client of server.connected.values()) {
     if (client.userId) online.add(client.userId)
+    if (client.data.sessionId) devices.add(client.data.sessionId)
   }
   let [total, recent, keys] = await Promise.all([
     db.select({ value: count() }).from(users),
     db
       .select({
         device: sessions.device,
+        id: sessions.id,
         today: sql<boolean>`${sessions.usedAt} > now() - interval '1 day'`,
         userId: sessions.userId
       })
@@ -50,7 +53,10 @@ async function collectAnalytics(server: AppServer): Promise<AnalyticsStats> {
   let userPlatforms = new Map<string, Set<'desktop' | 'mobile'>>()
   for (let session of recent) {
     monthly.add(session.userId)
-    if (session.today) daily.add(session.userId)
+    if (session.today) {
+      daily.add(session.userId)
+      devices.add(session.id)
+    }
     let [browser, os] = session.device.split('|')
     increase(browsers, browser || 'Other')
     increase(systems, os || 'Other')
@@ -85,6 +91,7 @@ async function collectAnalytics(server: AppServer): Promise<AnalyticsStats> {
   return {
     browsers,
     clients,
+    dailyDevices: devices.size,
     dau: daily.size,
     mau: monthly.size,
     online: online.size,
@@ -154,6 +161,18 @@ export default (server: AppServer, token = config.analyticsToken): void => {
           'counter',
           Object.fromEntries(eventCounts),
           'name'
+        ) +
+        formatMetric(
+          'slowreader_device_days_total',
+          'counter',
+          deviceDays,
+          'account',
+          'seen'
+        ) +
+        formatMetric(
+          'slowreader_daily_cloud_devices',
+          'gauge',
+          stats.dailyDevices
         )
     )
   })

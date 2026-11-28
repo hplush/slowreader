@@ -3,7 +3,7 @@ import { equal } from 'node:assert/strict'
 import { after, afterEach, describe, test } from 'node:test'
 
 import { db, sessions } from '../db/index.ts'
-import { eventCounts } from '../lib/metrics.ts'
+import { deviceDays, eventCounts } from '../lib/metrics.ts'
 import metricsModule from '../modules/metrics.ts'
 import {
   buildTestServer,
@@ -97,6 +97,8 @@ describe('server metrics', () => {
     await addSession('0000000000000001', 'Firefox|Linux', '5 days')
     await addSession('0000000000000003', 'Safari|iOS', '5 days')
     eventCounts.set('fatal-crash', 2)
+    deviceDays.local.new = 3
+    deviceDays.cloud.returning = 1
 
     let response = await request(server, `Bearer ${TOKEN}`)
     equal(response.status, 200)
@@ -137,7 +139,14 @@ describe('server metrics', () => {
         'slowreader_monthly_sessions_by_system{system="Windows"} 1\n' +
         'slowreader_monthly_sessions_by_system{system="iOS"} 2\n' +
         '# TYPE slowreader_events_total counter\n' +
-        'slowreader_events_total{name="fatal-crash"} 2\n'
+        'slowreader_events_total{name="fatal-crash"} 2\n' +
+        '# TYPE slowreader_device_days_total counter\n' +
+        'slowreader_device_days_total{account="cloud",seen="new"} 0\n' +
+        'slowreader_device_days_total{account="cloud",seen="returning"} 1\n' +
+        'slowreader_device_days_total{account="local",seen="new"} 3\n' +
+        'slowreader_device_days_total{account="local",seen="returning"} 0\n' +
+        '# TYPE slowreader_daily_cloud_devices gauge\n' +
+        'slowreader_daily_cloud_devices 2\n'
     )
   })
 })

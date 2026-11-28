@@ -39,7 +39,8 @@ function hashInline(pattern: string, tag: RegExp): string[] {
 function buildNginxConfig(
   selfHosted: boolean,
   webOrigin: string,
-  telegramApp: string | undefined
+  telegramApp: string | undefined,
+  countDevices: boolean
 ): string {
   let manifest = JSON.parse(
     readFileSync('/var/www/manifest.json', 'utf8')
@@ -115,6 +116,14 @@ function buildNginxConfig(
       '    }\n\n'
   }
 
+  if (countDevices) {
+    conf = replace(
+      conf,
+      '    location = /sw.js {\n',
+      '    location = /sw.js {\n      proxy_pass http://127.0.0.1:2554;\n'
+    )
+  }
+
   if (selfHosted) {
     // Self-hosted server has no landing, so the app opens on /
     conf = replace(
@@ -157,11 +166,12 @@ function start(
 function startNginx(
   selfHosted: boolean,
   webOrigin: string,
-  telegramApp: string | undefined
+  telegramApp: string | undefined,
+  countDevices: boolean
 ): void {
   writeFileSync(
     '/tmp/nginx.conf',
-    buildNginxConfig(selfHosted, webOrigin, telegramApp)
+    buildNginxConfig(selfHosted, webOrigin, telegramApp, countDevices)
   )
   start(
     '/usr/bin/nginx',
@@ -170,12 +180,17 @@ function startNginx(
   )
 }
 
-function startSandboxed(file: string, writable?: string): void {
+function startSandboxed(
+  file: string,
+  writable?: string,
+  readable?: string
+): void {
   start(
     process.execPath,
     [
       '--permission',
       '--allow-fs-read=/var/app',
+      ...(readable ? [`--allow-fs-read=${readable}`] : []),
       ...(writable
         ? [`--allow-fs-read=${writable}`, `--allow-fs-write=${writable}`]
         : []),
@@ -199,7 +214,8 @@ if (process.argv[2] === 'manifest') {
   startNginx(
     role === '',
     config.webOrigin,
-    config.telegram && encodeTelegramApp(config.telegram)
+    config.telegram && encodeTelegramApp(config.telegram),
+    !!config.analyticsToken
   )
   process.env.LOGUX_HOST = '127.0.0.1'
   process.env.PORT = '2554'
@@ -209,7 +225,7 @@ if (process.argv[2] === 'manifest') {
   // PGlite can’t init database in a folder, which didn’t exist on Node.js
   // start with --permission
   if (data) mkdirSync(data, { recursive: true })
-  startSandboxed(join(import.meta.dirname, 'index.ts'), data)
+  startSandboxed(join(import.meta.dirname, 'index.ts'), data, '/var/www/sw.js')
 } else {
   process.stderr.write(`Unknown ROLE=${role}, use "app", "proxy", or nothing\n`)
   process.exit(1)
