@@ -5,11 +5,17 @@
 import { wasmWorker } from '@nanostores/sql/wasm-worker'
 import type { SAHPoolUtil } from '@sqlite.org/sqlite-wasm'
 
+import {
+  sendUncaughtErrors,
+  type UncaughtMessage
+} from '../lib/worker-errors.ts'
+
 const DATABASE = 'slowreader.sqlite'
 
 export type FromWorker =
   | { error: string; type: 'noDb' }
   | { error: unknown; type: 'crash' }
+  | UncaughtMessage
 
 function isBusyByClosingTab(error: DOMException): boolean {
   return (
@@ -58,6 +64,8 @@ let poolOptions = {
   // By default the failed opening deletes the pool with the database
   preserveOnInitFailure: true
 }
+
+sendUncaughtErrors()
 
 let warnings: string[] = []
 Object.assign(globalThis, {

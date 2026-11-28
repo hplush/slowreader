@@ -83,7 +83,10 @@
       if (!location.pathname.startsWith('/fast')) {
         root.classList.add('is-comfort-mode')
       }
-      let theme = localStorage.getItem('slowreader:theme') || 'system'
+      let theme = 'system'
+      try {
+        theme = localStorage.getItem('slowreader:theme') || 'system'
+      } catch {}
       root.classList.toggle('is-dark-theme', theme === 'dark')
       root.classList.toggle('is-light-theme', theme === 'light')
     </script>

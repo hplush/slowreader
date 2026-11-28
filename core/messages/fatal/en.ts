@@ -16,10 +16,8 @@ export const fatalMessages = i18n('fatal', {
   error: 'Send this error to the developers',
   home: 'Home',
   noDbDescription:
-    'The browser refused to give the app a place on the disk, so ' +
-    'the database does not work. It happens in private windows and ' +
-    'in browsers without the required support.',
-  noDbText: 'Browser can not save the data',
+    'This browser doesn’t allow Slow Reader to use local database.',
+  noDbText: 'Your feeds can not be saved here',
   noDbTitle: 'No DB',
   notFoundText: 'Page not found',
   notFoundTitle: '404',

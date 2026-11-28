@@ -6,6 +6,11 @@
 import glue from '@hplush/tdlib/td_wasm.js?url'
 import wasm from '@hplush/tdlib/td_wasm.wasm?url'
 
+import {
+  sendUncaughtErrors,
+  type UncaughtMessage
+} from '../lib/worker-errors.ts'
+
 interface EmscriptenFs {
   close(stream: object): void
   mkdir(path: string): void
@@ -54,6 +59,7 @@ export type FromTelegramWorker =
   | { json: string; type: 'receive' }
   | { type: 'closed' }
   | { type: 'started' }
+  | UncaughtMessage
 
 function post(
   message: FromTelegramWorker,
@@ -168,6 +174,8 @@ async function load(): Promise<(message: ToTelegramWorker) => void> {
     }
   }
 }
+
+sendUncaughtErrors()
 
 let loading = load()
 

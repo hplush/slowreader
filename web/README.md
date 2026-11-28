@@ -26,6 +26,7 @@ We use **Svelte** as the UI framework and **Vite** as the builder.
   - [`index.ts`](./main/index.ts): JS entry point.
   - [`sw.ts`](./main/sw.ts): service worker, which precaches the app to work offline, serves saved post media, and gives loader’s video to the player by parts.
   - [`environment.ts`](./main/environment.ts): how client core should work with browser environment.
+  - [`check-storage.ts`](./main/check-storage.ts): check on the start that the browser gives the storage.
   - [`database.ts`](./main/database.ts): choose the SQLite storage engine and open the database.
   - [`db-worker.ts`](./main/db-worker.ts): SQLite worker with the drivers for both storage engines. See [client storage](#client-storage).
   - [`browser.ts`](./main/browser.ts): connect core stores to global browser settings like `document.title`.

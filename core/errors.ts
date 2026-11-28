@@ -61,7 +61,7 @@ export function getUnhandledErrors(): string | undefined {
   return unhandled.length > 0 ? unhandled.join('\n') : undefined
 }
 
-function remember(error: unknown): void {
+export function addUnhandledError(error: unknown): void {
   unhandled.push(String(error))
   if (unhandled.length > 5) unhandled.shift()
 }
@@ -286,10 +286,10 @@ onEnvironment(({ baseRouter, errorEvents }) => {
   unhandled = []
   // Cross-origin scripts hide the error and leave only the message
   errorEvents.addEventListener('error', ({ error, message }) => {
-    remember(error ?? message)
+    addUnhandledError(error ?? message)
   })
   errorEvents.addEventListener('unhandledrejection', event => {
-    remember(event.reason)
+    addUnhandledError(event.reason)
     if (isNotFoundError(event.reason)) {
       fatal.set({ type: 'notFound' })
     }

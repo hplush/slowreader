@@ -3,6 +3,7 @@
 // a Web Lock while TDLib is running and stops it when another tab waits.
 
 import {
+  addUnhandledError,
   detectNetworkError,
   fatal,
   type TelegramClient,
@@ -138,6 +139,8 @@ function runTdlib(
             .get(data.id)
             ?.reject(new Error(`Telegram file was not read: ${data.error}`))
           files.delete(data.id)
+        } else if (data.type === 'uncaught') {
+          addUnhandledError(data.error)
         } else if (data.type === 'closed') {
           finish(new TelegramError(500, 'Request aborted'))
         } else {

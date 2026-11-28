@@ -33,6 +33,7 @@ import { locale } from '../stores/locale.ts'
 import { mobileMedia, tabletMedia } from '../stores/media-queries.ts'
 import { restarting } from '../stores/restart.ts'
 import { getURL, openRoute, urlRouter } from '../stores/url-router.ts'
+import { storage } from './check-storage.ts'
 import { createDatabase, dumpDatabase } from './database.ts'
 import { detectExtension, extensionRequest } from './extension.ts'
 import { createTelegram } from './telegram.ts'
@@ -148,7 +149,7 @@ setupEnvironment({
   openRoute,
   passkeySupport,
   persistentEvents: windowPersistentEvents,
-  persistentStore: localStorage,
+  persistentStore: storage,
   restartApp() {
     restarting.set(true)
     void waitKeySaving().then(() => {

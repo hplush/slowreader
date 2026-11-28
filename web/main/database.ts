@@ -3,23 +3,24 @@
 
 import { type Database, openDb } from '@nanostores/sql'
 import { type WasmDriver, wasmDriver } from '@nanostores/sql/wasm'
-import { fatal, showCrash, userId } from '@slowreader/core'
+import { addUnhandledError, fatal, showCrash, userId } from '@slowreader/core'
 
+import { storage, storageError } from './check-storage.ts'
 import type { FromWorker } from './db-worker.ts'
 import { deleteTelegramDatabases } from './telegram.ts'
 
 type Vfs = 'opfs' | 'sahpool'
 
 function chooseVfs(): Vfs {
-  let saved = localStorage.getItem('slowreader:vfs')
+  let saved = storage['slowreader:vfs']
   if (saved === 'opfs' || saved === 'sahpool') return saved
   let vfs: Vfs = crossOriginIsolated ? 'opfs' : 'sahpool'
-  localStorage.setItem('slowreader:vfs', vfs)
+  storage['slowreader:vfs'] = vfs
   return vfs
 }
 
 // The opened database holds its files, so they are deleted on the next start
-if (localStorage.getItem('slowreader:wipe')) {
+if (!storageError && storage['slowreader:wipe']) {
   // The tab with the database holds this lock, so the files are deleted after
   // other tabs closed the database and before the next sign-in opens it
   await navigator.locks.request('slowreader:database', async () => {
@@ -29,7 +30,7 @@ if (localStorage.getItem('slowreader:wipe')) {
     }
   })
   await deleteTelegramDatabases()
-  localStorage.removeItem('slowreader:wipe')
+  delete storage['slowreader:wipe']
 }
 
 let vfs = chooseVfs()
@@ -53,6 +54,8 @@ export function createDatabase(): Database {
       fatal.set({ error: data.error, type: 'noDb' })
     } else if (data.type === 'crash') {
       showCrash(data.error)
+    } else {
+      addUnhandledError(data.error)
     }
   })
   current = wasmDriver(worker)

@@ -3,6 +3,7 @@ import { deepEqual, equal } from 'node:assert/strict'
 import { afterEach, describe, test } from 'node:test'
 
 import {
+  addUnhandledError,
   errorToMessage,
   fatal,
   getIssueURL,
@@ -156,13 +157,15 @@ describe('errors', () => {
 
   test('adds unhandled errors to the crash, which they could cause', () => {
     listenErrors().error({ message: 'Uncaught Error: No vfs argument' })
+    addUnhandledError(new DOMException('Denied', 'SecurityError'))
     expectWarning(() => {
       showCrash('OpfsDb is not a constructor')
     }, ['OpfsDb is not a constructor'])
     deepEqual(fatal.get(), {
       error:
         'OpfsDb is not a constructor\n\n' +
-        'Uncaught before:\nUncaught Error: No vfs argument',
+        'Uncaught before:\nUncaught Error: No vfs argument\n' +
+        'SecurityError: Denied',
       type: 'crash'
     })
   })
