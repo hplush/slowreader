@@ -23,6 +23,7 @@
     revealMedia,
     saveData,
     postMessages as t,
+    useReducedMotion,
     type ViewerBox,
     type ViewerFit,
     type ViewerPopup
@@ -35,6 +36,7 @@
   import { blurredBackground, waitImageDecoded } from '../lib/image.ts'
   import { mediaSrc } from '../lib/media.ts'
   import { closeViewer, showViewerPhoto, VIEWER_ID } from '../lib/viewer.ts'
+  import { systemReducedMotion } from '../stores/media-queries.ts'
   import BrokenImage from '../ui/broken-image.svelte'
   import Button from '../ui/button.svelte'
   import Clickable from '../ui/clickable.svelte'
@@ -131,9 +133,19 @@
     return strip && getComputedStyle(strip).direction === 'rtl' ? -1 : 1
   }
 
+  function getSlideScroll(slideIndex: number): number {
+    if (!strip) return 0
+    let start =
+      parseFloat(getComputedStyle(strip, '::before').width) +
+      parseFloat(getComputedStyle(strip).columnGap)
+    return start + slideIndex * getStep()
+  }
+
   function getScrolled(): number {
     if (!strip) return visible
-    let next = Math.round(Math.abs(strip.scrollLeft) / getStep())
+    let next = Math.round(
+      (Math.abs(strip.scrollLeft) - getSlideScroll(0)) / getStep()
+    )
     return Math.min(Math.max(next, 0), items.length - 1)
   }
 
@@ -148,12 +160,31 @@
     current.set(next)
   }
 
+  function bounce(delta: number): void {
+    if (!strip || useReducedMotion.get() || systemReducedMotion.get()) return
+    let from = getComputedStyle(strip).translate
+    for (let animation of strip.getAnimations()) animation.cancel()
+    let shift = `${-delta * getDirection() * 40}px`
+    strip.animate(
+      [
+        { translate: from === 'none' ? '0' : from },
+        { offset: 0.3, translate: shift },
+        { translate: '0' }
+      ],
+      { duration: 300, easing: 'ease-out' }
+    )
+  }
+
   function go(delta: number): void {
     let next = visible + delta
-    if (!strip || !items[next]) return
+    if (!strip) return
+    if (!items[next]) {
+      bounce(delta)
+      return
+    }
     visible = next
     scrollingTo = true
-    strip.scrollTo({ left: next * getStep() * getDirection() })
+    strip.scrollTo({ left: getSlideScroll(next) * getDirection() })
   }
 
   function close(): void {
@@ -176,7 +207,7 @@
     strip = element
     element.scrollTo({
       behavior: 'instant',
-      left: index * getStep() * getDirection()
+      left: getSlideScroll(index) * getDirection()
     })
     shown = index
     let timeout: ReturnType<typeof setTimeout> | undefined
@@ -204,7 +235,7 @@
     visible = next
     strip.scrollTo({
       behavior: 'instant',
-      left: next * getStep() * getDirection()
+      left: getSlideScroll(next) * getDirection()
     })
     shown = next
   })
@@ -724,6 +755,13 @@
 
       @media (prefers-reduced-motion: reduce) {
         scroll-behavior: auto;
+      }
+
+      /* Room to pull the first or the last photo, which snaps back */
+      &::before,
+      &::after {
+        flex: 0 0 15%;
+        content: '';
       }
     }
 
