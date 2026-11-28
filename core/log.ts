@@ -8,7 +8,8 @@ import {
   type CrdtDatabase,
   createCrdtTasks,
   parseCrdtRows,
-  parseCrdtType
+  parseCrdtType,
+  type PersistentStorage
 } from '@logux/client/db'
 import type { Action, MetaTime } from '@logux/core'
 import { RETENTION } from '@slowreader/api'
@@ -28,6 +29,8 @@ function toReasons(cells: CrdtCell[]): string[] {
 }
 
 const TABLE_ACTION_KEYS = new Set(['fields', 'id', 'ids', 'records', 'type'])
+
+const SHADOWING = 'slowreader:shadowing:'
 
 export function isFromLog(meta: ClientMeta | MetaTime): meta is ClientMeta {
   return 'reasons' in meta
@@ -65,7 +68,11 @@ function reportTaskError(error: unknown): void {
 /**
  * Only for the cloud user: local actions are never sent, so they are not kept.
  */
-export function trackLog(logux: Client, crdt: CrdtDatabase): LogTracker {
+export function trackLog(
+  logux: Client,
+  crdt: CrdtDatabase,
+  storage: PersistentStorage
+): LogTracker {
   // Tasks read reasons and write them back, so they run one by one.
   // They wait for `ready`: a log write during the migration replay deadlocks.
   let tasks = createCrdtTasks(crdt, { onError: reportTaskError })
@@ -161,6 +168,7 @@ export function trackLog(logux: Client, crdt: CrdtDatabase): LogTracker {
     // Owns no cells, so Logux removes it with its last reason
     if (reasons.length === 0) return
     shadowed.add(id)
+    storage[`${SHADOWING}${id}`] = '1'
     let previous = await findShadow(id)
     if (previous) {
       // The re-sent action could win the cells back from its own shadow
@@ -174,6 +182,7 @@ export function trackLog(logux: Client, crdt: CrdtDatabase): LogTracker {
         reasons
       })
     }
+    delete storage[`${SHADOWING}${id}`]
   }
 
   // Reading a page of posts cleans hundreds of actions at once
@@ -214,19 +223,14 @@ export function trackLog(logux: Client, crdt: CrdtDatabase): LogTracker {
    * The tab closed between adding the shadow and removing the body leaves both.
    */
   async function repairLog(): Promise<void> {
-    let shadows = new Set<string>()
-    let originals: string[] = []
-    await logux.log.each({ order: 'added' }, (action, meta) => {
-      if (shadow.match(action)) {
-        shadows.add(action.id)
-      } else if (parseCrdtType(action.type, crdt)) {
-        originals.push(meta.id)
+    for (let key of Object.keys(storage)) {
+      if (!key.startsWith(SHADOWING)) continue
+      let id = key.slice(SHADOWING.length)
+      if (await findShadow(id)) {
+        shadowed.add(id)
+        await logux.log.changeMeta(id, { reasons: [] })
       }
-    })
-    for (let id of originals) {
-      if (!shadows.has(id)) continue
-      shadowed.add(id)
-      await logux.log.changeMeta(id, { reasons: [] })
+      delete storage[key]
     }
     await expireTombstones()
   }

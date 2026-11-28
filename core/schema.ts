@@ -781,14 +781,23 @@ function openDatabase(logux: CrossTabClient, db: Database): void {
     views: crdt.table(viewsTable)
   }
   // The tracker parses actions by the tables, so it is installed after them
-  let tracker = cloud ? trackLog(logux, crdt) : undefined
+  let tracker = cloud ? trackLog(logux, crdt, store) : undefined
   currentTracker = tracker
   openedDatabase.set(db)
 
   void crdt.checked.then(() =>
     busyDuring(
       getOpeningLabel(crdt),
-      () => crdt.ready,
+      async setProgress => {
+        let unbind = crdt.on('migratingProgress', (applied, total) => {
+          setProgress(applied / total)
+        })
+        try {
+          return await crdt.ready
+        } finally {
+          unbind()
+        }
+      },
       crdt.status.get() === 'migrating'
     )
   )

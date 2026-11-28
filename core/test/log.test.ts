@@ -843,6 +843,8 @@ describe('log', () => {
     // The tab was closed between adding the shadow and clearing the original.
     // The action was already sent and confirmed, so nothing will apply it
     // or send it again: only the repair on the start can drop the body
+    getEnvironment().persistentStore[`slowreader:shadowing:${original.id}`] =
+      '1'
     await getClient().log.store.add([
       [
         { fields: { title: 'A' }, id: feedId, type: 'feeds/created' },
@@ -861,6 +863,10 @@ describe('log', () => {
 
     deepEqual(await logTypes(), ['shadow'])
     deepEqual(await getServerLogIds(), [original.id])
+    equal(
+      getEnvironment().persistentStore[`slowreader:shadowing:${original.id}`],
+      undefined
+    )
   })
 
   test('expires tombstones', async () => {

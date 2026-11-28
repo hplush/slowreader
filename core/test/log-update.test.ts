@@ -47,7 +47,7 @@ describe('log of the app update', () => {
     } else {
       crdt.table(defineCrdtTable('feeds', { title: string() }))
     }
-    let tracker = trackLog(client, crdt)
+    let tracker = trackLog(client, crdt, storage)
     await crdt.ready
     return {
       crdt,

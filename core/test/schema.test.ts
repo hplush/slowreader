@@ -127,16 +127,19 @@ describe('schema', () => {
     await db.close()
 
     let labels = new Set<string>()
+    let progress: (number | undefined)[] = []
     t.after(
       busy.listen(value => {
         if (value && getCrdt().status.get() === 'migrating') {
           labels.add(value.label)
+          progress.push(value.progress)
         }
       })
     )
     setTestUser()
     let post = await loadPost(postId)
     deepEqual([...labels], [commonMessages.get().migratingDatabase])
+    deepEqual(progress, [undefined, 1])
     deepEqual(post!.media, media)
     equal(post!.read, 1)
     equal(post!.sortedAt, 10)
