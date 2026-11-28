@@ -34,7 +34,7 @@
   import { on } from 'svelte/events'
   import { SvelteMap, SvelteSet } from 'svelte/reactivity'
 
-  import { blurredBackground, waitImageDecoded } from '../lib/image.ts'
+  import { waitImageDecoded } from '../lib/image.ts'
   import { mediaSrc } from '../lib/media.ts'
   import {
     closeViewer,
@@ -612,13 +612,6 @@
             style:height={`${box.height}px`}
             style:translate={slideIndex === index && dragY
               ? `0 ${dragY}px`
-              : undefined}
-            style:background-image={entry.placeholder && !loaded.has(entry.url)
-              ? blurredBackground(
-                  entry.placeholder,
-                  entry.size?.width,
-                  entry.size?.height
-                )
               : undefined}
             class="viewer_photo"
             class:is-blurred={$isSensitiveHidden(entry)}
