@@ -1,0 +1,194 @@
+import { nanoid } from 'nanoid/non-secure'
+import { computed } from 'nanostores'
+
+import { loadFeed } from './feed.ts'
+import { loadPopupPost } from './popups/post.ts'
+import {
+  addMediaSizes,
+  isPhoto,
+  type PostMedia,
+  type ReaderMedia,
+  revealedMedia,
+  revealMedia
+} from './post.ts'
+import { type ReactedPost, trackInterest } from './reactions.ts'
+import { openPopup } from './router.ts'
+import { showSensitiveMedia } from './settings.ts'
+
+export type ViewerAlbum = {
+  items: ReaderMedia[]
+  postId: string
+  protect: boolean
+  published: null | number | undefined
+}
+
+export const isSensitiveHidden = computed(
+  [showSensitiveMedia, revealedMedia],
+  (show, revealed) => (media: PostMedia) => {
+    return !!media.sensitive && !show && !revealed.has(media.url)
+  }
+)
+
+function isViewerMedia(media: PostMedia): boolean {
+  return isPhoto(media) || media.type === 'video;mode=gif'
+}
+
+/**
+ * Photos of the post in the order of the screen: images of the text,
+ * then attached ones.
+ */
+export function getViewerItems(media: ReaderMedia[]): ReaderMedia[] {
+  let items = media.filter(isViewerMedia)
+  return [...items.filter(i => i.fromText), ...items.filter(i => !i.fromText)]
+}
+
+let lastOpenedAlbum: undefined | ViewerAlbum
+
+/**
+ * Album of a stored post or of its quote, built the same way on opening
+ * from a card and on reload, so the photo number stays the same.
+ */
+export async function loadViewerAlbum(
+  source: string
+): Promise<undefined | ViewerAlbum> {
+  let [, field, target = ''] = /^(?:(quoted|replied):)?(.*)$/.exec(source)!
+  let post = await loadPopupPost(target)
+  if (!post) return undefined
+  let feedId = post.feedId ?? post.author?.feedId
+  let protect = !!(feedId && (await loadFeed(feedId))?.protected)
+  if (field === 'quoted' || field === 'replied') {
+    let quoted = post[field]
+    if (!quoted || quoted.missing) return undefined
+    return {
+      items: getViewerItems(addMediaSizes(quoted.media, quoted.mediaSizes)),
+      postId: source,
+      protect,
+      published: quoted.publishedAt
+    }
+  }
+  return {
+    items: getViewerItems(addMediaSizes(post.media, post.mediaSizes)),
+    postId: source,
+    protect,
+    published: post.publishedAt
+  }
+}
+
+/**
+ * Album from the opener, so the viewer opens without a database read,
+ * which the animation of the opening needs.
+ */
+export async function takeViewerAlbum(
+  source: string
+): Promise<undefined | ViewerAlbum> {
+  if (lastOpenedAlbum?.postId === source) return lastOpenedAlbum
+  return loadViewerAlbum(source)
+}
+
+export function parseViewerParam(
+  param: string
+): undefined | { index: number; source: string } {
+  let match = /^(\d+):(.+)$/.exec(param)
+  if (!match) return undefined
+  return { index: Number(match[1]) - 1, source: match[2]! }
+}
+
+export function stringifyViewerParam(index: number, source: string): string {
+  return `${index + 1}:${source}`
+}
+
+/**
+ * Opens the photo with `url`. Album without `postId` is not stored
+ * and the viewer will be closed on reload.
+ */
+export function openViewer(
+  album: {
+    postId?: string
+    revealed?: boolean
+  } & Omit<ViewerAlbum, 'postId'>,
+  url: string,
+  reacted?: ReactedPost
+): void {
+  let index = album.items.findIndex(i => i.url === url)
+  if (index === -1) return
+  lastOpenedAlbum = {
+    items: album.items,
+    postId: album.postId ?? nanoid(),
+    protect: album.protect,
+    published: album.published
+  }
+  if (album.revealed) revealMedia(album.items)
+  if (reacted) trackInterest(reacted, 'open')
+  openPopup('viewer', stringifyViewerParam(index, lastOpenedAlbum.postId))
+}
+
+type Size = { height: number; width: number }
+
+export type ViewerScreen = {
+  barAtTop: boolean
+  barHeight: number
+  height: number
+  width: number
+}
+
+export type ViewerFit = { height: number; scale: number; width: number }
+
+export type ViewerBox = {
+  canvasHeight: number
+  canvasWidth: number
+  height: number
+  left: number
+  top: number
+  width: number
+}
+
+export function getViewerFit(
+  size: Size | undefined,
+  screen: ViewerScreen
+): undefined | ViewerFit {
+  if (!size) return undefined
+  let scale = Math.min(
+    screen.width / size.width,
+    (screen.height - screen.barHeight) / size.height,
+    1
+  )
+  return { height: size.height * scale, scale, width: size.width * scale }
+}
+
+/**
+ * Long screenshot is zoomed to the full width, not only to 3×.
+ */
+export function getViewerClickZoom(
+  fit: ViewerFit,
+  screen: ViewerScreen
+): number {
+  return Math.max(3, screen.width / fit.width)
+}
+
+export function getViewerMaxZoom(fit: ViewerFit, screen: ViewerScreen): number {
+  return Math.max(getViewerClickZoom(fit, screen), 1 / fit.scale)
+}
+
+export function getViewerBox(
+  fit: undefined | ViewerFit,
+  zoom: number,
+  screen: ViewerScreen
+): ViewerBox {
+  let { barHeight, height, width } = screen
+  let base = fit ?? { height: height - barHeight, width }
+  let boxWidth = base.width * zoom
+  let boxHeight = base.height * zoom
+  // Photo moves from the center of the fit box only to stay on the screen
+  let center = (screen.barAtTop ? barHeight : 0) + (height - barHeight) / 2
+  return {
+    canvasHeight: Math.max(height, boxHeight),
+    canvasWidth: Math.max(width, boxWidth),
+    height: boxHeight,
+    left: Math.max(0, (width - boxWidth) / 2),
+    top:
+      boxHeight < height
+        ? Math.min(Math.max(center - boxHeight / 2, 0), height - boxHeight)
+        : 0,
+    width: boxWidth
+  }
+}

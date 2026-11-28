@@ -16,6 +16,7 @@ import {
   client,
   type NumberPager,
   createDownloadTask,
+  downloadedMedia,
   currentPage,
   customPostFont,
   enableTestTime,
@@ -46,6 +47,7 @@ import {
   type PopupName,
   postFont,
   postLineHeight,
+  revealedMedia,
   type PostsList,
   type ReaderName,
   type RouteName,
@@ -259,6 +261,8 @@ export async function cleanClient(): Promise<void> {
     slowPostsCount
   )
   isDemo.set(false)
+  revealedMedia.set(new Set())
+  downloadedMedia.set(new Set())
   await client.get()?.clean()
   client.set(undefined)
   lastUsage.set(undefined)

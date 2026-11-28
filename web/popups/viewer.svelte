@@ -1,0 +1,923 @@
+<script lang="ts">
+  import {
+    mdiArrowDown,
+    mdiChevronLeft,
+    mdiChevronRight,
+    mdiClose,
+    mdiEyeOutline
+  } from '@mdi/js'
+  import {
+    commonMessages,
+    downloadedMedia,
+    getViewerBox,
+    getViewerClickZoom,
+    getViewerFit,
+    getViewerMaxZoom,
+    i18nFormat,
+    isLoaderMedia,
+    isSensitiveHidden,
+    layoutType,
+    loadMediaFile,
+    type ReaderMedia,
+    reportLoader,
+    revealMedia,
+    saveData,
+    postMessages as t,
+    type ViewerBox,
+    type ViewerFit,
+    type ViewerPopup
+  } from '@slowreader/core'
+  import { flushSync, onMount, tick } from 'svelte'
+  import type { Attachment } from 'svelte/attachments'
+  import { on } from 'svelte/events'
+  import { SvelteMap, SvelteSet } from 'svelte/reactivity'
+
+  import { blurredBackground, waitImageDecoded } from '../lib/image.ts'
+  import { mediaSrc } from '../lib/media.ts'
+  import { closeViewer, showViewerPhoto, VIEWER_ID } from '../lib/viewer.ts'
+  import BrokenImage from '../ui/broken-image.svelte'
+  import Button from '../ui/button.svelte'
+  import Clickable from '../ui/clickable.svelte'
+  import Icon from '../ui/icon.svelte'
+
+  let { popup }: { popup: ViewerPopup } = $props()
+
+  let { album, current } = $derived(popup)
+  let items = $derived(album.items)
+  let index = $derived($current)
+  let item = $derived(items[index]!)
+  /**
+   * Counter shows the target photo at once, while the strip still scrolls
+   * to it. The URL is changed only after the scroll.
+   */
+  let visible = $state(popup.current.get())
+  let visibleItem = $derived(items[visible]!)
+  let scrollingTo = false
+
+  let width = $state(innerWidth)
+  let height = $state(innerHeight)
+  let barHeight = $state(0)
+  let zoom = $state(1)
+  let original = $derived(zoom > 1)
+  let dragY = $state(0)
+  let dragging = $state(false)
+
+  let natural = new SvelteMap<string, { height: number; width: number }>()
+  let loaded = new SvelteSet<string>()
+  let broken = new SvelteSet<string>()
+
+  let strip: HTMLElement | undefined
+  let slides: HTMLElement[] = $state([])
+  let photos: HTMLElement[] = $state([])
+  let shown = -1
+
+  let position = $derived(
+    $t.imagePosition({
+      current: $i18nFormat.number(visible + 1),
+      total: $i18nFormat.number(items.length)
+    })
+  )
+
+  function getSize(
+    media: ReaderMedia
+  ): { height: number; width: number } | undefined {
+    if (media.size?.width && media.size.height) {
+      return { height: media.size.height, width: media.size.width }
+    }
+    return natural.get(media.url)
+  }
+
+  let screen = $derived({
+    barAtTop: $layoutType !== 'mobile',
+    barHeight,
+    height,
+    width
+  })
+
+  function getFit(media: ReaderMedia): undefined | ViewerFit {
+    return getViewerFit(getSize(media), screen)
+  }
+
+  function getBox(media: ReaderMedia, scale: number): ViewerBox {
+    return getViewerBox(getFit(media), scale, screen)
+  }
+
+  function zoomAt(next: number, x: number, y: number): void {
+    let slide = slides[index]
+    let fit = getFit(item)
+    if (!slide || !fit) return
+    let before = getBox(item, zoom)
+    let u = (slide.scrollLeft + x - before.left) / before.width
+    let v = (slide.scrollTop + y - before.top) / before.height
+    zoom = Math.min(Math.max(next, 1), getViewerMaxZoom(fit, screen))
+    flushSync()
+    let after = getBox(item, zoom)
+    slide.scrollLeft = after.left + u * after.width - x
+    slide.scrollTop = after.top + v * after.height - y
+  }
+
+  function toggleZoom(x: number, y: number): void {
+    let fit = getFit(item)
+    if (!fit) return
+    zoomAt(zoom > 1 ? 1 : getViewerClickZoom(fit, screen), x, y)
+  }
+
+  function getStep(): number {
+    if (!strip) return width
+    return strip.clientWidth + parseFloat(getComputedStyle(strip).columnGap)
+  }
+
+  function getDirection(): number {
+    return strip && getComputedStyle(strip).direction === 'rtl' ? -1 : 1
+  }
+
+  function getScrolled(): number {
+    if (!strip) return visible
+    let next = Math.round(Math.abs(strip.scrollLeft) / getStep())
+    return Math.min(Math.max(next, 0), items.length - 1)
+  }
+
+  function settle(): void {
+    if (!strip) return
+    scrollingTo = false
+    let next = getScrolled()
+    visible = next
+    if (next === shown) return
+    zoom = 1
+    shown = next
+    current.set(next)
+  }
+
+  function go(delta: number): void {
+    let next = visible + delta
+    if (!strip || !items[next]) return
+    visible = next
+    scrollingTo = true
+    strip.scrollTo({ left: next * getStep() * getDirection() })
+  }
+
+  function close(): void {
+    closeViewer(photos[index], item.url)
+  }
+
+  async function save(): Promise<void> {
+    let file = await loadMediaFile(visibleItem.url, album.published)
+    if (!file) return
+    let link = document.createElement('a')
+    link.href = URL.createObjectURL(file)
+    link.download = file.name
+    link.click()
+    setTimeout(() => {
+      URL.revokeObjectURL(link.href)
+    }, 1000)
+  }
+
+  let watchStrip: Attachment<HTMLElement> = element => {
+    strip = element
+    element.scrollTo({
+      behavior: 'instant',
+      left: index * getStep() * getDirection()
+    })
+    shown = index
+    let timeout: ReturnType<typeof setTimeout> | undefined
+    // Safari has no scrollend yet
+    let unbindScroll = on(element, 'scroll', () => {
+      if (!scrollingTo) visible = getScrolled()
+      clearTimeout(timeout)
+      timeout = setTimeout(settle, 150)
+    })
+    let unbindEnd = on(element, 'scrollend', () => {
+      clearTimeout(timeout)
+      settle()
+    })
+    return () => {
+      clearTimeout(timeout)
+      unbindScroll()
+      unbindEnd()
+    }
+  }
+
+  $effect(() => {
+    let next = $current
+    if (!strip || next === shown) return
+    zoom = 1
+    visible = next
+    strip.scrollTo({
+      behavior: 'instant',
+      left: next * getStep() * getDirection()
+    })
+    shown = next
+  })
+
+  type Gesture =
+    | {
+        axis: 'close' | 'none' | 'pan' | undefined
+        left: number
+        startX: number
+        startY: number
+        time: number
+        top: number
+        type: 'drag'
+      }
+    | { distance: number; scale: number; type: 'pinch' }
+
+  let pointers = new Map<number, { x: number; y: number }>()
+  let gesture: Gesture | undefined
+  let lastTap: { time: number; x: number; y: number } | undefined
+  let closing: ReturnType<typeof setTimeout> | undefined
+
+  function getDistance(): number {
+    let [a, b] = [...pointers.values()]
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0
+  }
+
+  function getCenter(slide: HTMLElement): { x: number; y: number } {
+    let rect = slide.getBoundingClientRect()
+    let list = [...pointers.values()]
+    return {
+      x: list.reduce((sum, i) => sum + i.x, 0) / list.length - rect.left,
+      y: list.reduce((sum, i) => sum + i.y, 0) / list.length - rect.top
+    }
+  }
+
+  function tap(event: PointerEvent, slide: HTMLElement): void {
+    let rect = slide.getBoundingClientRect()
+    let x = event.clientX - rect.left
+    let y = event.clientY - rect.top
+    let onPhoto =
+      event.target instanceof Element && !!event.target.closest('.viewer_photo')
+    if (event.pointerType === 'mouse') {
+      if (onPhoto) toggleZoom(x, y)
+      else close()
+      return
+    }
+    let now = Date.now()
+    if (
+      lastTap &&
+      now - lastTap.time < 300 &&
+      Math.hypot(x - lastTap.x, y - lastTap.y) < 30
+    ) {
+      clearTimeout(closing)
+      lastTap = undefined
+      toggleZoom(x, y)
+    } else {
+      lastTap = { time: now, x, y }
+      if (!onPhoto) closing = setTimeout(close, 300)
+    }
+  }
+
+  function watchSlide(slideIndex: number): Attachment<HTMLElement> {
+    return slide => {
+      slides[slideIndex] = slide
+      function isActive(event: Event): boolean {
+        return (
+          slideIndex === index &&
+          !(
+            event.target instanceof Element && event.target.closest('button, a')
+          )
+        )
+      }
+      let unbinds = [
+        on(slide, 'pointerdown', event => {
+          if (!isActive(event)) return
+          if (event.pointerType === 'mouse' && event.button !== 0) return
+          pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+          if (pointers.size === 2) {
+            gesture = { distance: getDistance(), scale: zoom, type: 'pinch' }
+          } else if (pointers.size === 1) {
+            gesture = {
+              axis: undefined,
+              left: slide.scrollLeft,
+              startX: event.clientX,
+              startY: event.clientY,
+              time: Date.now(),
+              top: slide.scrollTop,
+              type: 'drag'
+            }
+          }
+        }),
+        on(slide, 'pointermove', event => {
+          if (!pointers.has(event.pointerId) || !gesture) return
+          pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+          if (gesture.type === 'pinch') {
+            let center = getCenter(slide)
+            zoomAt(
+              (gesture.scale * getDistance()) / gesture.distance,
+              center.x,
+              center.y
+            )
+            return
+          }
+          let dx = event.clientX - gesture.startX
+          let dy = event.clientY - gesture.startY
+          if (!gesture.axis && Math.hypot(dx, dy) > 8) {
+            if (
+              zoom === 1 &&
+              event.pointerType !== 'mouse' &&
+              Math.abs(dy) > Math.abs(dx)
+            ) {
+              gesture.axis = 'close'
+              dragging = true
+              slide.setPointerCapture(event.pointerId)
+            } else if (zoom > 1 && event.pointerType === 'mouse') {
+              gesture.axis = 'pan'
+              slide.setPointerCapture(event.pointerId)
+            } else {
+              gesture.axis = 'none'
+            }
+          }
+          if (gesture.axis === 'close') {
+            dragY = dy
+          } else if (gesture.axis === 'pan') {
+            slide.scrollLeft = gesture.left - dx
+            slide.scrollTop = gesture.top - dy
+          }
+        }),
+        on(slide, 'pointerup', event => {
+          if (!pointers.delete(event.pointerId) || !gesture) return
+          if (gesture.type === 'pinch') {
+            gesture = undefined
+            return
+          }
+          if (gesture.axis === 'close') {
+            let speed = Math.abs(dragY) / (Date.now() - gesture.time)
+            dragging = false
+            if (Math.abs(dragY) > height * 0.2 || speed > 0.5) {
+              close()
+            } else {
+              dragY = 0
+            }
+          } else if (!gesture.axis) {
+            tap(event, slide)
+          }
+          gesture = undefined
+        }),
+        on(slide, 'pointercancel', event => {
+          pointers.delete(event.pointerId)
+          gesture = undefined
+          dragging = false
+          dragY = 0
+        }),
+        on(
+          slide,
+          'wheel',
+          event => {
+            if (slideIndex !== index) return
+            if (
+              !event.ctrlKey &&
+              Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+            ) {
+              return
+            }
+            event.preventDefault()
+            let rect = slide.getBoundingClientRect()
+            let delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY
+            zoomAt(
+              zoom * Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.002)),
+              event.clientX - rect.left,
+              event.clientY - rect.top
+            )
+          },
+          { passive: false }
+        )
+      ]
+      return () => {
+        for (let unbind of unbinds) unbind()
+      }
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.metaKey || event.altKey) return
+    if (event.key === 'Escape') {
+      // keyux blurs the viewer, so keyup closes it without animation
+      event.stopPropagation()
+      return
+    }
+    let slide = slides[index]
+    let pan = {
+      ArrowDown: [0, 1],
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1]
+    }[event.key]
+    if (pan && zoom > 1) {
+      event.preventDefault()
+      slide?.scrollBy({ left: pan[0]! * 80, top: pan[1]! * 80 })
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      go((event.key === 'ArrowLeft' ? -1 : 1) * getDirection())
+    } else if (event.key === '+' || event.key === '=') {
+      zoomAt(zoom * 1.5, width / 2, height / 2)
+    } else if (event.key === '-') {
+      zoomAt(zoom / 1.5, width / 2, height / 2)
+    } else if (event.key === '0') {
+      zoomAt(1, width / 2, height / 2)
+    }
+  }
+
+  function blockSaving(event: Event): void {
+    if (album.protect) event.preventDefault()
+  }
+
+  onMount(() => {
+    let opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : undefined
+    document.getElementById(VIEWER_ID)?.focus({ preventScroll: true })
+    let photo = photos[index]
+    let img = photo?.querySelector('img')
+    // Animation would fly to the empty box
+    let decoded =
+      img && !img.complete ? img.decode().catch(() => {}) : Promise.resolve()
+    void decoded.then(() => {
+      if (photo) showViewerPhoto(photo)
+    })
+    return () => {
+      clearTimeout(closing)
+      // Page is inert until the viewer’s removal is rendered
+      void tick().then(() => {
+        if (opener?.isConnected) opener.focus({ preventScroll: true })
+      })
+    }
+  })
+</script>
+
+<svelte:window bind:innerHeight={height} bind:innerWidth={width} />
+
+{#snippet media(entry: ReaderMedia, slideIndex: number)}
+  {#if broken.has(entry.url)}
+    <BrokenImage alt={entry.alt} />
+  {:else if $saveData && !$downloadedMedia.has(entry.url)}
+    <span class="sr-only">{entry.alt}</span>
+  {:else if entry.type === 'video;mode=gif'}
+    <video
+      class="viewer_media"
+      {@attach mediaSrc(entry.url, {
+        published: album.published,
+        web: false
+      })}
+      {@attach mediaSrc(entry.poster, { attribute: 'poster' })}
+      aria-label={entry.alt}
+      autoplay
+      disablepictureinpicture
+      loop
+      muted
+      onerror={() => {
+        broken.add(entry.url)
+      }}
+      playsinline
+    >
+      {#each entry.sources ?? [] as source, sourceIndex (`${source.url}${sourceIndex}`)}
+        <source src={source.url} type={source.type} />
+      {/each}
+      {#if !isLoaderMedia(entry.url)}
+        <source src={entry.url} />
+      {/if}
+    </video>
+  {:else}
+    <img
+      class="viewer_media"
+      {@attach mediaSrc(entry.url, {
+        copies: slideIndex === index && original ? undefined : entry.copies,
+        once: album.protect,
+        published: album.published
+      })}
+      alt={entry.alt ?? ''}
+      decoding="async"
+      draggable={!album.protect && !(slideIndex === index && original)}
+      loading="lazy"
+      onerror={() => {
+        broken.add(entry.url)
+      }}
+      onload={async event => {
+        let img = event.currentTarget
+        await waitImageDecoded(img)
+        loaded.add(entry.url)
+        if (
+          (!entry.size?.width || !entry.size.height) &&
+          img instanceof HTMLImageElement
+        ) {
+          natural.set(entry.url, {
+            height: img.naturalHeight,
+            width: img.naturalWidth
+          })
+        }
+      }}
+    />
+    {#if isLoaderMedia(entry.url) && !loaded.has(entry.url)}
+      <svg
+        class="viewer_loader"
+        {@attach () => reportLoader('media')}
+        aria-label={$commonMessages.loading}
+        role="progressbar"
+        viewBox="0 0 56 56"
+      >
+        <circle
+          class="viewer_spinner"
+          cx="28"
+          cy="28"
+          fill="none"
+          r="25"
+          stroke-dasharray="40 200"
+          stroke-linecap="round"
+          stroke-width="3.5"
+        />
+      </svg>
+    {/if}
+  {/if}
+{/snippet}
+
+<dialog
+  id={VIEWER_ID}
+  style:--viewer-fade={1 - Math.min(Math.abs(dragY) / height, 1)}
+  class="viewer"
+  class:is-protected={album.protect}
+  aria-label={visibleItem.alt || position}
+  oncontextmenu={blockSaving}
+  ondragstart={blockSaving}
+  onkeydown={onKeyDown}
+  onkeyup={event => {
+    if (event.key === 'Escape') {
+      // Esc of the app would close the popup under the viewer too
+      event.stopPropagation()
+      close()
+    }
+  }}
+  open
+  tabindex="-1"
+>
+  <div class="viewer_backdrop"></div>
+  <div class="viewer_strip" {@attach watchStrip}>
+    {#each items as entry, slideIndex (`${entry.url}${slideIndex}`)}
+      {@const box = getBox(entry, slideIndex === index ? zoom : 1)}
+      <div
+        class="viewer_slide"
+        class:is-zoomed={slideIndex === index && zoom > 1}
+        {@attach watchSlide(slideIndex)}
+      >
+        <div
+          style:width={`${box.canvasWidth}px`}
+          style:height={`${box.canvasHeight}px`}
+          class="viewer_canvas"
+        >
+          <div
+            bind:this={photos[slideIndex]}
+            style:top={`${box.top}px`}
+            style:left={`${box.left}px`}
+            style:width={`${box.width}px`}
+            style:height={`${box.height}px`}
+            style:translate={slideIndex === index && dragY
+              ? `0 ${dragY}px`
+              : undefined}
+            style:background-image={entry.placeholder && !loaded.has(entry.url)
+              ? blurredBackground(
+                  entry.placeholder,
+                  entry.size?.width,
+                  entry.size?.height
+                )
+              : undefined}
+            class="viewer_photo"
+            class:is-blurred={$isSensitiveHidden(entry)}
+            class:is-dragging={dragging}
+          >
+            {@render media(entry, slideIndex)}
+          </div>
+          {#if $isSensitiveHidden(entry)}
+            <div class="viewer_cover">
+              <Button
+                icon={mdiEyeOutline}
+                onclick={() => {
+                  revealMedia(items)
+                }}
+              >
+                {$t.showSensitive}
+              </Button>
+            </div>
+          {/if}
+        </div>
+      </div>
+    {/each}
+  </div>
+  <div
+    class="viewer_bar"
+    class:is-hidden={zoom > 1}
+    inert={zoom > 1}
+    bind:offsetHeight={barHeight}
+  >
+    <Clickable
+      class="viewer_button viewer_close"
+      aria-label={$commonMessages.closePopup}
+      onclick={close}
+      title={$commonMessages.closePopup}
+    >
+      <Icon path={mdiClose} />
+    </Clickable>
+    {#if items.length > 1}
+      <div class="viewer_counter">
+        {#if $layoutType !== 'mobile'}
+          <Clickable
+            class="viewer_button"
+            aria-label={$t.previousImage}
+            disabled={visible === 0}
+            onclick={() => {
+              go(-1)
+            }}
+            title={$t.previousImage}
+          >
+            <Icon path={mdiChevronLeft} />
+          </Clickable>
+        {/if}
+        <span class="viewer_count" aria-hidden="true">
+          {$t.imageCounter({
+            current: $i18nFormat.number(visible + 1),
+            total: $i18nFormat.number(items.length)
+          })}
+        </span>
+        {#if $layoutType !== 'mobile'}
+          <Clickable
+            class="viewer_button"
+            aria-label={$t.nextImage}
+            disabled={visible === items.length - 1}
+            onclick={() => {
+              go(1)
+            }}
+            title={$t.nextImage}
+          >
+            <Icon path={mdiChevronRight} />
+          </Clickable>
+        {/if}
+      </div>
+      <span class="sr-only" aria-live="polite">{position}</span>
+    {/if}
+    {#if !album.protect}
+      {#if isLoaderMedia(visibleItem.url)}
+        <Clickable
+          class="viewer_button viewer_save"
+          aria-label={$t.download}
+          onclick={save}
+          title={$t.download}
+        >
+          <Icon path={mdiArrowDown} />
+        </Clickable>
+      {:else}
+        <Clickable
+          class="viewer_button viewer_save"
+          aria-label={$t.download}
+          href={visibleItem.url}
+          rel="noopener"
+          target="_blank"
+          title={$t.download}
+        >
+          <Icon path={mdiArrowDown} />
+        </Clickable>
+      {/if}
+    {/if}
+  </div>
+</dialog>
+
+<style lang="postcss">
+  :global {
+    .viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      width: auto;
+      max-width: none;
+      height: auto;
+      max-height: none;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+      color: var(--viewer-color);
+      background: none;
+      border: none;
+
+      &.is-protected {
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+
+      &:focus-visible {
+        outline: none;
+      }
+    }
+
+    .viewer_backdrop {
+      position: absolute;
+      inset: 0;
+      background: var(--viewer-background);
+      opacity: var(--viewer-fade);
+    }
+
+    .viewer_strip {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      gap: 1rem;
+      overflow: auto hidden;
+      overscroll-behavior: contain;
+      scroll-behavior: smooth;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+
+      @media (prefers-reduced-motion: reduce) {
+        scroll-behavior: auto;
+      }
+    }
+
+    .viewer_slide {
+      position: relative;
+      flex: 0 0 100%;
+      overflow: hidden;
+      direction: ltr;
+      touch-action: pan-x;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      scrollbar-width: none;
+
+      &.is-zoomed {
+        overflow: auto;
+        touch-action: pan-x pan-y;
+
+        html:not(.is-quiet-cursor) & {
+          cursor: zoom-out;
+        }
+      }
+    }
+
+    .viewer_canvas {
+      position: relative;
+    }
+
+    .viewer_photo {
+      position: absolute;
+      display: grid;
+      overflow: hidden;
+      background-position: center;
+      background-size: cover;
+      transition: translate var(--simple-time);
+
+      &.is-dragging {
+        transition: none;
+      }
+
+      html:not(.is-quiet-cursor) .viewer_slide:not(.is-zoomed) & {
+        cursor: zoom-in;
+      }
+    }
+
+    .viewer_media {
+      display: block;
+      grid-area: 1 / 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+
+      .viewer_photo.is-blurred & {
+        filter: blur(2rem);
+      }
+    }
+
+    .viewer_loader {
+      grid-area: 1 / 1;
+      place-self: center;
+      width: 3.5rem;
+      height: 3.5rem;
+      background: var(--media-loader-background);
+      border-radius: 50%;
+    }
+
+    .viewer_spinner {
+      stroke: var(--media-loader-color);
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: --viewer-spin 1.5s linear infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+
+    @keyframes --viewer-spin {
+      to {
+        transform: rotate(1turn);
+      }
+    }
+
+    .viewer_cover {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .viewer_bar {
+      position: absolute;
+      inset-inline: 0;
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0.5rem;
+      align-items: center;
+      padding-inline: calc(var(--safe-side) + var(--navbar-padding));
+      transition: opacity var(--simple-time);
+
+      &.is-hidden {
+        opacity: 0%;
+      }
+
+      @media (--no-mobile) {
+        top: 0;
+        height: calc(var(--navbar-height) + var(--safe-top));
+        padding-top: var(--safe-top);
+      }
+
+      @media (--mobile) {
+        bottom: 0;
+        grid-template-columns: auto 1fr auto;
+        height: var(--bottom-panel-height);
+        padding-bottom: max(var(--navbar-padding), var(--safe-bottom));
+      }
+    }
+
+    .viewer_button {
+      --icon-size: 1.5rem;
+
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: var(--control-height);
+      height: var(--control-height);
+      padding: 0;
+      font: var(--control-font);
+      color: var(--viewer-button-color);
+      text-decoration: none;
+      background: none;
+      border: none;
+      border-radius: var(--base-radius);
+
+      &:hover:not([aria-disabled='true']),
+      &:focus-visible {
+        color: var(--viewer-color);
+        background: var(--viewer-hover-background);
+      }
+
+      &[aria-disabled='true'] {
+        opacity: 40%;
+      }
+
+      html:not(.is-quiet-cursor) &:not([aria-disabled='true']) {
+        cursor: pointer;
+      }
+    }
+
+    .viewer_close {
+      grid-column: 1;
+      justify-self: start;
+    }
+
+    .viewer_counter {
+      display: flex;
+      grid-column: 2;
+      justify-self: center;
+      gap: 0.25rem;
+      align-items: center;
+    }
+
+    .viewer_count {
+      font: var(--control-font);
+      color: var(--viewer-button-color);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .viewer_save {
+      grid-column: 3;
+      justify-self: end;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 180ms;
+    }
+
+    ::view-transition-old(viewer-photo),
+    ::view-transition-new(viewer-photo) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none;
+      }
+    }
+  }
+</style>

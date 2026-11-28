@@ -53,7 +53,8 @@ export const popupNames = {
   passkey: true,
   post: true,
   refresh: true,
-  session: true
+  session: true,
+  viewer: true
 }
 
 export type PopupName = keyof typeof popupNames

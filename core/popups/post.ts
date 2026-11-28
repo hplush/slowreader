@@ -377,6 +377,11 @@ export const post = definePopup('post', async loader => {
     },
     thread: $thread,
     userPostUrl: getUserPostUrls(),
+    viewerSource: computed($start, start => {
+      return stored && start.id === stored.id
+        ? getPostPopupParam(stored)
+        : undefined
+    }),
     whole: !!service && !isWebFeed(service)
   }
 })

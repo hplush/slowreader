@@ -3,6 +3,7 @@
   /* eslint svelte/no-at-html-tags: "off" */
 
   import {
+    downloadedMedia,
     getLinkPopup,
     isLoaderMedia,
     isMediaCached,
@@ -13,12 +14,13 @@
     sanitizeDOM,
     postMessages as t
   } from '@slowreader/core'
-  import { mount, unmount } from 'svelte'
+  import { mount, unmount, untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
   import { waitImageDecoded } from '../lib/image.ts'
   import { mediaSrc, watchVideo } from '../lib/media.ts'
+  import { VIEWER_ID } from '../lib/viewer.ts'
   import { getPopupHash } from '../stores/url-router.ts'
   import BrokenImage from './broken-image.svelte'
   import ClickToLoad from './click-to-load.svelte'
@@ -27,6 +29,7 @@
     html,
     lang,
     loader,
+    onopen,
     published,
     scroll = true,
     simple = false
@@ -34,6 +37,7 @@
     html: Element | string | undefined
     lang?: null | string
     loader?: LoaderName | null
+    onopen?: (url: string, opener: HTMLElement) => void
     published?: null | number
     scroll?: boolean
     simple?: boolean
@@ -49,8 +53,10 @@
     // Browser can not load loader’s image by URL and would show it as broken
     // before we load the file
     let loaderUrls = new Map<Element, string>()
+    let imageUrls = new Map<Element, string>()
     for (let image of content.querySelectorAll('img')) {
       let url = image.getAttribute('src') ?? image.getAttribute('data-src')
+      if (url) imageUrls.set(image, url)
       if (!url || !isLoaderMedia(url)) continue
       // RSS article must not ask for files by user’s Telegram account
       let own = url.startsWith(`${String(loader)}:`)
@@ -79,10 +85,40 @@
         mount(BrokenImage, { props: { alt: image.alt }, target: box })
       )
     }
+    let opens = untrack(() => !!onopen)
+    function makeOpener(image: HTMLImageElement): void {
+      let url = imageUrls.get(image)
+      if (
+        !opens ||
+        !url ||
+        image.classList.contains('emoji') ||
+        image.closest('a') ||
+        (image.naturalWidth <= 100 && image.naturalHeight <= 100)
+      ) {
+        return
+      }
+      image.classList.add('formatted-text_open')
+      image.setAttribute('role', 'button')
+      image.setAttribute('aria-controls', VIEWER_ID)
+      image.setAttribute('aria-label', image.alt || untrack(() => $t.openImage))
+      image.dataset.viewerUrl = url
+      image.tabIndex = 0
+      function openImage(event: Event): void {
+        // Card’s link is under the image
+        event.preventDefault()
+        event.stopPropagation()
+        onopen?.(url!, image)
+      }
+      on(image, 'click', openImage)
+      on(image, 'keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') openImage(event)
+      })
+    }
     function watchLoading(image: HTMLImageElement): void {
       let loaderUrl = loaderUrls.get(image)
       if (!loaderUrl && image.complete) {
         if (image.naturalWidth === 0) showBroken(image)
+        else makeOpener(image)
         return
       }
       image.classList.add('is-loading')
@@ -90,6 +126,7 @@
         await waitImageDecoded(image)
         image.classList.remove('is-loading')
         image.style.aspectRatio = ''
+        makeOpener(image)
       })
       on(image, 'error', () => {
         showBroken(image)
@@ -151,6 +188,11 @@
       void isMediaCached(url).then(cached => {
         if (cached) showImage()
       })
+      cleanups.add(
+        downloadedMedia.subscribe(downloaded => {
+          if (downloaded.has(url)) showImage()
+        })
+      )
     }
     node.querySelectorAll('img').forEach(image => {
       let url = image.getAttribute('data-src')
@@ -333,6 +375,19 @@
       max-width: 100%;
       aspect-ratio: 16 / 9;
       margin: 0.625em auto;
+    }
+
+    .formatted-text_open {
+      position: relative;
+      z-index: 2;
+
+      html:not(.is-quiet-cursor) & {
+        cursor: zoom-in;
+      }
+
+      &:hover {
+        opacity: 95%;
+      }
     }
 
     .formatted-text_spoiler {

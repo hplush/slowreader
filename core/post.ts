@@ -1,7 +1,7 @@
 import { parseCrdtRows } from '@logux/client/db'
 import { formatter } from '@nanostores/i18n'
 import type { SqlStore } from '@nanostores/sql'
-import type { ReadableAtom } from 'nanostores'
+import { atom, type ReadableAtom } from 'nanostores'
 
 import { getClient } from './client.ts'
 import { getFeedReading, loadFeed } from './feed.ts'
@@ -72,6 +72,10 @@ export type ParsedPost = {
   hasReplies?: true
   intro?: string
   lang?: string
+  /**
+   * Images of the text too, with `fromText` and except emoji. Media cache
+   * downloads only this list for offline reading.
+   */
   media?: PostMedia[]
   mediaSizes?: (MediaSize | null)[]
   merged?: boolean
@@ -661,6 +665,24 @@ export function getPostIntro(
   return [intro, cut || post.more === 1]
 }
 
+export const revealedMedia = atom<ReadonlySet<string>>(new Set())
+
+export function revealMedia(media: PostMedia[]): void {
+  let urls = media.filter(i => i.sensitive).map(i => i.url)
+  if (urls.every(url => revealedMedia.get().has(url))) return
+  revealedMedia.set(new Set([...revealedMedia.get(), ...urls]))
+}
+export const downloadedMedia = atom<ReadonlySet<string>>(new Set())
+
+export function setMediaDownloaded(url: string, downloaded: boolean): void {
+  let current = downloadedMedia.get()
+  if (current.has(url) === downloaded) return
+  let next = new Set(current)
+  if (downloaded) next.add(url)
+  else next.delete(url)
+  downloadedMedia.set(next)
+}
+
 export function waitsClick(
   media: PostMedia,
   saveData: boolean,
@@ -815,6 +837,10 @@ export function isRoundVideo(media: PostMedia): boolean {
 
 export function isSticker(media: PostMedia): boolean {
   return media.type.endsWith(';mode=sticker')
+}
+
+export function isPhoto(media: PostMedia): boolean {
+  return media.type.startsWith('image') && !isSticker(media)
 }
 
 export function addMediaSizes(

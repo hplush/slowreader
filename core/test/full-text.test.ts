@@ -214,7 +214,8 @@ describe('full text', () => {
       { alt: 'A', fromText: true, type: 'image', url: 'https://a.com/a.png' }
     ])
     deepEqual(result.posts[4]!.media, [
-      { type: 'image', url: 'https://a.com/feed.png' }
+      { type: 'image', url: 'https://a.com/feed.png' },
+      { fromText: true, type: 'image', url: 'https://a.com/b.png' }
     ])
     deepEqual(result.posts[0]!.media, [])
     equal(result.errors.length, 1)

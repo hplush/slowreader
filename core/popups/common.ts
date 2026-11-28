@@ -10,7 +10,7 @@ import {
   UserFacingError
 } from '../errors.ts'
 import { type Loadable, subscribeUntil } from '../lib/stores.ts'
-import type { PopupName } from '../router.ts'
+import { navigate, type PopupName } from '../router.ts'
 
 type Extra = {
   destroy: () => void
@@ -66,7 +66,7 @@ export function getPopupUrl(popup: BasePopup): string | undefined {
 
 export function definePopup<Name extends PopupName, Rest extends Extra>(
   name: Name,
-  builder: (param: string) => Promise<Rest>
+  builder: (param: string, setParam: (next: string) => void) => Promise<Rest>
 ): PopupCreator<Name, Rest> {
   let creator: PopupCreator<Name, Rest> = param => {
     let destroyed = false
@@ -85,8 +85,23 @@ export function definePopup<Name extends PopupName, Rest extends Extra>(
       uniqueId: nanoid()
     }
 
+    function setParam(next: string): void {
+      let prev = popup.param
+      popup.param = next
+      navigate(route => {
+        return {
+          ...route,
+          popups: route.popups.map(i => {
+            return i.popup === name && i.param === prev
+              ? { param: next, popup: name }
+              : i
+          })
+        }
+      }, true)
+    }
+
     loading.set(true)
-    builder(param)
+    builder(param, setParam)
       .then(extra => {
         rest = extra
         if (destroyed) extra.destroy()

@@ -10,7 +10,7 @@ import {
 } from './lib/robotstxt.ts'
 import { findMediaInText } from './loader/common.ts'
 import { organizeMessages } from './messages/index.ts'
-import type { PostMedia } from './post.ts'
+import { type PostMedia, uniqueMedia } from './post.ts'
 import { getCrdt, getTables } from './schema.ts'
 
 interface RobotsRecord {
@@ -171,7 +171,7 @@ export function toFullTextChanges(
   return {
     full,
     intro: post.intro || post.full || undefined,
-    media: post.media?.length ? post.media : findMediaInText(full)
+    media: uniqueMedia([...(post.media ?? []), ...findMediaInText(full)]) ?? []
   }
 }
 

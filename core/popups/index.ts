@@ -10,6 +10,7 @@ import { passkey } from './passkey.ts'
 import { post } from './post.ts'
 import { refresh } from './refresh.ts'
 import { session } from './session.ts'
+import { viewer } from './viewer.ts'
 
 export type { AccountPopup } from './account.ts'
 export type { CategoryPopup } from './category.ts'
@@ -28,6 +29,7 @@ export type { PostPopup } from './post.ts'
 export { canOpenPostUrl, getPostPopupParam } from './post.ts'
 export type { RefreshPopup } from './refresh.ts'
 export type { SessionPopup } from './session.ts'
+export type { ViewerPopup } from './viewer.ts'
 
 export const popups = {
   account,
@@ -39,7 +41,8 @@ export const popups = {
   passkey,
   post,
   refresh,
-  session
+  session,
+  viewer
 } satisfies {
   [Name in PopupName]: PopupCreator<Name>
 }

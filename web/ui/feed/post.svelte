@@ -12,9 +12,11 @@
     getPopupId,
     getPostIntro,
     getPostPopupParam,
+    getViewerItems,
     i18nFormat,
     isOpenedPost,
     likedPosts,
+    loadViewerAlbum,
     openedPost,
     postMessages,
     type PreviewPost,
@@ -26,6 +28,7 @@
   import type { Snippet } from 'svelte'
 
   import { trackPostLinks } from '../../lib/post-links.ts'
+  import { openViewerFrom } from '../../lib/viewer.ts'
   import { getPopupHash } from '../../stores/url-router.ts'
   import Button from '../button.svelte'
   import FeedLink from '../feed-link.svelte'
@@ -69,6 +72,24 @@
       ? { feedId: post.feedId, id: post.id, url: post.url }
       : undefined
   )
+  let viewerSource = $derived(
+    'origin' in post ? undefined : getPostPopupParam(post)
+  )
+
+  function openPhoto(photoUrl: string, opener: HTMLElement): void {
+    openViewerFrom(
+      opener,
+      'origin' in post
+        ? {
+            items: getViewerItems(post.media),
+            protect: !!post.protected,
+            published: post.publishedAt
+          }
+        : loadViewerAlbum(viewerSource!),
+      photoUrl,
+      reacted
+    )
+  }
 </script>
 
 {#snippet byline(aside: Snippet | undefined)}
@@ -104,6 +125,7 @@
   class:is-protected={post.protected}
   class:is-read={'read' in post && post.read}
   {@attach trackPostLinks(reacted)}
+  data-viewer-scope
   oncopy={event => {
     if (post.protected) event.preventDefault()
   }}
@@ -168,8 +190,10 @@
       <PostQuote
         caption={$postMessages.replyingTo}
         loader={post.loader}
+        protect={post.protected}
         quoted={post.replied}
         {userPostUrl}
+        viewerSource={viewerSource && `replied:${viewerSource}`}
       />
     {/if}
     <PostWarning lang={post.lang} warning={post.warning}>
@@ -177,6 +201,7 @@
         html={intro}
         lang={post.lang}
         loader={post.loader}
+        onopen={openPhoto}
         published={post.publishedAt}
         simple
       />
@@ -186,12 +211,19 @@
       <PostMedia
         collage
         media={getMediaOutsideText(post.media, intro, post.intro === null)}
+        onopen={openPhoto}
         postUrl={url}
         protect={post.protected}
         published={post.publishedAt}
       />
       {#if post.quoted}
-        <PostQuote loader={post.loader} quoted={post.quoted} {userPostUrl} />
+        <PostQuote
+          loader={post.loader}
+          protect={post.protected}
+          quoted={post.quoted}
+          {userPostUrl}
+          viewerSource={viewerSource && `quoted:${viewerSource}`}
+        />
       {/if}
       {#if post.preview}
         <PostPreview

@@ -4,6 +4,7 @@ import { atom, computed, effect, map } from 'nanostores'
 import { deviceSessions } from './device-sessions.ts'
 import { type CachedMedia, getEnvironment } from './environment.ts'
 import { HTTPStatusError, TelegramError } from './errors.ts'
+import { getMediaFileName } from './format.ts'
 import { createDownloadTask } from './lib/download.ts'
 import { isLoaderMedia } from './lib/html.ts'
 import { canUseNetwork } from './lib/network.ts'
@@ -805,6 +806,20 @@ export function loadMediaBlob(
 ): Promise<Blob> | undefined {
   if (!isLoaderMedia(url)) return undefined
   return readShared(url, urgency, keep ? 'keep' : 'page', signal)
+}
+
+/**
+ * File of loader’s media with the name for saving it to the device.
+ */
+export async function loadMediaFile(
+  url: string,
+  published: null | number | undefined
+): Promise<File | undefined> {
+  let blob = await loadMediaBlob(url)
+  if (!blob) return undefined
+  let extension = blob.type.split('/')[1]?.replace('jpeg', 'jpg')
+  let name = `${getMediaFileName(published)}.${String(extension)}`
+  return new File([blob], name, { type: blob.type })
 }
 
 /**

@@ -1,7 +1,12 @@
 import { atom, computed, onMount, type ReadableAtom } from 'nanostores'
 
-import { type LoadedPopup, type Popup, popups } from './popups/index.ts'
-import { router } from './router.ts'
+import {
+  type LoadedPopup,
+  type Popup,
+  popups,
+  type ViewerPopup
+} from './popups/index.ts'
+import { type PopupName, router } from './router.ts'
 
 let prevPopups: Popup[] = []
 
@@ -28,13 +33,17 @@ export const openedPopups: ReadableAtom<Popup[]> = computed(router, route => {
   return nextPopups
 })
 
-export type PopupsStatus =
+type UsualPopup = Popup<Exclude<PopupName, 'viewer'>>
+
+export type PopupsStatus = {
+  fullscreen: undefined | ViewerPopup
+} & (
   | {
       error: string | undefined
-      last: LoadedPopup<Popup>
+      last: LoadedPopup<UsualPopup>
       loading: boolean
       notFound: boolean
-      other: Popup[]
+      other: UsualPopup[]
     }
   | {
       error: undefined
@@ -43,45 +52,63 @@ export type PopupsStatus =
       notFound: undefined
       other: []
     }
+)
 
-export const popupsStatus = atom<PopupsStatus>({
-  error: undefined,
-  last: undefined,
-  loading: undefined,
-  notFound: undefined,
-  other: []
-})
+function withoutLast(fullscreen: undefined | ViewerPopup): PopupsStatus {
+  return {
+    error: undefined,
+    fullscreen,
+    last: undefined,
+    loading: undefined,
+    notFound: undefined,
+    other: []
+  }
+}
+
+export const popupsStatus = atom<PopupsStatus>(withoutLast(undefined))
+
+function isUsual(popup: Popup): popup is UsualPopup {
+  return popup.name !== 'viewer'
+}
+
+function isViewer(popup: Popup): popup is Popup<'viewer'> {
+  return popup.name === 'viewer'
+}
 
 onMount(popupsStatus, () => {
-  let unbindLast: (() => void) | undefined
+  let unbindLoading: (() => void)[] = []
   let unbindPopups = openedPopups.subscribe(opened => {
-    let last = opened[opened.length - 1]
-    if (last) {
-      unbindLast?.()
-      unbindLast = last.loading.subscribe(loading => {
+    for (let unbind of unbindLoading) unbind()
+    let usual = opened.filter(isUsual)
+    let last = usual[usual.length - 1]
+    let viewer = opened.find(isViewer)
+    function update(): void {
+      let loadedViewer =
+        viewer && !viewer.loading.get() && !viewer.notFound && !viewer.error
+          ? (viewer as ViewerPopup)
+          : undefined
+      if (last) {
         popupsStatus.set({
           error: last.error,
+          fullscreen: loadedViewer,
           // Could not make proper branded type in Svelte
-          last: last as LoadedPopup<Popup>,
-          loading,
+          last: last as LoadedPopup<UsualPopup>,
+          loading: last.loading.get(),
           notFound: last.notFound,
-          other: opened.slice(0, -1).toReversed().slice(0, 5)
+          other: usual.slice(0, -1).toReversed().slice(0, 5)
         })
-      })
-    } else {
-      unbindLast?.()
-      unbindLast = undefined
-      popupsStatus.set({
-        error: undefined,
-        last: undefined,
-        loading: undefined,
-        notFound: undefined,
-        other: []
-      })
+      } else {
+        popupsStatus.set(withoutLast(loadedViewer))
+      }
     }
+    unbindLoading = []
+    for (let popup of [last, viewer]) {
+      if (popup) unbindLoading.push(popup.loading.listen(update))
+    }
+    update()
   })
   return () => {
-    unbindLast?.()
+    for (let unbind of unbindLoading) unbind()
     unbindPopups()
   }
 })

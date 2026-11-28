@@ -1,6 +1,6 @@
-import { isRoundVideo, isSticker, type ReaderMedia } from './post.ts'
+import { isPhoto, isRoundVideo, type ReaderMedia } from './post.ts'
 
-export type CollageCell = { media: ReaderMedia; shape: number }
+export type CollageCell = { index: number; media: ReaderMedia; shape: number }
 
 export type CollageBlock =
   | { cells: CollageCell[]; shape: number; type: 'column' }
@@ -22,16 +22,15 @@ type Candidate = {
 }
 
 function isVisual(media: ReaderMedia): boolean {
-  if (media.type.startsWith('image')) return !isSticker(media)
   if (media.type.startsWith('video')) return !isRoundVideo(media)
-  return false
+  return isPhoto(media)
 }
 
-function toCell(media: ReaderMedia): CollageCell {
+function toCell(media: ReaderMedia, index: number): CollageCell {
   let width = media.size?.width
   let height = media.size?.height
   let shape = width && height ? width / height : 1
-  return { media, shape: Math.min(3, Math.max(0.5, shape)) }
+  return { index, media, shape: Math.min(3, Math.max(0.5, shape)) }
 }
 
 function splitToCounts(total: number, rows: number): number[][] {
@@ -124,7 +123,7 @@ function layoutPiece(cells: CollageCell[]): CollageRow[] {
  * stays small and the last row does not get a lonely photo.
  */
 export function getMediaCollage(media: ReaderMedia[]): MediaCollage {
-  let visual = media.filter(isVisual)
+  let visual = media.filter(isVisual).map(toCell)
   if (visual.length < 2) return { other: media, rows: [] }
   let pieces = Math.ceil(visual.length / 10)
   let rows: CollageRow[] = []
@@ -133,7 +132,7 @@ export function getMediaCollage(media: ReaderMedia[]): MediaCollage {
     let size =
       Math.floor(visual.length / pieces) +
       (piece < visual.length % pieces ? 1 : 0)
-    rows.push(...layoutPiece(visual.slice(start, start + size).map(toCell)))
+    rows.push(...layoutPiece(visual.slice(start, start + size)))
     start += size
   }
   return { other: media.filter(i => !isVisual(i)), rows }

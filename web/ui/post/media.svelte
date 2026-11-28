@@ -11,21 +11,25 @@
   import {
     canAutoplayVideos,
     commonMessages,
+    downloadedMedia,
     formatSize,
     getMediaCollage,
     i18nFormat,
     isLoaderMedia,
     isMediaCached,
     isRoundVideo,
+    isSensitiveHidden,
     isSticker,
     type MediaSize,
     type ReaderMedia,
     reportLoader,
+    revealMedia,
     saveData,
-    showSensitiveMedia,
+    setMediaDownloaded,
     postMessages as t,
     waitsClick
   } from '@slowreader/core'
+  import type { Snippet } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { SvelteMap, SvelteSet } from 'svelte/reactivity'
 
@@ -36,6 +40,7 @@
     playIfVisible,
     watchVideo
   } from '../../lib/media.ts'
+  import { VIEWER_ID } from '../../lib/viewer.ts'
   import BrokenImage from '../broken-image.svelte'
   import Button from '../button.svelte'
   import ClickToLoad from '../click-to-load.svelte'
@@ -45,6 +50,7 @@
   let {
     collage = false,
     media,
+    onopen,
     postUrl,
     protect = false,
     published,
@@ -52,6 +58,7 @@
   }: {
     collage?: boolean
     media: ReaderMedia[]
+    onopen?: (url: string, opener: HTMLElement) => void
     postUrl?: string
     protect?: boolean | null
     published?: null | number
@@ -94,18 +101,16 @@
     clicked = undefined
     stopped = url
     declined.add(url)
-    downloaded.delete(url)
+    setMediaDownloaded(url, false)
   }
 
   let broken = new SvelteSet<string>()
   let natural = new SvelteMap<string, MediaSize>()
   let loaded = new SvelteSet<string>()
-  let downloaded = new SvelteSet<string>()
   let declined = new SvelteSet<string>()
   let autoloaded = new Set<string>()
   let autoplayed = new SvelteSet<string>()
   let playback = new SvelteMap<string, 'muted' | 'paused' | 'voiced'>()
-  let revealed = $state(false)
   let clicked = $state<string>()
   let stopped = $state<string>()
 
@@ -127,6 +132,13 @@
     )
   }
 
+  function isSmall(item: ReaderMedia): boolean {
+    let size = natural.get(item.url) ?? item.size
+    return (
+      !!size?.width && !!size.height && size.width <= 100 && size.height <= 100
+    )
+  }
+
   function addNaturalSize(item: ReaderMedia): ReaderMedia {
     let size = natural.get(item.url)
     return size ? { ...item, size: { ...item.size, ...size } } : item
@@ -138,20 +150,21 @@
       : { other: media, rows: [] }
   )
 
-  let sensitiveShown = $derived(
-    revealed || warningClicked || $showSensitiveMedia
-  )
+  function isHidden(item: ReaderMedia): boolean {
+    return !warningClicked && $isSensitiveHidden(item)
+  }
 
   let hidden = $derived(
-    !sensitiveShown &&
-      media.some(
-        item => item.sensitive && !waitsClick(item, $saveData, downloaded)
-      )
+    media.some(
+      item => isHidden(item) && !waitsClick(item, $saveData, $downloadedMedia)
+    )
   )
 
   function shownPoster(item: ReaderMedia): string | undefined {
     if (!item.poster) return undefined
-    return !$saveData || downloaded.has(item.poster) ? item.poster : undefined
+    return !$saveData || $downloadedMedia.has(item.poster)
+      ? item.poster
+      : undefined
   }
 
   function autoplay(item: ReaderMedia): Attachment<HTMLElement> {
@@ -159,23 +172,23 @@
       auto:
         $canAutoplayVideos &&
         !hidden &&
-        !(item.sensitive && !sensitiveShown) &&
+        !isHidden(item) &&
         clicked !== item.url &&
         !declined.has(item.url) &&
         !broken.has(item.url) &&
-        (!waitsClick(item, $saveData, downloaded) || canStreamMedia()),
+        (!waitsClick(item, $saveData, $downloadedMedia) || canStreamMedia()),
       controls(shown) {
         if (shown) autoplayed.delete(item.url)
         else autoplayed.add(item.url)
       },
       leave() {
         if (autoloaded.delete(item.url) && waitsFile(item)) {
-          downloaded.delete(item.url)
+          setMediaDownloaded(item.url, false)
         }
       },
       load() {
         autoloaded.add(item.url)
-        downloaded.add(item.url)
+        setMediaDownloaded(item.url, true)
       }
     })
   }
@@ -186,7 +199,7 @@
       for (let url of [item.url, item.poster]) {
         if (!url) continue
         void isMediaCached(url).then(cached => {
-          if (cached) downloaded.add(url)
+          if (cached) setMediaDownloaded(url, true)
         })
       }
     }
@@ -234,7 +247,6 @@
       await waitImageDecoded(img)
       loaded.add(item.url)
       if (
-        collage &&
         !(item.size?.width && item.size.height) &&
         img instanceof HTMLImageElement
       ) {
@@ -381,18 +393,16 @@
     focus={stopped === item.url}
     height={item.size?.height && item.size.height * scale}
     onload={() => {
-      if (item.sensitive) revealed = true
+      if (item.sensitive) revealMedia(media)
       clicked = item.url
       stopped = undefined
-      downloaded.add(item.url)
+      setMediaDownloaded(item.url, true)
     }}
-    placeholder={item.sensitive && !sensitiveShown
-      ? undefined
-      : item.placeholder}
+    placeholder={isHidden(item) ? undefined : item.placeholder}
     play={item.type.startsWith('video') && !item.type.endsWith(';mode=gif')}
-    poster={item.sensitive && !sensitiveShown ? undefined : shownPoster(item)}
+    poster={isHidden(item) ? undefined : shownPoster(item)}
     round={isRoundVideo(item)}
-    sensitive={!!item.sensitive && !sensitiveShown}
+    sensitive={isHidden(item)}
     url={item.url}
     video={!item.type.startsWith('image')}
     width={item.size?.width && item.size.width * scale}
@@ -402,7 +412,7 @@
 {#snippet entry(item: ReaderMedia, cell: boolean)}
   {#if item.type.startsWith('video') && !item.type.endsWith(';mode=gif')}
     <span class="post-media_frame" {@attach autoplay(item)}>
-      {#if waitsClick(item, $saveData, downloaded)}
+      {#if waitsClick(item, $saveData, $downloadedMedia)}
         {@render click(item, cell)}
       {:else}
         {@render video(item)}
@@ -413,7 +423,7 @@
         {/if}
       {/if}
     </span>
-  {:else if waitsClick(item, $saveData, downloaded)}
+  {:else if waitsClick(item, $saveData, $downloadedMedia)}
     {@render click(item, cell)}
   {:else if item.type.startsWith('image') && broken.has(item.url)}
     <span
@@ -429,32 +439,25 @@
       <BrokenImage alt={item.alt} />
     </span>
   {:else if item.type.startsWith('image') && isLoaderMedia(item.url)}
-    <span class="post-media_frame">
-      {@render image(item)}
-      {#if !loaded.has(item.url)}
-        {@render loader()}
-      {/if}
-    </span>
+    {#snippet frame()}
+      <span class="post-media_frame">
+        {@render image(item)}
+        {#if !loaded.has(item.url)}
+          {@render loader()}
+        {/if}
+      </span>
+    {/snippet}
+    {@render opener(item, frame)}
   {:else if item.type.startsWith('image')}
-    {@render image(item)}
+    {#snippet plain()}
+      {@render image(item)}
+    {/snippet}
+    {@render opener(item, plain)}
   {:else if item.type.endsWith(';mode=gif')}
-    <video
-      class="post-media_item"
-      {@attach focusClicked(item.url)}
-      {@attach mediaSrc(item.url, { published, web: false })}
-      {@attach mediaSrc(item.poster, { attribute: 'poster' })}
-      aria-label={item.alt}
-      autoplay
-      disablepictureinpicture
-      height={item.size?.height}
-      loop
-      muted
-      playsinline
-      title={item.alt}
-      width={item.size?.width}
-    >
-      {@render sources(item)}
-    </video>
+    {#snippet gif()}
+      {@render gifVideo(item)}
+    {/snippet}
+    {@render opener(item, gif)}
   {:else if item.type.startsWith('audio') && !isLoaderMedia(item.url)}
     <audio
       class="post-media_audio"
@@ -465,29 +468,72 @@
       title={item.alt}
     ></audio>
   {:else}
-    <a
-      class="post-media_file"
-      href={isLoaderMedia(item.url) ? postUrl : item.url}
-      rel="noopener"
-      target="_blank"
-    >
-      <Icon
-        path={item.type.startsWith('audio') ? mdiMusicNote : mdiFileOutline}
-      />
-      <span class="post-media_name">
-        {item.name ?? (item.type.startsWith('audio') ? $t.audioFile : $t.file)}
-      </span>
-      {#if item.size?.bytes}
-        <span class="post-media_bytes">
-          {formatSize($i18nFormat, item.size.bytes)}
-        </span>
-      {/if}
-      {#if isLoaderMedia(item.url)}
-        <span class="sr-only">{$t.openInApp}</span>
-      {/if}
-      <Icon path={mdiOpenInNew} />
-    </a>
+    {@render file(item)}
   {/if}
+{/snippet}
+
+{#snippet opener(item: ReaderMedia, content: Snippet)}
+  {#if onopen && !isSticker(item) && !isSmall(item)}
+    <button
+      class="post-media_open"
+      aria-controls={VIEWER_ID}
+      aria-label={item.alt || $t.openImage}
+      data-viewer-url={item.url}
+      onclick={event => {
+        onopen(item.url, event.currentTarget)
+      }}
+      type="button"
+    >
+      {@render content()}
+    </button>
+  {:else}
+    {@render content()}
+  {/if}
+{/snippet}
+
+{#snippet gifVideo(item: ReaderMedia)}
+  <video
+    class="post-media_item"
+    {@attach focusClicked(item.url)}
+    {@attach mediaSrc(item.url, { published, web: false })}
+    {@attach mediaSrc(item.poster, { attribute: 'poster' })}
+    aria-label={item.alt}
+    autoplay
+    disablepictureinpicture
+    height={item.size?.height}
+    loop
+    muted
+    playsinline
+    title={item.alt}
+    width={item.size?.width}
+  >
+    {@render sources(item)}
+  </video>
+{/snippet}
+
+{#snippet file(item: ReaderMedia)}
+  <a
+    class="post-media_file"
+    href={isLoaderMedia(item.url) ? postUrl : item.url}
+    rel="noopener"
+    target="_blank"
+  >
+    <Icon
+      path={item.type.startsWith('audio') ? mdiMusicNote : mdiFileOutline}
+    />
+    <span class="post-media_name">
+      {item.name ?? (item.type.startsWith('audio') ? $t.audioFile : $t.file)}
+    </span>
+    {#if item.size?.bytes}
+      <span class="post-media_bytes">
+        {formatSize($i18nFormat, item.size.bytes)}
+      </span>
+    {/if}
+    {#if isLoaderMedia(item.url)}
+      <span class="sr-only">{$t.openInApp}</span>
+    {/if}
+    <Icon path={mdiOpenInNew} />
+  </a>
 {/snippet}
 
 {#if media.length > 0}
@@ -504,10 +550,10 @@
         <div class="post-media_collage">
           {#each layout.rows as row, rowIndex (rowIndex)}
             <div style:aspect-ratio={row.shape} class="post-media_row">
-              {#each row.blocks as block, blockIndex (blockIndex)}
+              {#each row.blocks as block (block.type === 'column' ? `column${block.cells[0]!.index}` : block.index)}
                 {#if block.type === 'column'}
                   <div style:flex-grow={block.shape} class="post-media_column">
-                    {#each block.cells as cell, cellIndex (cellIndex)}
+                    {#each block.cells as cell (cell.index)}
                       <div
                         style:flex-grow={1 / cell.shape}
                         class="post-media_cell"
@@ -535,7 +581,7 @@
         <Button
           icon={mdiEyeOutline}
           onclick={() => {
-            revealed = true
+            revealMedia(media)
           }}
         >
           {$t.showSensitive}
@@ -650,11 +696,45 @@
       grid-area: 1 / 1;
     }
 
-    .post-media_cell > .post-media_frame {
+    .post-media_open {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      max-width: 100%;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      border-radius: var(--base-radius);
+
+      /* Wins over the pointer cursor of all buttons */
+      html:not(.is-quiet-cursor) &:not(:disabled) {
+        cursor: zoom-in;
+      }
+
+      &:hover {
+        opacity: 92%;
+      }
+
+      &:focus-visible {
+        outline-offset: -3px;
+      }
+
+      .post-media_cell > & {
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+      }
+    }
+
+    .post-media_cell .post-media_frame {
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     }
 
-    .post-media_cell > .post-media_frame,
+    .post-media_cell .post-media_frame,
     .post-media_cell .post-media_item {
       width: 100%;
       max-width: none;

@@ -1,0 +1,316 @@
+import { deepEqual, equal, ok } from 'node:assert/strict'
+import { afterEach, beforeEach, describe, test } from 'node:test'
+
+import {
+  addFeed,
+  addPost,
+  closeLastPopup,
+  downloadedMedia,
+  GENERAL_CATEGORY,
+  getTables,
+  getViewerBox,
+  getViewerClickZoom,
+  getViewerFit,
+  getViewerItems,
+  getViewerMaxZoom,
+  isSensitiveHidden,
+  loadPost,
+  loadViewerAlbum,
+  openViewer,
+  popupsStatus,
+  type PopupsStatus,
+  type ReaderMedia,
+  revealedMedia,
+  revealMedia,
+  router,
+  saveDataMode,
+  setMediaDownloaded,
+  showSensitiveMedia,
+  testFeed,
+  testPost
+} from '../index.ts'
+import { getPostPopupParam } from '../popups/post.ts'
+import {
+  cleanClient,
+  openRoute,
+  openTestPopup,
+  setupNodeDom,
+  startClient,
+  testHistory,
+  waitFor
+} from './utils.ts'
+
+setupNodeDom()
+
+function photo(url: string, extra: Partial<ReaderMedia> = {}): ReaderMedia {
+  return { type: 'image', url, ...extra }
+}
+
+function urls(items: ReaderMedia[]): string[] {
+  return items.map(i => i.url)
+}
+
+function viewerParam(): string | undefined {
+  return router.get().popups.find(i => i.popup === 'viewer')?.param
+}
+
+async function waitViewer(): Promise<PopupsStatus> {
+  await waitFor(popupsStatus, status => !!status.fullscreen)
+  return popupsStatus.get()
+}
+
+async function addAlbumPost(): Promise<{ feedId: string; id: string }> {
+  let feedId = await addFeed(testFeed({ categoryId: GENERAL_CATEGORY }))
+  let id = await addPost(
+    testPost({
+      feedId,
+      full:
+        '<p><img src="https://a.com/text.jpg" width="40" height="30"></p>' +
+        '<p>Text</p>',
+      intro: '<p>Short</p>',
+      media: [
+        { type: 'image', url: 'https://a.com/1.jpg' },
+        { sensitive: true, type: 'image', url: 'https://a.com/2.jpg' },
+        { fromText: true, type: 'image', url: 'https://a.com/text.jpg' }
+      ],
+      mediaSizes: [{ height: 3, width: 4 }, null, { height: 30, width: 40 }],
+      quoted: {
+        full: '<p><img src="https://a.com/quoted.jpg"></p>',
+        media: [
+          { type: 'image', url: 'https://a.com/quoted-2.jpg' },
+          { fromText: true, type: 'image', url: 'https://a.com/quoted.jpg' }
+        ],
+        missing: false,
+        url: 'https://other.com/1'
+      }
+    })
+  )
+  return { feedId, id }
+}
+
+describe('viewer', () => {
+  beforeEach(() => {
+    startClient()
+  })
+
+  afterEach(async () => {
+    showSensitiveMedia.set(false)
+    saveDataMode.set('auto')
+    await cleanClient()
+  })
+
+  test('builds album in the order of the screen', () => {
+    let text = photo('https://a.com/text.jpg', { fromText: true })
+    deepEqual(
+      getViewerItems([
+        photo('https://a.com/attached.jpg'),
+        text,
+        { type: 'image;mode=sticker', url: 'https://a.com/sticker.webp' },
+        { type: 'video;mode=gif', url: 'https://a.com/gif.mp4' },
+        { type: 'video', url: 'https://a.com/video.mp4' },
+        { type: 'video;mode=round', url: 'https://a.com/round.mp4' },
+        { type: 'audio', url: 'https://a.com/audio.mp3' }
+      ]),
+      [
+        text,
+        photo('https://a.com/attached.jpg'),
+        { type: 'video;mode=gif', url: 'https://a.com/gif.mp4' }
+      ]
+    )
+  })
+
+  test('opens viewer above the post', async () => {
+    let post = await addAlbumPost()
+    let param = getPostPopupParam(post)
+    let postPopup = openTestPopup('post', `read:${param}`)
+    await waitFor(popupsStatus, status => status.loading === false)
+    equal(
+      'viewerSource' in postPopup ? postPopup.viewerSource.get() : undefined,
+      param
+    )
+    let album = await loadViewerAlbum(param)
+    deepEqual(urls(album!.items), [
+      'https://a.com/text.jpg',
+      'https://a.com/1.jpg',
+      'https://a.com/2.jpg'
+    ])
+    deepEqual(album!.items[1]!.size, { height: 3, width: 4 })
+
+    openViewer(album!, 'https://a.com/1.jpg', {
+      feedId: post.feedId,
+      id: post.id
+    })
+    equal(viewerParam(), `2:${param}`)
+    let status = await waitViewer()
+    equal(status.last?.name, 'post')
+    equal(status.other.length, 0)
+    equal(status.fullscreen?.current.get(), 1)
+    deepEqual(status.fullscreen?.album, album)
+    let reactions = await getTables().reactions.load``
+    deepEqual(
+      reactions.map(i => i.type),
+      ['open']
+    )
+    equal((await loadPost(post.id))!.read, 0)
+
+    closeLastPopup()
+    equal(popupsStatus.get().fullscreen, undefined)
+    equal(popupsStatus.get().last?.name, 'post')
+  })
+
+  test('keeps popup on another photo', async () => {
+    let post = await addAlbumPost()
+    let param = getPostPopupParam(post)
+    openViewer((await loadViewerAlbum(param))!, 'https://a.com/text.jpg')
+    let viewer = (await waitViewer()).fullscreen!
+    let history = testHistory.length
+
+    viewer.current.set(2)
+    equal(viewerParam(), `3:${param}`)
+    equal(testHistory.length, history)
+    equal(popupsStatus.get().fullscreen, viewer)
+    equal(viewer.param, `3:${param}`)
+
+    openRoute({ hash: `viewer=1:${param}`, params: {}, route: 'home' })
+    await waitFor(popupsStatus, status => {
+      return !!status.fullscreen && status.fullscreen !== viewer
+    })
+    equal(popupsStatus.get().fullscreen!.current.get(), 0)
+  })
+
+  test('shares revealed sensitive media', async () => {
+    let media = [
+      photo('https://a.com/1.jpg', { sensitive: true }),
+      photo('https://a.com/2.jpg')
+    ]
+    equal(isSensitiveHidden.get()(media[0]!), true)
+    equal(isSensitiveHidden.get()(media[1]!), false)
+    revealMedia(media)
+    deepEqual([...revealedMedia.get()], ['https://a.com/1.jpg'])
+    equal(isSensitiveHidden.get()(media[0]!), false)
+    let before = revealedMedia.get()
+    revealMedia(media)
+    equal(revealedMedia.get(), before)
+
+    let post = await addAlbumPost()
+    let album = (await loadViewerAlbum(getPostPopupParam(post)))!
+    openViewer({ ...album, revealed: true }, 'https://a.com/1.jpg')
+    ok(revealedMedia.get().has('https://a.com/2.jpg'))
+
+    setMediaDownloaded('https://a.com/1.jpg', true)
+    ok(downloadedMedia.get().has('https://a.com/1.jpg'))
+    setMediaDownloaded('https://a.com/1.jpg', false)
+    equal(downloadedMedia.get().size, 0)
+  })
+
+  test('hides sensitive media by setting', () => {
+    let media = photo('https://a.com/1.jpg', { sensitive: true })
+    equal(isSensitiveHidden.get()(media), true)
+    showSensitiveMedia.set(true)
+    equal(isSensitiveHidden.get()(media), false)
+  })
+
+  test('marks shown photos as downloaded in save data mode', async () => {
+    saveDataMode.set('on')
+    let post = await addAlbumPost()
+    let album = (await loadViewerAlbum(getPostPopupParam(post)))!
+    openViewer(album, 'https://a.com/1.jpg')
+    let viewer = (await waitViewer()).fullscreen!
+    deepEqual([...downloadedMedia.get()], ['https://a.com/1.jpg'])
+    viewer.current.set(0)
+    deepEqual(
+      [...downloadedMedia.get()],
+      ['https://a.com/1.jpg', 'https://a.com/text.jpg']
+    )
+  })
+
+  test('marks nothing as downloaded without save data mode', async () => {
+    let post = await addAlbumPost()
+    let album = (await loadViewerAlbum(getPostPopupParam(post)))!
+    openViewer(album, 'https://a.com/1.jpg')
+    await waitViewer()
+    equal(downloadedMedia.get().size, 0)
+  })
+
+  test('fits photo to the screen', () => {
+    let screen = { barAtTop: false, barHeight: 50, height: 850, width: 400 }
+    equal(getViewerFit(undefined, screen), undefined)
+    deepEqual(getViewerFit({ height: 100, width: 100 }, screen), {
+      height: 100,
+      scale: 1,
+      width: 100
+    })
+    let fit = getViewerFit({ height: 400, width: 800 }, screen)!
+    deepEqual(fit, { height: 200, scale: 0.5, width: 400 })
+    equal(getViewerClickZoom(fit, screen), 3)
+    equal(getViewerMaxZoom(fit, screen), 3)
+
+    let long = getViewerFit({ height: 10000, width: 1000 }, screen)!
+    equal(getViewerClickZoom(long, screen), 5)
+    equal(getViewerMaxZoom(long, screen), 12.5)
+
+    deepEqual(getViewerBox(fit, 1, screen), {
+      canvasHeight: 850,
+      canvasWidth: 400,
+      height: 200,
+      left: 0,
+      top: 300,
+      width: 400
+    })
+    equal(getViewerBox(fit, 1, { ...screen, barAtTop: true }).top, 350)
+    deepEqual(getViewerBox(fit, 5, screen), {
+      canvasHeight: 1000,
+      canvasWidth: 2000,
+      height: 1000,
+      left: 0,
+      top: 0,
+      width: 2000
+    })
+    deepEqual(getViewerBox(undefined, 1, screen), {
+      canvasHeight: 850,
+      canvasWidth: 400,
+      height: 800,
+      left: 0,
+      top: 0,
+      width: 400
+    })
+  })
+
+  test('restores album after reload', async () => {
+    let post = await addAlbumPost()
+    let param = getPostPopupParam(post)
+    let opened = await loadViewerAlbum(param)
+    openRoute({ hash: `viewer=3:${param}`, params: {}, route: 'home' })
+    let viewer = (await waitViewer()).fullscreen!
+    deepEqual(viewer.album, opened)
+    equal(viewer.current.get(), 2)
+    equal(viewer.album.protect, false)
+
+    let quoted = await loadViewerAlbum(`quoted:${param}`)
+    deepEqual(urls(quoted!.items), [
+      'https://a.com/quoted.jpg',
+      'https://a.com/quoted-2.jpg'
+    ])
+    equal(await loadViewerAlbum(`replied:${param}`), undefined)
+    equal(await loadViewerAlbum('random'), undefined)
+
+    let feedId = await addFeed(testFeed({ protected: true }))
+    let protectedId = await addPost(
+      testPost({ feedId, media: [photo('https://a.com/3.jpg')] })
+    )
+    let album = await loadViewerAlbum(`id:${protectedId}`)
+    equal(album!.protect, true)
+  })
+
+  test('removes stale viewer from URL', async () => {
+    let post = await addAlbumPost()
+    let param = getPostPopupParam(post)
+    for (let hash of [`viewer=9:${param}`, 'viewer=1:random', 'viewer=1']) {
+      openRoute({ hash, params: {}, route: 'home' })
+      let history = testHistory.length
+      await waitFor(router, route => route.popups.length === 0)
+      equal(testHistory.length, history)
+      equal(popupsStatus.get().fullscreen, undefined)
+    }
+  })
+})

@@ -49,6 +49,7 @@
   import PostPopup from '../popups/post.svelte'
   import RefreshPopup from '../popups/refresh.svelte'
   import SessionPopup from '../popups/session.svelte'
+  import ViewerPopup from '../popups/viewer.svelte'
   import Button from '../ui/button.svelte'
   import Navbar from '../ui/navbar/index.svelte'
   import PopupShadow from '../ui/popup-shadow.svelte'
@@ -65,6 +66,7 @@
   let popupNotFound = $derived($popupsStatus.notFound)
   let popupError = $derived($popupsStatus.error)
   let popupOther = $derived($popupsStatus.other)
+  let viewer = $derived($popupsStatus.fullscreen)
 
   function isPopup<Name extends PopupName>(
     opened: LoadedPopup<Popup>,
@@ -82,103 +84,116 @@
 </script>
 
 <svelte:boundary onerror={showCrash}>
-  {#if $currentPage.route === 'fatal'}
-    <FatalPage page={$currentPage} />
-  {:else if showBusy || $pageLoading}
-    <BusyPage />
-  {:else if $currentPage.route === 'relogin'}
-    <ReloginPage page={$currentPage} />
-  {:else if $currentPage.route === 'fast'}
-    <FeedsPage page={$currentPage} />
-  {:else if $currentPage.route === 'slow'}
-    <FeedsPage page={$currentPage} />
-  {:else if $currentPage.route === 'add'}
-    <AddPage page={$currentPage} />
-  {:else if $currentPage.route === 'categories'}
-    <CategoriesPage page={$currentPage} />
-  {:else if $currentPage.route === 'later'}
-    <LaterPage page={$currentPage} />
-  {:else if $currentPage.route === 'history'}
-    <HistoryPage page={$currentPage} />
-  {:else if $currentPage.route === 'deadFeeds'}
-    <DeadFeedsPage page={$currentPage} />
-  {:else if $currentPage.route === 'about'}
-    <AboutPage page={$currentPage} />
-  {:else if $currentPage.route === 'accounts'}
-    <AccountsPage page={$currentPage} />
-  {:else if $currentPage.route === 'cloud'}
-    <CloudPage page={$currentPage} />
-  {:else if $currentPage.route === 'coach'}
-    <CoachPage page={$currentPage} />
-  {:else if $currentPage.route === 'start'}
-    <StartPage page={$currentPage} />
-  {:else if $currentPage.route === 'signUp'}
-    <SignupPage page={$currentPage} />
-  {:else if $currentPage.route === 'forgotPassword'}
-    <ForgotPasswordPage page={$currentPage} />
-  {:else if $currentPage.route === 'interface'}
-    <InterfacePage />
-  {:else if $currentPage.route === 'posts'}
-    <PostsPage />
-  {:else if $currentPage.route === 'menu'}
-    <MenuPage />
-  {:else if $currentPage.route === 'network'}
-    <NetworkPage />
-  {:else if $currentPage.route === 'storage'}
-    <StoragePage page={$currentPage} />
-  {:else if $currentPage.route === 'export'}
-    <ExportPage page={$currentPage} />
-  {:else if $currentPage.route === 'import'}
-    <ImportPage page={$currentPage} />
-  {:else if $currentPage.route === 'welcome'}
-    <WelcomePage page={$currentPage} />
-  {:else}
-    <ThinPage title={$currentPage.route}>
-      {$currentPage.route}
-      <Button onclick={signOut}>Exit</Button>
-    </ThinPage>
-  {/if}
-
-  {#if !showBusy && $userId && !$pageHideMenu}
-    <Navbar />
-  {/if}
-
-  {#if $layoutType !== 'mobile'}
-    {#each popupOther as i, index (i.uniqueId)}
-      <PopupShadow index={popupOther.length - index} />
-    {/each}
-  {/if}
-  {#if popup}
-    {#if popupLoading}
-      <LoadingPopup {popup} />
-    {:else if popupNotFound || popupError}
-      <ErrorPopup {popup} />
-    {:else if isPopup(popup, 'post')}
-      <PostPopup {popup} />
-    {:else if isPopup(popup, 'later')}
-      <LaterPopup {popup} />
-    {:else if isPopup(popup, 'feed')}
-      <FeedPopup {popup} />
-    {:else if isPopup(popup, 'refresh')}
-      <RefreshPopup />
-    {:else if isPopup(popup, 'passkey')}
-      <PasskeyPopup {popup} />
-    {:else if isPopup(popup, 'account')}
-      <AccountPopup {popup} />
-    {:else if isPopup(popup, 'session')}
-      <SessionPopup {popup} />
-    {:else if isPopup(popup, 'category')}
-      <CategoryPopup {popup} />
-    {:else if isPopup(popup, 'experiments')}
-      <ExperimentsPopup {popup} />
-    {:else if isPopup(popup, 'experiment')}
-      <ExperimentPopup {popup} />
+  <div class="main_app" inert={!!viewer}>
+    {#if $currentPage.route === 'fatal'}
+      <FatalPage page={$currentPage} />
+    {:else if showBusy || $pageLoading}
+      <BusyPage />
+    {:else if $currentPage.route === 'relogin'}
+      <ReloginPage page={$currentPage} />
+    {:else if $currentPage.route === 'fast'}
+      <FeedsPage page={$currentPage} />
+    {:else if $currentPage.route === 'slow'}
+      <FeedsPage page={$currentPage} />
+    {:else if $currentPage.route === 'add'}
+      <AddPage page={$currentPage} />
+    {:else if $currentPage.route === 'categories'}
+      <CategoriesPage page={$currentPage} />
+    {:else if $currentPage.route === 'later'}
+      <LaterPage page={$currentPage} />
+    {:else if $currentPage.route === 'history'}
+      <HistoryPage page={$currentPage} />
+    {:else if $currentPage.route === 'deadFeeds'}
+      <DeadFeedsPage page={$currentPage} />
+    {:else if $currentPage.route === 'about'}
+      <AboutPage page={$currentPage} />
+    {:else if $currentPage.route === 'accounts'}
+      <AccountsPage page={$currentPage} />
+    {:else if $currentPage.route === 'cloud'}
+      <CloudPage page={$currentPage} />
+    {:else if $currentPage.route === 'coach'}
+      <CoachPage page={$currentPage} />
+    {:else if $currentPage.route === 'start'}
+      <StartPage page={$currentPage} />
+    {:else if $currentPage.route === 'signUp'}
+      <SignupPage page={$currentPage} />
+    {:else if $currentPage.route === 'forgotPassword'}
+      <ForgotPasswordPage page={$currentPage} />
+    {:else if $currentPage.route === 'interface'}
+      <InterfacePage />
+    {:else if $currentPage.route === 'posts'}
+      <PostsPage />
+    {:else if $currentPage.route === 'menu'}
+      <MenuPage />
+    {:else if $currentPage.route === 'network'}
+      <NetworkPage />
+    {:else if $currentPage.route === 'storage'}
+      <StoragePage page={$currentPage} />
+    {:else if $currentPage.route === 'export'}
+      <ExportPage page={$currentPage} />
+    {:else if $currentPage.route === 'import'}
+      <ImportPage page={$currentPage} />
+    {:else if $currentPage.route === 'welcome'}
+      <WelcomePage page={$currentPage} />
     {:else}
-      {missedPopup(popup)}
+      <ThinPage title={$currentPage.route}>
+        {$currentPage.route}
+        <Button onclick={signOut}>Exit</Button>
+      </ThinPage>
     {/if}
+
+    {#if !showBusy && $userId && !$pageHideMenu}
+      <Navbar />
+    {/if}
+
+    {#if $layoutType !== 'mobile'}
+      {#each popupOther as i, index (i.uniqueId)}
+        <PopupShadow index={popupOther.length - index} />
+      {/each}
+    {/if}
+    {#if popup}
+      {#if popupLoading}
+        <LoadingPopup {popup} />
+      {:else if popupNotFound || popupError}
+        <ErrorPopup {popup} />
+      {:else if isPopup(popup, 'post')}
+        <PostPopup {popup} />
+      {:else if isPopup(popup, 'later')}
+        <LaterPopup {popup} />
+      {:else if isPopup(popup, 'feed')}
+        <FeedPopup {popup} />
+      {:else if isPopup(popup, 'refresh')}
+        <RefreshPopup />
+      {:else if isPopup(popup, 'passkey')}
+        <PasskeyPopup {popup} />
+      {:else if isPopup(popup, 'account')}
+        <AccountPopup {popup} />
+      {:else if isPopup(popup, 'session')}
+        <SessionPopup {popup} />
+      {:else if isPopup(popup, 'category')}
+        <CategoryPopup {popup} />
+      {:else if isPopup(popup, 'experiments')}
+        <ExperimentsPopup {popup} />
+      {:else if isPopup(popup, 'experiment')}
+        <ExperimentPopup {popup} />
+      {:else}
+        {missedPopup(popup)}
+      {/if}
+    {/if}
+  </div>
+  {#if viewer}
+    <ViewerPopup popup={viewer} />
   {/if}
 
   {#snippet failed()}
     <FatalPage page={pages.fatal()} />
   {/snippet}
 </svelte:boundary>
+
+<style>
+  :global {
+    .main_app {
+      display: contents;
+    }
+  }
+</style>

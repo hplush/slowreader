@@ -31,7 +31,7 @@
   onMount(() => {
     return on(document.body, 'mousedown', e => {
       let clicked = e.target as HTMLElement
-      if (!clicked.closest('.popup, a, button, input, select')) {
+      if (!clicked.closest('dialog, a, button, input, select')) {
         on(document.body, 'click', closeLastPopup, { once: true })
       }
     })

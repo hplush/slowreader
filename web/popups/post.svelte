@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    mdiArrowDownBoldBoxOutline,
     mdiBookmarkCheck,
     mdiBookmarkPlusOutline,
     mdiCircleOutline,
@@ -7,7 +8,6 @@
     mdiEyeCheck,
     mdiEyeCheckOutline,
     mdiOpenInNew,
-    mdiArrowDownBoldBoxOutline,
     mdiThumbDown,
     mdiThumbUp,
     mdiTrashCanOutline
@@ -59,7 +59,8 @@
     read,
     removing,
     thread,
-    userPostUrl
+    userPostUrl,
+    viewerSource
   } = $derived(popup)
 
   let url = $derived($userPostUrl($post))
@@ -183,8 +184,10 @@
           post={$post}
           protect={(feed && $feed!.protected) ||
             ('protected' in $post && $post.protected)}
+          {reacted}
           repostHref={feed && getPopupHash($router, 'feed', $feed!.url)}
           userPostUrl={$userPostUrl}
+          viewerSource={$viewerSource}
         />
         {#each $thread as part (part.id)}
           <PostThreadPart
@@ -200,26 +203,26 @@
         {#if url && !popup.whole}
           <Stack align="center">
             {#if $extractStatus && $extractStatus.status !== 'done'}
-              <Stack row gap="xs">
+              <Stack gap="xs" row>
                 <Button
                   {@attach link => {
                     openLink = link
                   }}
                   href={url}
                   icon={mdiOpenInNew}
+                  joined="start"
                   size="wide"
                   target="_blank"
                   variant="attention"
-                  joined="start"
                 >
                   {$t.url}
                 </Button>
                 <Button
                   icon={mdiArrowDownBoldBoxOutline}
+                  joined="end"
                   loader={$extractStatus.status === 'downloading'}
                   onclick={extract}
                   variant="attention"
-                  joined="end"
                 >
                   {$t.extract}
                 </Button>

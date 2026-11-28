@@ -131,7 +131,10 @@ useReducedMotion.subscribe(reduced => {
 })
 
 openedPopups.subscribe(opened => {
-  root.classList.toggle('has-popup', opened.length > 0)
+  root.classList.toggle(
+    'has-popup',
+    opened.some(popup => popup.name !== 'viewer')
+  )
 })
 
 onlyTouch.subscribe(touch => {

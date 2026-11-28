@@ -18,6 +18,7 @@
   import videoExample from '../assets/example.webm'
   import imgExample from '../assets/long_width_example.avif'
   import emojiExample from '../assets/short_width_example.avif'
+  import smallExample from '../assets/small_example.png'
   import { answerNightTaskWrong, lockAtNight } from '../environment.ts'
   import Scene from '../scene.svelte'
 
@@ -350,6 +351,22 @@
       Array.from({ length: 12 }, () => [4, 3])
     ),
     album('Album without sizes', [null, null, null]),
+    {
+      ...album('', []),
+      full:
+        '<p>Photos in text</p>' +
+        [1, 2]
+          .map(i => {
+            let url = new URL(`${imgExample}#${i}`, location.href).href
+            return `<p><img alt="Photo ${i}" src="${url}"></p>`
+          })
+          .join('\n') +
+        '<p>Small image in text</p>' +
+        `<p><img alt="Small" src="${new URL(smallExample, location.href).href}"></p>`,
+      media: [{ alt: 'Small attached', type: 'image', url: smallExample }],
+      mediaSizes: [null],
+      originId: 'Photos in text'
+    },
     album('Album with panorama', [
       [3, 1],
       [4, 3],

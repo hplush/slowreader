@@ -806,7 +806,7 @@ export function getUpdatedAt(
  */
 export function findMediaInText(html: string | undefined): PostMedia[] {
   if (!html) return []
-  let images = parseDocument(html).querySelectorAll('img[src]')
+  let images = parseDocument(html).querySelectorAll('img[src]:not(.emoji)')
   return [...images].map(img => {
     let media: PostMedia = {
       fromText: true,

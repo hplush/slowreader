@@ -5,12 +5,14 @@
     type CardQuoted,
     getMediaOutsideText,
     getQuotedText,
+    getViewerItems,
     type LoaderName,
     router,
     postMessages as t,
     type UserPostUrl
   } from '@slowreader/core'
 
+  import { openViewerFrom } from '../../lib/viewer.ts'
   import { getPopupHash } from '../../stores/url-router.ts'
   import FormattedText from '../formatted-text.svelte'
   import PostAuthorLine from './author.svelte'
@@ -24,15 +26,19 @@
     full,
     linked,
     loader,
+    protect = false,
     quoted,
-    userPostUrl
+    userPostUrl,
+    viewerSource
   }: {
     caption?: string
     full?: boolean
     linked?: boolean
     loader?: LoaderName | null
+    protect?: boolean | null
     quoted: CardQuoted
     userPostUrl: UserPostUrl
+    viewerSource?: string
   } = $props()
 
   let id = $props.id()
@@ -44,6 +50,26 @@
       ? getPostHref(quoted.url)
       : undefined
   )
+
+  let media = $derived(addMediaSizes(quoted.media, quoted.mediaSizes))
+
+  function openPhoto(
+    url: string,
+    opener: HTMLElement,
+    revealed: boolean
+  ): void {
+    openViewerFrom(
+      opener,
+      {
+        items: getViewerItems(media),
+        postId: viewerSource,
+        protect: !!protect,
+        published: quoted.publishedAt,
+        revealed
+      },
+      url
+    )
+  }
 
   function getPostHref(url: string): string | undefined {
     return canOpenPostUrl(url) ? getPopupHash($router, 'post', url) : undefined
@@ -66,7 +92,7 @@
 {:else if !quoted.full && !quoted.author && !quoted.media}
   {@render nested(quoted.url)}
 {:else}
-  <blockquote {id} class="post-quote" cite={quoted.url}>
+  <blockquote {id} class="post-quote" cite={quoted.url} data-viewer-scope>
     {#if href}
       <a class="post-quote_link" aria-labelledby={id} {href}></a>
     {/if}
@@ -83,6 +109,9 @@
             html={text}
             lang={quoted.lang}
             {loader}
+            onopen={(url, opener) => {
+              openPhoto(url, opener, warningClicked)
+            }}
             published={quoted.publishedAt}
             simple={!full}
           />
@@ -96,11 +125,10 @@
           {/if}
           <PostMedia
             collage={!full}
-            media={getMediaOutsideText(
-              addMediaSizes(quoted.media, quoted.mediaSizes),
-              text,
-              !full
-            )}
+            media={getMediaOutsideText(media, text, !full)}
+            onopen={(url, opener) => {
+              openPhoto(url, opener, warningClicked)
+            }}
             postUrl={userPostUrl(quoted)}
             published={quoted.publishedAt}
             {warningClicked}

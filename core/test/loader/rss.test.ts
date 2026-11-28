@@ -641,7 +641,7 @@ describe('rss loader', () => {
             </item>
             <item>
               <link>https://example.com/posts/2</link>
-              <description><![CDATA[<img src="/b.png" alt=" Cat ">]]></description>
+              <description><![CDATA[<img src="/b.png" alt=" Cat "><img class="emoji" src="/e.png">]]></description>
             </item>
           </channel>
         </rss>`
@@ -662,7 +662,8 @@ describe('rss loader', () => {
           ]
         ],
         [
-          '<img src="https://example.com/b.png" alt=" Cat ">',
+          '<img src="https://example.com/b.png" alt=" Cat ">' +
+            '<img class="emoji" src="https://example.com/e.png">',
           [
             {
               alt: 'Cat',

@@ -3,9 +3,11 @@
   import {
     addMediaSizes,
     getMediaOutsideText,
+    getViewerItems,
     type LoaderName,
     type OriginPost,
     type PostValue,
+    type ReactedPost,
     sanitizeDOM,
     postMessages as t,
     type UserPostUrl,
@@ -13,6 +15,7 @@
   } from '@slowreader/core'
   import type { Snippet } from 'svelte'
 
+  import { openViewerFrom } from '../../lib/viewer.ts'
   import FormattedText from '../formatted-text.svelte'
   import PostByline from './byline.svelte'
   import PostMedia from './media.svelte'
@@ -27,23 +30,48 @@
     loader,
     post,
     protect = false,
+    reacted,
     repostHref,
-    userPostUrl
+    userPostUrl,
+    viewerSource
   }: {
     aside?: Snippet
     loader?: LoaderName | null
     post: WithHandles<OriginPost | PostValue>
     protect?: boolean | null
+    reacted?: ReactedPost
     repostHref?: string
     userPostUrl: UserPostUrl
+    viewerSource?: string
   } = $props()
 
   let text = $derived(sanitizeDOM(post.full || post.intro || ''))
+  let media = $derived(addMediaSizes(post.media, post.mediaSizes))
+
+  function openPhoto(
+    url: string,
+    opener: HTMLElement,
+    revealed: boolean
+  ): void {
+    openViewerFrom(
+      opener,
+      {
+        items: getViewerItems(media),
+        postId: viewerSource,
+        protect: !!protect,
+        published: post.publishedAt,
+        revealed
+      },
+      url,
+      reacted
+    )
+  }
 </script>
 
 <article
   class="post"
   class:is-protected={protect}
+  data-viewer-scope
   oncopy={event => {
     if (protect) event.preventDefault()
   }}
@@ -72,8 +100,10 @@
       full
       linked
       {loader}
+      {protect}
       quoted={post.replied}
       {userPostUrl}
+      viewerSource={viewerSource && `replied:${viewerSource}`}
     />
   {/if}
   <PostWarning lang={post.lang} warning={post.warning}>
@@ -83,6 +113,9 @@
           html={text}
           lang={post.lang}
           {loader}
+          onopen={(url, opener) => {
+            openPhoto(url, opener, warningClicked)
+          }}
           published={post.publishedAt}
         />
       {/if}
@@ -91,11 +124,10 @@
       {/if}
 
       <PostMedia
-        media={getMediaOutsideText(
-          addMediaSizes(post.media, post.mediaSizes),
-          text,
-          false
-        )}
+        media={getMediaOutsideText(media, text, false)}
+        onopen={(url, opener) => {
+          openPhoto(url, opener, warningClicked)
+        }}
         postUrl={userPostUrl(post)}
         {protect}
         published={post.publishedAt}
@@ -103,7 +135,15 @@
       />
 
       {#if post.quoted}
-        <PostQuote full linked {loader} quoted={post.quoted} {userPostUrl} />
+        <PostQuote
+          full
+          linked
+          {loader}
+          {protect}
+          quoted={post.quoted}
+          {userPostUrl}
+          viewerSource={viewerSource && `quoted:${viewerSource}`}
+        />
       {/if}
       {#if post.preview}
         <PostPreview
