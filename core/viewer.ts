@@ -169,6 +169,20 @@ export function getViewerMaxZoom(fit: ViewerFit, screen: ViewerScreen): number {
   return Math.max(getViewerClickZoom(fit, screen), 1 / fit.scale)
 }
 
+/**
+ * On mobile post with 1 image will opens an image in viewer in the same size
+ * as it was in feed. It useless so we apply zoom.
+ */
+export function getViewerOpenZoom(
+  fit: ViewerFit,
+  opener: Size,
+  screen: ViewerScreen
+): number {
+  if (fit.width > opener.width * 1.2) return 1
+  let zoom = Math.min(3, screen.height / fit.height)
+  return zoom < 1.2 ? 1 : zoom
+}
+
 export function getViewerBox(
   fit: undefined | ViewerFit,
   zoom: number,

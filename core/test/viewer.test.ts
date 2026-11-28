@@ -13,6 +13,7 @@ import {
   getViewerFit,
   getViewerItems,
   getViewerMaxZoom,
+  getViewerOpenZoom,
   isSensitiveHidden,
   loadPost,
   loadViewerAlbum,
@@ -274,6 +275,20 @@ describe('viewer', () => {
       top: 0,
       width: 400
     })
+  })
+
+  test('zooms photo of the same size on opening', () => {
+    let phone = { barAtTop: false, barHeight: 74, height: 844, width: 390 }
+    let landscape = getViewerFit({ height: 300, width: 400 }, phone)!
+    equal(
+      getViewerOpenZoom(landscape, { height: 268, width: 358 }, phone),
+      844 / 292.5
+    )
+    let panorama = getViewerFit({ height: 100, width: 400 }, phone)!
+    equal(getViewerOpenZoom(panorama, { height: 90, width: 358 }, phone), 3)
+    let tall = getViewerFit({ height: 3000, width: 1000 }, phone)!
+    equal(getViewerOpenZoom(tall, { height: 1074, width: 358 }, phone), 1)
+    equal(getViewerOpenZoom(landscape, { height: 150, width: 200 }, phone), 1)
   })
 
   test('restores album after reload', async () => {

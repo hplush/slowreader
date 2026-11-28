@@ -13,6 +13,7 @@
     getViewerClickZoom,
     getViewerFit,
     getViewerMaxZoom,
+    getViewerOpenZoom,
     i18nFormat,
     isLoaderMedia,
     isSensitiveHidden,
@@ -35,7 +36,12 @@
 
   import { blurredBackground, waitImageDecoded } from '../lib/image.ts'
   import { mediaSrc } from '../lib/media.ts'
-  import { closeViewer, showViewerPhoto, VIEWER_ID } from '../lib/viewer.ts'
+  import {
+    closeViewer,
+    getOpenerSize,
+    showViewerPhoto,
+    VIEWER_ID
+  } from '../lib/viewer.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import BrokenImage from '../ui/broken-image.svelte'
   import Button from '../ui/button.svelte'
@@ -457,6 +463,11 @@
         ? document.activeElement
         : undefined
     document.getElementById(VIEWER_ID)?.focus({ preventScroll: true })
+    let openerSize = getOpenerSize(item.url)
+    let fit = getFit(item)
+    if (items.length === 1 && openerSize && fit) {
+      zoomAt(getViewerOpenZoom(fit, openerSize, screen), width / 2, height / 2)
+    }
     let photo = photos[index]
     let img = photo?.querySelector('img')
     // Animation would fly to the empty box

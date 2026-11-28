@@ -40,6 +40,14 @@ function waitPhoto(): Promise<HTMLElement | undefined> {
   })
 }
 
+export function getOpenerSize(
+  url: string
+): undefined | { height: number; width: number } {
+  if (!opener?.isConnected || opener.dataset.viewerUrl !== url) return undefined
+  let rect = opener.getBoundingClientRect()
+  return { height: rect.height, width: rect.width }
+}
+
 function isOnScreen(element: HTMLElement): boolean {
   let rect = element.getBoundingClientRect()
   return (
