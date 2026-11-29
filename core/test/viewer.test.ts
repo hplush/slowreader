@@ -11,11 +11,17 @@ import {
   getViewerBarCover,
   getViewerBox,
   getViewerClickZoom,
+  getViewerDragAxis,
   getViewerFit,
   getViewerItems,
   getViewerMaxZoom,
   getViewerOpenZoom,
+  getViewerScrollEdges,
+  getViewerZoomScroll,
   isSensitiveHidden,
+  isViewerCloseSwipe,
+  isViewerDoubleTap,
+  isViewerDragClosing,
   loadPost,
   loadViewerAlbum,
   openViewer,
@@ -295,6 +301,83 @@ describe('viewer', () => {
       right: 390,
       top: 50
     })
+  })
+
+  test('finds vertical edges of zoomed photo', () => {
+    let screen = { barAtTop: false, barHeight: 50, height: 850, width: 400 }
+    let wide = getViewerBox(
+      getViewerFit({ height: 200, width: 400 }, screen),
+      3,
+      screen
+    )
+    deepEqual(getViewerScrollEdges(wide, 0, screen), {
+      bottom: true,
+      top: true
+    })
+    let tall = getViewerBox(
+      getViewerFit({ height: 800, width: 400 }, screen),
+      3,
+      screen
+    )
+    deepEqual(getViewerScrollEdges(tall, 0, screen), {
+      bottom: false,
+      top: true
+    })
+    deepEqual(getViewerScrollEdges(tall, 500, screen), {
+      bottom: false,
+      top: false
+    })
+    deepEqual(getViewerScrollEdges(tall, 1550, screen), {
+      bottom: true,
+      top: false
+    })
+  })
+
+  test('chooses swipe action', () => {
+    let top = { bottom: false, top: true }
+    let middle = { bottom: false, top: false }
+    let both = { bottom: true, top: true }
+    equal(isViewerCloseSwipe(top, 0, 20), true)
+    equal(isViewerCloseSwipe(top, 0, -20), false)
+    equal(isViewerCloseSwipe({ bottom: true, top: false }, 0, -20), true)
+    equal(isViewerCloseSwipe(both, 30, 20), false)
+
+    equal(getViewerDragAxis(both, 1, false, 0, 5), undefined)
+    equal(getViewerDragAxis(both, 1, false, 0, 20), 'close')
+    equal(getViewerDragAxis(both, 1, true, 0, 20), 'none')
+    equal(getViewerDragAxis(both, 1, false, 20, 0), 'none')
+    equal(getViewerDragAxis(middle, 3, false, 0, 20), 'none')
+    equal(getViewerDragAxis(middle, 3, true, 0, 20), 'pan')
+  })
+
+  test('closes viewer by long or fast drag', () => {
+    let screen = { barAtTop: false, barHeight: 50, height: 1000, width: 400 }
+    equal(isViewerDragClosing(100, 1000, screen), false)
+    equal(isViewerDragClosing(-250, 1000, screen), true)
+    equal(isViewerDragClosing(100, 100, screen), true)
+  })
+
+  test('detects double tap', () => {
+    let first = { time: 1000, x: 100, y: 100 }
+    equal(isViewerDoubleTap(undefined, first), false)
+    equal(isViewerDoubleTap(first, { time: 1200, x: 110, y: 110 }), true)
+    equal(isViewerDoubleTap(first, { time: 1400, x: 100, y: 100 }), false)
+    equal(isViewerDoubleTap(first, { time: 1200, x: 150, y: 100 }), false)
+  })
+
+  test('keeps zoom point on the same place of photo', () => {
+    let screen = { barAtTop: false, barHeight: 50, height: 850, width: 400 }
+    let fit = getViewerFit({ height: 400, width: 400 }, screen)!
+    let point = { x: 300, y: 600 }
+    deepEqual(
+      getViewerZoomScroll(
+        getViewerBox(fit, 1, screen),
+        getViewerBox(fit, 2, screen),
+        { left: 0, top: 0 },
+        point
+      ),
+      { left: 300, top: 200 }
+    )
   })
 
   test('zooms photo of the same size on opening', () => {

@@ -13,12 +13,18 @@
     getViewerBarCover,
     getViewerBox,
     getViewerClickZoom,
+    getViewerDragAxis,
     getViewerFit,
     getViewerMaxZoom,
     getViewerOpenZoom,
+    getViewerScrollEdges,
+    getViewerZoomScroll,
     i18nFormat,
     isLoaderMedia,
     isSensitiveHidden,
+    isViewerCloseSwipe,
+    isViewerDoubleTap,
+    isViewerDragClosing,
     layoutType,
     loadMediaFile,
     type ReaderMedia,
@@ -29,7 +35,8 @@
     useReducedMotion,
     type ViewerBox,
     type ViewerFit,
-    type ViewerPopup
+    type ViewerPopup,
+    type ViewerTap
   } from '@slowreader/core'
   import { flushSync, onMount, tick } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
@@ -111,7 +118,7 @@
     if (zoom <= 1) return undefined
     let { bottom, left, right, top } = getViewerBarCover(
       getBox(item, zoom),
-      scroll,
+      { left: scroll.left, top: scroll.top - dragY },
       screen
     )
     return (
@@ -120,6 +127,10 @@
       `${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px)`
     )
   })
+
+  let edges = $derived(
+    getViewerScrollEdges(getBox(item, zoom), scroll.top, screen)
+  )
 
   function isPlayer(media: ReaderMedia): boolean {
     return media.type.startsWith('video') && !media.type.endsWith(';mode=gif')
@@ -156,13 +167,16 @@
     let fit = getFit(item)
     if (!slide || !fit || isPlayer(item)) return
     let before = getBox(item, zoom)
-    let u = (slide.scrollLeft + x - before.left) / before.width
-    let v = (slide.scrollTop + y - before.top) / before.height
     zoom = Math.min(Math.max(next, 1), getViewerMaxZoom(fit, screen))
+    let target = getViewerZoomScroll(
+      before,
+      getBox(item, zoom),
+      { left: slide.scrollLeft, top: slide.scrollTop },
+      { x, y }
+    )
     flushSync()
-    let after = getBox(item, zoom)
-    slide.scrollLeft = after.left + u * after.width - x
-    slide.scrollTop = after.top + v * after.height - y
+    slide.scrollLeft = target.left
+    slide.scrollTop = target.top
   }
 
   function toggleZoom(x: number, y: number): void {
@@ -287,21 +301,24 @@
     shown = next
   })
 
+  type DragGesture = {
+    axis: 'close' | 'none' | 'pan' | undefined
+    edges: { bottom: boolean; top: boolean }
+    left: number
+    startX: number
+    startY: number
+    time: number
+    top: number
+    type: 'drag'
+  }
+
   type Gesture =
-    | {
-        axis: 'close' | 'none' | 'pan' | undefined
-        left: number
-        startX: number
-        startY: number
-        time: number
-        top: number
-        type: 'drag'
-      }
     | { distance: number; scale: number; type: 'pinch' }
+    | DragGesture
 
   let pointers = new Map<number, { x: number; y: number }>()
   let gesture: Gesture | undefined
-  let lastTap: { time: number; x: number; y: number } | undefined
+  let lastTap: undefined | ViewerTap
   let closing: ReturnType<typeof setTimeout> | undefined
 
   function getDistance(): number {
@@ -329,17 +346,13 @@
       else close()
       return
     }
-    let now = Date.now()
-    if (
-      lastTap &&
-      now - lastTap.time < 300 &&
-      Math.hypot(x - lastTap.x, y - lastTap.y) < 30
-    ) {
+    let next = { time: Date.now(), x, y }
+    if (isViewerDoubleTap(lastTap, next)) {
       clearTimeout(closing)
       lastTap = undefined
       toggleZoom(x, y)
     } else {
-      lastTap = { time: now, x, y }
+      lastTap = next
       if (!onPhoto) closing = setTimeout(close, 300)
     }
   }
@@ -369,6 +382,7 @@
           } else if (pointers.size === 1) {
             gesture = {
               axis: undefined,
+              edges,
               left: slide.scrollLeft,
               startX: event.clientX,
               startY: event.clientY,
@@ -392,20 +406,17 @@
           }
           let dx = event.clientX - gesture.startX
           let dy = event.clientY - gesture.startY
-          if (!gesture.axis && Math.hypot(dx, dy) > 8) {
-            if (
-              zoom === 1 &&
-              event.pointerType !== 'mouse' &&
-              Math.abs(dy) > Math.abs(dx)
-            ) {
-              gesture.axis = 'close'
-              dragging = true
+          if (!gesture.axis) {
+            gesture.axis = getViewerDragAxis(
+              gesture.edges,
+              zoom,
+              event.pointerType === 'mouse',
+              dx,
+              dy
+            )
+            dragging = gesture.axis === 'close'
+            if (gesture.axis === 'close' || gesture.axis === 'pan') {
               slide.setPointerCapture(event.pointerId)
-            } else if (zoom > 1 && event.pointerType === 'mouse') {
-              gesture.axis = 'pan'
-              slide.setPointerCapture(event.pointerId)
-            } else {
-              gesture.axis = 'none'
             }
           }
           if (gesture.axis === 'close') {
@@ -422,9 +433,8 @@
             return
           }
           if (gesture.axis === 'close') {
-            let speed = Math.abs(dragY) / (Date.now() - gesture.time)
             dragging = false
-            if (Math.abs(dragY) > height * 0.2 || speed > 0.5) {
+            if (isViewerDragClosing(dragY, Date.now() - gesture.time, screen)) {
               close()
             } else {
               dragY = 0
@@ -438,8 +448,21 @@
           slide,
           'touchmove',
           event => {
-            // Chrome ignores the next tap after a swipe, which it did not scroll
-            if (gesture?.type === 'drag' && gesture.axis === 'close') {
+            if (gesture?.type !== 'drag') return
+            let touch = event.touches[0]
+            // Chrome ignores the next tap after a swipe, which it did not scroll.
+            // Safari and Firefox have no pan-up and pan-down to stop scroll.
+            if (
+              gesture.axis === 'close' ||
+              (!gesture.axis &&
+                zoom > 1 &&
+                touch &&
+                isViewerCloseSwipe(
+                  gesture.edges,
+                  touch.clientX - gesture.startX,
+                  touch.clientY - gesture.startY
+                ))
+            ) {
               event.preventDefault()
             }
           },
@@ -701,6 +724,8 @@
       {@const box = getBox(entry, slideIndex === index ? zoom : 1)}
       <div
         class="viewer_slide"
+        class:is-at-bottom={edges.bottom}
+        class:is-at-top={edges.top}
         class:is-zoomed={slideIndex === index && zoom > 1}
         {@attach watchSlide(slideIndex)}
       >
@@ -885,6 +910,18 @@
       &.is-zoomed {
         overflow: auto;
         touch-action: pan-x pan-y;
+
+        &.is-at-top {
+          touch-action: pan-x pan-down;
+        }
+
+        &.is-at-bottom {
+          touch-action: pan-x pan-up;
+        }
+
+        &.is-at-top.is-at-bottom {
+          touch-action: pan-x;
+        }
 
         html:not(.is-quiet-cursor) & {
           cursor: zoom-out;

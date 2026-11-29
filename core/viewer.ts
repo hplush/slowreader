@@ -224,3 +224,78 @@ export function getViewerBarCover(
     (screen.barAtTop ? 0 : screen.height - screen.barHeight)
   return { bottom: top + box.height, left, right: left + box.width, top }
 }
+
+export function getViewerScrollEdges(
+  box: ViewerBox,
+  scrollTop: number,
+  screen: ViewerScreen
+): { bottom: boolean; top: boolean } {
+  let max = box.canvasHeight - screen.height
+  return { bottom: scrollTop >= max - 1, top: max <= 1 || scrollTop <= 1 }
+}
+
+export type ViewerTap = { time: number; x: number; y: number }
+
+export function isViewerDoubleTap(
+  last: undefined | ViewerTap,
+  tap: ViewerTap
+): boolean {
+  return (
+    !!last &&
+    tap.time - last.time < 300 &&
+    Math.hypot(tap.x - last.x, tap.y - last.y) < 30
+  )
+}
+
+/**
+ * Pass edges from the swipe start: reaching an edge during the swipe
+ * must not close the viewer.
+ */
+export function isViewerCloseSwipe(
+  edges: { bottom: boolean; top: boolean },
+  dx: number,
+  dy: number
+): boolean {
+  return Math.abs(dy) > Math.abs(dx) && (dy > 0 ? edges.top : edges.bottom)
+}
+
+/**
+ * Returns `undefined` until finger moved enough to know the direction.
+ * Touch pans zoomed photo by native scroll, so `pan` is only for mouse.
+ */
+export function getViewerDragAxis(
+  edges: { bottom: boolean; top: boolean },
+  zoom: number,
+  mouse: boolean,
+  dx: number,
+  dy: number
+): 'close' | 'none' | 'pan' | undefined {
+  if (Math.hypot(dx, dy) <= 8) return undefined
+  if (!mouse && isViewerCloseSwipe(edges, dx, dy)) return 'close'
+  if (zoom > 1 && mouse) return 'pan'
+  return 'none'
+}
+
+export function isViewerDragClosing(
+  dragY: number,
+  duration: number,
+  screen: ViewerScreen
+): boolean {
+  return (
+    Math.abs(dragY) > screen.height * 0.2 || Math.abs(dragY) / duration > 0.5
+  )
+}
+
+export function getViewerZoomScroll(
+  before: ViewerBox,
+  after: ViewerBox,
+  scroll: { left: number; top: number },
+  point: { x: number; y: number }
+): { left: number; top: number } {
+  let u = (scroll.left + point.x - before.left) / before.width
+  let v = (scroll.top + point.y - before.top) / before.height
+  return {
+    left: after.left + u * after.width - point.x,
+    top: after.top + v * after.height - point.y
+  }
+}
