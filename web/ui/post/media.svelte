@@ -425,6 +425,7 @@
         {@attach frame => {
           frames.set(item.url, frame)
         }}
+        {@attach autoplay(item)}
       >
         {@render click(item, cell, () => {
           if (item.sensitive) revealMedia(media)
