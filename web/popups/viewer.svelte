@@ -419,6 +419,17 @@
           }
           gesture = undefined
         }),
+        on(
+          slide,
+          'touchmove',
+          event => {
+            // Chrome ignores the next tap after a swipe, which it did not scroll
+            if (gesture?.type === 'drag' && gesture.axis === 'close') {
+              event.preventDefault()
+            }
+          },
+          { passive: false }
+        ),
         on(slide, 'pointercancel', event => {
           pointers.delete(event.pointerId)
           gesture = undefined
