@@ -20,6 +20,7 @@ import {
   readAndMove,
   stringifyCursor,
   topCursor,
+  trackChangedPosts,
   trackReadPosts
 } from './common.ts'
 
@@ -149,6 +150,7 @@ export function nextPager(
   })
   let unbindRead = trackReadPosts(filter, $list)
   let unbindMoved = trackMoved($list)
+  let unbindChanged = trackChangedPosts($list)
 
   return {
     exit() {
@@ -156,6 +158,7 @@ export function nextPager(
       unbindFrom()
       unbindRead()
       unbindMoved()
+      unbindChanged()
     },
     list: $list,
     loading: $loading,
@@ -207,6 +210,7 @@ export function numberPager(
   let unbindFrom = (): void => {}
   let unbindRead = trackReadPosts(filter, $list)
   let unbindMoved = trackMoved($list)
+  let unbindChanged = trackChangedPosts($list)
   async function start(): Promise<void> {
     cursors = await loadPageCursors(filter, size)
     if (exited) return
@@ -224,6 +228,7 @@ export function numberPager(
       unbindFrom()
       unbindRead()
       unbindMoved()
+      unbindChanged()
     },
     list: $list,
     loading: $loading,

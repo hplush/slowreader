@@ -8,6 +8,7 @@ import {
   addCategory,
   addFeed,
   addPost,
+  changePost,
   changeRead,
   deviceSessions,
   type FeedReader,
@@ -37,7 +38,8 @@ import {
   openPage,
   openRoute,
   nextPagination,
-  startClient
+  startClient,
+  waitFor
 } from '../utils.ts'
 
 function titles(reader: FeedReader): string[] {
@@ -158,6 +160,34 @@ describe('feed reader', () => {
       reader.list.get().map(post => post.media),
       [[{ ...first, size: { height: 10, width: 20 } }, second], []]
     )
+  })
+
+  test('updates cards on post changes', async () => {
+    let feedId = await addFeed(testFeed({ reader: 'feed' }))
+    let image = { type: 'image', url: 'https://example.com/a.png' }
+    let first = await addPost(
+      testPost({ feedId, publishedAt: 2, reading: 'slow', title: '1' })
+    )
+    await addPost(
+      testPost({ feedId, publishedAt: 1, reading: 'slow', title: '2' })
+    )
+
+    let page = openPage({ params: { feed: feedId }, route: 'slow' })
+    await waitLoading(page.postsLoading)
+    let reader = ensureReader(page.posts, 'feed')
+    let second = reader.list.get()[1]
+
+    await changePost(first, { media: [image], mediaSizes: [null] })
+    await waitFor(reader.list, list => list[0]!.media.length > 0, 5000)
+    deepEqual(reader.list.get()[0]!.media, [image])
+    equal(reader.list.get()[1], second)
+
+    await addPost(
+      testPost({ feedId, publishedAt: 3, reading: 'slow', title: '3' })
+    )
+    await changePost(first, { title: 'Changed' })
+    await waitFor(reader.list, list => list[0]!.title === 'Changed', 5000)
+    deepEqual(titles(reader), ['Changed', '2'])
   })
 
   test('loads social fields', async () => {

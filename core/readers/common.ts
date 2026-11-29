@@ -21,7 +21,7 @@ import {
   toReaderPost
 } from '../post.ts'
 import { navigate, router, type Routes } from '../router.ts'
-import { getCrdt, getTables } from '../schema.ts'
+import { getCrdt, getDatabase, getTables } from '../schema.ts'
 
 export interface BaseReader<Name extends ReaderName = ReaderName> {
   exit(): void
@@ -540,6 +540,79 @@ export function trackReadPosts(
     })
     if (next.some((post, index) => post !== prev[index])) list.set(next)
   })
+}
+
+/**
+ * Card shows changes of its post, like the article’s photos after Full.
+ * New and deleted posts do not change the list of cards.
+ */
+export function trackChangedPosts(
+  list: WritableAtom<ReaderPost[]>
+): () => void {
+  let ids = ''
+  let known = new Map<string, string>()
+  let unbindRows = (): void => {}
+  let unbindList = list.subscribe(posts => {
+    let next = JSON.stringify(posts.map(post => post.id))
+    if (next === ids) return
+    ids = next
+    for (let id of known.keys()) {
+      if (!posts.some(post => post.id === id)) known.delete(id)
+    }
+    unbindRows()
+    unbindRows = getDatabase().store<ReaderPostRow>`
+      SELECT "posts"."id", "posts"."feedId", "posts"."media",
+        "posts"."mediaSizes", "posts"."originId", "posts"."publishedAt",
+        "posts"."sortedAt", "posts"."lang", "posts"."poll",
+        "posts"."read", "posts"."title", "posts"."url", "posts"."author",
+        "posts"."preview", "feeds"."protected", "posts"."quoted",
+        "posts"."paid", "posts"."replied",
+        "posts"."repostedBy", "posts"."threadId", "posts"."unsupported",
+        "posts"."warning", (SELECT COUNT(*) FROM "posts" AS "thread"
+          WHERE "thread"."threadId" = "posts"."threadId"
+            AND "thread"."feedId" IS "posts"."feedId"
+            AND "thread"."accountId" IS "posts"."accountId") AS "threadSize",
+        CASE WHEN "posts"."threadId" <> "posts"."originId"
+          THEN (SELECT COUNT(*) FROM "posts" AS "thread"
+            WHERE "thread"."threadId" = "posts"."threadId"
+              AND "thread"."feedId" IS "posts"."feedId"
+              AND "thread"."accountId" IS "posts"."accountId"
+              AND "thread"."publishedAt" < "posts"."publishedAt") + 1
+          ELSE 1 END AS "threadPosition",
+        NULLIF("posts"."intro", '') AS "intro",
+        CASE WHEN COALESCE("posts"."intro", '') = ''
+          THEN "posts"."full" END AS "full",
+        COALESCE(NULLIF("posts"."intro", '') <> "posts"."full", 0) AS "more",
+        "feeds"."title" AS "authorTitle", "feeds"."url" AS "authorUrl",
+        "feeds"."avatar" AS "authorAvatar",
+        COALESCE("feeds"."loader", "accounts"."service") AS "loader"
+      FROM "posts"
+      LEFT JOIN "feeds" ON "feeds"."id" = "posts"."feedId"
+      LEFT JOIN "accounts"
+        ON "accounts"."id" = COALESCE("posts"."accountId", "feeds"."accountId")
+      WHERE "posts"."id" IN (SELECT "value" FROM json_each(${ids}))
+    `.subscribe(rows => {
+      if (rows.status === 'loading') return
+      let changed = new Map<string, ReaderPost>()
+      for (let row of rows.value) {
+        let json = JSON.stringify(row)
+        let prev = known.get(row.id)
+        known.set(row.id, json)
+        if (prev && prev !== json) changed.set(row.id, toReaderPost(row))
+      }
+      if (changed.size === 0) return
+      list.set(
+        list.get().map(post => {
+          let fresh = changed.get(post.id)
+          return fresh ? { ...fresh, read: post.read } : post
+        })
+      )
+    })
+  })
+  return () => {
+    unbindList()
+    unbindRows()
+  }
 }
 
 let dynamicCache = new Map<
