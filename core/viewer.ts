@@ -167,7 +167,7 @@ export function getViewerClickZoom(
 }
 
 export function getViewerMaxZoom(fit: ViewerFit, screen: ViewerScreen): number {
-  return Math.max(getViewerClickZoom(fit, screen), 1 / fit.scale)
+  return 2 * Math.max(getViewerClickZoom(fit, screen), 1 / fit.scale)
 }
 
 /**

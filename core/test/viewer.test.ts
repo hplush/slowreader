@@ -246,11 +246,11 @@ describe('viewer', () => {
     let fit = getViewerFit({ height: 400, width: 800 }, screen)!
     deepEqual(fit, { height: 200, scale: 0.5, width: 400 })
     equal(getViewerClickZoom(fit, screen), 3)
-    equal(getViewerMaxZoom(fit, screen), 3)
+    equal(getViewerMaxZoom(fit, screen), 6)
 
     let long = getViewerFit({ height: 10000, width: 1000 }, screen)!
     equal(getViewerClickZoom(long, screen), 5)
-    equal(getViewerMaxZoom(long, screen), 12.5)
+    equal(getViewerMaxZoom(long, screen), 25)
 
     deepEqual(getViewerBox(fit, 1, screen), {
       canvasHeight: 850,
