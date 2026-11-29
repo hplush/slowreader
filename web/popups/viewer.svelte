@@ -35,7 +35,7 @@
   import { SvelteMap, SvelteSet } from 'svelte/reactivity'
 
   import { waitImageDecoded } from '../lib/image.ts'
-  import { mediaSrc } from '../lib/media.ts'
+  import { autoplayOnlyInside, hiddenControls, mediaSrc } from '../lib/media.ts'
   import {
     closeViewer,
     getOpenerSize,
@@ -110,10 +110,40 @@
     return getViewerBox(getFit(media), scale, screen)
   }
 
+  function isPlayer(media: ReaderMedia): boolean {
+    return media.type.startsWith('video') && !media.type.endsWith(';mode=gif')
+  }
+
+  function playWhenShown(slideIndex: number): Attachment<HTMLVideoElement> {
+    return video => {
+      if (slideIndex !== index) {
+        video.pause()
+        return undefined
+      }
+      function start(): void {
+        video.muted = false
+        video.play().catch((error: unknown) => {
+          if (
+            error instanceof DOMException &&
+            error.name === 'NotAllowedError'
+          ) {
+            video.muted = true
+            video.play().catch(() => {})
+          }
+        })
+      }
+      if (video.readyState >= video.HAVE_FUTURE_DATA) {
+        start()
+        return undefined
+      }
+      return on(video, 'canplay', start, { once: true })
+    }
+  }
+
   function zoomAt(next: number, x: number, y: number): void {
     let slide = slides[index]
     let fit = getFit(item)
-    if (!slide || !fit) return
+    if (!slide || !fit || isPlayer(item)) return
     let before = getBox(item, zoom)
     let u = (slide.scrollLeft + x - before.left) / before.width
     let v = (slide.scrollTop + y - before.top) / before.height
@@ -431,6 +461,17 @@
       event.stopPropagation()
       return
     }
+    let arrow = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+    let video = isPlayer(item) ? slides[index]?.querySelector('video') : null
+    if (arrow && video && (event.shiftKey || items.length === 1)) {
+      event.preventDefault()
+      video.currentTime = Math.min(
+        Math.max(video.currentTime + arrow * 5, 0),
+        video.duration || 0
+      )
+      return
+    }
+    if (!arrow && event.target instanceof HTMLVideoElement) return
     let slide = slides[index]
     let pan = {
       ArrowDown: [0, 1],
@@ -518,6 +559,47 @@
         <source src={entry.url} />
       {/if}
     </video>
+  {:else if isPlayer(entry)}
+    <!-- svelte-ignore a11y_media_has_caption: feeds have no captions -->
+    <video
+      class="viewer_media"
+      {@attach mediaSrc(entry.url, {
+        published: album.published,
+        stream: true,
+        web: false
+      })}
+      {@attach mediaSrc(entry.poster, { attribute: 'poster' })}
+      {@attach playWhenShown(slideIndex)}
+      aria-label={entry.alt}
+      controls
+      controlslist={hiddenControls(entry.url, album.protect)}
+      disablepictureinpicture={album.protect}
+      onerror={() => {
+        broken.add(entry.url)
+      }}
+      onloadeddata={() => {
+        loaded.add(entry.url)
+      }}
+      onloadedmetadata={event => {
+        let video = event.currentTarget
+        if (!entry.size?.width || !entry.size.height) {
+          natural.set(entry.url, {
+            height: video.videoHeight,
+            width: video.videoWidth
+          })
+        }
+      }}
+      playsinline
+      preload={slideIndex === index ? 'auto' : 'none'}
+    >
+      {#each entry.sources ?? [] as source, sourceIndex (`${source.url}${sourceIndex}`)}
+        <source src={source.url} type={source.type} />
+      {/each}
+      {#if !isLoaderMedia(entry.url)}
+        <source src={entry.url} />
+      {/if}
+    </video>
+    {@render loader(entry)}
   {:else}
     <img
       class="viewer_media"
@@ -548,26 +630,30 @@
         }
       }}
     />
-    {#if isLoaderMedia(entry.url) && !loaded.has(entry.url)}
-      <svg
-        class="viewer_loader"
-        {@attach () => reportLoader('media')}
-        aria-label={$commonMessages.loading}
-        role="progressbar"
-        viewBox="0 0 56 56"
-      >
-        <circle
-          class="viewer_spinner"
-          cx="28"
-          cy="28"
-          fill="none"
-          r="25"
-          stroke-dasharray="40 200"
-          stroke-linecap="round"
-          stroke-width="3.5"
-        />
-      </svg>
-    {/if}
+    {@render loader(entry)}
+  {/if}
+{/snippet}
+
+{#snippet loader(entry: ReaderMedia)}
+  {#if isLoaderMedia(entry.url) && !loaded.has(entry.url)}
+    <svg
+      class="viewer_loader"
+      {@attach () => reportLoader('media')}
+      aria-label={$commonMessages.loading}
+      role="progressbar"
+      viewBox="0 0 56 56"
+    >
+      <circle
+        class="viewer_spinner"
+        cx="28"
+        cy="28"
+        fill="none"
+        r="25"
+        stroke-dasharray="40 200"
+        stroke-linecap="round"
+        stroke-width="3.5"
+      />
+    </svg>
   {/if}
 {/snippet}
 
@@ -576,6 +662,7 @@
   style:--viewer-fade={1 - Math.min(Math.abs(dragY) / height, 1)}
   class="viewer"
   class:is-protected={album.protect}
+  {@attach autoplayOnlyInside}
   aria-label={visibleItem.alt || position}
   oncontextmenu={blockSaving}
   ondragstart={blockSaving}

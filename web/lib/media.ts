@@ -27,7 +27,7 @@ let started = new WeakSet<HTMLVideoElement>()
 let silenced = new WeakSet<HTMLVideoElement>()
 let starting: ReturnType<typeof setTimeout> | undefined
 let autoloading: Element | undefined
-let scope: Element | undefined
+let scopes: Element[] = []
 let watcher: IntersectionObserver | undefined
 
 function findVideo(node: Element): HTMLVideoElement | null {
@@ -42,6 +42,7 @@ function pauseSilently(video: HTMLVideoElement): void {
 }
 
 function pauseUnpicked(): Element | undefined {
+  let scope = scopes.at(-1)
   let videos = [...slots.keys()].map(node => [node, findVideo(node)] as const)
   let picked = videos.some(([, i]) => i && !i.paused && !started.has(i))
     ? undefined
@@ -137,7 +138,8 @@ function findBare(event: Event): HTMLVideoElement | undefined {
   let video = event.target
   return video instanceof HTMLVideoElement &&
     !video.controls &&
-    started.has(video)
+    started.has(video) &&
+    !!slots.get(event.currentTarget as Element)?.controls
     ? video
     : undefined
 }
@@ -168,6 +170,8 @@ function keepUnmuted(event: Event): void {
  *
  * Browser keeps its controls over a just started video for seconds,
  * so `controls` hides them until the pause or the mouse over the video.
+ * Video without `controls` never has them, and its click opens the viewer
+ * instead of the pause.
  */
 export function watchVideo(slot: VideoSlot): Attachment<HTMLElement> {
   return node => {
@@ -213,19 +217,29 @@ export function watchVideo(slot: VideoSlot): Attachment<HTMLElement> {
 }
 
 /**
- * For a popup, which takes user’s attention from the page under it.
+ * For a popup or the viewer, which takes user’s attention from the page
+ * under it.
  */
 export const autoplayOnlyInside: Attachment = popup => {
-  scope = popup
+  scopes.push(popup)
   for (let node of slots.keys()) {
     let video = findVideo(node)
     if (video && !popup.contains(node)) pauseSilently(video)
   }
   reviseVideos()
   return () => {
-    if (scope === popup) scope = undefined
+    scopes = scopes.filter(i => i !== popup)
     reviseVideos()
   }
+}
+
+export function hiddenControls(
+  url: string,
+  protect: boolean
+): string | undefined {
+  if (protect) return 'nodownload noremoteplayback'
+  if (isLoaderMedia(url)) return 'nodownload'
+  return undefined
 }
 
 export function playIfVisible(video: HTMLVideoElement): void {

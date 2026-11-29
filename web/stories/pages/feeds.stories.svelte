@@ -164,7 +164,7 @@
         url: imgExample
       })),
       mediaSizes: sizes.map(
-        size => size && { height: size[1], width: size[0] }
+        size => size && { height: size[1] * 300, width: size[0] * 300 }
       ),
       originId: title,
       publishedAt: 4,
@@ -314,8 +314,8 @@
       ],
       mediaSizes: [
         { height: 512, width: 512 },
-        { height: 3, width: 4 },
-        { height: 3, width: 4 }
+        { height: 900, width: 1200 },
+        { height: 900, width: 1200 }
       ]
     },
     album('Album with tall first photo', [
@@ -387,9 +387,9 @@
         }
       ],
       mediaSizes: [
-        { height: 4, width: 3 },
+        { height: 1200, width: 900 },
         { height: 180, width: 320 },
-        { height: 3, width: 4 }
+        { height: 900, width: 1200 }
       ],
       originId: 'album-video',
       publishedAt: 4,
@@ -409,9 +409,9 @@
           { alt: 'Photo 3', type: 'image', url: imgExample }
         ],
         mediaSizes: [
-          { height: 3, width: 4 },
-          { height: 3, width: 4 },
-          { height: 3, width: 4 }
+          { height: 900, width: 1200 },
+          { height: 900, width: 1200 },
+          { height: 900, width: 1200 }
         ],
         missing: false,
         url: 'https://mastodon.social/@jane/3'

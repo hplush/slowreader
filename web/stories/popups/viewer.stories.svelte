@@ -3,6 +3,7 @@
   import { defineMeta } from '@storybook/addon-svelte-csf'
 
   import ViewerPopupComponent from '../../popups/viewer.svelte'
+  import videoExample from '../assets/example.webm'
   import imgExample from '../assets/long_width_example.avif'
   import emojiExample from '../assets/short_width_example.avif'
   import LoadedPopup from '../loaded-popup.svelte'
@@ -52,6 +53,28 @@
       popup = popups.viewer('3:id:post-1')
     }}
     posts={album([imgExample, emojiExample, imgExample, imgExample])}
+    route="slow"
+  >
+    {@render viewer()}
+  </Scene>
+</Story>
+
+<Story name="Video" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene
+    feeds={[{ id: 'feed', title: 'Example' }]}
+    oninit={() => {
+      popup = popups.viewer('2:id:post-1')
+    }}
+    posts={album([imgExample], {
+      media: [
+        { alt: 'Photo', type: 'image', url: imgExample },
+        { alt: 'Video', poster: imgExample, type: 'video', url: videoExample }
+      ],
+      mediaSizes: [
+        { height: 441, width: 700 },
+        { height: 441, width: 700 }
+      ]
+    })}
     route="slow"
   >
     {@render viewer()}

@@ -131,6 +131,7 @@
             }}
             postUrl={userPostUrl(quoted)}
             published={quoted.publishedAt}
+            videos={full ? 'inline' : 'viewer'}
             {warningClicked}
           />
           {#if quoted.preview}

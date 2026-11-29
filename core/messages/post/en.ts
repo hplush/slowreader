@@ -35,6 +35,7 @@ export const postMessages = i18n('post', {
   readCheckbox: 'Post was read',
   replyingTo: 'In reply to',
   openImage: 'Open image',
+  openVideo: 'Open video',
   openInApp: 'Open in the app',
   paid: 'Paid content',
   rightAfter: 'Right after',

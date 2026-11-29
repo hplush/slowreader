@@ -6,6 +6,7 @@ import { loadPopupPost } from './popups/post.ts'
 import {
   addMediaSizes,
   isPhoto,
+  isRoundVideo,
   type PostMedia,
   type ReaderMedia,
   revealedMedia,
@@ -30,7 +31,8 @@ export const isSensitiveHidden = computed(
 )
 
 function isViewerMedia(media: PostMedia): boolean {
-  return isPhoto(media) || media.type === 'video;mode=gif'
+  if (media.type.startsWith('video')) return !isRoundVideo(media)
+  return isPhoto(media)
 }
 
 /**

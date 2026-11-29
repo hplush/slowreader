@@ -36,6 +36,7 @@
   import { blurredBackground, waitImageDecoded } from '../../lib/image.ts'
   import {
     canStreamMedia,
+    hiddenControls,
     mediaSrc,
     playIfVisible,
     watchVideo
@@ -54,6 +55,7 @@
     postUrl,
     protect = false,
     published,
+    videos = 'inline',
     warningClicked = false
   }: {
     collage?: boolean
@@ -62,6 +64,7 @@
     postUrl?: string
     protect?: boolean | null
     published?: null | number
+    videos?: 'inline' | 'viewer'
     warningClicked?: boolean
   } = $props()
 
@@ -71,12 +74,6 @@
 
   function playAfterClick(url: string, video: HTMLVideoElement): void {
     if (clicked === url && video.paused) playIfVisible(video)
-  }
-
-  function hiddenControls(item: ReaderMedia): string | undefined {
-    if (protect) return 'nodownload noremoteplayback'
-    if (isLoaderMedia(item.url)) return 'nodownload'
-    return undefined
   }
 
   function trackPlayback(url: string, video: HTMLVideoElement): void {
@@ -97,6 +94,17 @@
     video.play().catch(() => {})
   }
 
+  function loadClicked(item: ReaderMedia): void {
+    if (item.sensitive) revealMedia(media)
+    clicked = item.url
+    stopped = undefined
+    setMediaDownloaded(item.url, true)
+  }
+
+  function opensViewer(item: ReaderMedia): boolean {
+    return videos === 'viewer' && !!onopen && !isRoundVideo(item)
+  }
+
   function stopLoading(url: string): void {
     clicked = undefined
     stopped = url
@@ -113,6 +121,7 @@
   let playback = new SvelteMap<string, 'muted' | 'paused' | 'voiced'>()
   let clicked = $state<string>()
   let stopped = $state<string>()
+  let frames = new Map<string, HTMLElement>()
 
   function focusClicked(url: string): Attachment<HTMLElement> {
     return element => {
@@ -177,10 +186,12 @@
         !declined.has(item.url) &&
         !broken.has(item.url) &&
         (!waitsClick(item, $saveData, $downloadedMedia) || canStreamMedia()),
-      controls(shown) {
-        if (shown) autoplayed.delete(item.url)
-        else autoplayed.add(item.url)
-      },
+      controls: opensViewer(item)
+        ? undefined
+        : shown => {
+            if (shown) autoplayed.delete(item.url)
+            else autoplayed.add(item.url)
+          },
       leave() {
         if (autoloaded.delete(item.url) && waitsFile(item)) {
           setMediaDownloaded(item.url, false)
@@ -352,11 +363,13 @@
     aria-label={item.alt}
     autoplay={clicked === item.url && !isLoaderMedia(item.url)}
     controls={!isRoundVideo(item) &&
+      !opensViewer(item) &&
       !waitsFile(item) &&
       !autoplayed.has(item.url)}
-    controlslist={hiddenControls(item)}
+    controlslist={hiddenControls(item.url, !!protect)}
     disablepictureinpicture={!!protect}
     height={item.size?.height}
+    muted={opensViewer(item)}
     onerror={() => {
       broken.add(item.url)
     }}
@@ -382,7 +395,7 @@
   </video>
 {/snippet}
 
-{#snippet click(item: ReaderMedia, fill: boolean)}
+{#snippet click(item: ReaderMedia, fill: boolean, onload: () => void)}
   {@const scale = isSticker(item)
     ? 192 / Math.max(item.size?.width ?? 0, item.size?.height ?? 0, 192)
     : 1}
@@ -392,12 +405,7 @@
     {fill}
     focus={stopped === item.url}
     height={item.size?.height && item.size.height * scale}
-    onload={() => {
-      if (item.sensitive) revealMedia(media)
-      clicked = item.url
-      stopped = undefined
-      setMediaDownloaded(item.url, true)
-    }}
+    {onload}
     placeholder={isHidden(item) ? undefined : item.placeholder}
     play={item.type.startsWith('video') && !item.type.endsWith(';mode=gif')}
     poster={isHidden(item) ? undefined : shownPoster(item)}
@@ -410,10 +418,42 @@
 {/snippet}
 
 {#snippet entry(item: ReaderMedia, cell: boolean)}
-  {#if item.type.startsWith('video') && !item.type.endsWith(';mode=gif')}
+  {#if item.type.startsWith('video') && opensViewer(item)}
+    {#if waitsClick(item, $saveData, $downloadedMedia)}
+      <span
+        class="post-media_frame"
+        {@attach frame => {
+          frames.set(item.url, frame)
+        }}
+      >
+        {@render click(item, cell, () => {
+          if (item.sensitive) revealMedia(media)
+          onopen?.(item.url, frames.get(item.url)!)
+        })}
+      </span>
+    {:else}
+      {#snippet preview()}
+        <span class="post-media_frame" {@attach autoplay(item)}>
+          {@render video(item)}
+          {#if waitsFile(item)}
+            {@render loader()}
+          {:else if (playback.get(item.url) ?? 'paused') === 'paused'}
+            <span class="post-media_cue" aria-hidden="true">
+              <span class="post-media_play">
+                <Icon path={mdiPlay} />
+              </span>
+            </span>
+          {/if}
+        </span>
+      {/snippet}
+      {@render opener(item, preview)}
+    {/if}
+  {:else if item.type.startsWith('video') && !item.type.endsWith(';mode=gif')}
     <span class="post-media_frame" {@attach autoplay(item)}>
       {#if waitsClick(item, $saveData, $downloadedMedia)}
-        {@render click(item, cell)}
+        {@render click(item, cell, () => {
+          loadClicked(item)
+        })}
       {:else}
         {@render video(item)}
         {#if waitsFile(item)}
@@ -424,7 +464,9 @@
       {/if}
     </span>
   {:else if waitsClick(item, $saveData, $downloadedMedia)}
-    {@render click(item, cell)}
+    {@render click(item, cell, () => {
+      loadClicked(item)
+    })}
   {:else if item.type.startsWith('image') && broken.has(item.url)}
     <span
       style:width={!cell && item.size?.width
@@ -477,7 +519,10 @@
     <button
       class="post-media_open"
       aria-controls={VIEWER_ID}
-      aria-label={item.alt || $t.openImage}
+      aria-label={item.alt ||
+        (item.type.startsWith('video') && !item.type.endsWith(';mode=gif')
+          ? $t.openVideo
+          : $t.openImage)}
       data-viewer-url={item.url}
       onclick={event => {
         onopen(item.url, event.currentTarget)
@@ -783,9 +828,20 @@
       border-radius: 50%;
 
       .post-media_toggle:hover &,
-      .post-media_toggle:focus-visible & {
+      .post-media_toggle:focus-visible &,
+      .post-media_open:hover & {
         background: var(--media-loader-hover-background);
       }
+    }
+
+    .post-media_cue {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      grid-area: 1 / 1;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
     }
 
     .post-media_muted {

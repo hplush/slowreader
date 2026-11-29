@@ -88,24 +88,29 @@ async function fly(
 }
 
 /**
- * Photo without size in the post would fly to the whole screen and shrink
- * after loading, but the opener already has the loaded file.
+ * Photo or video without size in the post would fly to the whole screen
+ * and shrink after loading, but the opener already has the loaded file.
  */
 function addOpenerSize(
   album: OpenedAlbum,
   url: string,
   element: HTMLElement
 ): OpenedAlbum {
-  let img =
-    element instanceof HTMLImageElement ? element : element.querySelector('img')
-  if (!img?.naturalWidth) return album
+  let media =
+    element instanceof HTMLImageElement || element instanceof HTMLVideoElement
+      ? element
+      : element.querySelector<HTMLImageElement | HTMLVideoElement>('img, video')
+  let size =
+    media instanceof HTMLVideoElement
+      ? { height: media.videoHeight, width: media.videoWidth }
+      : { height: media?.naturalHeight ?? 0, width: media?.naturalWidth ?? 0 }
+  if (!size.width) return album
   return {
     ...album,
     items: album.items.map(item => {
       if (item.url !== url || (item.size?.width && item.size.height)) {
         return item
       }
-      let size = { height: img.naturalHeight, width: img.naturalWidth }
       return { ...item, size: { ...item.size, ...size } }
     })
   }

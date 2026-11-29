@@ -215,6 +215,7 @@
         postUrl={url}
         protect={post.protected}
         published={post.publishedAt}
+        videos="viewer"
       />
       {#if post.quoted}
         <PostQuote

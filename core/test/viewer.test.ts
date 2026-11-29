@@ -115,7 +115,8 @@ describe('viewer', () => {
       [
         text,
         photo('https://a.com/attached.jpg'),
-        { type: 'video;mode=gif', url: 'https://a.com/gif.mp4' }
+        { type: 'video;mode=gif', url: 'https://a.com/gif.mp4' },
+        { type: 'video', url: 'https://a.com/video.mp4' }
       ]
     )
   })
