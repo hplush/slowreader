@@ -4246,6 +4246,7 @@ describe('telegram loader', () => {
     equal(popup.title, 'News')
     equal(popup.finalUnfollow, false)
     equal(popup.noAnonymous, true)
+    equal(popup.canChangeAccount, false)
     equal(popup.followedBy.get(), undefined)
     deepEqual(
       popup.previews.get().map(post => post.url),

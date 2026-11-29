@@ -28,7 +28,6 @@
     getFeedStatsBar,
     getPopupId,
     hasPersonAvatar,
-    isAccountService,
     type PostsListValue,
     organizeMessages as t,
     toPreviewPost
@@ -52,7 +51,6 @@
   import Select from '../ui/select.svelte'
   import SpaceLoader from '../ui/space-loader.svelte'
   import Stack from '../ui/stack.svelte'
-  import Status from '../ui/status.svelte'
   import Switch from '../ui/switch.svelte'
   import Tabs from '../ui/tabs.svelte'
 
@@ -255,7 +253,9 @@
             value={$feed?.categoryId ?? ''}
             values={[['', $t.sameAsAccount], ...$categories]}
           />
-          {@render accountSelect()}
+          {#if popup.canChangeAccount}
+            {@render accountSelect()}
+          {/if}
         </Stack>
       {:else}
         <Stack row="if-fits">
@@ -271,10 +271,8 @@
             values={$categories}
           />
         </Stack>
-        {#if popup.accounts.length > 0}
+        {#if popup.canChangeAccount}
           {@render accountSelect()}
-        {:else if isAccountService(popup.loader) && !popup.noAnonymous}
-          <Status label={$t.account}>{$t.anonymous}</Status>
         {/if}
       {/if}
       {#if $reader}

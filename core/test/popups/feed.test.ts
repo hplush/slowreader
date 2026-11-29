@@ -946,6 +946,7 @@ describe('feed popup with accounts', () => {
       popup.accounts.map(i => i.id),
       [other, followed]
     )
+    equal(popup.canChangeAccount, true)
     equal(popup.followedBy.get()?.id, followed)
     equal(popup.feed.get(), undefined)
     deepEqual(
@@ -978,6 +979,7 @@ describe('feed popup with accounts', () => {
     spyPosts()
     let popup = await openAuthor()
     equal(popup.accounts.length, 0)
+    equal(popup.canChangeAccount, false)
     equal(popup.followedBy.get(), undefined)
     equal(checks.calls.length, 0)
   })

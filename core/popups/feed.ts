@@ -545,6 +545,7 @@ export const feed = definePopup('feed', async url => {
       let created = $feed.get()
       if (created) await changeReader({ feedId: created.id }, reader)
     },
+    canChangeAccount: accounts.length > (noAnonymous ? 1 : 0),
     canExtract: isWebFeed(service),
     deleting: $deleting,
     extract: viewOf(
