@@ -120,23 +120,6 @@
   ]
 </script>
 
-<script lang="ts">
-  import type { StoryContext } from 'storybook/internal/types'
-
-  async function openLiked({ canvas, userEvent }: StoryContext): Promise<void> {
-    await userEvent.click(await canvas.findByRole('tab', { name: 'Liked' }))
-  }
-
-  async function enableExtract({
-    canvas,
-    userEvent
-  }: StoryContext): Promise<void> {
-    await userEvent.click(
-      await canvas.findByRole('checkbox', { name: /Download full posts/ })
-    )
-  }
-</script>
-
 <Story name="New" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
     responses={[
@@ -182,12 +165,7 @@
   </Scene>
 </Story>
 
-<Story
-  name="Added"
-  asChild
-  parameters={{ layout: 'fullscreen' }}
-  play={enableExtract}
->
+<Story name="Added" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
     categories={[
       { id: 'long', title: 'Very long category name for every news site' }
@@ -223,10 +201,7 @@
       { at: NOW, feedId: 'news', id: 'opened2', type: 'link' },
       { at: NOW, feedId: 'news', id: 'opened3', type: 'share' }
     ]}
-    responses={[
-      ['https://example.com/news.atom', QUIET_ATOM],
-      ['https://example.com/robots.txt', { status: 404 }]
-    ]}
+    responses={[['https://example.com/news.atom', QUIET_ATOM]]}
     seen={{ news: 24, popular: 40 }}
   >
     <LoadedPopup popup={popups.feed('https://example.com/news.atom')}>
@@ -237,91 +212,10 @@
   </Scene>
 </Story>
 
-<Story
-  name="Added Liked"
-  asChild
-  parameters={{ layout: 'fullscreen' }}
-  play={openLiked}
->
-  <Scene
-    feeds={[
-      { id: 'jane', loader: 'mastodon', url: 'https://mastodon.social/@jane' }
-    ]}
-    reactions={[
-      {
-        at: 1600000002,
-        feedId: 'jane',
-        id: 'liked1',
-        type: 'like',
-        url: 'https://mastodon.social/@jane/1'
-      },
-      {
-        at: 1600000001,
-        feedId: 'jane',
-        id: 'liked2',
-        type: 'like',
-        url: 'https://mastodon.social/@jane/2'
-      },
-      {
-        at: 1600000000,
-        feedId: 'jane',
-        id: 'deleted',
-        type: 'like',
-        url: 'https://mastodon.social/@jane/404'
-      }
-    ]}
-    responses={[
-      [
-        'https://mastodon.social/@jane',
-        '<!DOCTYPE html><html><head>' +
-          '<meta content="Jane (@jane@mastodon.social)" property="og:title">' +
-          '</head></html>'
-      ],
-      [
-        `${MASTODON_API}/lookup?acct=jane`,
-        {
-          body: JSON.stringify(STATUSES[0]!.account),
-          contentType: 'application/json'
-        }
-      ],
-      [
-        `${MASTODON_API}/jane/statuses?exclude_replies=true`,
-        { body: JSON.stringify(STATUSES), contentType: 'application/json' }
-      ],
-      [
-        'https://mastodon.social/api/v1/statuses/1',
-        { body: JSON.stringify(STATUSES[0]), contentType: 'application/json' }
-      ],
-      [
-        'https://mastodon.social/api/v1/statuses/2',
-        { body: JSON.stringify(STATUSES[1]), contentType: 'application/json' }
-      ],
-      ['https://mastodon.social/api/v1/statuses/404', { status: 404 }]
-    ]}
-  >
-    <LoadedPopup popup={popups.feed('https://mastodon.social/@jane')}>
-      {#snippet loaded(popup)}
-        <FeedPopupComponent {popup} />
-      {/snippet}
-    </LoadedPopup>
-  </Scene>
-</Story>
-
-<Story
-  name="Added Loading"
-  asChild
-  parameters={{ layout: 'fullscreen' }}
-  play={enableExtract}
->
+<Story name="Added Loading" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
     feeds={[{ url: 'https://example.com/news.atom' }]}
-    responses={[
-      ['https://example.com/news.atom', { loading: true }],
-      [
-        'https://example.com/robots.txt',
-        { body: 'User-agent: *\nDisallow: /\n', contentType: 'text/plain' }
-      ]
-    ]}
+    responses={[['https://example.com/news.atom', { loading: true }]]}
   >
     <LoadedPopup popup={popups.feed('https://example.com/news.atom')}>
       {#snippet loaded(popup)}
@@ -388,24 +282,28 @@
   asChild
   globals={{ viewport: { value: 'mobile2' } }}
   parameters={{ layout: 'fullscreen' }}
-  play={enableExtract}
 >
   <Scene
     feeds={[
-      { id: 'hourly', reading: 'fast', url: 'https://example.com/hourly.atom' }
-    ]}
-    posts={[
-      { feedId: 'hourly', url: 'https://example.com/hourly/1' },
-      { feedId: 'hourly', url: 'https://example.com/hourly/2' }
+      {
+        id: 'hourly',
+        reading: 'fast',
+        title: 'Very long feed name of the hourly news to check how it wraps',
+        url: 'https://example.com/news/hourly/feeds/very-long-path/atom.xml'
+      }
     ]}
     responses={[
-      ['https://example.com/hourly.atom', FREQUENT_ATOM],
-      ['https://example.com/robots.txt', { status: 404 }],
-      ['https://example.com/hourly/1', { status: 404 }],
-      ['https://example.com/hourly/2', { loading: true }]
+      [
+        'https://example.com/news/hourly/feeds/very-long-path/atom.xml',
+        FREQUENT_ATOM
+      ]
     ]}
   >
-    <LoadedPopup popup={popups.feed('https://example.com/hourly.atom')}>
+    <LoadedPopup
+      popup={popups.feed(
+        'https://example.com/news/hourly/feeds/very-long-path/atom.xml'
+      )}
+    >
       {#snippet loaded(popup)}
         <FeedPopupComponent {popup} />
       {/snippet}

@@ -11,14 +11,17 @@
   import type { StoreValue } from 'nanostores'
 
   import Icon from './icon.svelte'
+  import Label from './label.svelte'
 
   let {
     activity,
+    controls,
     href,
     stats,
     variant
   }: {
     activity?: StoreValue<FeedPopup['activity']>
+    controls?: string
     href?: string
     stats: FeedStats
     variant: 'legend' | 'stacked'
@@ -58,8 +61,14 @@
   class="feed-stats"
   class:is-link={!!href}
   class:is-stacked={variant === 'stacked'}
+  aria-controls={controls}
   {href}
 >
+  {#if variant === 'legend'}
+    <div class="feed-stats_title">
+      <Label hint={$t.statsSeen(bar.total)} tag="h2">{$t.stats}</Label>
+    </div>
+  {/if}
   <div
     class="feed-stats_bar"
     class:is-thin={variant !== 'legend'}
@@ -142,11 +151,16 @@
       &.is-link {
         @mixin clickable;
 
-        box-sizing: content-box;
-        justify-content: center;
-        height: var(--control-height);
-        padding-inline: 0.5rem;
+        box-sizing: border-box;
+        padding-block: 0.5rem;
         border-radius: calc(var(--base-radius) + var(--slider-padding));
+
+        &.is-stacked {
+          box-sizing: content-box;
+          justify-content: center;
+          height: var(--control-height);
+          padding: 0 0.5rem;
+        }
 
         &:hover,
         &:active,
@@ -168,6 +182,10 @@
 
       &.is-thin {
         height: 0.375rem;
+      }
+
+      .feed-stats.is-link:not(.is-stacked) & {
+        margin-inline: var(--control-padding);
       }
     }
 
@@ -203,8 +221,10 @@
       min-width: var(--min-size);
     }
 
+    .feed-stats_title,
     .feed-stats_bar,
-    .feed-stats_numbers {
+    .feed-stats_numbers,
+    .feed-stats_legend {
       .feed-stats.is-link:active & {
         translate: 0 1px;
       }

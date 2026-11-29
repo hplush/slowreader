@@ -1,6 +1,6 @@
 <script lang="ts">
   import { mdiChevronRight, mdiOpenInNew } from '@mdi/js'
-  import { type FeedPopup, getPopupId, router } from '@slowreader/core'
+  import { getPopupId, router, type StatsPopup } from '@slowreader/core'
   import type { StoreValue } from 'nanostores'
 
   import { getPopupHash } from '../../stores/url-router.ts'
@@ -14,7 +14,7 @@
   }: {
     empty: string
     icon: string
-    list: StoreValue<FeedPopup['reactions']>
+    list: StoreValue<StatsPopup['reactions']>
   } = $props()
 </script>
 

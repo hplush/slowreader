@@ -9,6 +9,7 @@ import {
   UserFacingError,
   warn
 } from '../errors.ts'
+import { type FeedValue, getFeed, loadFeed } from '../feed.ts'
 import { type Loadable, subscribeUntil } from '../lib/stores.ts'
 import { navigate, type PopupName } from '../router.ts'
 
@@ -151,4 +152,16 @@ export async function loadListItem<Item extends { id: string }>(
       : undefined
   })
   return { $item, unbind }
+}
+
+export async function loadPopupFeed(
+  feedId: string
+): Promise<{ $feed: ReadableAtom<FeedValue>; unbindFeed: () => void }> {
+  let found = await loadFeed(feedId)
+  if (!found) throw new NotFoundError()
+  let $feed = atom(found)
+  let unbindFeed = getFeed(feedId).subscribe(row => {
+    if (row.status === 'ready' && row.value) $feed.set(row.value)
+  })
+  return { $feed, unbindFeed }
 }

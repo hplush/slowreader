@@ -1,12 +1,8 @@
 <script lang="ts">
-  import { mdiCheck, mdiContentCopy } from '@mdi/js'
-  import { commonMessages as t } from '@slowreader/core'
   import type { Snippet } from 'svelte'
   import type { HTMLInputAttributes } from 'svelte/elements'
 
-  import { createClipboard } from '../lib/clipboard.ts'
-  import Announce from './announce.svelte'
-  import Button from './button.svelte'
+  import CopyButton from './copy-button.svelte'
   import Label from './label.svelte'
 
   let {
@@ -34,30 +30,13 @@
   // TODO onclick select all
 
   let id = $props.id()
-  let { copied, copy } = createClipboard()
 </script>
-
-{#snippet copyButton(variant: 'plain' | 'secondary')}
-  <Button
-    color={$copied ? 'success' : undefined}
-    icon={$copied ? mdiCheck : mdiContentCopy}
-    joined={variant === 'secondary' ? 'end' : undefined}
-    onclick={() => {
-      onbeforecopy?.()
-      void copy(value)
-    }}
-    size="icon"
-    {variant}
-  >
-    {$copied ? $t.copied : $t.copyToClipboard}
-  </Button>
-{/snippet}
 
 <div class="output" class:is-filling={multiline && !rows}>
   {#if multiline}
     <div class="output_header">
       <Label {id} {hint}>{label}</Label>
-      {@render copyButton('plain')}
+      <CopyButton {onbeforecopy} text={String(value)} variant="plain" />
     </div>
     <div class="output_area" class:is-filling={!rows}>
       <textarea
@@ -99,11 +78,15 @@
         />
       {/if}
       <div class="output_button">
-        {@render copyButton('secondary')}
+        <CopyButton
+          joined="end"
+          {onbeforecopy}
+          text={String(value)}
+          variant="secondary"
+        />
       </div>
     </div>
   {/if}
-  <Announce text={$copied ? $t.copied : ''} />
 </div>
 
 <style lang="postcss">

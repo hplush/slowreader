@@ -8,7 +8,8 @@
     mdiCheckboxMultipleMarkedOutline,
     mdiReload,
     mdiTextBoxMultipleOutline,
-    mdiThumbUp
+    mdiThumbUp,
+    mdiTune
   } from '@mdi/js'
   import {
     type FeedsPage,
@@ -141,11 +142,22 @@
             anchor="edit-reader"
             avatar={$feed.avatar}
             avatarRound={hasPersonAvatar($feed.loader)}
-            edit={$organize.editFeed}
             feedId={$feed.id}
             href={getPopupHash($router, 'feed', $feed.url)}
+            joined="start"
             title={$feed.title}
-          />
+          >
+            <Button
+              aria-controls={getPopupId('feedSettings', $feed.id)}
+              href={getPopupHash($router, 'feedSettings', $feed.id)}
+              icon={mdiTune}
+              joined="end"
+              size="icon"
+              variant="plain"
+            >
+              {$organize.settings}
+            </Button>
+          </FeedLink>
         {:else if $category}
           <FeedLink
             anchor="edit-reader"
@@ -158,7 +170,8 @@
         {/if}
         {#if $feed && $feedStats}
           <FeedStats
-            href={getPopupHash($router, 'feed', $feed.url)}
+            controls={getPopupId('stats', $feed.id)}
+            href={getPopupHash($router, 'stats', $feed.id)}
             stats={$feedStats}
             variant="stacked"
           />

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { mdiTune } from '@mdi/js'
+  import type { Snippet } from 'svelte'
 
   import FeedAvatar from './feed-avatar.svelte'
   import Icon from './icon.svelte'
@@ -9,18 +10,22 @@
     avatar,
     avatarRound,
     avatarSize,
+    children,
     edit,
     feedId,
     handle,
     href,
+    joined,
     title,
     variant = 'main'
   }: {
     anchor?: string
     avatarSize?: 'medium' | 'small'
+    children?: Snippet
     edit?: string
     handle?: string
     href?: string
+    joined?: 'start'
     title: string
     variant?: 'main' | 'secondary'
   } & (
@@ -31,7 +36,9 @@
 
 <div
   class="feed-link"
-  class:is-editable={!!edit}
+  class:is-children={!!children}
+  class:is-editable={!!edit || !!children}
+  class:is-joined-start={joined === 'start'}
   class:is-secondary={variant === 'secondary'}
 >
   {#snippet content()}
@@ -60,6 +67,7 @@
   {:else}
     <span class="feed-link_link">{@render content()}</span>
   {/if}
+  {@render children?.()}
 </div>
 
 <style lang="postcss">
@@ -68,6 +76,16 @@
       flex: 1 1 0;
       min-width: 0;
       contain: inline-size;
+
+      &.is-children {
+        display: flex;
+        gap: 0.25rem;
+        align-items: center;
+      }
+
+      &.is-joined-start {
+        gap: 0;
+      }
     }
 
     .feed-link_link {
@@ -81,6 +99,17 @@
       font: var(--text-font);
       color: var(--text-color);
       border-radius: var(--base-radius);
+
+      .feed-link.is-children & {
+        flex-shrink: 1;
+        min-width: 0;
+      }
+
+      .feed-link.is-joined-start & {
+        z-index: 1;
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+      }
 
       .feed-link.is-secondary & {
         height: auto;

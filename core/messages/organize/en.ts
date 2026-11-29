@@ -4,7 +4,7 @@ import { i18n } from '../../i18n.ts'
 
 export const organizeMessages = i18n('organize', {
   abandoned: 'Feed seems abandoned',
-  account: 'Account',
+  account: params('{service} account'),
   accountReading: 'Account',
   addCategory: 'Add category',
   anonymous: 'Anonymous',
@@ -26,7 +26,6 @@ export const organizeMessages = i18n('organize', {
   extractStopped:
     'Full posts turned off: the site now forbids robots in robots.txt',
   editCategory: 'Edit category',
-  editFeed: 'Edit feed',
   deleteFinalConform:
     'This will delete the feed and leave the private channel. You can return only by an invite. Are you sure?',
   fast: 'Fun',
@@ -34,13 +33,11 @@ export const organizeMessages = i18n('organize', {
   perMonth: params('{count} new per month'),
   perWeek: params('{count} new per week'),
   perYear: params('{count} new per year'),
-  feedPosts: 'Recent posts',
   feedsCount: count({
     many: '{count} feeds',
     one: '{count} feed'
   }),
   feedsTitle: 'Feeds',
-  feedUrl: 'Feed URL',
   lastPost: params('Last post {time}'),
   likedPosts: 'Liked',
   follow: 'Follow',
@@ -52,8 +49,8 @@ export const organizeMessages = i18n('organize', {
   openedPosts: 'Opened',
   openWebsite: 'Open website',
   postsList: 'Posts list',
-  recentPosts: 'Recent',
   sameAsAccount: 'Same as account',
+  settings: 'Settings',
   showFeeds: 'Show feeds',
   slow: 'Useful',
   stats: 'Last 90 days',

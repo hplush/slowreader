@@ -13,7 +13,7 @@
     tag = 'label',
     warning
   }: {
-    children: Snippet
+    children?: Snippet
     dangerous?: boolean
     hint?: string
     icon?: string
@@ -24,7 +24,7 @@
 </script>
 
 <svelte:element this={tag} class="label" class:is-hinted={!!hint} for={id}>
-  {@render children()}
+  {@render children?.()}
   {#if hint}
     <span
       class="label_hint"

@@ -2,7 +2,6 @@ import { restoreAll, spyOn } from 'nanospy'
 import { keepMount } from 'nanostores'
 import { deepEqual, equal, match, notEqual } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
-import { setTimeout } from 'node:timers/promises'
 
 import {
   addAccount,
@@ -15,23 +14,18 @@ import {
   commonMessages,
   createPostsList,
   type FeedPopup,
-  formatPublishedAt,
   GENERAL_CATEGORY,
   getLinkPopup,
   getPopupId,
-  getTables,
   HTTPStatusError,
-  i18nFormat,
   loaders,
   loadFeed,
   loadFeeds,
-  loadPost,
   loadPosts,
   loadPostsByFeed,
   NetworkError,
   openedPopups,
   organizeMessages,
-  robotsRecords,
   setPostReaction,
   testAccount,
   testFeed,
@@ -223,7 +217,7 @@ describe('feed popup', () => {
     equal(checkLoadedPopup(popup).feed.get()?.id, addedId)
   })
 
-  test('shows statistics and reactions of the feed', async t => {
+  test('shows statistics of the feed', async t => {
     let feedId = await addFeed(
       testFeed({ loader: 'mastodon', url: 'https://mastodon.social/@jane' })
     )
@@ -231,194 +225,18 @@ describe('feed popup', () => {
       return createPostsList(() => Promise.resolve([[], undefined]))
     })
     t.after(restoreAll)
-    let post = 'https://mastodon.social/@jane/1'
-    let now = Math.round(Date.now() / 1000)
-    await getTables().reactions.create([
-      { at: now - 20, feedId, id: 'a', type: 'like', url: post },
-      {
-        at: now - 10,
-        feedId,
-        id: 'b',
-        type: 'dislike',
-        url: 'https://a.com/1'
-      },
-      { at: now, feedId, id: 'c', type: 'like' },
-      { at: now, feedId, id: 'd', type: 'open' },
-      { at: now - 30, feedId, id: 'f', type: 'link', url: 'https://a.com/2' },
-      { at: now, feedId, id: 'g', type: 'none', url: 'https://a.com/3' },
-      { at: now, feedId: 'other', id: 'e', type: 'like' }
-    ])
+    await setPostReaction({ feedId, id: 'a' }, 'like')
     trackSeen(feedId, 5)
 
     let popup = openTestPopup('feed', 'https://mastodon.social/@jane')
     await waitLoading(popup.loading)
     let loaded = checkLoadedPopup(popup)
-    let unbind = loaded.stats.listen(() => {})
-    await waitUntil(() => loaded.reactions.get().length === 3)
-    deepEqual(
-      loaded.reactions.get().map(reaction => ({
-        id: reaction.id,
-        popup: reaction.popup,
-        title: reaction.title,
-        type: reaction.type,
-        url: reaction.url
-      })),
-      [
-        {
-          id: 'b',
-          popup: undefined,
-          title: 'a.com/1',
-          type: 'disliked',
-          url: 'https://a.com/1'
-        },
-        {
-          id: 'a',
-          popup: post,
-          title: 'mastodon.social/@jane/1',
-          type: 'liked',
-          url: post
-        },
-        {
-          id: 'f',
-          popup: undefined,
-          title: 'a.com/2',
-          type: 'opened',
-          url: 'https://a.com/2'
-        }
-      ]
-    )
-    equal(
-      loaded.reactions.get()[0]!.reactedAt,
-      formatPublishedAt(commonMessages.get(), i18nFormat.get(), now - 10)
-    )
-    await waitUntil(() => loaded.stats.get()?.liked === 2)
-    deepEqual(loaded.stats.get(), {
-      disliked: 1,
-      liked: 2,
-      max: 5,
-      opened: 2,
-      seen: 5
-    })
+    t.after(loaded.stats.listen(() => {}))
+    await waitUntil(() => loaded.stats.get()?.liked === 1)
+    equal(loaded.stats.get()?.seen, 5)
 
     await loaded.remove()
-    unbind()
-    deepEqual(loaded.reactions.get(), [])
     equal(loaded.stats.get(), undefined)
-  })
-
-  test('loads reacted posts of social feed by URLs', async t => {
-    let author = 'https://mastodon.social/@jane'
-    let feedId = await addFeed(testFeed({ loader: 'mastodon', url: author }))
-    let mastodon = loaders.mastodon as Required<typeof loaders.mastodon>
-    spyOn(mastodon, 'getPosts', () => {
-      return createPostsList(() => Promise.resolve([[], undefined]))
-    })
-    let offline = false
-    let byUrl = spyOn(mastodon, 'getPostByUrl', (task, url) => {
-      if (offline) {
-        return Promise.reject(new Error('Offline'))
-      } else if (url.endsWith('/2')) {
-        return Promise.reject(new HTTPStatusError(404, url, '', new Headers()))
-      } else {
-        return Promise.resolve({
-          author: {
-            title: 'Author',
-            url: url.endsWith('/1') ? 'https://mastodon.social/@other' : author
-          },
-          id: url,
-          originId: url,
-          url
-        })
-      }
-    })
-    t.after(restoreAll)
-    await getTables().reactions.create([
-      ...Array.from({ length: 12 }, (_, i) => ({
-        at: 100 - i,
-        feedId,
-        id: `liked${i}`,
-        type: 'like' as const,
-        url: `${author}/${i}`
-      })),
-      {
-        at: 1,
-        feedId,
-        id: 'web',
-        type: 'like' as const,
-        url: 'https://a.com/1'
-      },
-      { at: 1, feedId, id: 'no-url', type: 'like' as const },
-      {
-        at: 1,
-        feedId,
-        id: 'opened',
-        type: 'open' as const,
-        url: `${author}/30`
-      }
-    ])
-
-    let popup = openTestPopup('feed', author)
-    await waitLoading(popup.loading)
-    let loaded = checkLoadedPopup(popup)
-    let unbindLiked = loaded.likedPosts.listen(() => {})
-    let unbindDisliked = loaded.dislikedPosts.listen(() => {})
-    t.after(() => {
-      unbindLiked()
-      unbindDisliked()
-    })
-    await waitUntil(() => !!loaded.likedPosts.get())
-    equal(loaded.dislikedPosts.get(), undefined)
-
-    let liked = loaded.likedPosts.get()!
-    await liked.loading
-    deepEqual(
-      liked.get().list.map(post => post.url),
-      [0, 1, 3, 4, 5, 6, 7, 8, 9].map(i => `${author}/${i}`)
-    )
-    deepEqual(
-      liked.get().list.map(post => post.author?.url),
-      [undefined, 'https://mastodon.social/@other', ...Array(7)]
-    )
-    equal(liked.get().hasNext, true)
-    equal(byUrl.calls.length, 10)
-
-    await liked.next()
-    equal(liked.get().list.length, 11)
-    equal(liked.get().hasNext, false)
-
-    t.after(loaded.openedPosts.listen(() => {}))
-    let opened = loaded.openedPosts.get()!
-    await opened.loading
-    deepEqual(
-      opened.get().list.map(post => post.url),
-      [`${author}/30`]
-    )
-
-    offline = true
-    await setPostReaction({ feedId, id: 'bad', url: `${author}/20` }, 'dislike')
-    await waitUntil(() => !!loaded.dislikedPosts.get())
-    equal(loaded.likedPosts.get(), liked)
-    await loaded.dislikedPosts.get()!.loading
-    equal(loaded.dislikedPosts.get()!.get().error!.message, 'Offline')
-
-    await setPostReaction({ feedId, id: 'bad' }, 'none')
-    await waitUntil(() => !loaded.dislikedPosts.get())
-  })
-
-  test('has no posts to load for liked posts of web feed', async () => {
-    let feedId = await addFeed(testFeed({ url: 'https://a.com/atom' }))
-    expectRequest('https://a.com/atom').andRespond(
-      200,
-      '<feed><title>Atom</title></feed>',
-      'text/xml'
-    )
-    await setPostReaction({ feedId, id: '1', url: 'https://a.com/1' }, 'like')
-
-    let popup = openTestPopup('feed', 'https://a.com/atom')
-    await waitLoading(popup.loading)
-    let loaded = checkLoadedPopup(popup)
-    await waitUntil(() => loaded.reactions.get().length === 1)
-    equal(loaded.likedPosts.get(), undefined)
   })
 
   test('keeps title of unsubscribed feed without origin title', async () => {
@@ -433,167 +251,6 @@ describe('feed popup', () => {
     await checkLoadedPopup(popup).remove()
     equal(checkLoadedPopup(popup).feed.get(), undefined)
     equal(checkLoadedPopup(popup).title, 'Mine')
-  })
-
-  test('changes reader of the feed', async () => {
-    let feedId = await addFeed(
-      testFeed({ reader: 'list', url: 'https://a.com/atom' })
-    )
-    expectRequest('https://a.com/atom').andRespond(
-      200,
-      '<feed><title>Atom</title></feed>',
-      'text/xml'
-    )
-    let opened = openTestPopup('feed', 'https://a.com/atom')
-    await waitLoading(opened.loading)
-    let popup = checkLoadedPopup(opened)
-    let unbind = popup.reader.listen(() => {})
-    equal(popup.reader.get(), 'list')
-
-    await popup.changeReader('feed')
-    await waitUntil(() => popup.reader.get() === 'feed')
-    equal((await loadFeed(feedId))?.reader, 'feed')
-    unbind()
-
-    await popup.remove()
-    equal(popup.reader.get(), undefined)
-    await popup.changeReader('list')
-  })
-
-  test('downloads full posts only with site’s permission', async t => {
-    t.after(() => {
-      robotsRecords.set({})
-    })
-    let feedId = await addFeed(testFeed({ url: 'https://a.com/atom' }))
-    expectRequest('https://a.com/atom').andRespond(
-      200,
-      '<feed><title>Atom</title></feed>',
-      'text/xml'
-    )
-    let opened = openTestPopup('feed', 'https://a.com/atom')
-    await waitLoading(opened.loading)
-    let popup = checkLoadedPopup(opened)
-    keepMount(popup.extract)
-    keepMount(popup.extractStatus)
-    equal(popup.canExtract, true)
-    equal(popup.extract.get(), false)
-    equal(popup.extractStatus.get(), undefined)
-
-    expectRequest('https://a.com/robots.txt').andRespond(429)
-    popup.extract.set(true)
-    equal(popup.extract.get(), true)
-    equal(popup.extractStatus.get(), 'checking')
-    await waitUntil(() => popup.extractStatus.get() === 'enabled')
-    equal(popup.extract.get(), true)
-    equal((await loadFeed(feedId))?.extract, true)
-
-    popup.extract.set(false)
-    await waitUntil(() => !popup.extract.get())
-    equal(popup.extractStatus.get(), undefined)
-    equal((await loadFeed(feedId))?.extract, null)
-
-    expectRequest('https://a.com/robots.txt').andRespond(
-      200,
-      'User-agent: SlowReader\nDisallow: /\n',
-      'text/plain'
-    )
-    popup.extract.set(true)
-    await waitUntil(() => popup.extractStatus.get() === 'blocked')
-    equal(popup.extract.get(), false)
-    equal((await loadFeed(feedId))?.extract, null)
-
-    robotsRecords.set({})
-    let robots = expectRequest('https://a.com/robots.txt').andWait()
-    popup.extract.set(true)
-    popup.extract.set(false)
-    await robots(404)
-    equal(popup.extract.get(), false)
-    equal(popup.extractStatus.get(), undefined)
-    equal((await loadFeed(feedId))?.extract, null)
-
-    robotsRecords.set({})
-    let closed = expectRequest('https://a.com/robots.txt').andWait()
-    popup.extract.set(true)
-    closeLastPopup()
-    equal(closed.aborted, true)
-    await setTimeout(10)
-    equal((await loadFeed(feedId))?.extract, null)
-    deepEqual(robotsRecords.get(), {})
-  })
-
-  test('downloads full text of unread posts on turning on', async t => {
-    t.after(() => {
-      robotsRecords.set({})
-    })
-    let feedId = await addFeed(testFeed({ url: 'https://a.com/atom' }))
-    await addPost([
-      testPost({
-        feedId,
-        full: 'Feed 1',
-        id: 'unread',
-        intro: null,
-        publishedAt: 2000,
-        url: 'https://a.com/1'
-      }),
-      testPost({ feedId, id: 'read', read: 1, url: 'https://a.com/2' }),
-      testPost({ feedId, id: 'failed', url: 'https://a.com/3' }),
-      testPost({ id: 'other', url: 'https://a.com/4' }),
-      testPost({
-        feedId,
-        full: '<div id="readability-page-1" class="page"><p>Done</p></div>',
-        id: 'downloaded',
-        url: 'https://a.com/5'
-      })
-    ])
-    expectRequest('https://a.com/atom').andRespond(
-      200,
-      '<feed><title>Atom</title></feed>',
-      'text/xml'
-    )
-    let opened = openTestPopup('feed', 'https://a.com/atom')
-    await waitLoading(opened.loading)
-    let popup = checkLoadedPopup(opened)
-    keepMount(popup.extract)
-    keepMount(popup.extractProgress)
-    keepMount(popup.extractStatus)
-
-    expectRequest('https://a.com/robots.txt').andRespond(404)
-    let stopped = expectRequest('https://a.com/1').andWait()
-    expectRequest('https://a.com/3').andWait()
-    popup.extract.set(true)
-    await waitUntil(() => popup.extractStatus.get() === 'downloading')
-    equal(popup.extractProgress.get(), 0)
-    popup.extract.set(false)
-    await waitUntil(() => !popup.extract.get())
-    equal(stopped.aborted, true)
-    equal(popup.extractStatus.get(), undefined)
-    equal((await loadPost('unread'))!.full, 'Feed 1')
-
-    let text = 'Long paragraph of the article. '.repeat(40)
-    expectRequest('https://a.com/1').andRespond(
-      200,
-      `<html><body><article><p>${text}</p>` +
-        '<p><img src="/a.png"></p></article></body></html>',
-      'text/html'
-    )
-    let failed = expectRequest('https://a.com/3').andWait()
-    popup.extract.set(true)
-    await waitUntil(() => popup.extractProgress.get() === 0.5)
-    equal(popup.extractStatus.get(), 'downloading')
-    closeLastPopup()
-    await failed(404)
-    await waitUntil(async () => (await loadPost('unread'))?.full !== 'Feed 1')
-
-    let unread = await loadPost('unread')
-    match(unread!.full!, /Long paragraph/)
-    equal(unread!.intro, 'Feed 1')
-    deepEqual(unread!.media, [
-      { fromText: true, type: 'image', url: 'https://a.com/a.png' }
-    ])
-    let read = await loadPost('read')
-    equal(read!.full, null)
-    let failedPost = await loadPost('failed')
-    equal(failedPost!.full, null)
   })
 
   test('loads feeds by URL popup', async () => {
@@ -641,11 +298,6 @@ describe('feed popup', () => {
     await changeFeed(feedId, { title: 'Test Atom' })
     equal(checkLoadedPopup(popup).feed.get()!.title, 'Test Atom')
     equal((await loadFeed(feedId))!.originTitle, 'Atom')
-
-    await checkLoadedPopup(popup).rename('  Mine  ')
-    equal((await loadFeed(feedId))!.title, 'Mine')
-    await checkLoadedPopup(popup).rename(' ')
-    equal((await loadFeed(feedId))!.title, 'Atom')
 
     let posts = await loadPostsByFeed(feedId)
     deepEqual(
@@ -935,20 +587,15 @@ describe('feed popup with accounts', () => {
 
   test('shows followed author as subscribed', async () => {
     spyPosts()
-    let other = await addAccount(testAccount({ title: 'A' }))
+    await addAccount(testAccount({ title: 'A' }))
     let followed = await addAccount(testAccount({ title: 'B' }))
     let checks = spyOn(account, 'isFollowing', auth => {
       return Promise.resolve(auth.account.id === followed)
     })
 
     let popup = await openAuthor()
-    deepEqual(
-      popup.accounts.map(i => i.id),
-      [other, followed]
-    )
-    equal(popup.canChangeAccount, true)
-    equal(popup.followedBy.get()?.id, followed)
-    equal(popup.feed.get(), undefined)
+    equal(popup.feed.get()?.accountId, followed)
+    equal(popup.owner.get()?.id, followed)
     deepEqual(
       checks.calls.map(call => call[1]),
       [AUTHOR, AUTHOR]
@@ -964,7 +611,7 @@ describe('feed popup with accounts', () => {
     })
 
     let popup = await openAuthor()
-    equal(popup.followedBy.get()?.id, accountId)
+    equal(popup.feed.get()?.accountId, accountId)
   })
 
   test('opens author profile', async () => {
@@ -978,13 +625,11 @@ describe('feed popup with accounts', () => {
     await addAccount(testAccount({ service: 'bluesky' }))
     spyPosts()
     let popup = await openAuthor()
-    equal(popup.accounts.length, 0)
-    equal(popup.canChangeAccount, false)
-    equal(popup.followedBy.get(), undefined)
+    equal(popup.feed.get(), undefined)
     equal(checks.calls.length, 0)
   })
 
-  test('creates virtual feed on changes of followed author', async () => {
+  test('creates virtual feed for followed author', async () => {
     spyPosts()
     let categoryId = await addCategory({ title: 'Social' })
     let accountId = await addAccount(
@@ -1009,19 +654,19 @@ describe('feed popup with accounts', () => {
     ])
 
     let popup = await openAuthor()
-    equal(popup.owner.get()?.id, accountId)
-    equal(popup.reading.get(), 'slow')
-    await popup.change({ reading: 'fast' })
-    equal(popup.reading.get(), 'fast')
-
     let [feed] = await loadFeeds()
     equal(feed!.accountId, accountId)
     equal(feed!.categoryId, null)
-    equal(feed!.reading, 'fast')
+    equal(feed!.reading, null)
     equal(feed!.title, 'Jane')
     equal(feed!.url, AUTHOR)
     equal(popup.feed.get()?.id, feed!.id)
-    equal(popup.followedBy.get(), undefined)
+    equal(popup.owner.get()?.id, accountId)
+    equal(popup.reading.get(), 'slow')
+
+    await popup.change({ reading: 'fast' })
+    equal(popup.reading.get(), 'fast')
+    equal((await loadFeed(feed!.id))!.reading, 'fast')
 
     let posts = (await loadPosts()).toSorted((a, b) => {
       return a.originId.localeCompare(b.originId)
@@ -1047,20 +692,6 @@ describe('feed popup with accounts', () => {
     equal((await loadFeed(feed!.id))!.reading, null)
   })
 
-  test('renames followed author', async () => {
-    spyPosts()
-    await addAccount(testAccount())
-    spyOn(account, 'isFollowing', () => Promise.resolve(true))
-    let popup = await openAuthor()
-
-    await popup.rename(' ')
-    equal((await loadFeeds()).length, 0)
-
-    await popup.rename('My Jane')
-    equal((await loadFeeds())[0]!.title, 'My Jane')
-    equal((await loadFeeds())[0]!.reading, null)
-  })
-
   test('follows by default account on subscribing', async () => {
     spyPosts()
     await addAccount(testAccount({ title: 'A' }))
@@ -1076,7 +707,7 @@ describe('feed popup with accounts', () => {
     let follows = spyOn(account, 'follow', () => Promise.resolve())
 
     let popup = await openAuthor()
-    equal(popup.followedBy.get(), undefined)
+    equal(popup.feed.get(), undefined)
     let feedId = await popup.add()
 
     let feed = (await loadFeed(feedId!))!
@@ -1124,90 +755,19 @@ describe('feed popup with accounts', () => {
     equal((await loadFeeds()).length, 0)
   })
 
-  test('changes account of the feed', async () => {
+  test('keeps feed on unfollow error', async () => {
     spyPosts()
     let a = await addAccount(testAccount({ title: 'A' }))
-    let b = await addAccount(testAccount({ title: 'B' }))
-    let feedId = await addFeed(
-      testFeed({ lastPublishedAt: 1000, loader: 'mastodon', url: AUTHOR })
-    )
-    let calls: string[] = []
-    spyOn(account, 'follow', auth => {
-      calls.push(`follow ${auth.account.id}`)
-      return Promise.resolve()
-    })
-    spyOn(account, 'unfollow', auth => {
-      calls.push(`unfollow ${auth.account.id}`)
-      return Promise.resolve()
-    })
-    let popup = await openSavedAuthor()
-    await popup.change({ reading: 'slow' })
-    equal((await loadFeed(feedId))!.reading, 'slow')
-
-    await popup.changeAccount(a)
-    equal((await loadFeed(feedId))!.accountId, a)
-    deepEqual(calls, [`follow ${a}`])
-    deepEqual(
-      (await loadPostsByFeed(feedId)).map(i => i.originId),
-      ['recent']
-    )
-
-    await popup.changeAccount(a)
-    deepEqual(calls, [`follow ${a}`])
-
-    await popup.changeAccount(b)
-    equal((await loadFeed(feedId))!.accountId, b)
-    deepEqual(calls, [`follow ${a}`, `follow ${b}`, `unfollow ${a}`])
-    equal((await loadPostsByFeed(feedId)).length, 1)
-
-    await popup.changeAccount(undefined)
-    equal((await loadFeed(feedId))!.accountId, null)
-    deepEqual(calls, [
-      `follow ${a}`,
-      `follow ${b}`,
-      `unfollow ${a}`,
-      `unfollow ${b}`
-    ])
-  })
-
-  test('keeps account on unfollow error', async () => {
-    spyPosts()
-    let a = await addAccount(testAccount({ title: 'A' }))
-    let b = await addAccount(testAccount({ title: 'B' }))
-    let feedId = await addFeed(
-      testFeed({ accountId: a, loader: 'mastodon', url: AUTHOR })
-    )
-    spyOn(account, 'follow', () => Promise.resolve())
+    await addFeed(testFeed({ accountId: a, loader: 'mastodon', url: AUTHOR }))
     spyOn(account, 'unfollow', () => {
       return Promise.reject(new HTTPStatusError(500, AUTHOR, '', new Headers()))
     })
     let popup = await openSavedAuthor()
 
-    await popup.changeAccount(b)
-    equal((await loadFeed(feedId))!.accountId, a)
-    equal(popup.accountError.get(), commonMessages.get().error5xx)
-
     await popup.remove()
+    equal(popup.accountError.get(), commonMessages.get().error5xx)
     equal(popup.deleting.get(), false)
     equal((await loadFeeds()).length, 1)
-  })
-
-  test('changes account of followed author', async () => {
-    spyPosts()
-    let categoryId = await addCategory({ title: 'Social' })
-    let a = await addAccount(
-      testAccount({ categoryId, reading: 'fast', title: 'A' })
-    )
-    spyOn(account, 'isFollowing', () => Promise.resolve(true))
-    let unfollows = spyOn(account, 'unfollow', () => Promise.resolve())
-    let popup = await openAuthor()
-
-    await popup.changeAccount(undefined)
-    equal(unfollows.calls[0]![0].account.id, a)
-    let [feed] = await loadFeeds()
-    equal(feed!.accountId, null)
-    equal(feed!.categoryId, categoryId)
-    equal(feed!.reading, 'fast')
   })
 
   test('unsubscribes virtual feed on every account', async () => {
@@ -1262,7 +822,7 @@ describe('feed popup with accounts', () => {
     let popup = await openAuthor()
 
     await popup.remove()
-    equal(popup.followedBy.get(), undefined)
+    equal(popup.feed.get(), undefined)
     deepEqual(
       (await loadPosts()).map(i => i.originId),
       ['2']

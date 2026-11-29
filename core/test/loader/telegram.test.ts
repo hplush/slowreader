@@ -4245,9 +4245,7 @@ describe('telegram loader', () => {
     let popup = checkLoadedPopup(opened)
     equal(popup.title, 'News')
     equal(popup.finalUnfollow, false)
-    equal(popup.noAnonymous, true)
-    equal(popup.canChangeAccount, false)
-    equal(popup.followedBy.get(), undefined)
+    equal(popup.feed.get(), undefined)
     deepEqual(
       popup.previews.get().map(post => post.url),
       ['https://t.me/news/3', 'https://t.me/news/2']

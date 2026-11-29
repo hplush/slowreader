@@ -12,7 +12,6 @@ import {
   addPost,
   changeAccount,
   deleteAccount,
-  deleteAccountPostsBy,
   deviceSessions,
   downloadingCloudData,
   getAccountAuth,
@@ -682,7 +681,7 @@ describe('account', () => {
     )
   })
 
-  test('finds and deletes account posts by author', async () => {
+  test('finds account posts by author', async () => {
     let accountId = await addAccount(testAccount())
     let url = 'https://bob.social/@bob'
     await addPost([
@@ -708,13 +707,6 @@ describe('account', () => {
     ])
     equal(await hasAccountPostsBy(accountId, url), true)
     equal(await hasAccountPostsBy('other', url), false)
-
-    await deleteAccountPostsBy(accountId, url)
-    deepEqual(
-      (await loadPosts()).map(i => i.originId),
-      ['other']
-    )
-    equal(await hasAccountPostsBy(accountId, url), false)
   })
 
   test('saves and reloads tokens', async () => {

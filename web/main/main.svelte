@@ -42,6 +42,7 @@
   import ErrorPopup from '../popups/error.svelte'
   import ExperimentPopup from '../popups/experiment.svelte'
   import ExperimentsPopup from '../popups/experiments.svelte'
+  import FeedSettingsPopup from '../popups/feed-settings.svelte'
   import FeedPopup from '../popups/feed.svelte'
   import LaterPopup from '../popups/later.svelte'
   import LoadingPopup from '../popups/loading.svelte'
@@ -49,6 +50,7 @@
   import PostPopup from '../popups/post.svelte'
   import RefreshPopup from '../popups/refresh.svelte'
   import SessionPopup from '../popups/session.svelte'
+  import StatsPopup from '../popups/stats.svelte'
   import ViewerPopup from '../popups/viewer.svelte'
   import Button from '../ui/button.svelte'
   import Navbar from '../ui/navbar/index.svelte'
@@ -162,6 +164,10 @@
         <LaterPopup {popup} />
       {:else if isPopup(popup, 'feed')}
         <FeedPopup {popup} />
+      {:else if isPopup(popup, 'feedSettings')}
+        <FeedSettingsPopup {popup} />
+      {:else if isPopup(popup, 'stats')}
+        <StatsPopup {popup} />
       {:else if isPopup(popup, 'refresh')}
         <RefreshPopup />
       {:else if isPopup(popup, 'passkey')}

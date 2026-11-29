@@ -1,6 +1,11 @@
 import type { SqlStore, SqlStoreValue } from '@nanostores/sql'
 import { delay } from 'nanodelay'
-import { computed, effect, type ReadableAtom } from 'nanostores'
+import {
+  computed,
+  effect,
+  type ReadableAtom,
+  type WritableAtom
+} from 'nanostores'
 
 import { busyDuring } from './busy.ts'
 import { getClient, onClient } from './client.ts'
@@ -368,17 +373,6 @@ export async function hasAccountPostsBy(
     LIMIT 1
   `
   return rows.length > 0
-}
-
-export async function deleteAccountPostsBy(
-  accountId: string,
-  url: string
-): Promise<void> {
-  await getTables().posts.deleteWhere`
-    "accountId" = ${accountId} AND COALESCE(
-      json_extract("repostedBy", '$.url'), json_extract("author", '$.url')
-    ) = ${url}
-  `
 }
 
 /**
@@ -879,5 +873,23 @@ export function testAccount(account: Partial<AccountValue> = {}): AccountValue {
     title: `User ${testAccountId}`,
     url: `https://mastodon.social/@user${testAccountId}`,
     ...account
+  }
+}
+
+/**
+ * Follow and unfollow on the service before changing anything locally,
+ * since offline the service will keep the old state.
+ */
+export async function callAccountApi(
+  $error: WritableAtom<string | undefined>,
+  cb: () => Promise<void>
+): Promise<boolean> {
+  $error.set(undefined)
+  try {
+    await cb()
+    return true
+  } catch (e) {
+    $error.set(errorToMessage(e))
+    return false
   }
 }

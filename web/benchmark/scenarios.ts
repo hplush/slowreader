@@ -126,6 +126,7 @@ export function createScenarios(
       async prepare() {
         await open(slowPage(feed, 0))
         await click(byAnchor('edit-reader'))
+        await click(byAnchor('feed-settings'))
         await waitFor(byAnchor('reader-feed'))
       },
       async run() {

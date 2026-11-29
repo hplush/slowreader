@@ -49,11 +49,13 @@ export const popupNames = {
   experiment: true,
   experiments: true,
   feed: true,
+  feedSettings: true,
   later: true,
   passkey: true,
   post: true,
   refresh: true,
   session: true,
+  stats: true,
   viewer: true
 }
 
