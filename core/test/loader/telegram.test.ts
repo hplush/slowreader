@@ -4543,6 +4543,23 @@ describe('telegram loader', () => {
 
     deviceSessions.set({ own: { device: 'name', service: 'telegram' } })
     equal(getLinkPopup('link', 'https://t.me/news', 'mastodon'), 'feed')
+    equal(
+      getLinkPopup('link', 'https://t.me/news?direct', 'mastodon'),
+      undefined
+    )
+    equal(
+      getLinkPopup('link', 'https://t.me/news?boost', 'mastodon'),
+      undefined
+    )
+    equal(
+      getLinkPopup('link', 'https://t.me/news?start=x', 'mastodon'),
+      undefined
+    )
+    equal(getLinkPopup('link', 'https://t.me/news?profile', 'mastodon'), 'feed')
+    equal(
+      getLinkPopup('link', 'https://t.me/news?utm_source=x', 'mastodon'),
+      'feed'
+    )
     equal(getLinkPopup('link', 'https://t.me/s/news/3', 'mastodon'), 'post')
     equal(getLinkPopup('link', 'https://t.me/c/7/3', 'mastodon'), 'post')
     equal(

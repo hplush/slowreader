@@ -847,6 +847,22 @@ async function askAnySession<Answer>(
  * `channel` is TDLib chat ID of a private channel, username of a public one,
  * or invite code with `+`, which a username can not have.
  */
+const ACTION_PARAMS = [
+  'attach',
+  'boost',
+  'direct',
+  'game',
+  'livestream',
+  'start',
+  'startapp',
+  'startattach',
+  'startchannel',
+  'startgroup',
+  'text',
+  'videochat',
+  'voicechat'
+]
+
 function parseLink(
   url: null | URL
 ): { channel: number | string; post: string | undefined } | undefined {
@@ -2541,7 +2557,12 @@ export const telegram: Loader = {
 
   isProfileUrl(url) {
     let link = parseLink(url)
-    return hasSession() && !!link && !link.post
+    return (
+      hasSession() &&
+      !!link &&
+      !link.post &&
+      !ACTION_PARAMS.some(action => url.searchParams.has(action))
+    )
   },
 
   async loadFeedData(task, url) {
