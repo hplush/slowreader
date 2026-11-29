@@ -388,6 +388,10 @@
       &:hover {
         opacity: 95%;
       }
+
+      &:active {
+        scale: 0.99;
+      }
     }
 
     .formatted-text_spoiler {

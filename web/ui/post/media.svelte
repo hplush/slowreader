@@ -763,6 +763,10 @@
         opacity: 92%;
       }
 
+      &:active {
+        scale: 0.99;
+      }
+
       &:focus-visible {
         outline-offset: -3px;
       }
