@@ -1,7 +1,12 @@
 import debounce from 'just-debounce-it'
 import { atom, computed, map, onMount } from 'nanostores'
 
-import { canUseAccount, isAccountService, loadAccounts } from '../account.ts'
+import {
+  canUseAccount,
+  getServicesWithoutAccount,
+  isAccountService,
+  loadAccounts
+} from '../account.ts'
 import { layoutType } from '../environment.ts'
 import { errorToMessage, UserFacingError, warn } from '../errors.ts'
 import {
@@ -20,6 +25,7 @@ import {
   tryLoadFeedData,
   type UrlCheck
 } from '../loader/index.ts'
+import { loadTelegramApp } from '../loader/telegram.ts'
 import { addMessages as t } from '../messages/index.ts'
 import { navigate, setPopups } from '../router.ts'
 import type { AccountService } from '../schema.ts'
@@ -87,6 +93,7 @@ function findSimilarUrl(links: AddLinksValue, url: string): string | undefined {
 }
 
 export const addPage = createPage('add', () => {
+  void loadTelegramApp()
   let $url = routeParam('add', 'url')
 
   /**
@@ -431,7 +438,8 @@ export const addPage = createPage('add', () => {
       url: $url
     },
     search: urlSearch.now,
-    searching: $searching
+    searching: $searching,
+    services: getServicesWithoutAccount()
   }
 })
 

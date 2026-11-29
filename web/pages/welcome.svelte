@@ -16,7 +16,7 @@
   import WelcomeTodo from '../ui/welcome-todo.svelte'
 
   let { page }: { page: WelcomePage } = $props()
-  let { telegram } = $derived(page)
+  let { services } = $derived(page)
 </script>
 
 <ThinPage title={$t.pageTitle}>
@@ -25,7 +25,7 @@
     <WelcomeTodo
       extension={$tabletMedia ? undefined : $extensionStore}
       install={$mobileInstall}
-      telegram={$telegram}
+      services={$services}
       todo={$welcomeTodo}
     />
     <RichText secondary text={$t.reset} url={getURL('storage')} />

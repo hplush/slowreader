@@ -16,9 +16,11 @@ import {
   deviceSessions,
   downloadingCloudData,
   getAccountAuth,
+  getServicesWithoutAccount,
   getUserPostUrl,
   getUserPostUrls,
   hasAccountPostsBy,
+  hasTelegram,
   HTTPStatusError,
   isAccountService,
   loadAccount,
@@ -81,6 +83,7 @@ describe('account', () => {
     restoreAll()
     deviceSessions.set({})
     downloadingCloudData.set(false)
+    hasTelegram.set(false)
     await cleanClient()
   })
 
@@ -136,6 +139,21 @@ describe('account', () => {
     )
     equal(isAccountService('bluesky'), true)
     equal(isAccountService('rss'), false)
+  })
+
+  test('lists services without account', async t => {
+    let services = getServicesWithoutAccount()
+    let unbind = services.listen(() => {})
+    t.after(unbind)
+    await waitFor(services, value => value.length > 0)
+    deepEqual(services.get(), ['mastodon', 'bluesky'])
+
+    await addAccount(testAccount({ service: 'mastodon' }))
+    await waitFor(services, value => value.length === 1)
+    deepEqual(services.get(), ['bluesky'])
+
+    hasTelegram.set(true)
+    deepEqual(services.get(), ['bluesky', 'telegram'])
   })
 
   test('finds the same account by URL on the next sign in', async () => {

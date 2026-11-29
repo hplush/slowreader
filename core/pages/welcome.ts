@@ -1,4 +1,5 @@
-import { hasTelegram, loadTelegramApp } from '../loader/telegram.ts'
+import { getServicesWithoutAccount } from '../account.ts'
+import { loadTelegramApp } from '../loader/telegram.ts'
 import { createPage } from './common.ts'
 
 export const welcomePage = createPage('welcome', () => {
@@ -6,7 +7,7 @@ export const welcomePage = createPage('welcome', () => {
   return {
     exit() {},
     params: {},
-    telegram: hasTelegram
+    services: getServicesWithoutAccount()
   }
 })
 

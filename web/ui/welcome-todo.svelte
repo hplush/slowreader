@@ -7,12 +7,10 @@
     mdiFire,
     mdiFood,
     mdiPuzzle,
-    mdiRestart,
-    mdiRss,
-    mdiSend
+    mdiRestart
   } from '@mdi/js'
   import {
-    addMessages,
+    type AccountService,
     deleteDemoWithBusy,
     keepDemo,
     markWelcomeStep,
@@ -27,21 +25,20 @@
   import { getURL } from '../stores/url-router.ts'
   import Button from './button.svelte'
   import Icon from './icon.svelte'
-  import brandBluesky from './icons/bluesky.svg?path'
-  import brandMastodon from './icons/mastodon.svg?path'
   import Note from './note.svelte'
   import RichText from './rich-text.svelte'
+  import SourceButtons from './source-buttons.svelte'
   import Stack from './stack.svelte'
 
   let {
     extension,
     install,
-    telegram,
+    services,
     todo
   }: {
     extension: string | undefined
     install: { help: string; type: 'guide' } | { type: 'none' | 'prompt' }
-    telegram: boolean
+    services: readonly AccountService[]
     todo: WelcomeTodo
   } = $props()
 
@@ -113,34 +110,7 @@
   {/if}
   <li class="welcome-todo_step">
     {@render checkbox(['import'], $t.import)}
-    <Stack gap="m" row wrap>
-      <Button
-        href={getURL({ params: { service: 'bluesky' }, route: 'accounts' })}
-        icon={brandBluesky}
-      >
-        {$addMessages.blueskyLoader}
-      </Button>
-      {#if telegram}
-        <Button
-          href={getURL({
-            params: { service: 'telegram' },
-            route: 'accounts'
-          })}
-          icon={mdiSend}
-        >
-          {$addMessages.telegramLoader}
-        </Button>
-      {/if}
-      <Button
-        href={getURL({ params: { service: 'mastodon' }, route: 'accounts' })}
-        icon={brandMastodon}
-      >
-        {$addMessages.mastodonLoader}
-      </Button>
-      <Button href={getURL('import')} icon={mdiRss}>
-        {$t.openImport}
-      </Button>
-    </Stack>
+    <SourceButtons {services} />
   </li>
   {#if extension}
     <li class="welcome-todo_step">

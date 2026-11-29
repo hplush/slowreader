@@ -38,6 +38,7 @@ import type {
   SignInStep
 } from './loader/common.ts'
 import { getOriginKey, loaders, tryLoadFeedData } from './loader/index.ts'
+import { hasTelegram } from './loader/telegram.ts'
 import { accountsMessages } from './messages/index.ts'
 import { deletePost, recalcPostsReading } from './post.ts'
 import { deleteFeedStats } from './reactions.ts'
@@ -60,6 +61,21 @@ export type { AccountValue, NewAccount }
 
 export function getAccounts(): SqlStore<AccountValue[]> {
   return getTables().accounts.select`ORDER BY "title"`
+}
+
+/**
+ * Empty until accounts load, so buttons do not blink.
+ */
+export function getServicesWithoutAccount(): ReadableAtom<AccountService[]> {
+  return computed([getAccounts(), hasTelegram], (accounts, telegram) => {
+    if (accounts.status !== 'ready') return []
+    return ACCOUNT_SERVICES.filter(service => {
+      return (
+        (service !== 'telegram' || telegram) &&
+        !accounts.value.some(account => account.service === service)
+      )
+    })
+  })
 }
 
 export function getAccount(

@@ -16,9 +16,9 @@ export const addMessages = i18n('add', {
     'Please check the URL or [open an issue] if it looks correct.',
   rss1Loader: 'RSS 1.0',
   rssLoader: 'RSS',
+  importGuide: 'Or bring everything you already follow:',
   searchGuide:
-    'Currently, Slow Reader supports RSS, Mastodon, and Bluesky.\n\n' +
-    'More sources are coming soon.',
+    'Enter a website, Telegram channel, Mastodon or Bluesky profile.',
   telegramLoader: 'Telegram',
   title: 'Add',
   unknownHandle: 'This user was not found on supported social networks.',

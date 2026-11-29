@@ -1,5 +1,5 @@
 <script context="module" lang="ts">
-  import { isDemo, pages } from '@slowreader/core'
+  import { hasTelegram, isDemo, pages } from '@slowreader/core'
   import { defineMeta } from '@storybook/addon-svelte-csf'
 
   import AddPage from '../../pages/add.svelte'
@@ -91,7 +91,13 @@
 </script>
 
 <Story name="Base" asChild parameters={{ layout: 'fullscreen' }}>
-  <Scene route="add">
+  <Scene
+    accounts={[{ service: 'mastodon' }]}
+    oninit={() => {
+      hasTelegram.set(true)
+    }}
+    route="add"
+  >
     <AddPage page={pages.add()} />
   </Scene>
 </Story>

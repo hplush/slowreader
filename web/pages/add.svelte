@@ -16,6 +16,7 @@
   import PageIcon from '../ui/page-icon.svelte'
   import PopupablePage from '../ui/popupable-page.svelte'
   import RichText from '../ui/rich-text.svelte'
+  import SourceButtons from '../ui/source-buttons.svelte'
   import Stack from '../ui/stack.svelte'
 
   let { page }: { page: AddPage } = $props()
@@ -26,7 +27,8 @@
     needAccount,
     noResults,
     opened,
-    searching
+    searching,
+    services
   } = $derived(page)
   let { url } = $derived(page.params)
 
@@ -67,7 +69,13 @@
       />
       {#if empty}
         <PageIcon path={mdiRss}>
-          <RichText text={$t.searchGuide} />
+          <Stack align="center" gap="l">
+            {$t.searchGuide}
+            <Stack align="center">
+              {$t.importGuide}
+              <SourceButtons justify="center" services={$services} />
+            </Stack>
+          </Stack>
         </PageIcon>
       {:else if $searching}
         <Loader track="add-search" />
