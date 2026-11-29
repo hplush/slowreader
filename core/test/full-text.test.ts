@@ -112,7 +112,9 @@ describe('full text', () => {
       article(
         '<p><a href="2">Next</a> <img src="/a.png"></p>' +
           '<p><img src="data:image/gif;base64,R0lGOD">' +
-          '<noscript><img src="/real.png"></noscript></p>'
+          '<noscript><img src="/real.png"></noscript></p>' +
+          '<p><noscript><img src="/lazy.png"></noscript>' +
+          '<img data-src="/lazy.png"></p>'
       )
     )
     let full = await downloadFullText(
@@ -128,6 +130,7 @@ describe('full text', () => {
     ok(full.includes('src="https://a.com/a.png"'))
     ok(full.includes('src="https://a.com/real.png"'))
     ok(!full.includes('data:image'))
+    equal(full.match(/lazy\.png/g)?.length, 1)
   })
 
   test('finds article in unlikely parts of the page', async () => {
@@ -197,7 +200,14 @@ describe('full text', () => {
       {
         full: 'Feed 5',
         id: '5',
-        media: [{ type: 'image', url: 'https://a.com/feed.png' }],
+        media: [
+          { fromText: true, type: 'image', url: 'https://a.com/old.png' },
+          { type: 'image', url: 'https://a.com/feed.png' }
+        ],
+        mediaSizes: [
+          { height: 1, width: 1 },
+          { height: 2, width: 2 }
+        ],
         originId: '5',
         url: 'https://a.com/5'
       }
@@ -217,6 +227,7 @@ describe('full text', () => {
       { type: 'image', url: 'https://a.com/feed.png' },
       { fromText: true, type: 'image', url: 'https://a.com/b.png' }
     ])
+    deepEqual(result.posts[4]!.mediaSizes, [{ height: 2, width: 2 }, null])
     deepEqual(result.posts[0]!.media, [])
     equal(result.errors.length, 1)
     ok(HTTPStatusError.is(result.errors[0], [500]))

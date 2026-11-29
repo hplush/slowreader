@@ -1071,6 +1071,7 @@ describe('post popup', () => {
     deepEqual(saved!.media, [
       { fromText: true, type: 'image', url: 'https://a.com/a.png' }
     ])
+    deepEqual(saved!.mediaSizes, [null])
 
     closeLastPopup()
     equal((await openPost('web')).extractStatus.get(), undefined)

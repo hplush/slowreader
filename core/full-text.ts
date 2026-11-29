@@ -2,7 +2,7 @@ import { persistentJSON } from '@nanostores/persistent'
 
 import { HTTPStatusError, UserFacingError } from './errors.ts'
 import type { DownloadTask } from './lib/download.ts'
-import { parseDocument } from './lib/html.ts'
+import { getImageUrls, parseDocument } from './lib/html.ts'
 import {
   isAllowedByRules,
   parseRobots,
@@ -10,7 +10,7 @@ import {
 } from './lib/robotstxt.ts'
 import { findMediaInText } from './loader/common.ts'
 import { organizeMessages } from './messages/index.ts'
-import { type PostMedia, uniqueMedia } from './post.ts'
+import { type MediaSize, type PostMedia, uniqueMedia } from './post.ts'
 import { getCrdt, getTables } from './schema.ts'
 
 interface RobotsRecord {
@@ -100,6 +100,25 @@ function avoidInnerHtml(document: Document): void {
   })
 }
 
+/**
+ * Page’s image for browsers without JS stays next to the lazy-loaded one,
+ * when it is not right after it.
+ */
+function removeTwinImages(html: string): string {
+  let body = parseDocument(html).body
+  let twins = [...body.querySelectorAll('img')].filter(image => {
+    let prev = image.previousElementSibling
+    let urls = getImageUrls(image)
+    return (
+      prev?.localName === 'img' &&
+      getImageUrls(prev).some(url => urls.includes(url))
+    )
+  })
+  if (twins.length === 0) return html
+  for (let twin of twins) twin.remove()
+  return body.innerHTML
+}
+
 export interface Article {
   content: string | undefined
   siteName: string | undefined
@@ -136,7 +155,7 @@ export async function downloadArticle(
   avoidInnerHtml(document)
   let article = new Readability(document).parse()
   return {
-    content: article?.content || undefined,
+    content: article?.content ? removeTwinImages(article.content) : undefined,
     siteName: article?.siteName || siteName,
     title: article?.title || title
   }
@@ -161,17 +180,33 @@ type TextPost = {
   full?: null | string
   intro?: null | string
   media?: null | PostMedia[]
+  mediaSizes?: (MediaSize | null)[] | null
   url?: null | string
 }
 
+/**
+ * Images of the feed’s text are replaced by the article’s ones. The same
+ * picture often has another URL on the page and would be shown twice.
+ */
 export function toFullTextChanges(
   post: TextPost,
   full: string
-): { full: string; intro: string | undefined; media: PostMedia[] } {
+): {
+  full: string
+  intro: string | undefined
+  media: PostMedia[]
+  mediaSizes: (MediaSize | null)[]
+} {
+  let kept = (post.media ?? []).flatMap((item, index) => {
+    return item.fromText ? [] : [{ item, size: post.mediaSizes?.[index] }]
+  })
+  let media =
+    uniqueMedia([...kept.map(i => i.item), ...findMediaInText(full)]) ?? []
   return {
     full,
     intro: post.intro || post.full || undefined,
-    media: uniqueMedia([...(post.media ?? []), ...findMediaInText(full)]) ?? []
+    media,
+    mediaSizes: media.map((_, index) => kept[index]?.size ?? null)
   }
 }
 
@@ -181,9 +216,8 @@ type FullTextsResult<Post> =
 
 /**
  * Article from the post’s page instead of the feed’s text. The feed’s text
- * becomes the intro, if the feed has no intro, and article’s images become
- * media, if the feed has no media. Post keeps the feed’s text, when the page
- * can’t be loaded.
+ * becomes the intro, if the feed has no intro. Post keeps the feed’s text,
+ * when the page can’t be loaded.
  */
 export async function addFullTexts<Post extends TextPost>(
   task: DownloadTask,
@@ -236,7 +270,8 @@ export async function addFullTextsToUnread(
         void getTables().posts.update(post.id, {
           full: post.full,
           intro: post.intro,
-          media: post.media
+          media: post.media,
+          mediaSizes: post.mediaSizes
         })
       }
     })
