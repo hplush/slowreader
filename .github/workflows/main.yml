@@ -173,22 +173,19 @@ jobs:
         run: |
           docker buildx imagetools create \
             --tag ghcr.io/hplush/slowreader:dev ghcr.io/hplush/slowreader@$DIGEST
-  staging:
-    strategy:
-      matrix:
-        domain:
-          - dev.slowreader.app
-          - proxy.dev.slowreader.app
-    name: Deploy ${{ matrix.domain }}
+  staging-app:
+    name: Deploy app
     needs: tag
-    permissions:
+    permissions: &staging-permissions
       contents: read
       id-token: write
     concurrency:
-      group: staging-${{ matrix.domain }}
+      group: staging-app
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    steps:
+    env:
+      DOMAIN: dev.slowreader.app
+    steps: &staging-steps
       - name: Harden the runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
@@ -200,8 +197,6 @@ jobs:
             raw.githubusercontent.com:443
       - name: Deploy
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          DOMAIN: ${{ matrix.domain }}
         with:
           script: |
             let token = await core.getIDToken('https://api.cloud.hplush.dev')
@@ -212,3 +207,14 @@ jobs:
             let answer = await response.text()
             if (response.ok) core.info(answer)
             else core.setFailed(`${response.status} ${response.statusText}: ${answer}`)
+  staging-proxy:
+    name: Deploy proxy
+    needs: tag
+    permissions: *staging-permissions
+    concurrency:
+      group: staging-proxy
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    env:
+      DOMAIN: proxy.dev.slowreader.app
+    steps: *staging-steps
