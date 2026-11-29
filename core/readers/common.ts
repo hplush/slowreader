@@ -22,6 +22,7 @@ import {
 } from '../post.ts'
 import { navigate, router, type Routes } from '../router.ts'
 import { getCrdt, getDatabase, getTables } from '../schema.ts'
+import { markWelcomeStep } from '../welcome.ts'
 
 export interface BaseReader<Name extends ReaderName = ReaderName> {
   exit(): void
@@ -141,6 +142,7 @@ export async function readAndMove(
     posts.filter(post => !post.read).map(post => post.id),
     true
   )
+  markWelcomeStep(filter.reading)
   let route = filter.reading
   if (!nextFrom) {
     await waitDisappearFromMenu(filter)

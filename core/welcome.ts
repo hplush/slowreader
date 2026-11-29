@@ -97,9 +97,6 @@ onEnvironment(({ forceWelcome = atom(false) }) => {
         }
       }
     ),
-    effect([router, welcomeSteps], ({ route }) => {
-      if (route === 'slow' || route === 'fast') markWelcomeStep(route)
-    }),
     effect([extensionState, welcomeSteps], extension => {
       if (extension === 'granted') markWelcomeStep('extension')
     })

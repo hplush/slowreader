@@ -6,6 +6,7 @@ import { afterEach, describe, test } from 'node:test'
 import {
   addAccount,
   addFeed,
+  addPost,
   deleteAccount,
   downloadingCloudData,
   extensionState,
@@ -15,7 +16,9 @@ import {
   needWelcome,
   testAccount,
   testFeed,
+  testPost,
   unmarkWelcomeStep,
+  waitLoading,
   welcomeSteps,
   welcomeTodo
 } from '../index.ts'
@@ -23,6 +26,7 @@ import { telegramApp } from '../loader/telegram.ts'
 import {
   checkAndRemoveRequestMock,
   cleanClient,
+  ensureReader,
   expectRequest,
   mockRequest,
   openPage,
@@ -54,7 +58,8 @@ describe('welcome', () => {
     isDemo.set(true)
     startClient()
     await waitFor(needWelcome, welcome => welcome === true)
-    await addFeed(testFeed())
+    let feed = await addFeed(testFeed({ reader: 'list' }))
+    await addPost(testPost({ feedId: feed, reading: 'slow' }))
     deepEqual(welcomeSteps.get(), { demo: true, done: [] })
     deepEqual(welcomeTodo.get(), {
       demo: true,
@@ -62,13 +67,16 @@ describe('welcome', () => {
       locked: new Set()
     })
 
-    openRoute({ params: {}, route: 'slow' })
     openRoute({ params: {}, route: 'fast' })
+    let page = openPage({ params: { feed }, route: 'slow' })
+    await waitLoading(page.loading)
+    deepEqual(welcomeSteps.get(), { demo: true, done: [] })
+    await ensureReader(page.posts, 'list').readPage()
     extensionState.set('granted')
     markWelcomeStep('fast')
     deepEqual(welcomeSteps.get(), {
       demo: true,
-      done: ['slow', 'fast', 'extension']
+      done: ['slow', 'extension', 'fast']
     })
 
     openRoute({ params: {}, route: 'welcome' })
@@ -101,9 +109,9 @@ describe('welcome', () => {
 
     openRoute({ params: {}, route: 'slow' })
     markWelcomeStep('read')
-    deepEqual(welcomeSteps.get(), { demo: false, done: ['slow', 'read'] })
+    deepEqual(welcomeSteps.get(), { demo: false, done: ['read'] })
     unmarkWelcomeStep('read')
-    deepEqual(welcomeSteps.get(), { demo: false, done: ['slow'] })
+    deepEqual(welcomeSteps.get(), { demo: false, done: [] })
 
     await addFeed(testFeed())
     await waitFor(needWelcome, welcome => welcome === false)

@@ -11,7 +11,7 @@ export const welcomeMessages = i18n('welcome', {
   emptyAdd: 'Add feeds',
   emptyImport: 'Import RSS feeds',
   emptyText: 'You haven’t subscribed to any feed yet',
-  explore: 'Explore the app with the demo feeds',
+  explore: 'Press **Mark read** at the end of demo feeds',
   extension: 'Install the browser extension',
   fastDesc:
     'Light posts to read quickly.\n\n**Fine to miss**: short videos, jokes, noisy news, guilty pleasures.',

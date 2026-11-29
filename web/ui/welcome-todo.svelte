@@ -16,6 +16,7 @@
     deleteDemoWithBusy,
     keepDemo,
     markWelcomeStep,
+    parseRichTranslation,
     welcomeMessages as t,
     unmarkWelcomeStep,
     type WelcomeStep,
@@ -74,7 +75,9 @@
       </span>
     </label>
     {#if !labelless}
-      <span id={textId} class="welcome-todo_text">{text}</span>
+      <span id={textId} class="welcome-todo_text">
+        {@html parseRichTranslation(text)}
+      </span>
     {/if}
   </div>
 {/snippet}
