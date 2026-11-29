@@ -1,7 +1,8 @@
-import { equal } from 'node:assert/strict'
+import { deepEqual, equal } from 'node:assert/strict'
 import { afterEach, describe, test } from 'node:test'
 
 import {
+  getImageFile,
   parseDocument,
   parseRichTranslation,
   removeTrackers,
@@ -410,6 +411,35 @@ describe('html', () => {
         30
       ),
       '<div><p>First paragraph text here.</p><p><post-marker>…</post-marker></p></div>'
+    )
+  })
+
+  test('finds the widest file of an image', () => {
+    function file(html: string): ReturnType<typeof getImageFile> {
+      return getImageFile(parseDocument(html).querySelector('img')!)
+    }
+    deepEqual(file('<img src="a.jpg">'), { url: 'a.jpg' })
+    equal(file('<img>'), undefined)
+    deepEqual(file('<img data-src="a.jpg" data-srcset="b.jpg 2x">'), {
+      url: 'b.jpg'
+    })
+    deepEqual(file('<img src="a.jpg" srcset="b.jpg, c.jpg 1x">'), {
+      url: 'a.jpg'
+    })
+    deepEqual(file('<img src="a.jpg" width="50%" srcset="b.jpg 2x">'), {
+      url: 'b.jpg'
+    })
+    deepEqual(
+      file('<img src="a.jpg" width="100" srcset="a.jpg 1x, b.jpg 3x">'),
+      { copies: [{ url: 'a.jpg', width: 100 }], url: 'b.jpg' }
+    )
+    deepEqual(
+      file(
+        '<picture><source media="(max-width: 100px)" srcset="crop.jpg 2000w">' +
+          '<source srcset="b.avif 800w"><img src="a.jpg" srcset="a.jpg 400w">' +
+          '</picture>'
+      ),
+      { copies: [{ url: 'a.jpg', width: 400 }], url: 'b.avif' }
     )
   })
 })

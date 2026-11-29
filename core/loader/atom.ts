@@ -24,12 +24,11 @@ import {
   toTime
 } from './common.ts'
 
+const MRSS = 'http://search.yahoo.com/mrss/'
+
 export function findMRSS(element: Element): PostMedia[] {
   let result: PostMedia[] = []
-  let mrss = element.getElementsByTagNameNS(
-    'http://search.yahoo.com/mrss/',
-    'content'
-  )
+  let mrss = element.getElementsByTagNameNS(MRSS, 'content')
   for (let content of mrss) {
     let type = content.getAttribute('type') ?? content.getAttribute('medium')
     let group =
@@ -49,6 +48,13 @@ export function findMRSS(element: Element): PostMedia[] {
       if (name) media.name = name
       if (poster && poster !== url) media.poster = poster
       result.push(media)
+    }
+  }
+  if (result.length === 0) {
+    let thumbnails = element.getElementsByTagNameNS(MRSS, 'thumbnail')
+    for (let thumbnail of thumbnails) {
+      let url = thumbnail.getAttribute('url')
+      if (url) result.push({ type: 'image', url })
     }
   }
   return result

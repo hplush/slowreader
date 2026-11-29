@@ -4,6 +4,7 @@
 
   import {
     downloadedMedia,
+    getImageFile,
     getLinkPopup,
     isLoaderMedia,
     isMediaCached,
@@ -56,7 +57,8 @@
     let imageUrls = new Map<Element, string>()
     for (let image of content.querySelectorAll('img')) {
       let url = image.getAttribute('src') ?? image.getAttribute('data-src')
-      if (url) imageUrls.set(image, url)
+      let file = getImageFile(image)
+      if (file) imageUrls.set(image, file.url)
       if (!url || !isLoaderMedia(url)) continue
       // RSS article must not ask for files by user’s Telegram account
       let own = url.startsWith(`${String(loader)}:`)

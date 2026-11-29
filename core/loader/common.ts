@@ -1,6 +1,11 @@
 import type { FeedValue } from '../feed.ts'
 import type { DownloadTask, TextResponse } from '../lib/download.ts'
-import { isAbsoluteUrl, mapRelativeSrcset, parseDocument } from '../lib/html.ts'
+import {
+  getImageFile,
+  isAbsoluteUrl,
+  mapRelativeSrcset,
+  parseDocument
+} from '../lib/html.ts'
 import type {
   LoadedAuthor,
   OriginPost,
@@ -778,10 +783,15 @@ export function toTime(date: null | string | undefined): number | undefined {
  * Unlike `querySelector()`, ignores tags from other namespaces,
  * like `media:description` for RSS `description`.
  */
-export function findOwnChild(parent: Element, name: string): Element | null {
+export function findOwnChild(
+  parent: Element | null | undefined,
+  name: string,
+  namespace = parent?.namespaceURI
+): Element | null {
+  if (!parent) return null
   return (
     [...parent.children].find(i => {
-      return i.localName === name && i.namespaceURI === parent.namespaceURI
+      return i.localName === name && i.namespaceURI === namespace
     }) ?? null
   )
 }
@@ -806,16 +816,14 @@ export function getUpdatedAt(
  */
 export function findMediaInText(html: string | undefined): PostMedia[] {
   if (!html) return []
-  let images = parseDocument(html).querySelectorAll('img[src]:not(.emoji)')
-  return [...images].map(img => {
-    let media: PostMedia = {
-      fromText: true,
-      type: 'image',
-      url: img.getAttribute('src')!
-    }
+  let images = parseDocument(html).querySelectorAll('img:not(.emoji)')
+  return [...images].flatMap(img => {
+    let file = getImageFile(img)
+    if (!file) return []
+    let media: PostMedia = { fromText: true, type: 'image', ...file }
     let alt = img.getAttribute('alt')?.trim()
     if (alt) media.alt = alt
-    return media
+    return [media]
   })
 }
 

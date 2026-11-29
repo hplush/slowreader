@@ -224,6 +224,84 @@ export function mapRelativeSrcset(
   )
 }
 
+function readSrcset(
+  value: null | string
+): { descriptor: string; url: string }[] {
+  if (!value) return []
+  return [...value.matchAll(SRCSET_CANDIDATE)].map(match => {
+    return { descriptor: match[2]?.trim() ?? '', url: match[1]! }
+  })
+}
+
+function findSrcsets(image: Element): (null | string)[] {
+  let sets = [image.getAttribute('srcset') ?? image.getAttribute('data-srcset')]
+  let picture = image.parentElement
+  if (picture?.localName === 'picture') {
+    for (let source of picture.children) {
+      if (source.localName === 'source' && !source.hasAttribute('media')) {
+        sets.push(
+          source.getAttribute('srcset') ?? source.getAttribute('data-srcset')
+        )
+      }
+    }
+  }
+  return sets
+}
+
+function findSrc(image: Element): null | string {
+  return image.getAttribute('src') ?? image.getAttribute('data-src')
+}
+
+/**
+ * Every file of the image, which the text can show on some screen.
+ */
+export function getImageUrls(image: Element): string[] {
+  let candidates = findSrcsets(image).flatMap(readSrcset)
+  return [...new Set([findSrc(image), ...candidates.map(i => i.url)])].filter(
+    i => i !== null
+  )
+}
+
+/**
+ * The widest file of the image with smaller files as copies, when `srcset`
+ * tells their widths, or the screen width of the image for `x` density.
+ */
+export function getImageFile(
+  image: Element
+): undefined | { copies?: { url: string; width: number }[]; url: string } {
+  let src = findSrc(image)
+  let attribute = image.getAttribute('width') ?? ''
+  let shown = /^\d+$/.test(attribute) ? Number(attribute) : 0
+  let widths = new Map<string, number>()
+  let densest: undefined | { density: number; url: string }
+  let candidates = findSrcsets(image).flatMap(readSrcset)
+  for (let { descriptor, url } of candidates) {
+    let value = parseFloat(descriptor)
+    if (descriptor.endsWith('w') && value > 0) {
+      widths.set(url, Math.max(widths.get(url) ?? 0, value))
+    } else {
+      let density = descriptor.endsWith('x') && value > 0 ? value : 1
+      if (shown > 0) {
+        widths.set(url, Math.max(widths.get(url) ?? 0, density * shown))
+      } else if (!densest || density > densest.density) {
+        densest = { density, url }
+      }
+    }
+  }
+  let noWidths = !candidates.some(i => i.descriptor.endsWith('w'))
+  if (src && shown > 0 && noWidths && !widths.has(src)) widths.set(src, shown)
+  let sorted = [...widths].toSorted((a, b) => b[1] - a[1])
+  if (sorted.length > 0) {
+    let copies = sorted
+      .slice(1)
+      .map(([url, width]) => ({ url, width }))
+      .toReversed()
+    return { url: sorted[0]![0], ...(copies.length > 0 && { copies }) }
+  }
+  let url = densest && densest.density > 1 ? densest.url : (src ?? densest?.url)
+  return url ? { url } : undefined
+}
+
 function isHidden(element: Element): boolean {
   if (element.hasAttribute('hidden')) return true
   let style = element.getAttribute('style')

@@ -627,6 +627,87 @@ describe('rss loader', () => {
     )
   })
 
+  test('reads full post, episode cover and image sizes', async () => {
+    let list = loaders.rss.getPosts(
+      createDownloadTask(),
+      'https://example.com/feed',
+      exampleRss(
+        `<?xml version="1.0"?>
+          <rss
+            xmlns:content="http://purl.org/rss/1.0/modules/content/"
+            xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+            xmlns:media="http://search.yahoo.com/mrss/"
+            xmlns:other="https://example.com/other"
+            version="2.0"
+          >
+            <channel>
+              <item>
+                <link>https://example.com/1</link>
+                <description><![CDATA[<p>Summary</p>]]></description>
+                <other:encoded>Wrong</other:encoded>
+                <content:encoded><![CDATA[
+                  <p>Full</p>
+                  <img src="/a-300.jpg" alt="A"
+                    srcset="/a-300.jpg 300w, /a-1200.jpg 1200w, /a-600.jpg 600w">
+                  <img src="/b.jpg" width="400" srcset="/b@2x.jpg 2x">
+                ]]></content:encoded>
+                <itunes:image href="https://example.com/episode.jpg" />
+                <media:thumbnail url="https://example.com/thumbnail.jpg" />
+              </item>
+              <item>
+                <link>https://example.com/2</link>
+                <description><![CDATA[<p>Same</p>]]></description>
+                <content:encoded><![CDATA[<p>Same</p>]]></content:encoded>
+              </item>
+              <item>
+                <link>https://example.com/3</link>
+                <description><![CDATA[<p>Only description</p>]]></description>
+                <content:encoded>  </content:encoded>
+              </item>
+            </channel>
+          </rss>`
+      )
+    )
+    await list.loading
+    let posts = list.get().list
+    deepEqual(
+      posts.map(i => [i.full?.replace(/\s+/g, ' ').trim(), i.intro]),
+      [
+        [
+          '<p>Full</p> <img src="https://example.com/a-300.jpg" alt="A" ' +
+            'srcset="https://example.com/a-300.jpg 300w, ' +
+            'https://example.com/a-1200.jpg 1200w, ' +
+            'https://example.com/a-600.jpg 600w"> ' +
+            '<img src="https://example.com/b.jpg" width="400" ' +
+            'srcset="https://example.com/b@2x.jpg 2x">',
+          '<p>Summary</p>'
+        ],
+        ['<p>Same</p>', undefined],
+        ['<p>Only description</p>', undefined]
+      ]
+    )
+    deepEqual(posts[0]!.media, [
+      { type: 'image', url: 'https://example.com/thumbnail.jpg' },
+      { type: 'image', url: 'https://example.com/episode.jpg' },
+      {
+        alt: 'A',
+        copies: [
+          { url: 'https://example.com/a-300.jpg', width: 300 },
+          { url: 'https://example.com/a-600.jpg', width: 600 }
+        ],
+        fromText: true,
+        type: 'image',
+        url: 'https://example.com/a-1200.jpg'
+      },
+      {
+        copies: [{ url: 'https://example.com/b.jpg', width: 400 }],
+        fromText: true,
+        type: 'image',
+        url: 'https://example.com/b@2x.jpg'
+      }
+    ])
+  })
+
   test('resolves images by xml:base and site root', async () => {
     let posts = loaders.rss.getPosts(
       createDownloadTask(),
@@ -714,12 +795,12 @@ describe('rss loader', () => {
             {
               fromText: true,
               type: 'image',
-              url: 'https://cdn.example.com/files/a.png'
+              url: 'https://cdn.example.com/files/b.png'
             },
             {
               fromText: true,
               type: 'image',
-              url: 'https://cdn.example.com/files/c.png'
+              url: 'https://cdn.example.com/files/d.png'
             },
             {
               fromText: true,

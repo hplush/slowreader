@@ -12,6 +12,7 @@ import { nowInSeconds } from './lib/date.ts'
 import {
   addMarker,
   appendMoreMarker,
+  getImageUrls,
   isLoaderMedia,
   sanitizeDOM,
   stripHTML,
@@ -711,11 +712,7 @@ export function getMediaOutsideText(
   cut: boolean
 ): ReaderMedia[] {
   if (cut) return media.filter(i => !i.fromText)
-  let shown = new Set(
-    [...text.querySelectorAll('img')].map(i => {
-      return i.getAttribute('src') ?? i.getAttribute('data-src')
-    })
-  )
+  let shown = new Set([...text.querySelectorAll('img')].flatMap(getImageUrls))
   return media.filter(i => !shown.has(i.url))
 }
 

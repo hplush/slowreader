@@ -83,6 +83,13 @@ describe('post', () => {
     let text = sanitizeDOM('<img src="https://example.com/a.jpg">')
     deepEqual(getMediaOutsideText([a, b, c], text, false), [b, c])
     deepEqual(getMediaOutsideText([a, b, c], text, true), [c])
+
+    let sized = sanitizeDOM(
+      '<img src="https://example.com/b.jpg" ' +
+        'srcset="https://example.com/b.jpg 300w, https://example.com/d.jpg 900w">'
+    )
+    let d = { fromText: true, type: 'image', url: 'https://example.com/d.jpg' }
+    deepEqual(getMediaOutsideText([b, c, d], sized, false), [c])
   })
 
   test('waits click for media in Save Data mode', () => {

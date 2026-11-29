@@ -15,6 +15,7 @@ import {
   findFeedIcon,
   findHeaderLinks,
   findMediaInText,
+  findOwnChild,
   findXmlBase,
   type Loader,
   toAvatarUrl,
@@ -25,17 +26,6 @@ import {
 const RDF = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'
 const RSS = 'http://purl.org/rss/1.0/'
 const DC = 'http://purl.org/dc/elements/1.1/'
-
-function findChild(
-  parent: Element | undefined,
-  name: string,
-  namespace = RSS
-): Element | undefined {
-  if (!parent) return undefined
-  return [...parent.children].find(i => {
-    return i.localName === name && i.namespaceURI === namespace
-  })
-}
 
 function findRoot(text: TextResponse): Element | undefined {
   let root = text.parseXml().documentElement
@@ -49,7 +39,7 @@ function findRoot(text: TextResponse): Element | undefined {
 function getOriginId(item: Element): string | undefined {
   return (
     item.getAttributeNS(RDF, 'about') ||
-    findChild(item, 'link')?.textContent.trim() ||
+    findOwnChild(item, 'link')?.textContent.trim() ||
     undefined
   )
 }
@@ -66,30 +56,31 @@ function parsePosts(
 ): Promise<ParsedPost[]> {
   let resolveUrls = createUrlsResolver(task)
   let lang = toLang(
-    findChild(findChild(findRoot(text), 'channel'), 'language', DC)?.textContent
+    findOwnChild(findOwnChild(findRoot(text), 'channel', RSS), 'language', DC)
+      ?.textContent
   )
   return Promise.all(
     parsePostSources(text).map(async item => {
       let content =
-        findChild(
+        findOwnChild(
           item,
           'encoded',
           'http://purl.org/rss/1.0/modules/content/'
-        ) ?? findChild(item, 'description')
-      let url = findChild(item, 'link')?.textContent.trim() || undefined
+        ) ?? findOwnChild(item, 'description')
+      let url = findOwnChild(item, 'link')?.textContent.trim() || undefined
       let full = await resolveUrls(
         content?.textContent ?? undefined,
         findXmlBase(content ?? null, text.url),
         url ?? text.url
       )
-      let date = findChild(item, 'date', DC)
+      let date = findOwnChild(item, 'date', DC)
       return {
         full,
         ...(lang && { lang }),
         media: uniqueMedia([...findMRSS(item), ...findMediaInText(full)]),
         originId: getOriginId(item)!,
         publishedAt: toTime(date?.textContent),
-        title: findChild(item, 'title')?.textContent ?? undefined,
+        title: findOwnChild(item, 'title')?.textContent ?? undefined,
         url
       }
     })
@@ -129,7 +120,10 @@ export const rss1: Loader = {
   },
 
   getSiteUrl(text) {
-    let link = findChild(findChild(findRoot(text), 'channel'), 'link')
+    let link = findOwnChild(
+      findOwnChild(findRoot(text), 'channel', RSS),
+      'link'
+    )
     return onlyWebLink(link?.textContent, text.url)
   },
 
@@ -141,22 +135,24 @@ export const rss1: Loader = {
     let text = opts.response ?? (await task.text(url))
     let root = findRoot(text)
     // RSS 1.0 keeps <image> next to <channel>, not inside
-    let image = findChild(findChild(root, 'image'), 'url')
+    let image = findOwnChild(findOwnChild(root, 'image', RSS), 'url')
     return {
       avatar: await findFeedIcon(
         task,
         url,
         toAvatarUrl(image?.textContent, text.url)
       ),
-      title: findChild(findChild(root, 'channel'), 'title')?.textContent ?? '',
+      title:
+        findOwnChild(findOwnChild(root, 'channel', RSS), 'title')
+          ?.textContent ?? '',
       url
     }
   },
 
   detectFeedInPage(task, text) {
-    let channel = findChild(findRoot(text), 'channel')
+    let channel = findOwnChild(findRoot(text), 'channel', RSS)
     if (channel) {
-      return { title: findChild(channel, 'title')?.textContent ?? '' }
+      return { title: findOwnChild(channel, 'title')?.textContent ?? '' }
     } else {
       return false
     }

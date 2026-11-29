@@ -24,6 +24,9 @@ import {
   toTime
 } from './common.ts'
 
+const CONTENT = 'http://purl.org/rss/1.0/modules/content/'
+const ITUNES = 'http://www.itunes.com/dtds/podcast-1.0.dtd'
+
 function parsePostSources(text: TextResponse): Element[] {
   let document = text.parseXml()
   return [...document.querySelectorAll('item')].filter(
@@ -43,13 +46,22 @@ function parsePosts(
   )
   return Promise.all(
     parsePostSources(text).map(async item => {
-      let description = findOwnChild(item, 'description')
       let url = item.querySelector('link')?.textContent ?? undefined
-      let full = await resolveUrls(
-        description?.textContent ?? undefined,
-        findXmlBase(description, text.url),
-        url ?? text.url
-      )
+      function resolveText(
+        element: Element | null
+      ): Promise<string | undefined> {
+        return resolveUrls(
+          element?.textContent ?? undefined,
+          findXmlBase(element, text.url),
+          url ?? text.url
+        )
+      }
+      let description = await resolveText(findOwnChild(item, 'description'))
+      let encoded = findOwnChild(item, 'encoded', CONTENT)
+      let full = encoded?.textContent.trim()
+        ? await resolveText(encoded)
+        : description
+      let intro = description?.trim() !== full?.trim() ? description : undefined
 
       let textMedia = findMediaInText(full)
       let postMedia: PostMedia[] = []
@@ -62,9 +74,12 @@ function parsePosts(
         }
       }
       postMedia = postMedia.concat(findMRSS(item))
+      let cover = findOwnChild(item, 'image', ITUNES)?.getAttribute('href')
+      if (cover) postMedia.push({ type: 'image', url: cover })
 
       return {
         full,
+        ...(intro && { intro }),
         ...(lang && { lang }),
         media: uniqueMedia([...postMedia, ...textMedia]),
         originId:
