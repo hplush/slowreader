@@ -80,9 +80,9 @@
 
   import { canShare } from '../lib/share.ts'
   import {
-    extensionNeedsServer,
     extensionStore,
-    installingExtension
+    installingExtension,
+    selfHosted
   } from '../main/extension.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import {
@@ -205,7 +205,7 @@
     passkeyOnly.set(false)
     extensionState.set('missing')
     installingExtension.set(false)
-    extensionNeedsServer.set(false)
+    selfHosted.set(false)
     extensionStore.set('https://chromewebstore.google.com/')
     requestMethod.set(undefined)
     busy.set(false)

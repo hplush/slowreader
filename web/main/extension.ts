@@ -12,10 +12,21 @@ import { atom } from 'nanostores'
 /** The reminder is useful just until the page reload. */
 export const installingExtension = atom(false)
 
+let host = location.hostname
+
+export const selfHosted = atom(
+  host !== 'slowreader.app' &&
+    !host.endsWith('.slowreader.app') &&
+    host !== 'localhost' &&
+    host !== '127.0.0.1'
+)
+
 function detectStore(): string | undefined {
   // TODO: Put real URL to extension
   let agent = navigator.userAgent
-  if (agent.includes('Firefox')) {
+  if (selfHosted.get()) {
+    return undefined
+  } else if (agent.includes('Firefox')) {
     return 'https://addons.mozilla.org/ru/firefox/addon/slow-reader-extension/'
   } else if (agent.includes('Safari') && !agent.includes('Chrome')) {
     return undefined

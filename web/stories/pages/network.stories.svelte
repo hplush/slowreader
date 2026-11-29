@@ -9,7 +9,11 @@
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/addon-svelte-csf'
 
-  import { extensionStore, installingExtension } from '../../main/extension.ts'
+  import {
+    extensionStore,
+    installingExtension,
+    selfHosted
+  } from '../../main/extension.ts'
   import NetworkPage from '../../pages/network.svelte'
   import { clientUpdate } from '../../stores/client-update.ts'
   import Scene from '../scene.svelte'
@@ -54,6 +58,18 @@
   <Scene
     oninit={() => {
       installingExtension.set(true)
+      cacheMediaReading.set('none')
+    }}
+    route="network"
+  >
+    <NetworkPage />
+  </Scene>
+</Story>
+
+<Story name="Self-hosted" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene
+    oninit={() => {
+      selfHosted.set(true)
       cacheMediaReading.set('none')
     }}
     route="network"

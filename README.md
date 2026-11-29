@@ -371,7 +371,7 @@ Run the image without `ROLE` and keep the database in the pglite folder.
 
 Releases have `amd64` and `arm64` images.
 
-Users need the CORS proxy, because the browser extension doesn’t work with unknown domains.
+The browser extension works only on `slowreader.app` domains, so the server downloads feeds by own CORS proxy.
 
 ```sh
 docker run -p 2553:2553 -v slowreader:/data -e DATABASE_URL=file:///data -e WEB_ORIGIN=http://127.0.0.1:2553 -e 'PROXY_ORIGIN=^http://127\.0\.0\.1:2553$' ghcr.io/hplush/slowreader:dev

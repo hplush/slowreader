@@ -19,13 +19,10 @@ function settings(target: Target, local: boolean): object {
       browser_specific_settings: {
         gecko: {
           data_collection_permissions: { required: ['none'] },
-          /** Own ID keeps the local build next to the store’s one. */
           id: local ? 'local@slowreader.app' : 'extension@slowreader.app',
-          /** `data_collection_permissions` came in Firefox 140. */
+          // `data_collection_permissions` came in Firefox 140.
           strict_min_version: '140.0'
         },
-        /** Without the key the store marks the add-on as desktop-only.
-         * Android took `data_collection_permissions` in 142. */
         gecko_android: {
           strict_min_version: '142.0'
         }
@@ -45,7 +42,6 @@ function settings(target: Target, local: boolean): object {
 }
 
 export function manifest(local: boolean, target: Target): unknown {
-  /** Match patterns have no port, so the pattern with it matches nothing. */
   let apps = local
     ? ['http://localhost/*', 'http://127.0.0.1/*']
     : ['https://*.slowreader.app/*']
@@ -71,17 +67,22 @@ export function manifest(local: boolean, target: Target): unknown {
       '128': 'icons/128.png'
     },
     manifest_version: 3,
-    /** The local build is easy to mix up with the store’s one in the browser. */
     name: local ? 'Slow Reader (local)' : '__MSG_name__',
-    /** Firefox and Safari can revoke the host access, so the user needs a way
-     * to grant it back. */
+    /**
+     * Firefox and Safari can revoke the host access, so the user needs a way
+     * to grant it back.
+     */
     options_ui: {
       open_in_tab: true,
       page: 'options.html'
     },
-    /** Only to see redirect statuses and network errors of own requests,
-     * since `fetch()` hides them. */
-    permissions: ['webRequest'],
+    permissions: [
+      /**
+       * Shows redirect statuses and network errors, which `fetch()` hides,
+       * to move feeds to new addresses and find dead sites.
+       */
+      'webRequest'
+    ],
     version: '0.0.1'
   }
 }

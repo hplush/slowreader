@@ -31,7 +31,11 @@
     usedRequestMethod
   } from '@slowreader/core'
 
-  import { extensionStore, grantExtension } from '../main/extension.ts'
+  import {
+    extensionStore,
+    grantExtension,
+    selfHosted
+  } from '../main/extension.ts'
   import { clientUpdate } from '../stores/client-update.ts'
   import Button from '../ui/button.svelte'
   import InstallExtension from '../ui/install-extension.svelte'
@@ -85,53 +89,55 @@
 
 <ThinPage title={[$t.pageTitle, $settingsMessages.commonTitle]}>
   <Stack gap="xxl">
-    <Stack gap="m">
-      <Title>{$t.requestsGroup}</Title>
-      <RadioList
-        label={$t.method}
-        onchange={value => {
-          requestMethod.set(value)
-        }}
-        value={$usedRequestMethod}
-        values={[
-          {
-            description: $t.proxyDesc,
-            name: $t.proxy,
-            value: 'proxy'
-          },
-          {
-            description: $t.extensionDesc,
-            disabled: $extensionState !== 'granted',
-            name: $t.extension,
-            value: 'extension'
-          }
-        ]}
-      />
-      {#if $extensionState === 'restricted'}
-        <Note icon={mdiPuzzle} variant="dangerous">
-          {$t.restrictedExtension}
-          <Button
-            icon={mdiLockOpenOutline}
-            onclick={grantExtension}
-            size="wide"
-          >
-            {$t.allowExtension}
-          </Button>
-        </Note>
-      {:else if $extensionState === 'missing'}
-        {#if $layoutType === 'mobile'}
-          <Note icon={mdiPuzzle} variant="warning">
-            {$t.mobileProxy}
+    {#if !$selfHosted}
+      <Stack gap="m">
+        <Title>{$t.requestsGroup}</Title>
+        <RadioList
+          label={$t.method}
+          onchange={value => {
+            requestMethod.set(value)
+          }}
+          value={$usedRequestMethod}
+          values={[
+            {
+              description: $t.proxyDesc,
+              name: $t.proxy,
+              value: 'proxy'
+            },
+            {
+              description: $t.extensionDesc,
+              disabled: $extensionState !== 'granted',
+              name: $t.extension,
+              value: 'extension'
+            }
+          ]}
+        />
+        {#if $extensionState === 'restricted'}
+          <Note icon={mdiPuzzle} variant="dangerous">
+            {$t.restrictedExtension}
+            <Button
+              icon={mdiLockOpenOutline}
+              onclick={grantExtension}
+              size="wide"
+            >
+              {$t.allowExtension}
+            </Button>
           </Note>
-        {:else if $extensionStore}
-          <InstallExtension text={$t.noExtension} />
-        {:else}
-          <Note icon={mdiPuzzle} variant="neutral">
-            {$t.unsupportedBrowser}
-          </Note>
+        {:else if $extensionState === 'missing'}
+          {#if $layoutType === 'mobile'}
+            <Note icon={mdiPuzzle} variant="warning">
+              {$t.mobileProxy}
+            </Note>
+          {:else if $extensionStore}
+            <InstallExtension text={$t.noExtension} />
+          {:else}
+            <Note icon={mdiPuzzle} variant="neutral">
+              {$t.unsupportedBrowser}
+            </Note>
+          {/if}
         {/if}
-      {/if}
-    </Stack>
+      </Stack>
+    {/if}
     <Stack gap="m">
       <Title>{$t.saveData}</Title>
       {#if saveDataValues.length > 2}
