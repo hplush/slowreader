@@ -125,7 +125,6 @@
   class:is-protected={post.protected}
   class:is-read={'read' in post && post.read}
   {@attach trackPostLinks(reacted)}
-  data-viewer-scope
   oncopy={event => {
     if (post.protected) event.preventDefault()
   }}

@@ -7,6 +7,7 @@
     mdiEyeOutline
   } from '@mdi/js'
   import {
+    closeLastPopup,
     commonMessages,
     downloadedMedia,
     getViewerBox,
@@ -36,12 +37,7 @@
 
   import { waitImageDecoded } from '../lib/image.ts'
   import { autoplayOnlyInside, hiddenControls, mediaSrc } from '../lib/media.ts'
-  import {
-    closeViewer,
-    getOpenerSize,
-    showViewerPhoto,
-    VIEWER_ID
-  } from '../lib/viewer.ts'
+  import { getOpenerSize, VIEWER_ID } from '../lib/viewer.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import BrokenImage from '../ui/broken-image.svelte'
   import Button from '../ui/button.svelte'
@@ -76,7 +72,6 @@
 
   let strip: HTMLElement | undefined
   let slides: HTMLElement[] = $state([])
-  let photos: HTMLElement[] = $state([])
   let shown = -1
 
   let position = $derived(
@@ -224,7 +219,7 @@
   }
 
   function close(): void {
-    closeViewer(photos[index], item.url)
+    closeLastPopup()
   }
 
   async function save(): Promise<void> {
@@ -520,14 +515,6 @@
     if (items.length === 1 && openerSize && fit) {
       zoomAt(getViewerOpenZoom(fit, openerSize, screen), width / 2, height / 2)
     }
-    let photo = photos[index]
-    let img = photo?.querySelector('img')
-    // Animation would fly to the empty box
-    let decoded =
-      img && !img.complete ? img.decode().catch(() => {}) : Promise.resolve()
-    void decoded.then(() => {
-      if (photo) showViewerPhoto(photo)
-    })
     return () => {
       clearTimeout(closing)
       // Page is inert until the viewer’s removal is rendered
@@ -703,7 +690,6 @@
           class="viewer_canvas"
         >
           <div
-            bind:this={photos[slideIndex]}
             style:top={`${box.top}px`}
             style:left={`${box.left}px`}
             style:width={`${box.width}px`}
@@ -1037,27 +1023,6 @@
     .viewer_save {
       grid-column: 3;
       justify-self: end;
-    }
-
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
-      animation-duration: 180ms;
-    }
-
-    ::view-transition-old(viewer-photo),
-    ::view-transition-new(viewer-photo) {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      ::view-transition-group(*),
-      ::view-transition-old(*),
-      ::view-transition-new(*) {
-        animation: none;
-      }
     }
   }
 </style>

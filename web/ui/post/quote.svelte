@@ -92,7 +92,7 @@
 {:else if !quoted.full && !quoted.author && !quoted.media}
   {@render nested(quoted.url)}
 {:else}
-  <blockquote {id} class="post-quote" cite={quoted.url} data-viewer-scope>
+  <blockquote {id} class="post-quote" cite={quoted.url}>
     {#if href}
       <a class="post-quote_link" aria-labelledby={id} {href}></a>
     {/if}

@@ -71,7 +71,6 @@
 <article
   class="post"
   class:is-protected={protect}
-  data-viewer-scope
   oncopy={event => {
     if (protect) event.preventDefault()
   }}
