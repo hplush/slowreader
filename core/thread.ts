@@ -1,7 +1,6 @@
 import { delay } from 'nanodelay'
 
-import { getEnvironment } from './environment.ts'
-import { HTTPStatusError, NetworkError, ParseError } from './errors.ts'
+import { HTTPStatusError, NetworkError, ParseError, warn } from './errors.ts'
 import type { FeedValue } from './feed.ts'
 import type { DownloadTask } from './lib/download.ts'
 import { type Loader, loaders } from './loader/index.ts'
@@ -69,7 +68,7 @@ async function loadThreadParts(
       await delay(500 * attempt)
       return loadThreadParts(task, feed, originId, method, attempt + 1)
     } else if (temporary || HTTPStatusError.is(e) || e instanceof ParseError) {
-      getEnvironment().warn(e)
+      warn(e)
       return []
     } else {
       throw e

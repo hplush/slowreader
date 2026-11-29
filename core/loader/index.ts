@@ -1,5 +1,4 @@
-import { getEnvironment } from '../environment.ts'
-import { isRemoteError } from '../errors.ts'
+import { isRemoteError, warn } from '../errors.ts'
 import type { DownloadTask, TextResponse } from '../lib/download.ts'
 import { isSaveData } from '../lib/network.ts'
 import type { AccountValue } from '../schema.ts'
@@ -186,7 +185,7 @@ export async function tryLoadFeedData(
   try {
     return await loaders[loader].loadFeedData(task, url, opts)
   } catch (e) {
-    if (!isRemoteError(e)) getEnvironment().warn(e)
+    if (!isRemoteError(e)) warn(e)
     return undefined
   }
 }

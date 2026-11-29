@@ -3,7 +3,7 @@
 
 import { type Database, openDb } from '@nanostores/sql'
 import { type WasmDriver, wasmDriver } from '@nanostores/sql/wasm'
-import { addUnhandledError, fatal, showCrash, userId } from '@slowreader/core'
+import { fatal, showCrash, trackError, userId } from '@slowreader/core'
 
 import { storage, storageError } from './check-storage.ts'
 import type { FromWorker } from './db-worker.ts'
@@ -55,7 +55,7 @@ export function createDatabase(): Database {
     } else if (data.type === 'crash') {
       showCrash(data.error)
     } else {
-      addUnhandledError(data.error)
+      trackError(data.error)
     }
   })
   current = wasmDriver(worker)

@@ -5,7 +5,8 @@ import {
   detectNetworkError,
   fatal,
   HTTPStatusError,
-  UserFacingError
+  UserFacingError,
+  warn
 } from '../errors.ts'
 
 /**
@@ -26,7 +27,7 @@ export async function checkErrors<Params extends object, ResponseJSON>(
       return requester(params, { fetch, host })
     })
   } catch (e) {
-    getEnvironment().warn(e)
+    warn(e)
     throw e
   }
   if (!response.ok) {

@@ -17,8 +17,7 @@ import {
 import { onClient, waitSyncOrOffline } from './client.ts'
 import { checkDeadFeeds } from './dead-feeds.ts'
 import { deviceSessions } from './device-sessions.ts'
-import { getEnvironment } from './environment.ts'
-import { UserFacingError } from './errors.ts'
+import { UserFacingError, warn } from './errors.ts'
 import { cleanFeedRedirects, trackFeedRedirect } from './feed-redirects.ts'
 import {
   changeFeed,
@@ -486,7 +485,7 @@ async function finishTarget(state: TargetRefresh): Promise<void> {
         'errorRequests',
         state.fullTextErrors.length
       )
-      getEnvironment().warn(fullTextError)
+      warn(fullTextError)
       addRefreshError({ error: fullTextError, feed: target.feed })
     }
     let loaded = state.pages.get().list
@@ -682,7 +681,10 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
   let run = currentRun
   refreshStatus.set('refreshing')
   refreshErrors.set([])
-  refreshStatistics.set({ ...DEFAULT_REFRESH_STATISTICS, initializing: 'sync' })
+  refreshStatistics.set({
+    ...DEFAULT_REFRESH_STATISTICS,
+    initializing: 'sync'
+  })
   mediaStatistics.set({ ...DEFAULT_MEDIA_STATISTICS })
   mediaErrors.set([])
   let previousRefresh = lastRefresh.get()
@@ -806,7 +808,7 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
         increaseKey(refreshStatistics, 'errorRequests')
       },
       onTaskFail(target, error) {
-        getEnvironment().warn(error)
+        warn(error)
         if ('feed' in target) failed.push([target.feed, error])
         addRefreshError(
           'feed' in target
@@ -836,7 +838,7 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
     await sendReadPositions()
     await deletePostsReadInService()
   } catch (e) {
-    getEnvironment().warn(e)
+    warn(e)
   }
 
   for (let [frequency, ids] of untouched) {
@@ -859,7 +861,7 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
   try {
     await syncMediaCache()
   } catch (e) {
-    getEnvironment().warn(e)
+    warn(e)
   }
   if (run !== currentRun) return
 
@@ -879,7 +881,7 @@ let remotePostsMedia = debounceTask(async () => {
   try {
     await syncMediaCache()
   } catch (e) {
-    getEnvironment().warn(e)
+    warn(e)
   }
 }, 1000)
 
@@ -922,7 +924,7 @@ let loadingNews = debounceTask(async () => {
               owner && canUseAccount(owner) ? owner : undefined
             )
           } catch (e) {
-            getEnvironment().warn(e)
+            warn(e)
           }
         }
       }

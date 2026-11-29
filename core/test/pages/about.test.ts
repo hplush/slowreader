@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, test } from 'node:test'
 import {
   experimentChoices,
   experiments,
-  toggleExperiment
+  toggleExperiment,
+  trackError
 } from '../../index.ts'
 import { cleanClient, startClient, openPage, openRoute } from '../utils.ts'
 
@@ -27,6 +28,13 @@ describe('about page', () => {
       route: 'about'
     })
     match(page.appVersion, /\d+\.\d+\.\d+/)
+  })
+
+  test('has errors to copy', () => {
+    let page = openPage({ params: {}, route: 'about' })
+    equal(page.errors.get(), undefined)
+    trackError('Worker is dead')
+    equal(page.errors.get(), 'Worker is dead')
   })
 
   test('has experiments only if user can see them', t => {

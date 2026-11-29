@@ -1,5 +1,5 @@
 <script context="module" lang="ts">
-  import { pages, saveDataMode } from '@slowreader/core'
+  import { pages, saveDataMode, trackError } from '@slowreader/core'
   import { defineMeta } from '@storybook/addon-svelte-csf'
 
   import AboutPage from '../../pages/about.svelte'
@@ -37,6 +37,7 @@
       installation.set('installed')
       safariBrowser.set(false)
       clientUpdate.set('latest')
+      trackError(new Error('Worker is dead'))
     }}
     route="about"
   >

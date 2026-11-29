@@ -3,7 +3,9 @@
     mdiAirplane,
     mdiBug,
     mdiCellphoneArrowDown,
+    mdiCheck,
     mdiCheckDecagram,
+    mdiContentCopy,
     mdiEye,
     mdiFlaskOutline,
     mdiGift,
@@ -12,6 +14,7 @@
   } from '@mdi/js'
   import {
     type AboutPage,
+    commonMessages,
     getEnvironment,
     getIssueURL,
     router,
@@ -21,10 +24,12 @@
   } from '@slowreader/core'
   import { onMount } from 'svelte'
 
+  import { createClipboard } from '../lib/clipboard.ts'
   import { addDebugInfo } from '../lib/debug.ts'
   import { checkClientUpdate, clientUpdate } from '../stores/client-update.ts'
   import { installApp, mobileInstall } from '../stores/install.ts'
   import { getPopupHash } from '../stores/url-router.ts'
+  import Announce from '../ui/announce.svelte'
   import AppIcon from '../ui/app-icon.svelte'
   import Button from '../ui/button.svelte'
   import Note from '../ui/note.svelte'
@@ -37,11 +42,12 @@
   import Version from '../ui/version.svelte'
 
   let { page }: { page: AboutPage } = $props()
-  let { hasExperiments } = $derived(page)
+  let { errors, hasExperiments } = $derived(page)
   let debug = $derived(addDebugInfo(undefined, page.appVersion))
   let checkByClick = $derived(
     $clientUpdate === 'unchecked' || ($saveData && $clientUpdate === 'checking')
   )
+  let { copied, copy } = createClipboard()
 
   onMount(() => {
     if (!saveData.get()) void checkClientUpdate()
@@ -149,15 +155,33 @@
         </Stack>
       {/snippet}
     </Note>
-    <Button
-      href={getIssueURL('', debug)}
-      icon={mdiBug}
-      size="wide"
-      target="_blank"
-      variant="secondary"
-    >
-      {$t.reportIssue}
-    </Button>
+    <Stack gap="s" row>
+      <Button
+        href={getIssueURL('', debug)}
+        icon={mdiBug}
+        joined={$errors ? 'start' : undefined}
+        size="wide"
+        target="_blank"
+        variant="secondary"
+      >
+        {$t.reportIssue}
+      </Button>
+      {#if $errors}
+        <Button
+          color={$copied ? 'success' : undefined}
+          icon={$copied ? mdiCheck : mdiContentCopy}
+          joined="end"
+          onclick={() => {
+            void copy(addDebugInfo($errors, page.appVersion))
+          }}
+          size="wide"
+          variant="secondary"
+        >
+          {$copied ? $commonMessages.copied : $t.copyErrors}
+        </Button>
+      {/if}
+    </Stack>
+    <Announce text={$copied ? $commonMessages.copied : ''} />
     {#if $hasExperiments}
       <Stack align="center">
         <Button

@@ -1,8 +1,12 @@
 import { COMMON_ERRORS } from '@slowreader/api'
 import type { ReadableAtom, WritableAtom } from 'nanostores'
 
-import { getEnvironment } from '../../environment.ts'
-import { errorToMessage, NetworkError, UserFacingError } from '../../errors.ts'
+import {
+  errorToMessage,
+  NetworkError,
+  UserFacingError,
+  warn
+} from '../../errors.ts'
 import { commonMessages as t } from '../../messages/index.ts'
 
 export function createFormSubmit<
@@ -38,7 +42,7 @@ export function createFormSubmit<
         $error.set(error)
         /* node:coverage ignore next 4 */
       } else {
-        getEnvironment().warn(e)
+        warn(e)
         $error.set(t.get().internalError)
       }
     } finally {

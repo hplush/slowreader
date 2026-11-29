@@ -2,8 +2,7 @@ import { persistentJSON } from '@nanostores/persistent'
 
 import { canUseAccount, getAccountAuth, loadAccounts } from './account.ts'
 import { onClient } from './client.ts'
-import { getEnvironment } from './environment.ts'
-import { isRemoteError } from './errors.ts'
+import { isRemoteError, warn } from './errors.ts'
 import { loadFeed } from './feed.ts'
 import { type LoaderName, loaders } from './loader/index.ts'
 import { onPostsRead } from './post.ts'
@@ -47,7 +46,7 @@ export async function sendReadPositions(): Promise<void> {
           position.postOriginId
         )
       } catch (e) {
-        if (!isRemoteError(e)) getEnvironment().warn(e)
+        if (!isRemoteError(e)) warn(e)
         continue
       }
     } else if (feed?.accountId) {

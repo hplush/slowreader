@@ -15,7 +15,8 @@ import {
   HTTPStatusError,
   isRemoteError,
   NetworkError,
-  UserFacingError
+  UserFacingError,
+  warn
 } from './errors.ts'
 import {
   addFeed,
@@ -579,7 +580,7 @@ async function loadLastPublished(
     {
       onRequestError() {},
       onTaskFail(feed, error) {
-        if (!isRemoteError(error)) getEnvironment().warn(error)
+        if (!isRemoteError(error)) warn(error)
       }
     }
   )
@@ -593,7 +594,7 @@ export function syncFollows(service: AccountService): Promise<void> {
   if (running) return running
   let sync = loadFollows(service)
     .catch((e: unknown) => {
-      if (!isRemoteError(e)) getEnvironment().warn(e)
+      if (!isRemoteError(e)) warn(e)
     })
     .finally(() => {
       followsSyncing.delete(service)
@@ -620,7 +621,7 @@ export async function addRecentFollows(
         own
       )
     } catch (e) {
-      if (!isRemoteError(e)) getEnvironment().warn(e)
+      if (!isRemoteError(e)) warn(e)
       continue
     }
     let feeds = await loadFeedsByUrls()
@@ -697,7 +698,7 @@ export async function syncAccounts(accounts: AccountValue[]): Promise<void> {
   try {
     await deletePostsReadInService()
   } catch (e) {
-    getEnvironment().warn(e)
+    warn(e)
   }
 }
 
@@ -733,7 +734,7 @@ export function signInErrorToMessage(error: unknown): string {
   if (error instanceof UserFacingError || NetworkError.is(error)) {
     return errorToMessage(error)
   } else {
-    getEnvironment().warn(error)
+    warn(error)
     return accountsMessages.get().signInFailed
   }
 }

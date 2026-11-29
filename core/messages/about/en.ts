@@ -4,6 +4,7 @@ import { i18n } from '../../i18n.ts'
 
 export const aboutMessages = i18n('about', {
   checkUpdates: 'Check updates',
+  copyErrors: 'Copy errors',
   debugInfo: 'Debug info',
   experimentEnabled: 'Enabled',
   experimentRecords: 'Collected records',

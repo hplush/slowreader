@@ -32,7 +32,7 @@ import {
   resetDatabase
 } from './client.ts'
 import { getEnvironment } from './environment.ts'
-import { fatal } from './errors.ts'
+import { fatal, warn } from './errors.ts'
 import type { LoaderName } from './loader/index.ts'
 import { type LogTracker, trackLog } from './log.ts'
 import { commonMessages } from './messages/index.ts'
@@ -576,7 +576,7 @@ export async function getTableActions(
 }
 
 export function reportDatabaseError(error: unknown): void {
-  getEnvironment().warn(error)
+  warn(error)
   if (
     hasDatabase() &&
     hasCloud.get() &&
@@ -765,7 +765,7 @@ function openDatabase(logux: CrossTabClient, db: Database): void {
     fatal.set({ type: 'outdated' })
   })
   crdt.on('corrupted', (reason, error) => {
-    if (error) getEnvironment().warn(error)
+    if (error) warn(error)
     if (hasDatabase() && cloud) void resetDatabase(reason, error)
   })
 

@@ -3,16 +3,18 @@ import { deepEqual, equal } from 'node:assert/strict'
 import { afterEach, describe, test } from 'node:test'
 
 import {
-  addUnhandledError,
   errorToMessage,
   fatal,
   getIssueURL,
-  getUnhandledErrors,
   HTTPStatusError,
+  lastErrors,
   NotFoundError,
   showCrash,
+  summarizeLastErrors,
   TelegramError,
-  UserFacingError
+  trackError,
+  UserFacingError,
+  warn
 } from '../errors.ts'
 import { commonMessages } from '../messages/index.ts'
 import { cleanClient, expectWarning, openRoute, startClient } from './utils.ts'
@@ -132,13 +134,13 @@ describe('errors', () => {
 
   test('keeps last unhandled errors for the fatal page', () => {
     let listeners = listenErrors()
-    equal(getUnhandledErrors(), undefined)
+    equal(summarizeLastErrors(), undefined)
 
     listeners.error({ error: new Error('OPFS not available'), message: '' })
     listeners.error({ message: 'Script error.' })
     listeners.unhandledrejection({ reason: 'Worker is dead' })
     equal(
-      getUnhandledErrors(),
+      summarizeLastErrors(),
       'Error: OPFS not available\nScript error.\nWorker is dead'
     )
 
@@ -146,25 +148,48 @@ describe('errors', () => {
       listeners.unhandledrejection({ reason: new Error(`Error ${i}`) })
     }
     equal(
-      getUnhandledErrors(),
+      summarizeLastErrors(),
       'Error: Error 1\nError: Error 2\nError: Error 3\nError: Error 4\n' +
         'Error: Error 5'
     )
 
     listenErrors()
-    equal(getUnhandledErrors(), undefined)
+    equal(summarizeLastErrors(), undefined)
+  })
+
+  test('keeps warnings with stacks for the user to copy', () => {
+    listenErrors().unhandledrejection({ reason: 'Worker is dead' })
+    equal(lastErrors.get(), 'Worker is dead')
+
+    let error = new Error('Broken feed')
+    error.stack = 'Error: Broken feed\n    at refresh (refresh.ts:1:1)'
+    expectWarning(() => {
+      warn(error)
+    }, [error])
+    equal(
+      lastErrors.get(),
+      'Worker is dead\n\nError: Broken feed\n    at refresh (refresh.ts:1:1)'
+    )
+    equal(summarizeLastErrors(), 'Worker is dead\nError: Broken feed')
+
+    for (let i = 1; i <= 20; i++) trackError(`Error ${i}`)
+    equal(lastErrors.get()?.split('\n\n').length, 20)
+    equal(lastErrors.get()?.startsWith('Error 1\n\n'), true)
+
+    listenErrors()
+    equal(lastErrors.get(), undefined)
   })
 
   test('adds unhandled errors to the crash, which they could cause', () => {
     listenErrors().error({ message: 'Uncaught Error: No vfs argument' })
-    addUnhandledError(new DOMException('Denied', 'SecurityError'))
+    trackError(new DOMException('Denied', 'SecurityError'))
     expectWarning(() => {
       showCrash('OpfsDb is not a constructor')
     }, ['OpfsDb is not a constructor'])
     deepEqual(fatal.get(), {
       error:
         'OpfsDb is not a constructor\n\n' +
-        'Uncaught before:\nUncaught Error: No vfs argument\n' +
+        'Errors before:\nUncaught Error: No vfs argument\n' +
         'SecurityError: Denied',
       type: 'crash'
     })

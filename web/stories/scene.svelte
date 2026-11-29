@@ -67,6 +67,7 @@
     testPost,
     textSize,
     theme,
+    trackedErrors,
     trackSeen,
     trackUsage,
     updateMaxSeen,
@@ -78,7 +79,11 @@
   import { onDestroy, type Snippet } from 'svelte'
 
   import { canShare } from '../lib/share.ts'
-  import { extensionStore, installingExtension } from '../main/extension.ts'
+  import {
+    extensionNeedsServer,
+    extensionStore,
+    installingExtension
+  } from '../main/extension.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import {
     baseRouter,
@@ -167,6 +172,7 @@
     for (let [feedId, count] of Object.entries(seen)) trackSeen(feedId, count)
     if (user) await updateMaxSeen()
 
+    trackedErrors.set([])
     oninit()
 
     if (typeof route === 'string') {
@@ -199,6 +205,7 @@
     passkeyOnly.set(false)
     extensionState.set('missing')
     installingExtension.set(false)
+    extensionNeedsServer.set(false)
     extensionStore.set('https://chromewebstore.google.com/')
     requestMethod.set(undefined)
     busy.set(false)

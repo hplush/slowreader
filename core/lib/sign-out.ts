@@ -1,5 +1,5 @@
 import { onClient } from '../client.ts'
-import { getEnvironment } from '../environment.ts'
+import { warn } from '../errors.ts'
 import { hasDatabase } from '../schema.ts'
 
 let cleaning = false
@@ -9,7 +9,7 @@ let cleaning = false
  * are not bugs.
  */
 export function warnIfOpened(error: unknown): void {
-  if (!cleaning && hasDatabase()) getEnvironment().warn(error)
+  if (!cleaning && hasDatabase()) warn(error)
 }
 
 onClient(logux => {

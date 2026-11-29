@@ -2,8 +2,8 @@ import debounce from 'just-debounce-it'
 import { atom, computed, map, onMount } from 'nanostores'
 
 import { canUseAccount, isAccountService, loadAccounts } from '../account.ts'
-import { getEnvironment, layoutType } from '../environment.ts'
-import { errorToMessage, UserFacingError } from '../errors.ts'
+import { layoutType } from '../environment.ts'
+import { errorToMessage, UserFacingError, warn } from '../errors.ts'
 import {
   createDownloadTask,
   type DownloadTask,
@@ -298,7 +298,7 @@ export const addPage = createPage('add', () => {
     }
 
     function unloadable(e: unknown): void {
-      getEnvironment().warn(e)
+      warn(e)
       if (httpsGuest && isValidDomain(url) && lastUrl === url) {
         httpsTest = true
         openUrl(url.replace(/^https:\/\//, 'http://'), true, false)

@@ -1,13 +1,13 @@
 import { nanoid } from 'nanoid/non-secure'
 import { atom, computed, type ReadableAtom } from 'nanostores'
 
-import { getEnvironment } from '../environment.ts'
 import {
   errorToMessage,
   HTTPStatusError,
   isNotFoundError,
   NotFoundError,
-  UserFacingError
+  UserFacingError,
+  warn
 } from '../errors.ts'
 import { type Loadable, subscribeUntil } from '../lib/stores.ts'
 import { navigate, type PopupName } from '../router.ts'
@@ -115,7 +115,7 @@ export function definePopup<Name extends PopupName, Rest extends Extra>(
         if (isNotFoundError(e) || HTTPStatusError.is(e, [404, 410])) {
           popup.notFound = true
         } else {
-          if (!(e instanceof UserFacingError)) getEnvironment().warn(e)
+          if (!(e instanceof UserFacingError)) warn(e)
           popup.error = errorToMessage(e)
         }
         popup.destroy()

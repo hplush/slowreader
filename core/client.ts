@@ -25,7 +25,7 @@ import { atom, computed, effect, onMount } from 'nanostores'
 
 import { busyDuring } from './busy.ts'
 import { getEnvironment, onEnvironment } from './environment.ts'
-import { fatal, getUnhandledErrors } from './errors.ts'
+import { fatal, summarizeLastErrors, warn } from './errors.ts'
 import { commonMessages } from './messages/index.ts'
 import { migrations } from './migrations.ts'
 import {
@@ -127,7 +127,7 @@ export async function resetDatabase(
     failure.at.getTime() - previous.at.getTime() < 10 * 60 * 1000
   ) {
     fatal.set({
-      error: failure.error ?? getUnhandledErrors(),
+      error: failure.error ?? summarizeLastErrors(),
       type: 'brokenDatabase'
     })
     return
@@ -146,7 +146,7 @@ export async function resetDatabase(
       try {
         await logux.clean()
       } catch (e) {
-        getEnvironment().warn(e)
+        warn(e)
       }
     },
     true
@@ -199,7 +199,7 @@ onEnvironment(({ databaseCreator }) => {
       if (error.type === 'wrong-subprotocol') {
         fatal.set({ type: 'outdated' })
       }
-      getEnvironment().warn(error)
+      warn(error)
     })
     /* node:coverage enable */
 

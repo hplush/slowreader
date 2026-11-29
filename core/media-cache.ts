@@ -3,7 +3,7 @@ import { atom, computed, effect, map } from 'nanostores'
 
 import { deviceSessions } from './device-sessions.ts'
 import { type CachedMedia, getEnvironment } from './environment.ts'
-import { HTTPStatusError, TelegramError } from './errors.ts'
+import { HTTPStatusError, TelegramError, warn } from './errors.ts'
 import { getMediaFileName } from './format.ts'
 import { createDownloadTask } from './lib/download.ts'
 import { isLoaderMedia } from './lib/html.ts'
@@ -708,7 +708,7 @@ function saveShared(
         if (saved) forgetSaved(url)
       },
       (e: unknown) => {
-        getEnvironment().warn(e)
+        warn(e)
       }
     )
     .finally(() => {

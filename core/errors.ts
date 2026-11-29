@@ -1,5 +1,5 @@
 import { LoguxUndoError } from '@logux/client'
-import { atom } from 'nanostores'
+import { atom, computed } from 'nanostores'
 
 import { getEnvironment, onEnvironment } from './environment.ts'
 import { commonMessages } from './messages/index.ts'
@@ -28,19 +28,27 @@ export type Fatal =
  */
 export const fatal = atom<Fatal | undefined>()
 
-let unhandled: string[] = []
+export const trackedErrors = atom<{ short: string; stack: string }[]>([])
+
+export const lastErrors = computed(trackedErrors, list => {
+  return list.length > 0 ? list.map(i => i.stack).join('\n\n') : undefined
+})
+
+export function warn(error: unknown): void {
+  trackError(error)
+  getEnvironment().warn(error)
+}
 
 /**
  * Show error page on unexpected error, which broke the UI. It keeps
  * the first reason, since the next errors could be caused by it.
  */
 export function showCrash(error: unknown): void {
-  getEnvironment().warn(error)
+  let before = summarizeLastErrors()
+  warn(error)
   if (!fatal.get()) {
-    let before = getUnhandledErrors()
     fatal.set({
-      error:
-        withStack(error) + (before ? `\n\nUncaught before:\n${before}` : ''),
+      error: withStack(error) + (before ? `\n\nErrors before:\n${before}` : ''),
       type: 'crash'
     })
   }
@@ -54,16 +62,23 @@ function withStack(error: unknown): string {
 }
 
 /**
- * Last errors, which nobody caught, to explain the fatal error
- * with no reason of its own or with a reason, which is only their result.
+ * Last errors to explain the fatal error with no reason of its own
+ * or with a reason, which is only their result.
  */
-export function getUnhandledErrors(): string | undefined {
-  return unhandled.length > 0 ? unhandled.join('\n') : undefined
+export function summarizeLastErrors(): string | undefined {
+  let list = trackedErrors.get()
+  if (list.length === 0) return undefined
+  return list
+    .slice(-5)
+    .map(i => i.short)
+    .join('\n')
 }
 
-export function addUnhandledError(error: unknown): void {
-  unhandled.push(String(error))
-  if (unhandled.length > 5) unhandled.shift()
+export function trackError(error: unknown): void {
+  trackedErrors.set([
+    ...trackedErrors.get().slice(-19),
+    { short: String(error), stack: withStack(error) }
+  ])
 }
 
 export function getIssueURL(title: string, debug: string): string {
@@ -283,13 +298,13 @@ export function isNotFoundError(
 /* node:coverage enable */
 
 onEnvironment(({ baseRouter, errorEvents }) => {
-  unhandled = []
+  trackedErrors.set([])
   // Cross-origin scripts hide the error and leave only the message
   errorEvents.addEventListener('error', ({ error, message }) => {
-    addUnhandledError(error ?? message)
+    trackError(error ?? message)
   })
   errorEvents.addEventListener('unhandledrejection', event => {
-    addUnhandledError(event.reason)
+    trackError(event.reason)
     if (isNotFoundError(event.reason)) {
       fatal.set({ type: 'notFound' })
     }

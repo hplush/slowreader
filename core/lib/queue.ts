@@ -1,7 +1,6 @@
 import { delay } from 'nanodelay'
 
-import { getEnvironment } from '../environment.ts'
-import { HTTPStatusError, NetworkError } from '../errors.ts'
+import { HTTPStatusError, NetworkError, warn } from '../errors.ts'
 import { createDownloadTask, type DownloadTask } from './download.ts'
 
 const MAX_ATTEMPTS = 3
@@ -110,7 +109,7 @@ export function createQueue<Data>(initial: Data[]): Queue<Data> {
       : 0
     if (wait > 0) {
       tasks.unshift(task)
-      if (!pause) getEnvironment().warn(e)
+      if (!pause) warn(e)
       pause ??= new Promise(resolve => {
         let timer = setTimeout(() => {
           resume()

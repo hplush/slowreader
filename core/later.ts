@@ -2,8 +2,12 @@ import { nanoid } from 'nanoid'
 import { atom, computed, type ReadableAtom } from 'nanostores'
 
 import { loadAccount } from './account.ts'
-import { getEnvironment } from './environment.ts'
-import { errorToMessage, isRemoteError, UserFacingError } from './errors.ts'
+import {
+  errorToMessage,
+  isRemoteError,
+  UserFacingError,
+  warn
+} from './errors.ts'
 import { type FeedValue, getFeedReading, loadFeed } from './feed.ts'
 import { downloadArticle } from './full-text.ts'
 import { nowInSeconds } from './lib/date.ts'
@@ -373,7 +377,7 @@ export function createLaterAdding(): LaterAdding {
       } catch (e) {
         if (e instanceof Error && e.name === 'AbortError') return false
         if (!(e instanceof UserFacingError) && !isRemoteError(e)) {
-          getEnvironment().warn(e)
+          warn(e)
         }
         $failure.set(errorToMessage(e))
       } finally {

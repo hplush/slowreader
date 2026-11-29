@@ -15,7 +15,7 @@ import type { Action, MetaTime } from '@logux/core'
 import { RETENTION } from '@slowreader/api'
 import debounce from 'just-debounce-it'
 
-import { getEnvironment } from './environment.ts'
+import { warn } from './errors.ts'
 import { deletePost } from './post.ts'
 
 export interface LogTracker {
@@ -60,7 +60,7 @@ function cellsOf(fields: object | undefined): string[] {
 /* node:coverage disable */
 function reportTaskError(error: unknown): void {
   setTimeout(() => {
-    getEnvironment().warn(error)
+    warn(error)
   })
 }
 /* node:coverage enable */

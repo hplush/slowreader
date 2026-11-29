@@ -7,12 +7,12 @@ import {
 } from 'nanostores'
 
 import { getUserPostUrls, loadAccount } from '../account.ts'
-import { getEnvironment } from '../environment.ts'
 import {
   errorToMessage,
   isRemoteError,
   NotFoundError,
-  UserFacingError
+  UserFacingError,
+  warn
 } from '../errors.ts'
 import { type FeedValue, loadFeed } from '../feed.ts'
 import { formatDuration, formatPublishedAt, i18nFormat } from '../format.ts'
@@ -341,7 +341,7 @@ export const post = definePopup('post', async loader => {
       } catch (e) {
         if (e instanceof Error && e.name === 'AbortError') return false
         if (!(e instanceof UserFacingError) && !isRemoteError(e)) {
-          getEnvironment().warn(e)
+          warn(e)
         }
         $extractStatus.set({ error: errorToMessage(e), status: 'failed' })
         return false

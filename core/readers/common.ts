@@ -3,8 +3,8 @@ import { atom, onMount, type ReadableAtom, type WritableAtom } from 'nanostores'
 
 import { canUseAccount, getAccountAuth, loadAccounts } from '../account.ts'
 import { onClient } from '../client.ts'
-import { getEnvironment, layoutType } from '../environment.ts'
-import { isRemoteError } from '../errors.ts'
+import { layoutType } from '../environment.ts'
+import { isRemoteError, warn } from '../errors.ts'
 import { loadFeed } from '../feed.ts'
 import { isSaveData } from '../lib/network.ts'
 import { nextValue } from '../lib/stores.ts'
@@ -641,7 +641,7 @@ async function loadDynamicPosts(feedId: string): Promise<PreviewPost[]> {
       )
     })
   } catch (e) {
-    if (!isRemoteError(e)) getEnvironment().warn(e)
+    if (!isRemoteError(e)) warn(e)
     return []
   }
 }
