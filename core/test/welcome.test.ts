@@ -170,14 +170,16 @@ describe('welcome', () => {
       telegramApp.set(undefined)
       checkAndRemoveRequestMock()
     })
-    expectRequest('/telegram-app.json').andRespond(
+    let reply = expectRequest('/telegram-app.json').andWait()
+    startClient({ telegramCreator: testTelegramCreator })
+    let page = openPage({ params: {}, route: 'welcome' })
+    await waitFor(page.services, services => services.length > 0)
+    deepEqual(page.services.get(), ['mastodon', 'bluesky'])
+    await reply(
       200,
       JSON.stringify(encodeTelegramApp({ apiHash: 'hash', apiId: 1 })),
       'application/json'
     )
-    startClient({ telegramCreator: testTelegramCreator })
-    let page = openPage({ params: {}, route: 'welcome' })
-    equal(page.telegram.get(), false)
-    await waitFor(page.telegram, available => available)
+    await waitFor(page.services, services => services.includes('telegram'))
   })
 })
