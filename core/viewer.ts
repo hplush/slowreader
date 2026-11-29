@@ -77,8 +77,7 @@ export async function loadViewerAlbum(
 }
 
 /**
- * Album from the opener, so the viewer opens without a database read,
- * which the animation of the opening needs.
+ * Album from the opener, so the viewer opens without a database read.
  */
 export async function takeViewerAlbum(
   source: string
@@ -207,4 +206,21 @@ export function getViewerBox(
         : 0,
     width: boxWidth
   }
+}
+
+/**
+ * Zoomed photo goes over the bar, so the bar hides this part to keep
+ * uncovered buttons visible and clickable.
+ */
+export function getViewerBarCover(
+  box: ViewerBox,
+  scroll: { left: number; top: number },
+  screen: ViewerScreen
+): { bottom: number; left: number; right: number; top: number } {
+  let left = box.left - scroll.left
+  let top =
+    box.top -
+    scroll.top -
+    (screen.barAtTop ? 0 : screen.height - screen.barHeight)
+  return { bottom: top + box.height, left, right: left + box.width, top }
 }

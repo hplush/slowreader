@@ -10,6 +10,7 @@
     closeLastPopup,
     commonMessages,
     downloadedMedia,
+    getViewerBarCover,
     getViewerBox,
     getViewerClickZoom,
     getViewerFit,
@@ -64,6 +65,7 @@
   let zoom = $state(1)
   let original = $derived(zoom > 1)
   let dragY = $state(0)
+  let scroll = $state({ left: 0, top: 0 })
   let dragging = $state(false)
 
   let natural = new SvelteMap<string, { height: number; width: number }>()
@@ -104,6 +106,20 @@
   function getBox(media: ReaderMedia, scale: number): ViewerBox {
     return getViewerBox(getFit(media), scale, screen)
   }
+
+  let barClip = $derived.by(() => {
+    if (zoom <= 1) return undefined
+    let { bottom, left, right, top } = getViewerBarCover(
+      getBox(item, zoom),
+      scroll,
+      screen
+    )
+    return (
+      `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ` +
+      `${left}px ${top}px, ${right}px ${top}px, ` +
+      `${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px)`
+    )
+  })
 
   function isPlayer(media: ReaderMedia): boolean {
     return media.type.startsWith('video') && !media.type.endsWith(';mode=gif')
@@ -340,6 +356,10 @@
         )
       }
       let unbinds = [
+        on(slide, 'scroll', () => {
+          if (slideIndex !== index) return
+          scroll = { left: slide.scrollLeft, top: slide.scrollTop }
+        }),
         on(slide, 'pointerdown', event => {
           if (!isActive(event)) return
           if (event.pointerType === 'mouse' && event.button !== 0) return
@@ -720,9 +740,8 @@
     {/each}
   </div>
   <div
+    style:--viewer-bar-clip={barClip}
     class="viewer_bar"
-    class:is-hidden={zoom > 1}
-    inert={zoom > 1}
     bind:offsetHeight={barHeight}
   >
     <Clickable
@@ -949,10 +968,10 @@
       gap: 0.5rem;
       align-items: center;
       padding-inline: calc(var(--safe-side) + var(--navbar-padding));
-      transition: opacity var(--simple-time);
+      clip-path: var(--viewer-bar-clip, none);
 
-      &.is-hidden {
-        opacity: 0%;
+      &:has(:focus-visible) {
+        clip-path: none;
       }
 
       @media (--no-mobile) {

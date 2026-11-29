@@ -8,6 +8,7 @@ import {
   downloadedMedia,
   GENERAL_CATEGORY,
   getTables,
+  getViewerBarCover,
   getViewerBox,
   getViewerClickZoom,
   getViewerFit,
@@ -275,6 +276,24 @@ describe('viewer', () => {
       left: 0,
       top: 0,
       width: 400
+    })
+  })
+
+  test('finds part of the bar under zoomed photo', () => {
+    let phone = { barAtTop: false, barHeight: 74, height: 844, width: 390 }
+    let box = { ...getViewerBox(undefined, 1, phone), height: 600, top: 300 }
+    deepEqual(getViewerBarCover(box, { left: 100, top: 0 }, phone), {
+      bottom: 130,
+      left: -100,
+      right: 290,
+      top: -470
+    })
+    let desktop = { ...phone, barAtTop: true }
+    deepEqual(getViewerBarCover(box, { left: 0, top: 250 }, desktop), {
+      bottom: 650,
+      left: 0,
+      right: 390,
+      top: 50
     })
   })
 
