@@ -94,13 +94,14 @@
   {@attach autoplayOnlyInside}
   reading={$feed ? $reading : undefined}
 >
-  {#snippet header()}
+  {#snippet header(iconsOnly)}
     {#if $feed}
       <Button
         anchor="feed-settings"
         aria-controls={getPopupId('feedSettings', $feed.id)}
         href={getPopupHash($router, 'feedSettings', $feed.id)}
         icon={mdiTune}
+        size={iconsOnly ? 'icon' : undefined}
       >
         {$t.settings}
       </Button>

@@ -8,7 +8,7 @@
     themeMode
   } from '@slowreader/core'
   import type { Snippet } from 'svelte'
-  import { onMount } from 'svelte'
+  import { flushSync, onMount } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
@@ -23,10 +23,12 @@
   }: {
     [attachment: symbol]: Attachment<HTMLDialogElement>
     children: Snippet
-    header?: Snippet
+    header?: Snippet<[boolean]>
     id: string
     reading?: FeedValue['reading']
   } = $props()
+
+  let iconsOnly = $state(false)
 
   onMount(() => {
     return on(document.body, 'mousedown', e => {
@@ -54,9 +56,24 @@
       $themeMode === 'fast'}
   >
     <div class="popup_center">
-      <div class="popup_other">
+      <div
+        class="popup_other"
+        {@attach other => {
+          let observer = new ResizeObserver(() => {
+            flushSync(() => {
+              iconsOnly = false
+            })
+            iconsOnly = other.scrollWidth > other.clientWidth
+          })
+          observer.observe(other)
+          observer.observe(other.parentElement!)
+          return () => {
+            observer.disconnect()
+          }
+        }}
+      >
         {#if header}
-          {@render header()}
+          {@render header(iconsOnly)}
         {/if}
       </div>
       <Button
@@ -129,6 +146,11 @@
     .popup_other {
       display: flex;
       gap: 0.5rem;
+    }
+
+    .popup_other {
+      flex-shrink: 1;
+      min-width: 0;
     }
 
     .popup_center {
