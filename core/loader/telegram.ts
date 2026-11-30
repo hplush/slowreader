@@ -2506,6 +2506,19 @@ export const telegram: Loader = {
     )
   },
 
+  getHandleFromUrl(url) {
+    let link = parseLink(url)
+    if (
+      !link ||
+      link.post ||
+      typeof link.channel === 'number' ||
+      link.channel.startsWith('+')
+    ) {
+      return undefined
+    }
+    return `@${link.channel}`
+  },
+
   getPostSource() {
     return Promise.resolve(undefined)
   },

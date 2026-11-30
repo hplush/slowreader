@@ -95,6 +95,11 @@ describe('format', () => {
       humanizeUrl('https://chaos.social/@jane', 'mastodon'),
       '@jane@chaos.social'
     )
+    equal(humanizeUrl('https://t.me/durov', 'telegram'), '@durov')
+    equal(humanizeUrl('https://t.me/s/durov', 'telegram'), '@durov')
+    equal(humanizeUrl('https://t.me/c/1234', 'telegram'), 't.me/c/1234')
+    equal(humanizeUrl('https://t.me/+AbCd', 'telegram'), 't.me/+AbCd')
+    equal(humanizeUrl('https://t.me/durov/5', 'telegram'), 't.me/durov/5')
     equal(humanizeUrl('https://medium.com/@jane', 'rss'), 'medium.com/@jane')
     equal(
       humanizeUrl('https://medium.com/@jane', undefined),

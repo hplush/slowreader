@@ -3,6 +3,7 @@
   import {
     addMessages as add,
     hasPersonAvatar,
+    humanizeUrl,
     type LoaderName
   } from '@slowreader/core'
 
@@ -43,14 +44,18 @@
     {:else}
       <div class="feed-info_title">{title}</div>
     {/if}
-    <div class="feed-info_secondary">{$add[`${loader}Loader`]}</div>
-    <div class="feed-info_url">
-      <span class="feed-info_secondary is-url">{url}</span>
-      {#if !href || edit}
-        <span class="feed-info_copy">
-          <CopyButton text={url} variant="plain" />
+    <div class="feed-info_source">
+      <span class="feed-info_secondary">{$add[`${loader}Loader`]}</span>
+      <span class="feed-info_url">
+        <span class="feed-info_secondary is-url">
+          {humanizeUrl(url, loader)}
         </span>
-      {/if}
+        {#if !href || edit}
+          <span class="feed-info_copy">
+            <CopyButton text={url} variant="plain" />
+          </span>
+        {/if}
+      </span>
     </div>
   </div>
 {/snippet}
@@ -90,6 +95,7 @@
     .feed-info_edit {
       font: var(--text-font);
       font-weight: var(--semibold-weight);
+      line-height: 1.2;
       overflow-wrap: anywhere;
     }
 
@@ -118,14 +124,23 @@
       display: flex;
       gap: 0.5rem;
       align-items: center;
-      padding-inline: 0.5rem;
+      padding: 0.25rem 0.5rem;
+      margin-block: -0.25rem;
       margin-inline-start: -0.5rem;
+    }
+
+    .feed-info_source {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 0.25rem;
+      max-width: 100%;
     }
 
     .feed-info_url {
       display: flex;
       align-items: center;
       min-width: 0;
+      max-width: 100%;
       font: var(--secondary-font);
       line-height: 1.4;
     }
@@ -144,7 +159,9 @@
       &.is-url {
         flex-shrink: 1;
         min-width: 0;
-        overflow-wrap: anywhere;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
     }
   }
