@@ -56,6 +56,8 @@ function titles(reader: Pick<FeedReader | ListReader, 'list'>): string[] {
 
 beforeEach(() => {
   startClient()
+  // Home redirects to a reader, which would load before all test posts
+  openRoute({ params: {}, route: 'about' })
 })
 
 afterEach(async () => {

@@ -49,6 +49,8 @@ function titles(reader: FeedReader): string[] {
 describe('feed reader', () => {
   beforeEach(() => {
     startClient()
+    // Home redirects to a reader, which would load before all test posts
+    openRoute({ params: {}, route: 'about' })
   })
 
   afterEach(async () => {
