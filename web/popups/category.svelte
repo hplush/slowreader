@@ -52,7 +52,7 @@
         value={$category.title}
       />
     {/if}
-    <Stack row="half-if-fits">
+    <Stack align="end" row="half-if-fits">
       <Radio
         anchor="reader"
         label={$t.view}
@@ -64,14 +64,14 @@
           ['feed', $t.viewFeed, mdiPageLayoutHeaderFooter]
         ]}
       />
+      <Button
+        aria-controls={`${popup.param}-feeds`}
+        href={getURL({ params: { open: popup.param }, route: 'categories' })}
+        icon={mdiFileTree}
+        size="wide"
+      >
+        {$t.showFeeds}
+      </Button>
     </Stack>
-    <Button
-      aria-controls={`${popup.param}-feeds`}
-      href={getURL({ params: { open: popup.param }, route: 'categories' })}
-      icon={mdiFileTree}
-      size="wide"
-    >
-      {$t.showFeeds}
-    </Button>
   </Stack>
 </Popup>

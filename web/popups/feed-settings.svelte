@@ -60,7 +60,7 @@
       placeholder={$feed.originTitle ?? undefined}
       value={$feed.title}
     />
-    <Stack row="if-fits">
+    <Stack row="half-if-fits">
       <Radio
         anchor="reader"
         label={$t.view}
