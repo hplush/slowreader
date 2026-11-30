@@ -292,12 +292,19 @@
         url: 'https://example.com/news/hourly/feeds/very-long-path/atom.xml'
       }
     ]}
+    reactions={[
+      { at: NOW, feedId: 'hourly', id: 'liked', type: 'like' },
+      { at: NOW, feedId: 'hourly', id: 'disliked', type: 'dislike' },
+      { at: NOW, feedId: 'hourly', id: 'opened1', type: 'open' },
+      { at: NOW, feedId: 'hourly', id: 'opened2', type: 'link' }
+    ]}
     responses={[
       [
         'https://example.com/news/hourly/feeds/very-long-path/atom.xml',
         FREQUENT_ATOM
       ]
     ]}
+    seen={{ hourly: 30 }}
   >
     <LoadedPopup
       popup={popups.feed(

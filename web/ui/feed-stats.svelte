@@ -17,12 +17,14 @@
     activity,
     controls,
     href,
+    simplified,
     stats,
     variant
   }: {
     activity?: StoreValue<FeedPopup['activity']>
     controls?: string
     href?: string
+    simplified?: boolean
     stats: FeedStats
     variant: 'legend' | 'stacked'
   } = $props()
@@ -60,6 +62,7 @@
   this={href ? 'a' : 'div'}
   class="feed-stats"
   class:is-link={!!href}
+  class:is-simplified={simplified}
   class:is-stacked={variant === 'stacked'}
   aria-controls={controls}
   {href}
@@ -91,7 +94,7 @@
     {#if bar.parts.length > 0 || activity}
       <ul class="feed-stats_legend" role="list">
         {#each bar.parts as part (part.type)}
-          <li class="feed-stats_item">
+          <li class="feed-stats_item" class:is-other={part.type === 'other'}>
             <span
               class="feed-stats_mark"
               class:is-disliked={part.type === 'disliked'}
@@ -267,6 +270,14 @@
       display: flex;
       gap: 0.375rem;
       align-items: center;
+
+      &.is-other {
+        @media (--no-desktop) {
+          .feed-stats.is-simplified & {
+            display: none;
+          }
+        }
+      }
     }
 
     .feed-stats_mark {

@@ -212,6 +212,7 @@
           activity={$activity}
           controls={getPopupId('stats', $feed.id)}
           href={getPopupHash($router, 'stats', $feed.id)}
+          simplified
           stats={$stats}
           variant="legend"
         />
