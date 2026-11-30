@@ -151,6 +151,9 @@
     .popup_other {
       flex-shrink: 1;
       min-width: 0;
+      padding: 0.3125rem;
+      margin: -0.3125rem;
+      overflow-x: auto;
     }
 
     .popup_center {
