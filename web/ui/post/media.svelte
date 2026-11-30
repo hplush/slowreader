@@ -117,7 +117,6 @@
   let loaded = new SvelteSet<string>()
   let declined = new SvelteSet<string>()
   let autoloaded = new Set<string>()
-  let autoplayed = new SvelteSet<string>()
   let playback = new SvelteMap<string, 'muted' | 'paused' | 'voiced'>()
   let clicked = $state<string>()
   let stopped = $state<string>()
@@ -180,18 +179,13 @@
     return watchVideo({
       auto:
         $canAutoplayVideos &&
+        (videos === 'viewer' || isRoundVideo(item)) &&
         !hidden &&
         !isHidden(item) &&
         clicked !== item.url &&
         !declined.has(item.url) &&
         !broken.has(item.url) &&
         (!waitsClick(item, $saveData, $downloadedMedia) || canStreamMedia()),
-      controls: opensViewer(item)
-        ? undefined
-        : shown => {
-            if (shown) autoplayed.delete(item.url)
-            else autoplayed.add(item.url)
-          },
       leave() {
         if (autoloaded.delete(item.url) && waitsFile(item)) {
           setMediaDownloaded(item.url, false)
@@ -356,16 +350,10 @@
     {@attach focusClicked(item.url)}
     {@attach mediaSrc(item.url, { published, stream: true, web: false })}
     {@attach mediaSrc(shownPoster(item), { attribute: 'poster' })}
-    {@attach () => () => {
-      autoplayed.delete(item.url)
-    }}
     aria-busy={waitsFile(item)}
     aria-label={item.alt}
     autoplay={clicked === item.url && !isLoaderMedia(item.url)}
-    controls={!isRoundVideo(item) &&
-      !opensViewer(item) &&
-      !waitsFile(item) &&
-      !autoplayed.has(item.url)}
+    controls={!isRoundVideo(item) && !opensViewer(item) && !waitsFile(item)}
     controlslist={hiddenControls(item.url, !!protect)}
     disablepictureinpicture={!!protect}
     height={item.size?.height}

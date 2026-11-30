@@ -530,11 +530,15 @@
       {
         feedId: 'feed',
         full:
-          '<p>Video starts by itself without sound and without controls: ' +
-          'mouse over the video returns them, click pauses it. Only ' +
-          'the upper of videos on the screen plays: the second video ' +
-          'waits for its turn and starts when the first one ends.</p>',
+          '<p>Video waits for the click and always has controls. ' +
+          'Click on the photo opens the viewer, where swipe shows ' +
+          'videos too. Only one video plays at the same time.</p>',
         media: [
+          {
+            alt: 'Photo',
+            type: 'image',
+            url: imgExample
+          },
           {
             alt: 'Video',
             poster: imgExample,
@@ -550,6 +554,7 @@
         ],
         mediaSizes: [
           { height: 180, width: 320 },
+          { height: 180, width: 320 },
           { height: 180, width: 320 }
         ],
         originId: 'autoplay-1',
@@ -562,17 +567,8 @@
         feedId: 'feed',
         full:
           LONG_TEXT +
-          '<p>The next video starts only after the scroll, when it is ' +
-          'the upper video on the screen. Telegram’s video under it never ' +
-          'starts by itself: it waits for the click, because Storybook ' +
-          'has no service worker to stream it.</p>',
+          '<p>Telegram’s video waits for the click to download it.</p>',
         media: [
-          {
-            alt: 'Video',
-            poster: imgExample,
-            type: 'video',
-            url: `${videoExample}#third`
-          },
           {
             placeholder: TINY,
             poster: 'telegram:5/3/poster',
@@ -580,10 +576,7 @@
             url: 'telegram:5/3/loading'
           }
         ],
-        mediaSizes: [
-          { height: 180, width: 320 },
-          { bytes: 28089, height: 180, width: 320 }
-        ],
+        mediaSizes: [{ bytes: 28089, height: 180, width: 320 }],
         merged: true,
         originId: 'autoplay-2',
         publishedAt: 1600000060,
