@@ -150,11 +150,11 @@ describe('post popup', () => {
     equal(loaded.reaction.get(), 'open')
     await setPostReaction(loaded.reacted, 'none')
     equal(loaded.reaction.get(), 'none')
+    equal(await getTables().reactions.get(id), undefined)
 
     let again = openTestPopup('post', `id:${id}`)
     await waitLoading(again.loading)
-    await setTimeout(50)
-    equal(checkLoadedPopup(again).reaction.get(), 'none')
+    await waitUntil(() => checkLoadedPopup(again).reaction.get() === 'open')
 
     let ownPopup = openTestPopup('post', `id:${own}`)
     await waitLoading(ownPopup.loading)

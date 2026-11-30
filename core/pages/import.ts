@@ -22,7 +22,7 @@ import { parseDocument } from '../lib/html.ts'
 import { type FeedLoader, findFeed } from '../loader/index.ts'
 import { importMessages } from '../messages/index.ts'
 import { addPost } from '../post.ts'
-import { addReaction } from '../reactions.ts'
+import { addReaction, addSample } from '../reactions.ts'
 import { GENERAL_CATEGORY } from '../schema.ts'
 import {
   customPostFont,
@@ -72,10 +72,10 @@ async function loadPreferringHttps(
 type FeedError = 'exists' | 'noFeeds' | 'unknown' | 'unloadable'
 
 /**
- * Posts are the biggest rows, so they are added by a few actions
+ * Posts and samples are the biggest rows, so they are added by a few actions
  * instead of a single huge one.
  */
-const POSTS_PER_ACTION = 100
+const ROWS_PER_ACTION = 100
 
 export const importPage = createPage('import', () => {
   let $fileError = atom<
@@ -261,8 +261,8 @@ export const importPage = createPage('import', () => {
     added += feeds.length
     done(json.feeds.length)
 
-    for (let i = 0; i < json.posts.length; i += POSTS_PER_ACTION) {
-      let batch = json.posts.slice(i, i + POSTS_PER_ACTION)
+    for (let i = 0; i < json.posts.length; i += ROWS_PER_ACTION) {
+      let batch = json.posts.slice(i, i + ROWS_PER_ACTION)
       await addPost(
         batch.map(post => ({ ...post, accountId: toAccountId(post.accountId) }))
       )
@@ -271,9 +271,15 @@ export const importPage = createPage('import', () => {
 
     // Feed with the same URL was here before the import with another ID
     let feedIds = new Set((await loadFeeds()).map(feed => feed.id))
-    await addReaction(
-      (json.reactions ?? []).filter(reaction => feedIds.has(reaction.feedId))
-    )
+    let reactions = (json.reactions ?? []).filter(reaction => {
+      return feedIds.has(reaction.feedId)
+    })
+    await addReaction(reactions)
+    let reacted = new Set(reactions.map(reaction => reaction.id))
+    let samples = (json.samples ?? []).filter(sample => reacted.has(sample.id))
+    for (let i = 0; i < samples.length; i += ROWS_PER_ACTION) {
+      await addSample(samples.slice(i, i + ROWS_PER_ACTION))
+    }
     await addView((json.views ?? []).filter(view => feedIds.has(view.feedId)))
   }
 

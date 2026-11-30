@@ -30,7 +30,7 @@
     "ua-parser-js": "2.0.10"
   },
   "devDependencies": {
-    "@logux/client": "0.30.0",
+    "@logux/client": "0.30.1",
     "better-node-test": "2.0.0",
     "drizzle-kit": "1.0.0-rc.4"
   }

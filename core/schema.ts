@@ -58,10 +58,7 @@ const READINGS = ['fast', 'slow'] as const
  */
 export type PostInterest = 'link' | 'open' | 'share'
 
-/**
- * `none` is user’s refusal of the reaction, which the app set by itself.
- */
-export type ReactionType = 'dislike' | 'like' | 'none' | PostInterest
+export type ReactionType = 'dislike' | 'like' | PostInterest
 
 export const ACCOUNT_SERVICES = ['mastodon', 'bluesky', 'telegram'] as const
 
@@ -167,15 +164,19 @@ export const filtersTable = defineCrdtTable(
   ]
 )
 
-let authorShape = {
+let sampleAuthorShape = {
   // The source of the post in Read later to move it back
   accountId: optional(string()),
   feedId: optional(string()),
   // 'page' is for direct link added for Read later without feed
   loader: optional(string<'page' | LoaderName>()),
-  avatar: optional(string()),
   title: string(),
   url: optional(string())
+}
+
+let authorShape = {
+  ...sampleAuthorShape,
+  avatar: optional(string())
 }
 
 let mediaSourceShape = {
@@ -188,17 +189,21 @@ let mediaCopyShape = {
   width: number()
 }
 
+let sampleMediaShape = {
+  fromText: optional(boolean()),
+  name: optional(string()),
+  sensitive: optional(boolean()),
+  type: string()
+}
+
 let mediaShape = {
+  ...sampleMediaShape,
   alt: optional(string()),
   // Smaller copies of the image for a page, which has no file from `url` yet
   copies: optional(json([json(mediaCopyShape)])),
-  fromText: optional(boolean()),
-  name: optional(string()),
   placeholder: optional(string()),
   poster: optional(string()),
-  sensitive: optional(boolean()),
   sources: optional(json([json(mediaSourceShape)])),
-  type: string(),
   url: string()
 }
 
@@ -241,22 +246,59 @@ let signalsShape = {
  * Quotes are only one level deep, so the quote of the quoted post
  * is only a link.
  */
-let quotedShape = {
-  author: optional(json(authorShape)),
+let quotedTextShape = {
   full: optional(string()),
   lang: optional(string()),
-  media: optional(json([json(mediaShape)])),
-  mediaSizes: optional(json([optional(json(mediaSizeShape))])),
   missing: boolean(),
   poll: optional(json(pollShape)),
   preview: optional(json(previewShape)),
-  publishedAt: optional(bigint()),
   quotedUrl: optional(string()),
   signals: optional(json(signalsShape)),
   title: optional(string()),
   updatedAt: optional(bigint()),
   url: optional(string()),
   warning: optional(string())
+}
+
+let sampleQuotedShape = {
+  ...quotedTextShape,
+  author: optional(json(sampleAuthorShape)),
+  media: optional(json([json(sampleMediaShape)]))
+}
+
+let quotedShape = {
+  ...quotedTextShape,
+  author: optional(json(authorShape)),
+  media: optional(json([json(mediaShape)])),
+  mediaSizes: optional(json([optional(json(mediaSizeShape))])),
+  publishedAt: optional(bigint())
+}
+
+/**
+ * Shared with samples, so a new post field gets into them by itself.
+ */
+let contentShape = {
+  full: optional(string()),
+  intro: optional(string()),
+  lang: optional(string()),
+  paid: optional(boolean()),
+  poll: optional(json(pollShape)),
+  preview: optional(json(previewShape)),
+  signals: optional(json(signalsShape)),
+  title: optional(string()),
+  unsupported: optional(boolean()),
+  // -1 for posts with the edited mark, but without the time
+  updatedAt: optional(bigint()),
+  warning: optional(string())
+}
+
+let sampleShape = {
+  ...contentShape,
+  author: optional(json(sampleAuthorShape)),
+  media: optional(json([json(sampleMediaShape)])),
+  quoted: optional(json(sampleQuotedShape)),
+  replied: optional(json(sampleQuotedShape)),
+  repostedBy: optional(json(sampleAuthorShape))
 }
 
 export type PostAuthor = CrdtJsonType<typeof authorShape>
@@ -266,17 +308,16 @@ export type PostPoll = CrdtJsonType<typeof pollShape>
 export type PostPreview = CrdtJsonType<typeof previewShape>
 export type QuotedPost = CrdtJsonType<typeof quotedShape>
 export type PostSignals = CrdtJsonType<typeof signalsShape>
+export type PostSample = CrdtJsonType<typeof sampleShape>
 
 export const postsTable = defineCrdtTable(
   'posts',
   {
+    ...contentShape,
     accountId: optional(string()),
     // Only when the feed is not the author, like for reposts
     author: optional(json(authorShape)),
     feedId: optional(string()),
-    full: optional(string()),
-    intro: optional(string()),
-    lang: optional(string()),
     later: optional(bigint()),
     media: optional(json([json(mediaShape)])),
     // Separated from media to fill it after the first image loading
@@ -284,9 +325,6 @@ export const postsTable = defineCrdtTable(
     // Thread’s parts after the first post, which readers show in its card
     merged: boolean({ default: false }),
     originId: string(),
-    paid: optional(boolean()),
-    poll: optional(json(pollShape)),
-    preview: optional(json(previewShape)),
     publishedAt: bigint(),
     quoted: optional(json(quotedShape)),
     // 1 is still on the reader’s page, 2 left it and is only in the history
@@ -296,15 +334,9 @@ export const postsTable = defineCrdtTable(
     reading: oneOf(READINGS, { default: 'slow' }),
     replied: optional(json(quotedShape)),
     repostedBy: optional(json(authorShape)),
-    signals: optional(json(signalsShape)),
     sortedAt: bigint(),
     threadId: optional(string()),
-    title: optional(string()),
-    unsupported: optional(boolean()),
-    // -1 for posts with the edited mark, but without the time
-    updatedAt: optional(bigint()),
-    url: optional(string()),
-    warning: optional(string())
+    url: optional(string())
   },
   [
     // Pages of the feed reader and of the list reader. `id` repeats
@@ -337,6 +369,14 @@ export const reactionsTable = defineCrdtTable(
     ['feedId', 'at DESC']
   ]
 )
+
+/**
+ * Copy of the reacted post to check new filters against it. It lives
+ * while the reaction with the same ID lives.
+ */
+export const samplesTable = defineCrdtTable('samples', {
+  post: json(sampleShape)
+})
 
 export const settingsTable = defineCrdtTable('settings', {
   // Creation sets only it, since other devices could create the row too
@@ -390,6 +430,7 @@ type FeedsSchema = typeof feedsTable.schema
 type FiltersSchema = typeof filtersTable.schema
 type PostsSchema = typeof postsTable.schema
 type ReactionsSchema = typeof reactionsTable.schema
+type SamplesSchema = typeof samplesTable.schema
 type SettingsSchema = typeof settingsTable.schema
 type UsagesSchema = typeof usagesTable.schema
 type ViewsSchema = typeof viewsTable.schema
@@ -400,6 +441,7 @@ export type FeedValue = CrdtTableRow<FeedsSchema>
 export type FilterValue = CrdtTableRow<FiltersSchema>
 export type PostValue = CrdtTableRow<PostsSchema>
 export type ReactionValue = CrdtTableRow<ReactionsSchema>
+export type SampleValue = CrdtTableRow<SamplesSchema>
 export type SettingsValue = CrdtTableRow<SettingsSchema>
 export type UsageValue = CrdtTableRow<UsagesSchema>
 export type ViewValue = CrdtTableRow<ViewsSchema>
@@ -410,6 +452,7 @@ export type NewFeed = NewCrdtRow<FeedsSchema>
 export type NewFilter = NewCrdtRow<FiltersSchema>
 export type NewPost = NewCrdtRow<PostsSchema>
 export type NewReaction = NewCrdtRow<ReactionsSchema>
+export type NewSample = NewCrdtRow<SamplesSchema>
 export type NewView = NewCrdtRow<ViewsSchema>
 
 export type AccountChanges = Partial<CrdtRowFields<AccountsSchema>>
@@ -426,6 +469,7 @@ export interface Tables {
   filters: CrdtTable<FiltersSchema>
   posts: CrdtTable<PostsSchema>
   reactions: CrdtTable<ReactionsSchema>
+  samples: CrdtTable<SamplesSchema>
   settings: CrdtTable<SettingsSchema>
   usages: CrdtTable<UsagesSchema>
   views: CrdtTable<ViewsSchema>
@@ -616,6 +660,7 @@ async function uploadLocalData(
       tables.filters,
       tables.posts,
       tables.reactions,
+      tables.samples,
       tables.settings,
       tables.usages,
       tables.views
@@ -776,6 +821,7 @@ function openDatabase(logux: CrossTabClient, db: Database): void {
     filters: crdt.table(filtersTable),
     posts: crdt.table(postsTable),
     reactions: crdt.table(reactionsTable),
+    samples: crdt.table(samplesTable),
     settings: crdt.table(settingsTable),
     usages: crdt.table(usagesTable),
     views: crdt.table(viewsTable)

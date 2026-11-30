@@ -6,7 +6,7 @@ import { formatPublishedAt, humanizeUrl, i18nFormat } from '../format.ts'
 import { createDownloadTask } from '../lib/download.ts'
 import { loaders } from '../loader/index.ts'
 import { commonMessages } from '../messages/index.ts'
-import type { OriginPost } from '../post.ts'
+import type { ParsedPost } from '../post.ts'
 import {
   createPostsList,
   type PostsList,
@@ -15,8 +15,11 @@ import {
 import {
   getFeedReactions,
   getFeedStats,
-  type ReactionValue
+  loadSamples,
+  type ReactionValue,
+  sampleToPost
 } from '../reactions.ts'
+import { lazyDbQuery } from '../schema.ts'
 import {
   type CreatedLoadedPopup,
   definePopup,
@@ -40,59 +43,80 @@ export const stats = definePopup('stats', async feedId => {
     if (rows.status === 'ready') $reactions.set(rows.value)
   })
 
+  let $sampled = lazyDbQuery(
+    db => db.store<{ id: string }>`
+      SELECT "id" FROM "samples" WHERE "id" IN (
+        SELECT "id" FROM "reactions" WHERE "feedId" = ${feedId}
+      )
+    `,
+    rows => new Set(rows.map(row => row.id))
+  )
+
   let task = createDownloadTask({ cache: 'read' })
   let postLoader = loaders[$feed.get().loader]
 
-  function loadPostsByUrls(urls: string[]): PostsListLoader {
+  async function loadPostByUrl(postUrl: string): Promise<ParsedPost[]> {
+    try {
+      let { author, ...post } = await postLoader.getPostByUrl!(task, postUrl)
+      return [author?.url === $feed.get().url ? post : { ...post, author }]
+    } catch (e) {
+      if (HTTPStatusError.is(e, [404, 410])) return []
+      throw e
+    }
+  }
+
+  function loadReactedPosts(reactions: ReactionValue[]): PostsListLoader {
     return async () => {
-      let page = await Promise.all(
-        urls.slice(0, 10).map(async (postUrl): Promise<OriginPost[]> => {
-          try {
-            let { author, ...post } = await postLoader.getPostByUrl!(
-              task,
-              postUrl
-            )
-            // The feed is the author of own posts
-            return [
-              author?.url === $feed.get().url ? post : { ...post, author }
-            ]
-          } catch (e) {
-            // Author deleted the post
-            if (HTTPStatusError.is(e, [404, 410])) return []
-            throw e
-          }
+      let page = reactions.slice(0, 10)
+      let loaded = await loadSamples(page.map(reaction => reaction.id))
+      let samples = new Map(loaded.map(sample => [sample.id, sample]))
+      let posts = await Promise.all(
+        page.map(async reaction => {
+          let sample = samples.get(reaction.id)
+          if (sample) return [sampleToPost(sample, reaction.url)]
+          return reaction.url ? loadPostByUrl(reaction.url) : []
         })
       )
       return [
-        page.flat(),
-        urls.length > 10 ? loadPostsByUrls(urls.slice(10)) : undefined
+        posts.flat(),
+        reactions.length > 10
+          ? loadReactedPosts(reactions.slice(10))
+          : undefined
       ]
     }
   }
 
-  /**
-   * Reacted posts are deleted after reading. Only some services can load
-   * them again by URL, 10 posts per page to not hit the rate limits.
-   */
+  function hasCard(
+    reaction: ReactionValue,
+    sampled: ReadonlySet<string>
+  ): boolean {
+    return (
+      sampled.has(reaction.id) ||
+      (!!postLoader.getPostByUrl &&
+        !!reaction.url &&
+        canOpenPostUrl(reaction.url))
+    )
+  }
+
   function getReactedPosts(
     type: ReactedType
   ): ReadableAtom<PostsList | undefined> {
     let loaded: string | undefined
     let list: PostsList | undefined
-    return computed($reactions, reactions => {
-      let urls = reactions.flatMap(reaction => {
-        return getReactedType(reaction) === type &&
-          reaction.url &&
-          canOpenPostUrl(reaction.url)
-          ? [reaction.url]
-          : []
+    return computed([$reactions, $sampled], (reactions, sampled) => {
+      if (!sampled) return undefined
+      let cards = reactions.filter(reaction => {
+        return getReactedType(reaction) === type && hasCard(reaction, sampled)
       })
+      let key = cards
+        .map(reaction => `${reaction.id}:${sampled.has(reaction.id)}`)
+        .join(' ')
       // Like of another post should not load the shown posts again
-      if (urls.join(' ') !== loaded) {
-        loaded = urls.join(' ')
+      if (key !== loaded) {
+        loaded = key
         list =
-          urls.length > 0 && postLoader.getPostByUrl
-            ? createPostsList(loadPostsByUrls(urls))
+          cards.length > 0
+            ? createPostsList(loadReactedPosts(cards))
             : undefined
       }
       return list
@@ -112,10 +136,11 @@ export const stats = definePopup('stats', async feedId => {
     likedPosts: getReactedPosts('liked'),
     openedPosts: getReactedPosts('opened'),
     reactions: computed(
-      [$reactions, commonMessages, i18nFormat],
-      (reactions, common, format) => {
+      [$reactions, $sampled, commonMessages, i18nFormat],
+      (reactions, sampled, common, format) => {
+        if (!sampled) return []
         return reactions.flatMap(reaction => {
-          if (!reaction.url) return []
+          if (!reaction.url || hasCard(reaction, sampled)) return []
           return {
             id: reaction.id,
             popup: canOpenPostUrl(reaction.url) ? reaction.url : undefined,

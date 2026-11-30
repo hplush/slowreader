@@ -50,6 +50,7 @@
     if (list === 'disliked') return $dislikedPosts
     return $openedPosts
   })
+  let links = $derived($reactions.filter(i => i.type === list))
 </script>
 
 <Popup id={getPopupId(popup.name, popup.param)} {@attach autoplayOnlyInside}>
@@ -78,8 +79,8 @@
         ['disliked', $t.dislikedPosts, mdiThumbDown]
       ]}
     >
-      {#if cards && $cards}
-        <Stack gap="s">
+      <Stack gap="s">
+        {#if cards && $cards}
           {#if $cards.list.length > 0}
             <Feed
               feedUrl={$feed.url}
@@ -107,26 +108,29 @@
               </Button>
             {/if}
           {/if}
-        </Stack>
-      {:else if list === 'liked'}
-        <PostReactions
-          empty={$t.noLikedPosts}
-          icon={mdiThumbUpOutline}
-          list={$reactions.filter(i => i.type === 'liked')}
-        />
-      {:else if list === 'opened'}
-        <PostReactions
-          empty={$t.noOpenedPosts}
-          icon={mdiCursorDefaultClickOutline}
-          list={$reactions.filter(i => i.type === 'opened')}
-        />
-      {:else}
-        <PostReactions
-          empty={$t.noDislikedPosts}
-          icon={mdiThumbDownOutline}
-          list={$reactions.filter(i => i.type === 'disliked')}
-        />
-      {/if}
+        {/if}
+        {#if !cards || links.length > 0}
+          {#if list === 'liked'}
+            <PostReactions
+              empty={$t.noLikedPosts}
+              icon={mdiThumbUpOutline}
+              list={links}
+            />
+          {:else if list === 'opened'}
+            <PostReactions
+              empty={$t.noOpenedPosts}
+              icon={mdiCursorDefaultClickOutline}
+              list={links}
+            />
+          {:else}
+            <PostReactions
+              empty={$t.noDislikedPosts}
+              icon={mdiThumbDownOutline}
+              list={links}
+            />
+          {/if}
+        {/if}
+      </Stack>
     </Tabs>
   </Stack>
 </Popup>

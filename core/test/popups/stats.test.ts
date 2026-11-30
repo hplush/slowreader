@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, test } from 'node:test'
 
 import {
   addFeed,
+  addPost,
   changeFeed,
   commonMessages,
   formatPublishedAt,
@@ -13,6 +14,7 @@ import {
   loaders,
   setPostReaction,
   testFeed,
+  testPost,
   trackSeen,
   waitLoading
 } from '../../index.ts'
@@ -67,7 +69,6 @@ describe('stats popup', () => {
       { at: now, feedId, id: 'c', type: 'like' },
       { at: now, feedId, id: 'd', type: 'open' },
       { at: now - 30, feedId, id: 'f', type: 'link', url: 'https://a.com/2' },
-      { at: now, feedId, id: 'g', type: 'none', url: 'https://a.com/3' },
       { at: now, feedId: 'other', id: 'e', type: 'like' }
     ])
     trackSeen(feedId, 5)
@@ -76,7 +77,7 @@ describe('stats popup', () => {
     await waitLoading(popup.loading)
     let loaded = checkLoadedPopup(popup)
     t.after(loaded.stats.listen(() => {}))
-    await waitUntil(() => loaded.reactions.get().length === 3)
+    await waitUntil(() => loaded.reactions.get().length === 2)
     deepEqual(
       loaded.reactions.get().map(reaction => ({
         id: reaction.id,
@@ -92,13 +93,6 @@ describe('stats popup', () => {
           title: 'a.com/1',
           type: 'disliked',
           url: 'https://a.com/1'
-        },
-        {
-          id: 'a',
-          popup: post,
-          title: 'mastodon.social/@jane/1',
-          type: 'liked',
-          url: post
         },
         {
           id: 'f',
@@ -215,6 +209,85 @@ describe('stats popup', () => {
 
     await setPostReaction({ feedId, id: 'bad' }, 'none')
     await waitUntil(() => !loaded.dislikedPosts.get())
+  })
+
+  test('shows reacted posts from samples', async t => {
+    let author = 'https://mastodon.social/@jane'
+    let feedId = await addFeed(testFeed({ loader: 'mastodon', url: author }))
+    let mastodon = loaders.mastodon as Required<typeof loaders.mastodon>
+    let byUrl = spyOn(mastodon, 'getPostByUrl', (task, url) => {
+      return Promise.resolve({ id: url, originId: url, title: 'Loaded', url })
+    })
+    await getTables().reactions.create([
+      { at: 3, feedId, id: 'sampled', type: 'like', url: `${author}/1` },
+      { at: 2, feedId, id: 'old', type: 'like', url: `${author}/2` },
+      { at: 1, feedId, id: 'web', type: 'like', url: 'https://a.com/1' }
+    ])
+    await getTables().samples.create({
+      id: 'sampled',
+      post: {
+        intro: 'Text',
+        media: [{ type: 'image' }],
+        quoted: { media: [{ type: 'image' }], missing: false, title: 'Q' },
+        title: 'Sample'
+      }
+    })
+
+    let popup = openTestPopup('stats', feedId)
+    await waitLoading(popup.loading)
+    let loaded = checkLoadedPopup(popup)
+    t.after(loaded.likedPosts.listen(() => {}))
+    await waitUntil(() => !!loaded.likedPosts.get())
+    await loaded.likedPosts.get()!.loading
+    let [sampled, old] = loaded.likedPosts.get()!.get().list
+    deepEqual(
+      { ...sampled, id: undefined },
+      {
+        id: undefined,
+        intro: 'Text',
+        media: undefined,
+        originId: 'sampled',
+        quoted: { media: null, missing: false, title: 'Q' },
+        title: 'Sample',
+        url: `${author}/1`
+      }
+    )
+    equal(old?.title, 'Loaded')
+    deepEqual(
+      byUrl.calls.map(call => call[1]),
+      [`${author}/2`]
+    )
+    deepEqual(
+      loaded.reactions.get().map(reaction => reaction.id),
+      ['web']
+    )
+  })
+
+  test('shows samples of web feed with links of old reactions', async t => {
+    let feedId = await addFeed(testFeed({ url: 'https://a.com/atom' }))
+    let post = await addPost(
+      testPost({ feedId, title: 'Liked', url: 'https://a.com/2' })
+    )
+    await setPostReaction({ feedId, id: '1', url: 'https://a.com/1' }, 'like')
+    await setPostReaction({ feedId, id: post, url: 'https://a.com/2' }, 'like')
+
+    let popup = openTestPopup('stats', feedId)
+    await waitLoading(popup.loading)
+    let loaded = checkLoadedPopup(popup)
+    t.after(loaded.likedPosts.listen(() => {}))
+    await waitUntil(() => !!loaded.likedPosts.get())
+    await loaded.likedPosts.get()!.loading
+    deepEqual(
+      loaded.likedPosts
+        .get()!
+        .get()
+        .list.map(i => i.title),
+      ['Liked']
+    )
+    deepEqual(
+      loaded.reactions.get().map(reaction => reaction.url),
+      ['https://a.com/1']
+    )
   })
 
   test('has no posts to load for liked posts of web feed', async () => {

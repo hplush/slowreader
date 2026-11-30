@@ -208,6 +208,7 @@ describe('export page', () => {
           url: 'http://a.com/1'
         }
       ],
+      samples: [{ id: post, post: { intro: 'Post 1' } }],
       settings: {
         customPostFont: '',
         fastPostsMaxAge: 604800,

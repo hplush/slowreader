@@ -276,7 +276,7 @@ describe('log', () => {
     await waitUntil(async () => (await logEntries()).length === 0)
   })
 
-  test('keeps no tombstone for views and reactions', async () => {
+  test('keeps no tombstone for views, reactions, and samples', async () => {
     await signUpCloudUser()
 
     let view = await getTables().views.create({
@@ -289,9 +289,11 @@ describe('log', () => {
       feedId: 'feed',
       type: 'like'
     })
+    let sample = await getTables().samples.create({ post: { title: 'A' } })
     await waitSync()
     await getTables().views.delete(view)
     await getTables().reactions.delete(reaction)
+    await getTables().samples.delete(sample)
     await waitSync()
     await waitUntil(async () => (await getServerLogIds()).length === 0)
     await waitUntil(async () => (await logEntries()).length === 0)

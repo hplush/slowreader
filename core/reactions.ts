@@ -2,18 +2,27 @@ import type { SqlStore } from '@nanostores/sql'
 import { atom, computed, effect, onMount, type ReadableAtom } from 'nanostores'
 
 import { onClient } from './client.ts'
+import { isFullTextDownloaded } from './full-text.ts'
 import { currentDay, nowInSeconds } from './lib/date.ts'
 import { warnIfOpened } from './lib/sign-out.ts'
+import type { ParsedPost } from './post.ts'
 import {
   getCrdt,
   getTables,
   hasDatabase,
   lazyDbQuery,
   type NewReaction,
+  type NewSample,
   openedDatabase,
+  type PostAuthor,
   type PostInterest,
+  type PostMedia,
+  type PostSample,
+  type PostValue,
+  type QuotedPost,
   type ReactionType,
-  type ReactionValue
+  type ReactionValue,
+  type SampleValue
 } from './schema.ts'
 import {
   deleteOrphanSeen,
@@ -24,7 +33,13 @@ import {
   STATS_DAYS
 } from './views.ts'
 
-export type { PostInterest, ReactionType, ReactionValue }
+export type {
+  PostInterest,
+  PostSample,
+  ReactionType,
+  ReactionValue,
+  SampleValue
+}
 
 /**
  * Only posts of followed feeds have reactions.
@@ -63,8 +78,169 @@ export function addReaction(reactions: NewReaction[]): Promise<string[]> {
  */
 export function getFeedReactions(feedId: string): SqlStore<ReactionValue[]> {
   return getTables().reactions.select`
-    WHERE "feedId" = ${feedId} AND "type" <> 'none'
+    WHERE "feedId" = ${feedId}
     ORDER BY "at" DESC
+  `
+}
+
+type WithoutNull<Value> = { [Key in keyof Value]: Exclude<Value[Key], null> }
+
+function withoutEmpty<Value extends object>(value: Value): WithoutNull<Value> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, field]) => {
+      return field !== null && field !== undefined && field !== ''
+    })
+  ) as WithoutNull<Value>
+}
+
+type AllFields<Shape> = {
+  [Key in keyof Required<Shape>]: null | Shape[Key] | undefined
+}
+
+type SampleAuthor = NonNullable<PostSample['author']>
+type SampleQuoted = NonNullable<PostSample['quoted']>
+type SampleMedia = NonNullable<SampleQuoted['media']>[number]
+
+function toSampleAuthor(
+  author: null | PostAuthor | undefined
+): null | SampleAuthor {
+  if (!author) return null
+  return withoutEmpty({
+    accountId: author.accountId,
+    feedId: author.feedId,
+    loader: author.loader,
+    title: author.title,
+    url: author.url
+  } satisfies AllFields<SampleAuthor>)
+}
+
+function toSampleMedia(
+  media: null | PostMedia[] | undefined
+): null | SampleQuoted['media'] {
+  return (
+    media?.map(item => {
+      return withoutEmpty({
+        fromText: item.fromText,
+        name: item.name,
+        sensitive: item.sensitive,
+        type: item.type
+      } satisfies AllFields<SampleMedia>)
+    }) ?? null
+  )
+}
+
+function toSampleQuoted(quoted: null | QuotedPost): null | SampleQuoted {
+  if (!quoted) return null
+  return withoutEmpty({
+    author: toSampleAuthor(quoted.author),
+    full: quoted.full?.slice(0, 1000),
+    lang: quoted.lang,
+    media: toSampleMedia(quoted.media),
+    missing: quoted.missing,
+    poll: quoted.poll,
+    preview: quoted.preview,
+    quotedUrl: quoted.quotedUrl,
+    signals: quoted.signals,
+    title: quoted.title,
+    updatedAt: quoted.updatedAt,
+    url: quoted.url,
+    warning: quoted.warning
+  } satisfies AllFields<SampleQuoted>)
+}
+
+/**
+ * Downloaded article is dropped, since filters on refresh never see it.
+ * Text is cut to 4,000 chars, so the sum of exactly 4,000 means a cut text.
+ */
+export function toSample(post: PostValue): PostSample {
+  let title = (post.title ?? '').slice(0, 4000)
+  let intro = (post.intro ?? '').slice(0, 4000 - title.length)
+  let full = isFullTextDownloaded(post) ? '' : (post.full ?? '')
+  return withoutEmpty({
+    author: toSampleAuthor(post.author),
+    full: full.slice(0, 4000 - title.length - intro.length),
+    intro,
+    lang: post.lang,
+    media: toSampleMedia(post.media),
+    paid: post.paid,
+    poll: post.poll,
+    preview: post.preview,
+    quoted: toSampleQuoted(post.quoted),
+    replied: toSampleQuoted(post.replied),
+    repostedBy: toSampleAuthor(post.repostedBy),
+    signals: post.signals,
+    title,
+    unsupported: post.unsupported,
+    updatedAt: post.updatedAt,
+    warning: post.warning
+  } satisfies AllFields<PostSample>)
+}
+
+/**
+ * Card of the reacted post, which was deleted after reading.
+ */
+export function sampleToPost(
+  sample: SampleValue,
+  url: null | string
+): ParsedPost {
+  let { paid, quoted, replied, unsupported, ...rest } = withoutEmpty(
+    sample.post
+  )
+  return {
+    ...rest,
+    media: undefined,
+    originId: sample.id,
+    ...(paid && { paid }),
+    ...(quoted && { quoted: { ...quoted, media: null } }),
+    ...(replied && { replied: { ...replied, media: null } }),
+    ...(unsupported && { unsupported }),
+    ...(url && { url })
+  }
+}
+
+/**
+ * Post popup opened by URL has no post in the database, so it has no sample.
+ */
+async function addSampleOfSavedPost(id: string): Promise<void> {
+  let post = await getTables().posts.get(id)
+  if (!post) return
+  if (post.feedId) {
+    let feed = await getTables().feeds.get(post.feedId)
+    if (feed?.protected) return
+  }
+  await getTables().samples.create({ id, post: toSample(post) })
+}
+
+export function addSample(samples: NewSample[]): Promise<string[]> {
+  return getTables().samples.create(samples)
+}
+
+export function loadSamples(ids: string[]): Promise<SampleValue[]> {
+  return getTables().samples.load`
+    WHERE "id" IN (SELECT "value" FROM json_each(${JSON.stringify(ids)}))
+  `
+}
+
+/**
+ * Without samples of protected feeds: their authors forbid to save posts.
+ */
+export function loadSamplesForExport(
+  limit: number,
+  offset: number
+): Promise<SampleValue[]> {
+  return getTables().samples.load`
+    WHERE "id" IN (
+      SELECT "id" FROM "reactions" WHERE "feedId" NOT IN (
+        SELECT "id" FROM "feeds" WHERE "protected" IS TRUE
+      )
+    )
+    ORDER BY "id" LIMIT ${limit} OFFSET ${offset}
+  `
+}
+
+async function deleteOrphanSamples(): Promise<void> {
+  await getTables().samples.deleteWhere`
+    "id" NOT IN (SELECT "id" FROM "reactions")
   `
 }
 
@@ -77,24 +253,29 @@ export type PostReaction = 'dislike' | 'like' | 'none' | 'open'
 export function getPostReaction(
   reaction: ReactionValue | undefined
 ): PostReaction {
-  let type = reaction?.type ?? 'none'
+  if (!reaction) return 'none'
+  let type = reaction.type
   return type === 'link' || type === 'share' ? 'open' : type
 }
 
-/**
- * `none` keeps the row, so the app will not set its own reaction again
- * on the next opening of the post.
- */
 export async function setPostReaction(
   post: ReactedPost,
   type: PostReaction
 ): Promise<void> {
   let reactions = getTables().reactions
+  let exists = !!(await reactions.get(post.id))
+  if (type === 'none') {
+    if (!exists) return
+    await reactions.delete(post.id)
+    await getTables().samples.deleteWhere`"id" = ${post.id}`
+    return
+  }
   let fields = { at: nowInSeconds(), type, url: post.url }
-  if (await reactions.get(post.id)) {
+  if (exists) {
     await reactions.update(post.id, fields)
-  } else if (type !== 'none') {
+  } else {
     await reactions.create({ ...fields, feedId: post.feedId, id: post.id })
+    await addSampleOfSavedPost(post.id)
   }
 }
 
@@ -115,6 +296,7 @@ export function trackInterest(
     .then(async reaction => {
       if (!reaction) {
         await reactions.create({ at: nowInSeconds(), feedId, id, type, url })
+        await addSampleOfSavedPost(id)
       }
     })
     .catch(warnIfOpened)
@@ -151,7 +333,7 @@ function countStats(
   let $reacted = lazyDbQuery(
     db => db.store<{ count: number; feedId: string; type: ReactionType }>`
       SELECT "feedId", "type", COUNT("id") AS "count" FROM "reactions"
-      WHERE "at" >= ${(day - STATS_DAYS + 1) * 86400} AND "type" <> 'none'
+      WHERE "at" >= ${(day - STATS_DAYS + 1) * 86400}
         AND "feedId" IN (
           SELECT "value" FROM json_each(${JSON.stringify(feedIds)})
         )
@@ -260,6 +442,7 @@ export async function deleteFeedStats(feedIds: string[]): Promise<void> {
   await getTables().reactions.deleteWhere`
     "feedId" IN (SELECT "value" FROM json_each(${JSON.stringify(feedIds)}))
   `
+  await deleteOrphanSamples()
   await deleteSeen(feedIds)
 }
 
@@ -278,6 +461,7 @@ export async function deleteOrphanStats(): Promise<void> {
   await getTables().reactions.deleteWhere`
     "feedId" NOT IN (SELECT "id" FROM "feeds")
   `
+  await deleteOrphanSamples()
   await deleteOrphanSeen()
 }
 
@@ -285,11 +469,15 @@ onClient(() =>
   effect(openedDatabase, db => {
     if (!db) return
     getCrdt()
-      .ready.then(() => {
-        return getTables().reactions.deleteWhere`
-          "type" NOT IN ('like', 'dislike')
-            AND "at" <= ${nowInSeconds() - STATS_DAYS * 86400}
+      .ready.then(async () => {
+        // TODO: remove `none` cleaning after 2026-12-07
+        await getTables().reactions.deleteWhere`
+          "type" = 'none' OR (
+            "type" NOT IN ('like', 'dislike')
+              AND "at" <= ${nowInSeconds() - STATS_DAYS * 86400}
+          )
         `
+        await deleteOrphanSamples()
       })
       .catch(warnIfOpened)
   })

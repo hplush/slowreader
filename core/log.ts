@@ -249,7 +249,8 @@ export function trackLog(
         if (
           plural === 'usages' ||
           plural === 'views' ||
-          plural === 'reactions'
+          plural === 'reactions' ||
+          plural === 'samples'
         ) {
           meta.indexes = indexes
         } else {

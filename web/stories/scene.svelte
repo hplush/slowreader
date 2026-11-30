@@ -38,6 +38,7 @@
     type NetworkType,
     type NewCategory,
     type NewReaction,
+    type NewSample,
     nightLock,
     openWarnings,
     pages,
@@ -106,6 +107,7 @@
     reactions,
     responses = [],
     route,
+    samples,
     seen = {},
     share = true,
     user = true
@@ -121,6 +123,7 @@
     reactions?: NewReaction[]
     responses?: [string, PreparedResponse | string][]
     route?: BaseRoute | Omit<BaseRoute, 'hash'> | ParamlessRouteName
+    samples?: NewSample[]
     seen?: Record<string, number>
     share?: boolean
     user?: boolean
@@ -169,6 +172,7 @@
     }
 
     if (reactions?.length) await getTables().reactions.create(reactions)
+    if (samples?.length) await getTables().samples.create(samples)
     for (let [feedId, count] of Object.entries(seen)) trackSeen(feedId, count)
     if (user) await updateMaxSeen()
 

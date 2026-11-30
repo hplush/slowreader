@@ -94,6 +94,22 @@
       { at: NOW, feedId: 'news', id: 'opened2', type: 'link' },
       { at: NOW, feedId: 'news', id: 'opened3', type: 'share' }
     ]}
+    samples={[
+      {
+        id: 'liked1',
+        post: {
+          intro: '<p>Sample keeps the text after the post deletion.</p>',
+          title: 'Liked post'
+        }
+      },
+      {
+        id: 'opened1',
+        post: {
+          author: { title: 'Jane' },
+          intro: '<p>Opened post with an author.</p>'
+        }
+      }
+    ]}
     seen={{ news: 24, popular: 40 }}
   >
     {#if popup}

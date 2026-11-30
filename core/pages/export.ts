@@ -9,7 +9,12 @@ import { type FilterValue, loadFilters } from '../filter.ts'
 import { formatCurrentTime } from '../format.ts'
 import { escapeXml } from '../lib/html.ts'
 import { loadPostsForExport, type PostValue } from '../post.ts'
-import { loadReactions, type ReactionValue } from '../reactions.ts'
+import {
+  loadReactions,
+  loadSamplesForExport,
+  type ReactionValue,
+  type SampleValue
+} from '../reactions.ts'
 import { GENERAL_CATEGORY } from '../schema.ts'
 import {
   customPostFont,
@@ -43,6 +48,7 @@ export interface StateExport {
   posts: PostValue[]
   // Older backups have no statistics of feeds
   reactions?: ReactionValue[]
+  samples?: SampleValue[]
   // Older backups do not have newer settings
   settings: Partial<Settings>
   subprotocol: number
@@ -74,7 +80,7 @@ export function isStateExportFile(state: unknown): state is StateExport {
  */
 const CHUNK_SIZE = 65536
 
-const POSTS_PER_PAGE = 100
+const ROWS_PER_PAGE = 100
 
 interface FileWriter {
   save(filename: string): void
@@ -112,6 +118,26 @@ function feedOutline(feed: FeedValue, indent: string): string {
 function jsonRows(name: string, rows: object[]): string {
   let json = rows.map(row => `    ${JSON.stringify(row)}`).join(',\n')
   return `  "${name}": [\n${json}\n  ],\n`
+}
+
+async function writeJsonPages(
+  file: FileWriter,
+  name: string,
+  load: (limit: number, offset: number) => Promise<object[]>,
+  isStopped: () => boolean
+): Promise<void> {
+  file.write(`  "${name}": [`)
+  let total = 0
+  while (true) {
+    let page = await load(ROWS_PER_PAGE, total)
+    if (isStopped()) break
+    for (let row of page) {
+      file.write(`${total === 0 ? '\n' : ',\n'}    ${JSON.stringify(row)}`)
+      total += 1
+    }
+    if (page.length < ROWS_PER_PAGE) break
+  }
+  file.write(total === 0 ? '],\n' : '\n  ],\n')
 }
 
 export const exportPage = createPage('export', () => {
@@ -165,19 +191,9 @@ export const exportPage = createPage('export', () => {
     file.write(jsonRows('feeds', await loadFeeds()))
     file.write(jsonRows('filters', await loadFilters()))
 
-    file.write('  "posts": [')
-    let total = 0
-    while (true) {
-      let page = await loadPostsForExport(POSTS_PER_PAGE, total)
-      if (stopped) break
-      for (let post of page) {
-        file.write(`${total === 0 ? '\n' : ',\n'}    ${JSON.stringify(post)}`)
-        total += 1
-      }
-      if (page.length < POSTS_PER_PAGE) break
-    }
-    file.write(total === 0 ? '],\n' : '\n  ],\n')
+    await writeJsonPages(file, 'posts', loadPostsForExport, () => stopped)
     file.write(jsonRows('reactions', await loadReactions()))
+    await writeJsonPages(file, 'samples', loadSamplesForExport, () => stopped)
 
     let settings = {
       customPostFont: customPostFont.get(),

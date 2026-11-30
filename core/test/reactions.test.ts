@@ -18,14 +18,17 @@ import {
   getTables,
   likedPosts,
   loadReactedByUrl,
+  loadSamplesForExport,
   moveFeed,
   type ReactionValue,
+  type SampleValue,
   saveSeen,
   seenBuffer,
   setPostReaction,
   testAccount,
   testFeed,
   testPost,
+  toSample,
   trackInterest,
   trackSeen,
   updateMaxSeen,
@@ -55,6 +58,10 @@ async function waitReactions(
     return check(rows)
   })
   return rows
+}
+
+function loadSamples(): Promise<SampleValue[]> {
+  return getTables().samples.load`ORDER BY "id"`
 }
 
 function withoutTime(rows: ReactionValue[]): Omit<ReactionValue, 'at'>[] {
@@ -110,10 +117,7 @@ describe('reactions', () => {
     equal((await loadReactions())[0]!.type, 'open')
 
     await setPostReaction(post, 'none')
-    deepEqual(withoutTime(await loadReactions()), [
-      { feedId: 'feed', id: 'post', type: 'none', url: 'https://example.com/1' }
-    ])
-    equal(getPostReaction((await loadReactions())[0]), 'none')
+    deepEqual(await loadReactions(), [])
 
     await setPostReaction(
       { feedId: 'feed', id: 'opened', url: 'https://example.com/2' },
@@ -149,7 +153,194 @@ describe('reactions', () => {
     await setTimeout(50)
     deepEqual(
       (await loadReactions()).map(row => row.type),
-      ['like', 'share', 'none']
+      ['like', 'share', 'open']
+    )
+  })
+
+  test('keeps sample of reacted post', async () => {
+    let feed = await addFeed(testFeed())
+    let liked = await addPost(
+      testPost({ feedId: feed, id: 'liked', title: 'A', url: 'https://a.com' })
+    )
+    let opened = await addPost(testPost({ feedId: feed, id: 'opened' }))
+    let old = await addPost(testPost({ feedId: feed, id: 'old' }))
+    await getTables().reactions.create({
+      at: NOW,
+      feedId: feed,
+      id: old,
+      type: 'open'
+    })
+
+    await setPostReaction({ feedId: feed, id: liked }, 'like')
+    await setPostReaction({ feedId: feed, id: 'by-url' }, 'like')
+    await setPostReaction({ feedId: feed, id: old }, 'like')
+    trackInterest({ feedId: feed, id: opened }, 'open')
+    await waitUntil(async () => (await loadSamples()).length === 2)
+    deepEqual(await loadSamples(), [
+      { id: 'liked', post: { intro: 'Post 1', title: 'A' } },
+      { id: 'opened', post: { intro: 'Post 2' } }
+    ])
+
+    await setPostReaction({ feedId: feed, id: liked }, 'none')
+    deepEqual(
+      (await loadSamples()).map(row => row.id),
+      ['opened']
+    )
+    deepEqual(
+      (await loadReactions()).map(row => row.id),
+      ['by-url', 'old', 'opened']
+    )
+  })
+
+  test('keeps no sample of protected feed', async () => {
+    let feed = await addFeed(testFeed({ protected: true }))
+    let post = await addPost(testPost({ feedId: feed }))
+    await setPostReaction({ feedId: feed, id: post }, 'like')
+    deepEqual(
+      (await loadReactions()).map(row => row.id),
+      [post]
+    )
+    deepEqual(await loadSamples(), [])
+  })
+
+  test('copies only filtered content to sample', () => {
+    let author = {
+      avatar: 'https://a.com/a.png',
+      title: 'Jane',
+      url: 'https://a.com/jane'
+    }
+    let media = [
+      {
+        alt: 'Cat',
+        copies: [{ url: 'https://a.com/1-small.png', width: 100 }],
+        placeholder: 'LEHV6nWB',
+        poster: 'https://a.com/poster.png',
+        sensitive: true,
+        sources: [{ type: 'video/mp4', url: 'https://a.com/1.mp4' }],
+        type: 'video',
+        url: 'https://a.com/1.png'
+      }
+    ]
+    deepEqual(
+      toSample(
+        testPost({
+          author,
+          full: '<div id="readability-page-1">Article</div>',
+          intro: 'Intro',
+          lang: 'en',
+          media,
+          mediaSizes: [{ height: 1, width: 1 }],
+          poll: { options: [{ title: 'Yes' }] },
+          quoted: {
+            author,
+            full: 'q'.repeat(1100),
+            media,
+            mediaSizes: [null],
+            missing: false,
+            publishedAt: 10
+          },
+          repostedBy: author,
+          threadId: 'thread',
+          title: ''
+        })
+      ),
+      {
+        author: { title: 'Jane', url: 'https://a.com/jane' },
+        intro: 'Intro',
+        lang: 'en',
+        media: [{ sensitive: true, type: 'video' }],
+        poll: { options: [{ title: 'Yes' }] },
+        quoted: {
+          author: { title: 'Jane', url: 'https://a.com/jane' },
+          full: 'q'.repeat(1000),
+          media: [{ sensitive: true, type: 'video' }],
+          missing: false
+        },
+        repostedBy: { title: 'Jane', url: 'https://a.com/jane' }
+      }
+    )
+
+    let cut = toSample(
+      testPost({
+        full: 'f'.repeat(5000),
+        intro: 'i'.repeat(1000),
+        title: 't'.repeat(100)
+      })
+    )
+    equal(cut.title, 't'.repeat(100))
+    equal(cut.intro, 'i'.repeat(1000))
+    equal(cut.full, 'f'.repeat(2900))
+
+    let long = toSample(
+      testPost({ full: 'f', intro: 'i'.repeat(5000), title: 't'.repeat(100) })
+    )
+    equal(long.intro!.length + long.title!.length, 4000)
+    equal(long.full, undefined)
+  })
+
+  test('exports samples without protected feeds', async () => {
+    let open = await addFeed(testFeed())
+    let closed = await addFeed(testFeed({ protected: true }))
+    await addPost([
+      testPost({ feedId: open, id: 'a' }),
+      testPost({ feedId: open, id: 'b' }),
+      testPost({ feedId: closed, id: 'c' })
+    ])
+    for (let id of ['a', 'b']) {
+      await setPostReaction({ feedId: open, id }, 'like')
+    }
+    await setPostReaction({ feedId: closed, id: 'c' }, 'like')
+    await getTables().samples.create({ id: 'c', post: { title: 'C' } })
+
+    deepEqual(
+      (await loadSamplesForExport(10, 0)).map(row => row.id),
+      ['a', 'b']
+    )
+    deepEqual(
+      (await loadSamplesForExport(1, 1)).map(row => row.id),
+      ['b']
+    )
+  })
+
+  test('deletes samples with reactions', async () => {
+    let feed1 = await addFeed(testFeed())
+    let feed2 = await addFeed(testFeed())
+    await getTables().reactions.create([
+      { at: NOW - PERIOD - 60, feedId: feed1, id: 'old', type: 'open' },
+      { at: NOW, feedId: feed1, id: 'deleted', type: 'like' },
+      { at: NOW, feedId: 'missing', id: 'orphan', type: 'like' },
+      { at: NOW, feedId: feed2, id: 'kept', type: 'like' }
+    ])
+    await getTables().samples.create(
+      ['old', 'deleted', 'orphan', 'kept', 'lost'].map(id => {
+        return { id, post: { title: id } }
+      })
+    )
+
+    await deleteOrphanStats()
+    deepEqual(
+      (await loadSamples()).map(row => row.id),
+      ['deleted', 'kept', 'old']
+    )
+
+    await deleteFeed(feed1)
+    deepEqual(
+      (await loadSamples()).map(row => row.id),
+      ['kept']
+    )
+
+    await getTables().reactions.create({
+      at: NOW - PERIOD - 60,
+      feedId: feed2,
+      id: 'expired',
+      type: 'open'
+    })
+    await getTables().samples.create({ id: 'expired', post: {} })
+    await restartApp()
+    await waitUntil(async () => (await loadSamples()).length === 1)
+    deepEqual(
+      (await loadSamples()).map(row => row.id),
+      ['kept']
     )
   })
 
@@ -184,9 +375,7 @@ describe('reactions', () => {
       { at: NOW, feedId: 'a', id: '4', type: 'dislike' },
       { at: NOW, feedId: 'a', id: '5', type: 'open' },
       { at: NOW, feedId: 'a', id: '6', type: 'link' },
-      { at: NOW, feedId: 'b', id: '7', type: 'share' },
-      { at: NOW, feedId: 'a', id: '8', type: 'none' },
-      { at: NOW, feedId: 'd', id: '9', type: 'none' }
+      { at: NOW, feedId: 'b', id: '7', type: 'share' }
     ])
     await getTables().views.create([
       { day: DAY - 1, days: [{ count: 7, day: DAY - 1 }], feedId: 'a' },
@@ -331,12 +520,11 @@ describe('reactions', () => {
   test('deletes old reactions set by the app on start', async () => {
     await getTables().reactions.create([
       { at: NOW - PERIOD - 60, feedId: 'a', id: 'like', type: 'like' },
-      { at: NOW - PERIOD - 60, feedId: 'a', id: 'none', type: 'none' },
       { at: NOW - PERIOD - 60, feedId: 'a', id: 'old', type: 'open' },
       { at: NOW - PERIOD + 600, feedId: 'a', id: 'recent', type: 'open' }
     ])
     // Database is closed only after it was created
-    equal((await loadReactions()).length, 4)
+    equal((await loadReactions()).length, 3)
 
     await restartApp()
     let rows = await waitReactions(list => list.length === 2)

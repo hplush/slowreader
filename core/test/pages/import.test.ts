@@ -145,6 +145,7 @@ describe('import page', () => {
     await addPost(POST)
     await setPostReaction({ feedId: FEED.id, id: POST.id }, 'like')
     await setPostReaction({ feedId: 'missing', id: 'p2' }, 'like')
+    await getTables().samples.create({ id: 'p2', post: { title: 'Missing' } })
     trackInterest({ feedId: FEED.id, id: 'opened' }, 'open')
     await waitUntil(async () => (await loadReactions()).length === 3)
     trackSeen(FEED.id, 3)
@@ -284,6 +285,9 @@ describe('import page', () => {
     deepEqual((await loadReactions()).map(reaction => reaction.id).toSorted(), [
       'opened',
       POST.id
+    ])
+    deepEqual(await getTables().samples.load(), [
+      { id: POST.id, post: { title: 'Post 1' } }
     ])
     deepEqual(
       (await getTables().views.load()).map(row => [row.id, row.days[0]!.count]),
