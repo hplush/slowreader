@@ -610,8 +610,7 @@ export function firstUnreadSlowRoute():
 }
 
 /**
- * Fast categories with unread posts. The fast menu itself keeps all
- * categories, since the navbar is a list of tabs, not a list of tasks.
+ * Fast categories with unread posts.
  */
 export const unreadFastMenu = computed([$tree, $unread], (tree, unread) => {
   if (!unread) return []
@@ -619,6 +618,11 @@ export const unreadFastMenu = computed([$tree, $unread], (tree, unread) => {
     return tree.sources.get(category.id)?.some(id => unread.fast.get(id))
   })
 })
+
+export const visibleFastMenu = computed(
+  [fastMenu, unreadFastMenu, showReadFeeds],
+  (all, unread, withRead) => (withRead ? all : unread)
+)
 
 export function nextUnreadRoute(
   reading: 'fast' | 'slow',
@@ -657,7 +661,7 @@ export function nextUnreadRoute(
 }
 
 export const openableMenu = computed(
-  [fastMenu, slowMenu, laterCount],
+  [visibleFastMenu, slowMenu, laterCount],
   (fast, slow, later) => ({
     fast: fast.length > 1,
     slow: slow.length > 0 || !!later

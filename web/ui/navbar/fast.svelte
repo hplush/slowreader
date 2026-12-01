@@ -1,9 +1,9 @@
 <script lang="ts">
   import {
-    fastMenu,
     GENERAL_CATEGORY,
     router,
-    commonMessages as t
+    commonMessages as t,
+    visibleFastMenu
   } from '@slowreader/core'
 
   import { getURL } from '../../stores/url-router.ts'
@@ -11,7 +11,7 @@
 </script>
 
 <div class="navbar-fast">
-  {#each $fastMenu as category (category.id)}
+  {#each $visibleFastMenu as category (category.id)}
     <NavbarItem
       name={category.id === GENERAL_CATEGORY
         ? $t.generalCategory

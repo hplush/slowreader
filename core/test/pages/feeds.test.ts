@@ -193,7 +193,9 @@ describe('feeds page', () => {
     let feed = await addFeed(
       testFeed({ categoryId: category1, reading: 'slow' })
     )
-    await addFeed(testFeed({ categoryId: category1, reading: 'fast' }))
+    let fast1 = await addFeed(
+      testFeed({ categoryId: category1, reading: 'fast' })
+    )
     await addPost(testPost({ feedId: feed, reading: 'slow' }))
     await setTimeout(10)
 
@@ -214,7 +216,11 @@ describe('feeds page', () => {
     equal(page.menu.get(), false)
     equal(page.params.category.get(), undefined)
 
-    await addFeed(testFeed({ categoryId: await addCategory({ title: 'A2' }) }))
+    let fast2 = await addFeed(
+      testFeed({ categoryId: await addCategory({ title: 'A2' }) })
+    )
+    await addPost(testPost({ feedId: fast1, reading: 'fast' }))
+    await addPost(testPost({ feedId: fast2, reading: 'fast' }))
     await setTimeout(10)
     page = openPage({
       params: {},

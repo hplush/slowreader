@@ -12,6 +12,6 @@ export const postsMessages = i18n('posts', {
   openWarnings: 'Open content warnings',
   pageTitle: 'Posts',
   removeTrackers: 'Remove trackers from posts',
-  showReadFeeds: 'Show read feeds in Useful',
+  showReadFeeds: 'Show read feeds and categories',
   showSensitiveMedia: 'Show sensitive media without blur'
 })

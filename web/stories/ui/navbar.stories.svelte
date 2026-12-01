@@ -90,10 +90,16 @@
 
 <Story name="Light Fast" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
+    categories={CATEGORIES}
+    feeds={FEEDS}
     oninit={() => {
       syncStatus.set('wait')
       addUsage(50, 10)
     }}
+    posts={[
+      { feedId: 'mozilla', reading: 'fast', title: 'Firefox Nightly' },
+      { feedId: 'bluesky', reading: 'fast', title: 'New Feeds' }
+    ]}
     route="fast"
   >
     <Navbar />

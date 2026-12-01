@@ -52,6 +52,7 @@ import {
   toggleCategory,
   unreadFastMenu,
   userId,
+  visibleFastMenu,
   visibleSlowMenu,
   waitLoading
 } from '../index.ts'
@@ -85,7 +86,9 @@ describe('menu', () => {
     let slow = await addFeed(
       testFeed({ categoryId: category1, reading: 'slow' })
     )
-    await addFeed(testFeed({ categoryId: category1, reading: 'fast' }))
+    let fastInFirst = await addFeed(
+      testFeed({ categoryId: category1, reading: 'fast' })
+    )
     await setTimeout(10)
 
     openRoute({ params: {}, route: 'welcome' })
@@ -108,7 +111,14 @@ describe('menu', () => {
     await setTimeout(10)
     deepEqual(openableMenu.get(), { fast: false, slow: true })
 
-    await addFeed(testFeed({ categoryId: await addCategory({ title: '2' }) }))
+    let fast = await addFeed(
+      testFeed({ categoryId: await addCategory({ title: '2' }) })
+    )
+    await setTimeout(10)
+    deepEqual(openableMenu.get(), { fast: false, slow: true })
+
+    await addPost(testPost({ feedId: fast, reading: 'fast' }))
+    await addPost(testPost({ feedId: fastInFirst, reading: 'fast' }))
     await setTimeout(10)
     deepEqual(openableMenu.get(), { fast: true, slow: true })
   })
@@ -146,8 +156,12 @@ describe('menu', () => {
     openRoute({ params: { category }, route: 'fast' })
     equal(backRoute.get(), undefined)
 
-    await addFeed(testFeed({ categoryId: category }))
-    await addFeed(testFeed({ categoryId: await addCategory({ title: '2' }) }))
+    let fast1 = await addFeed(testFeed({ categoryId: category }))
+    let fast2 = await addFeed(
+      testFeed({ categoryId: await addCategory({ title: '2' }) })
+    )
+    await addPost(testPost({ feedId: fast1, reading: 'fast' }))
+    await addPost(testPost({ feedId: fast2, reading: 'fast' }))
     await setTimeout(10)
     equal(backRoute.get(), 'fast')
   })
@@ -601,6 +615,28 @@ describe('menu', () => {
     let empty = fastMenu.get()
     await deleteFilter(filter)
     equal(fastMenu.get(), empty)
+  })
+
+  test('hides read categories in fast menu', async t => {
+    keepMount(visibleFastMenu)
+    await waitLoading(menuLoading)
+
+    let idA = await addCategory({ title: 'A' })
+    let idB = await addCategory({ title: 'B' })
+    let feed = await addFeed(testFeed({ categoryId: idA, reading: 'fast' }))
+    await addFeed(testFeed({ categoryId: idB, reading: 'fast' }))
+    await addPost(testPost({ feedId: feed, reading: 'fast' }))
+    await setTimeout(10)
+    deepEqual(visibleFastMenu.get(), [{ id: idA, title: 'A' }])
+
+    showReadFeeds.set(true)
+    t.after(() => {
+      showReadFeeds.set(false)
+    })
+    deepEqual(visibleFastMenu.get(), [
+      { id: idA, title: 'A' },
+      { id: idB, title: 'B' }
+    ])
   })
 
   test('reduces batch actions', async () => {
