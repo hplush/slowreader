@@ -15,7 +15,7 @@ In all interactions, plans, and commit messages, be extremely concise and sacrif
 - Follow BEM: block styles only its own elements. Never change other block by nesting (`.a .b`, `.a + .b`). Wrap it into own element or add a prop to that block.
 - Think about a11y aspect on any new component in `web/ui/`. Check every new UI element with screen reader, keyboard and touch. Think about a11y not as a rules, but about real UX.
 
-## Cleaner Code instead of Comments
+## Cleaner Code Instead of Comments
 
 - Add comments only if deleting it would likely make someone reintroduce a bug. Otherwise prefer a better name, a test, or nothing.
 - Never write a comment, which repeats the name of the function or variable. Comment only what the code can’t say: why, not what.
