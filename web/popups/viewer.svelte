@@ -25,6 +25,7 @@
     isViewerCloseSwipe,
     isViewerDoubleTap,
     isViewerDragClosing,
+    isViewerPixelated,
     layoutType,
     loadMediaFile,
     type ReaderMedia,
@@ -42,6 +43,7 @@
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
   import { SvelteMap, SvelteSet } from 'svelte/reactivity'
+  import { devicePixelRatio } from 'svelte/reactivity/window'
 
   import { waitImageDecoded } from '../lib/image.ts'
   import { autoplayOnlyInside, hiddenControls, mediaSrc } from '../lib/media.ts'
@@ -126,6 +128,11 @@
       `${left}px ${top}px, ${right}px ${top}px, ` +
       `${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px)`
     )
+  })
+
+  let pixelated = $derived.by(() => {
+    let fit = getFit(item)
+    return !!fit && isViewerPixelated(fit, zoom, devicePixelRatio.current ?? 1)
   })
 
   let edges = $derived(
@@ -644,6 +651,7 @@
   {:else}
     <img
       class="viewer_media"
+      class:is-pixelated={slideIndex === index && pixelated}
       {@attach mediaSrc(entry.url, {
         copies: slideIndex === index && original ? undefined : entry.copies,
         once: album.protect,
@@ -956,6 +964,10 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
+
+      &.is-pixelated {
+        image-rendering: pixelated;
+      }
 
       .viewer_photo.is-blurred & {
         filter: blur(2rem);

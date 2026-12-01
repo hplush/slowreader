@@ -171,6 +171,18 @@ export function getViewerMaxZoom(fit: ViewerFit, screen: ViewerScreen): number {
 }
 
 /**
+ * Smooth scaling blurs pixels of zoomed photo. Pixelated mode looks uneven
+ * while one photo pixel is less than 3 screen pixels.
+ */
+export function isViewerPixelated(
+  fit: ViewerFit,
+  zoom: number,
+  pixelRatio: number
+): boolean {
+  return zoom > 1 && fit.scale * zoom * pixelRatio >= 3
+}
+
+/**
  * On mobile post with 1 image will opens an image in viewer in the same size
  * as it was in feed. It useless so we apply zoom.
  */

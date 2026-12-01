@@ -22,6 +22,7 @@ import {
   isViewerCloseSwipe,
   isViewerDoubleTap,
   isViewerDragClosing,
+  isViewerPixelated,
   loadPost,
   loadViewerAlbum,
   openViewer,
@@ -257,6 +258,11 @@ describe('viewer', () => {
     let long = getViewerFit({ height: 10000, width: 1000 }, screen)!
     equal(getViewerClickZoom(long, screen), 5)
     equal(getViewerMaxZoom(long, screen), 25)
+
+    equal(isViewerPixelated(fit, 3, 1), false)
+    equal(isViewerPixelated(fit, 6, 1), true)
+    equal(isViewerPixelated(fit, 3, 2), true)
+    equal(isViewerPixelated({ height: 100, scale: 1, width: 100 }, 1, 3), false)
 
     deepEqual(getViewerBox(fit, 1, screen), {
       canvasHeight: 850,
