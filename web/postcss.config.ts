@@ -5,6 +5,7 @@ import mixins from 'postcss-mixins'
 import corners from 'postcss-smooth-corners'
 import shadows from 'postcss-smooth-shadow'
 
+import alphaFunction from './postcss/alpha-function.ts'
 import customMedia from './postcss/custom-media.ts'
 import htmlKeeper from './postcss/html-keeper.ts'
 import notoWorld from './postcss/noto-world.ts'
@@ -24,6 +25,7 @@ export default {
     themeClasses,
     pseudoClasses,
     tuneColor,
+    alphaFunction,
     quietCursor,
     reducedMotion,
     corners({
