@@ -716,8 +716,16 @@ describe('post popup', () => {
   })
 
   test('loads thread of preview post', async () => {
+    equal(
+      getPostPopupParam({
+        loader: 'mastodon',
+        origin: { id: '1', originId: '1', url: 'https://other.social/@bob/1' }
+      }),
+      'https://other.social/@bob/1'
+    )
+
     let mastodon = loaders.mastodon as Required<typeof loaders.mastodon>
-    let url = 'https://other.social/@bob/1'
+    let url = 'https://other.social/notes/1'
     let byUrl = spyOn(mastodon, 'getPostByUrl', () =>
       Promise.resolve({ id: url, originId: '1', url })
     )

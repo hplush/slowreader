@@ -68,7 +68,7 @@ import { type CreatedLoadedPopup, definePopup } from './common.ts'
 
 /**
  * Post with URL is opened by URL to load it from the network,
- * when the post was already deleted from the database.
+ * when the post is not saved or was already deleted from the database.
  */
 export function getPostPopupParam(
   post:
@@ -77,6 +77,8 @@ export function getPostPopupParam(
   autoread = false
 ): string {
   if ('origin' in post) {
+    let url = post.origin.url
+    if (url && canOpenPostUrl(url)) return url
     let data = lz.compressToEncodedURIComponent(JSON.stringify(post.origin))
     return `data:${post.loader}:${data}`
   } else {
