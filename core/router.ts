@@ -100,6 +100,8 @@ export type BaseRoute<Name extends RouteName = RouteName> = Name extends string
 
 export type BaseRouter = ReadableAtom<BaseRoute | undefined>
 
+export type HistoryChange = 'back' | 'push' | 'replace'
+
 const GUEST = new Set<RouteName>(['start'])
 
 const BOTH = new Set<RouteName>(['fatal', 'forgotPassword', 'signUp'])
@@ -209,7 +211,7 @@ onEnvironment(({ baseRouter }) => {
     if (!isSameRoute(next.route, router.get())) router.set(next.route)
     // Page creation could already navigate to another route
     if (next.replace && isSameRoute(next.route, router.get())) {
-      getEnvironment().openRoute(next.route, true)
+      getEnvironment().openRoute(next.route, 'replace')
     }
   })
 })
@@ -228,6 +230,13 @@ export function navigate(
   change: ((route: Route) => Route) | Route,
   replace = false
 ): void {
+  changeRoute(change, replace ? 'replace' : 'push')
+}
+
+function changeRoute(
+  change: ((route: Route) => Route) | Route,
+  history: HistoryChange
+): void {
   let next = normalizeRoute(
     typeof change === 'function' ? change(router.get()) : change,
     userId.get()
@@ -243,7 +252,7 @@ export function navigate(
       routerListenersRunning = false
     }
     // Page creation could navigate again, and URL needs only the last route
-    getEnvironment().openRoute(router.get(), replace || next.replace)
+    getEnvironment().openRoute(router.get(), next.replace ? 'replace' : history)
   }
 }
 
@@ -291,7 +300,10 @@ export function openPopup(popup: PopupName, param: string): void {
 }
 
 export function closeLastPopup(): void {
-  navigate(route => ({ ...route, popups: route.popups.slice(0, -1) }))
+  changeRoute(
+    route => ({ ...route, popups: route.popups.slice(0, -1) }),
+    'back'
+  )
 }
 
 export function closeAllPopups(): void {

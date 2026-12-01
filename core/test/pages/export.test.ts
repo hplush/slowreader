@@ -222,7 +222,7 @@ describe('export page', () => {
         removeTrackers: true,
         showReadFeeds: false,
         showSensitiveMedia: false,
-        showUsageBalance: true,
+        showUsageBalance: false,
         textSize: 100,
         theme: 'system',
         trackUsage: true,

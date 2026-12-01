@@ -15,7 +15,7 @@ import type {
 } from '@slowreader/api'
 import { atom, type ReadableAtom, type StoreValue } from 'nanostores'
 
-import type { BaseRouter, Route, Routes } from './router.ts'
+import type { BaseRouter, HistoryChange, Route, Routes } from './router.ts'
 
 interface DatabaseCreator {
   (): Database
@@ -280,8 +280,12 @@ export interface Environment {
 
   /**
    * Change current URL.
+   *
+   * `back` returns to the previous history entry, if it is this page,
+   * so the Back button will not open the closed popup again.
+   * Otherwise it replaces the current entry.
    */
-  openRoute(page: Route, replace: boolean): void
+  openRoute(page: Route, history: HistoryChange): void
 
   /**
    * Does the environment support WebAuthn passkeys.

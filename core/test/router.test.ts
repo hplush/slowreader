@@ -342,6 +342,28 @@ describe('router', () => {
     equal(testHistory.length, history + 3)
   })
 
+  test('returns back on closing popup', () => {
+    setTestUser()
+    openRoute({ params: {}, route: 'interface' })
+    openRoute({ params: {}, route: 'about' })
+    openPopup('post', 'id1')
+    openPopup('post', 'id2')
+    closeLastPopup()
+    closeLastPopup()
+    deepEqual(router.get().popups, [])
+    deepEqual(testHistory.slice(-2), [
+      { hash: '', params: {}, route: 'interface' },
+      { hash: '', params: {}, route: 'about' }
+    ])
+
+    openRoute({ hash: 'post=id1', params: {}, route: 'about' }, 'replace')
+    closeLastPopup()
+    deepEqual(testHistory.slice(-2), [
+      { hash: '', params: {}, route: 'interface' },
+      { hash: '', params: {}, route: 'about' }
+    ])
+  })
+
   test('replaces URL on redirect during page creation', () => {
     setTestUser()
     openRoute({ params: {}, route: 'about' })

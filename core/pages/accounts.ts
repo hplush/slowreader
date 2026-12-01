@@ -235,7 +235,7 @@ export const accountsPage = createPage('accounts', () => {
   let hash = env.baseRouter.get()?.hash.replace(/^#/, '') ?? ''
   if (/(^|&)(code|error)=/.test(hash)) {
     // Removes the code from the URL and the history
-    env.openRoute({ params: {}, popups: [], route: 'accounts' }, true)
+    env.openRoute({ params: {}, popups: [], route: 'accounts' }, 'replace')
     void finishReturn(hash)
   }
 

@@ -6,6 +6,7 @@ import {
 } from '@nanostores/router'
 import {
   addPopup,
+  type HistoryChange,
   type ParamlessRouteName,
   type PopupName,
   removeLastPopup,
@@ -205,8 +206,20 @@ export function getPaginationURL(currentRoute: Route, from: string): string {
   })
 }
 
-export function openRoute(route: Route, replace: boolean): void {
-  pathRouter.open(getURL(route), replace)
+export function openRoute(route: Route, change: HistoryChange): void {
+  let url = getURL(route)
+  if (change === 'back' && 'navigation' in window) {
+    let current = navigation.currentEntry
+    let previous = current && navigation.entries()[current.index - 1]
+    if (
+      previous?.sameDocument &&
+      previous.url === new URL(url, location.href).href
+    ) {
+      void navigation.back()
+      return
+    }
+  }
+  pathRouter.open(url, change !== 'push')
 }
 
 export function getPopupHash(

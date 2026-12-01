@@ -16,6 +16,7 @@ import { TelegramError } from './errors.ts'
 import { type RequestMethod, setRequestMethod } from './request.ts'
 import {
   type BaseRoute,
+  type HistoryChange,
   type PopupRoute,
   type RouteName,
   type Routes,
@@ -253,11 +254,20 @@ export type TestRoute<Name extends RouteName = RouteName> = Name extends string
 /**
  * Opens the URL like user does by link, Back button, or in the address bar.
  */
-export function openRoute(route: TestRoute | undefined, replace = false): void {
+export function openRoute(
+  route: TestRoute | undefined,
+  history: HistoryChange = 'push'
+): void {
   let base = route && toBaseRoute(route)
   if (base) {
-    if (replace) testHistory.pop()
-    testHistory.push(base)
+    if (history !== 'push') testHistory.pop()
+    let previous = testHistory.at(-1)
+    if (
+      history !== 'back' ||
+      JSON.stringify(previous) !== JSON.stringify(base)
+    ) {
+      testHistory.push(base)
+    }
   }
   testRoute.set(base)
 }
