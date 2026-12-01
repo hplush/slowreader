@@ -1043,7 +1043,11 @@
       border-radius: var(--base-radius);
 
       &:hover:not([aria-disabled='true']),
-      &:focus-visible {
+      &:focus-visible,
+      .viewer:has(.viewer_slide:hover):not(
+          :has(.viewer_photo:hover, .viewer_cover :is(a, button):hover)
+        )
+        &.viewer_close {
         color: var(--viewer-color);
         background: var(--viewer-hover-background);
       }
