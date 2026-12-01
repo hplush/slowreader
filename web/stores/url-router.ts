@@ -37,6 +37,7 @@ export const pathRouter = createRouter({
   later: '/later',
   menu: '/menu',
   posts: '/settings/posts',
+  filters: '/settings/filters',
   relogin: '/relogin',
   root: '/',
   settings: '/settings',

@@ -47,6 +47,7 @@ export const SETTINGS_ROUTES = [
   'coach',
   'interface',
   'posts',
+  'filters',
   'network',
   'accounts',
   'cloud',
@@ -151,7 +152,7 @@ const REDUCER = 'slowreader:menu'
  * Increase it on any change in the reducer’s logic or in `MenuState`
  * to rebuild the menu from the log.
  */
-const VERSION = 5
+const VERSION = 6
 
 /**
  * The server re-sends the actions, which the client did not confirm as
@@ -377,7 +378,7 @@ function createMenuReducer(logux: CrossTabClient): StorageReducer<MenuState> {
   reducer.type(filtersTable.created, (state, action) => {
     let filters = { ...state.filters }
     for (let [id, fields] of parseCrdtRows(action)) {
-      filters[id] = [fields.feedId, fields.action]
+      if (fields.feedId) filters[id] = [fields.feedId, fields.action]
     }
     return { ...state, filters }
   })
@@ -416,6 +417,7 @@ function createMenuReducer(logux: CrossTabClient): StorageReducer<MenuState> {
 }
 
 interface MenuTree {
+  all: MenuItem[]
   fast: MenuItem[]
   slow: [MenuItem, MenuFeed[]][]
   sources: Map<string, string[]>
@@ -467,6 +469,7 @@ function buildTree(state: MenuState): MenuTree {
   }
 
   let categories: Sorted = [GENERAL, ...state.categories]
+  let all: MenuItem[] = []
   let fast: MenuItem[] = []
   let slow: [MenuItem, MenuFeed[]][] = []
   let sources = new Map<string, string[]>()
@@ -475,6 +478,7 @@ function buildTree(state: MenuState): MenuTree {
     let accounts = accountsByCategory.get(id) ?? []
     if (list.length === 0 && accounts.length === 0) continue
     let category = { id, title }
+    all.push(category)
     sources.set(id, [...list.map(feed => feed[0]), ...accounts])
     if (accounts.length > 0 || hasFast) fast.push(category)
     if (list.length === 0) continue
@@ -491,6 +495,7 @@ function buildTree(state: MenuState): MenuTree {
   }
 
   return {
+    all,
     fast: fast.length > 0 ? fast : [{ id: GENERAL[0], title: GENERAL[1] }],
     slow,
     sources,
@@ -610,18 +615,23 @@ export function firstUnreadSlowRoute():
 }
 
 /**
- * Fast categories with unread posts.
+ * Categories with unread fast posts, even without fast feeds, since filters
+ * of all feeds could move posts of any category to fast.
  */
 export const unreadFastMenu = computed([$tree, $unread], (tree, unread) => {
   if (!unread) return []
-  return tree.fast.filter(category => {
+  return tree.all.filter(category => {
     return tree.sources.get(category.id)?.some(id => unread.fast.get(id))
   })
 })
 
 export const visibleFastMenu = computed(
-  [fastMenu, unreadFastMenu, showReadFeeds],
-  (all, unread, withRead) => (withRead ? all : unread)
+  [$tree, fastMenu, unreadFastMenu, showReadFeeds],
+  (tree, fast, unread, withRead) => {
+    if (!withRead) return unread
+    let shown = tree.all.filter(i => fast.includes(i) || unread.includes(i))
+    return shown.length > 0 ? shown : fast
+  }
 )
 
 export function nextUnreadRoute(
@@ -635,8 +645,8 @@ export function nextUnreadRoute(
   let tree = $tree.get()
   if (reading === 'fast') {
     let unread = unreadFastMenu.get()
-    let next = tree.fast
-      .slice(tree.fast.findIndex(i => i.id === current.categoryId) + 1)
+    let next = tree.all
+      .slice(tree.all.findIndex(i => i.id === current.categoryId) + 1)
       .find(i => unread.includes(i))
     return next && { params: { category: next.id }, route: 'fast' }
   } else {

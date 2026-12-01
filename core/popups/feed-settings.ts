@@ -8,6 +8,7 @@ import {
   unfollowByAccount
 } from '../account.ts'
 import { changeFeed, getFeedCategory, getFeedReading } from '../feed.ts'
+import { getFilterList, getNewFilterParam } from '../filter.ts'
 import { addFullTextsToUnread, isAllowedByRobots } from '../full-text.ts'
 import {
   createDownloadTask,
@@ -115,6 +116,8 @@ export const feedSettings = definePopup('feedSettings', async feedId => {
     extractProgress: $extractProgress,
     extractStatus: $extractStatus,
     feed: $feed,
+    filters: getFilterList({ feedId }),
+    newFilter: getNewFilterParam({ feedId }),
     noAnonymous: !!loaders[loader].account?.noAnonymous,
     reader: computed($feed, row => row.reader ?? 'feed'),
     /**

@@ -1,6 +1,7 @@
 import { busyDuring } from './busy.ts'
 import { deleteCategory, loadCategories } from './category.ts'
 import { loadFeedByUrl, RELEASES_FEED } from './feed.ts'
+import { deleteOrphanFilters } from './filter.ts'
 import { welcomeMessages } from './messages/index.ts'
 import { deleteOrphanStats } from './reactions.ts'
 import { freeDatabasePages, getTables } from './schema.ts'
@@ -20,6 +21,7 @@ export async function deleteDemo(): Promise<void> {
     }
   }
   await deleteOrphanStats()
+  await deleteOrphanFilters()
   await freeDatabasePages()
   isDemo.set(false)
 }

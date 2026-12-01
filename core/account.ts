@@ -32,6 +32,7 @@ import {
   moveFeed,
   type NewFeed
 } from './feed.ts'
+import { recalcPostsReading } from './filter.ts'
 import { nowInSeconds } from './lib/date.ts'
 import type { DownloadTask } from './lib/download.ts'
 import { createQueue } from './lib/queue.ts'
@@ -45,7 +46,7 @@ import type {
 import { getOriginKey, loaders, tryLoadFeedData } from './loader/index.ts'
 import { hasTelegram } from './loader/telegram.ts'
 import { accountsMessages } from './messages/index.ts'
-import { deletePost, recalcPostsReading } from './post.ts'
+import { deletePost } from './post.ts'
 import { deleteFeedStats } from './reactions.ts'
 import { openPopup, router } from './router.ts'
 import {
@@ -284,6 +285,9 @@ export async function deleteAccount(accountId: string): Promise<void> {
         )
       `
       await deleteFeedStats(feeds.map(feed => feed.id))
+      await tables.filters.deleteWhere`
+        "feedId" IN (SELECT "id" FROM "feeds" WHERE "accountId" = ${accountId})
+      `
       await tables.feeds.deleteWhere`"accountId" = ${accountId}`
     }
     await tables.accounts.delete(accountId)
@@ -422,7 +426,7 @@ export async function addVirtualFeed(
   await posts.updateWhere({ author: null })`
     "feedId" = ${feedId} AND "repostedBy" IS NULL
   `
-  await recalcPostsReading(feedId)
+  await recalcPostsReading({ feedId })
   return feedId
 }
 

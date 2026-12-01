@@ -21,6 +21,7 @@ export interface Routes {
   }
   feeds: {}
   fatal: { reason?: Fatal['type'] }
+  filters: {}
   forgotPassword: {}
   history: {}
   home: {}
@@ -50,6 +51,7 @@ export const popupNames = {
   experiments: true,
   feed: true,
   feedSettings: true,
+  filter: true,
   later: true,
   passkey: true,
   post: true,

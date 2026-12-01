@@ -154,12 +154,12 @@ export const filtersTable = defineCrdtTable(
   'filters',
   {
     action: oneOf(['delete', 'fast', 'slow']),
-    feedId: string(),
+    feedId: optional(string()),
     priority: number(),
     query: string()
   },
   [
-    // Filters of the feed in their order
+    // Filters of the feed in their order, and global ones by `IS NULL`
     ['feedId', 'priority']
   ]
 )

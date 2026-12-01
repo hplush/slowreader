@@ -24,6 +24,7 @@
   import ExportPage from '../pages/export.svelte'
   import FatalPage from '../pages/fatal.svelte'
   import FeedsPage from '../pages/feeds/index.svelte'
+  import FiltersPage from '../pages/filters.svelte'
   import ForgotPasswordPage from '../pages/forgot-password.svelte'
   import HistoryPage from '../pages/history.svelte'
   import ImportPage from '../pages/import.svelte'
@@ -44,6 +45,7 @@
   import ExperimentsPopup from '../popups/experiments.svelte'
   import FeedSettingsPopup from '../popups/feed-settings.svelte'
   import FeedPopup from '../popups/feed.svelte'
+  import FilterPopup from '../popups/filter.svelte'
   import LaterPopup from '../popups/later.svelte'
   import LoadingPopup from '../popups/loading.svelte'
   import PasskeyPopup from '../popups/passkey.svelte'
@@ -125,6 +127,8 @@
       <InterfacePage />
     {:else if $currentPage.route === 'posts'}
       <PostsPage />
+    {:else if $currentPage.route === 'filters'}
+      <FiltersPage page={$currentPage} />
     {:else if $currentPage.route === 'menu'}
       <MenuPage />
     {:else if $currentPage.route === 'network'}
@@ -166,6 +170,8 @@
         <FeedPopup {popup} />
       {:else if isPopup(popup, 'feedSettings')}
         <FeedSettingsPopup {popup} />
+      {:else if isPopup(popup, 'filter')}
+        <FilterPopup {popup} />
       {:else if isPopup(popup, 'stats')}
         <StatsPopup {popup} />
       {:else if isPopup(popup, 'refresh')}

@@ -1,0 +1,42 @@
+<script context="module" lang="ts">
+  import { pages } from '@slowreader/core'
+  import { defineMeta } from '@storybook/addon-svelte-csf'
+
+  import FiltersPage from '../../pages/filters.svelte'
+  import Scene from '../scene.svelte'
+
+  let { Story } = defineMeta({
+    component: FiltersPage,
+    title: 'Pages/Filters'
+  })
+</script>
+
+<Story name="Empty" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene route="filters">
+    <FiltersPage page={pages.filters()} />
+  </Scene>
+</Story>
+
+<Story
+  name="List"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene
+    filters={[
+      { action: 'delete', id: 'a', priority: 100, query: '"erid" or "#ad"' },
+      {
+        action: 'slow',
+        id: 'b',
+        priority: 200,
+        query:
+          '# Spanish media\n(has:photo or has:video) and lang:es\nand not ("svelte" or "react")'
+      },
+      { action: 'fast', id: 'c', priority: 300, query: 'include(text)' }
+    ]}
+    route="filters"
+  >
+    <FiltersPage page={pages.filters()} />
+  </Scene>
+</Story>

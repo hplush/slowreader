@@ -236,7 +236,7 @@ describe('schema', () => {
   test('cleans all tables without stopping the database', async () => {
     let categoryId = await addCategory({ title: 'A' })
     let feedId = await addFeed(testFeed({ categoryId }))
-    await addFilter({ action: 'fast', feedId, query: 'include(a)' })
+    await addFilter({ action: 'fast', feedId, query: '"a"' })
     await addPost(testPost({ feedId }))
 
     await cleanDatabase()
@@ -313,7 +313,7 @@ describe('schema', () => {
   test('drops all tables on sign-out', async () => {
     let categoryId = await addCategory({ title: 'A' })
     let feedId = await addFeed(testFeed({ categoryId }))
-    await addFilter({ action: 'fast', feedId, query: 'include(a)' })
+    await addFilter({ action: 'fast', feedId, query: '"a"' })
     await addPost(testPost({ feedId }))
 
     let db = database.get()!

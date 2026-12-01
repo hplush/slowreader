@@ -1,36 +1,124 @@
+import type { SqlStore } from '@nanostores/sql'
+import { computed, type ReadableAtom } from 'nanostores'
+
 import { getFeedReading } from './feed.ts'
-import { type PostContent, recalcPostsReading } from './post.ts'
+import { isFullTextDownloaded } from './full-text.ts'
+import {
+  type FilterPost,
+  type FilterSource,
+  type FilterTest,
+  parseFilterQuery,
+  prepareFilterQuery,
+  toFilterPost
+} from './lib/filter-query.ts'
+import type { Loadable } from './lib/stores.ts'
+import { filtersMessages } from './messages/index.ts'
+import { changePost, deletePost } from './post.ts'
+import { loadSamples } from './reactions.ts'
 import {
   type FeedValue,
   type FilterChanges,
   type FilterValue,
   getTables,
-  type NewFilter
+  type NewFilter,
+  type PostSample,
+  type PostValue,
+  type ReactionType,
+  type ReactionValue
 } from './schema.ts'
 
 export type { FilterValue, NewFilter }
 
-const QUERY_REGEXP = /^(not\s+)?([\w]+)(?:\(([^]+)\))?$/
+export type FilterAction = FilterValue['action']
 
-const QUERIES_WITH_PARAM = { include: true } as const
+export type FilterScope = { feedId: string } | { global: true }
 
-const QUERIES = {
-  include(post, pattern) {
-    let lower = pattern.toLowerCase()
-    return (
-      (post.full?.toLowerCase().includes(lower) ||
-        post.intro?.toLowerCase().includes(lower) ||
-        post.title?.toLowerCase().includes(lower)) ??
-      false
-    )
-  }
-} satisfies {
-  [Key in string]?: keyof typeof QUERIES_WITH_PARAM extends Key
-    ? (post: PostContent, param: string) => boolean
-    : (post: PostContent) => boolean
+export function getFilterScope(filter: Pick<NewFilter, 'feedId'>): FilterScope {
+  return filter.feedId ? { feedId: filter.feedId } : { global: true }
 }
 
-export type FilterAction = FilterValue['action']
+export function getFilterScopeColumns(
+  scope: FilterScope
+): Pick<FilterValue, 'feedId'> {
+  return { feedId: 'feedId' in scope ? scope.feedId : null }
+}
+
+function getScopeKey(scope: FilterScope): string {
+  return 'feedId' in scope ? `feed:${scope.feedId}` : 'global'
+}
+
+type SqlTag<Result> = (sql: TemplateStringsArray, ...params: string[]) => Result
+
+function queryScopeFilters<Result>(
+  scope: FilterScope,
+  tag: SqlTag<Result>
+): Result {
+  if ('feedId' in scope) {
+    return tag`WHERE "feedId" = ${scope.feedId} ORDER BY "priority", "id"`
+  } else {
+    return tag`WHERE "feedId" IS NULL ORDER BY "priority", "id"`
+  }
+}
+
+export function loadFilters(): Promise<FilterValue[]> {
+  return getTables().filters.load`ORDER BY "priority", "id"`
+}
+
+export function loadScopeFilters(scope: FilterScope): Promise<FilterValue[]> {
+  return queryScopeFilters(scope, (sql, ...params) => {
+    return getTables().filters.load(sql, ...params)
+  })
+}
+
+export function getScopeFilters(scope: FilterScope): SqlStore<FilterValue[]> {
+  return queryScopeFilters(scope, (sql, ...params) => {
+    return getTables().filters.select(sql, ...params)
+  })
+}
+
+export type FilterListItem = {
+  broken: boolean
+  hint: string
+  id: string
+  query: string
+}
+
+/**
+ * Filters of the scope for the lists in popups and on the page.
+ */
+export function getFilterList(
+  scope: FilterScope
+): ReadableAtom<Loadable<FilterListItem[]>> {
+  return computed(
+    [getScopeFilters(scope), filtersMessages],
+    (filters, t): Loadable<FilterListItem[]> => {
+      if (filters.status === 'loading') return filters
+      return {
+        status: 'ready',
+        value: filters.value.map(filter => {
+          let broken = !parseFilterQuery(filter.query).valid
+          return {
+            broken,
+            hint: broken ? t.broken : t[filter.action],
+            id: filter.id,
+            query: filter.query
+          }
+        })
+      }
+    }
+  )
+}
+
+/**
+ * Param of the `filter` popup for a new filter of the scope.
+ */
+export function getNewFilterParam(scope: FilterScope): string {
+  return `new:${getScopeKey(scope)}`
+}
+
+export function loadFilter(filterId: string): Promise<FilterValue | undefined> {
+  return getTables().filters.get(filterId)
+}
 
 function maxPriority(filters: FilterValue[]): number {
   let max = 0
@@ -40,26 +128,13 @@ function maxPriority(filters: FilterValue[]): number {
   return max
 }
 
-export function loadFilters(): Promise<FilterValue[]> {
-  return getTables().filters.load`ORDER BY "priority", "id"`
-}
-
-export function loadFiltersByFeed(feedId: string): Promise<FilterValue[]> {
-  return getTables().filters.load`
-    WHERE "feedId" = ${feedId} ORDER BY "priority", "id"
-  `
-}
-
-export function loadFilter(filterId: string): Promise<FilterValue | undefined> {
-  return getTables().filters.get(filterId)
-}
-
 export async function addFilter(
   fields: { priority?: number } & Omit<NewFilter, 'priority'>
 ): Promise<string> {
-  let priority = maxPriority(await loadFiltersByFeed(fields.feedId)) + 100
+  let scope = getFilterScope(fields)
+  let priority = maxPriority(await loadScopeFilters(scope)) + 100
   let id = await getTables().filters.create({ priority, ...fields })
-  await recalcPostsReading(fields.feedId)
+  await recalcPostsReading(scope)
   return id
 }
 
@@ -73,25 +148,10 @@ export function importFilters(filters: NewFilter[]): Promise<string[]> {
   return getTables().filters.create(filters)
 }
 
-export async function addFilterForFeed(feed: FeedValue): Promise<string> {
-  let account = feed.accountId
-    ? await getTables().accounts.get(feed.accountId)
-    : undefined
-  return addFilter({
-    action: getFeedReading(feed, account) === 'fast' ? 'slow' : 'fast',
-    feedId: feed.id,
-    query: ''
-  })
-}
-
 export async function deleteFilter(filterId: string): Promise<void> {
   let filter = await loadFilter(filterId)
-
   await getTables().filters.delete(filterId)
-
-  if (filter) {
-    await recalcPostsReading(filter.feedId)
-  }
+  if (filter) await recalcPostsReading(getFilterScope(filter))
 }
 
 export async function changeFilter(
@@ -100,9 +160,7 @@ export async function changeFilter(
 ): Promise<void> {
   await getTables().filters.update(filterId, changes)
   let filter = await loadFilter(filterId)
-  if (filter) {
-    await recalcPostsReading(filter.feedId)
-  }
+  if (filter) await recalcPostsReading(getFilterScope(filter))
 }
 
 export function sortFilters(filters: FilterValue[]): FilterValue[] {
@@ -124,7 +182,7 @@ export function sortFilters(filters: FilterValue[]): FilterValue[] {
 async function move(filterId: string, diff: -1 | 1): Promise<void> {
   let filter = await loadFilter(filterId)
   if (!filter) return
-  let sorted = sortFilters(await loadFiltersByFeed(filter.feedId))
+  let sorted = sortFilters(await loadScopeFilters(getFilterScope(filter)))
   let last = sorted.length - 1
   let index = sorted.findIndex(i => i.id === filterId)
   let next = index + diff
@@ -149,82 +207,274 @@ export async function moveFilterDown(filterId: string): Promise<void> {
   await move(filterId, 1)
 }
 
-function isValidQueryName(name: string): name is keyof typeof QUERIES {
-  return name in QUERIES
+type PreparedFilter = { action: FilterAction; test: FilterTest }
+
+function prepareList(filters: FilterValue[]): PreparedFilter[] {
+  return sortFilters(filters).map(filter => ({
+    action: filter.action,
+    test: prepareFilterQuery(filter.query)
+  }))
 }
 
-function isValidQuery(parsed: ReturnType<typeof parseQuery>): parsed is {
-  name: keyof typeof QUERIES
-  not: boolean
-  param: string
-} {
-  return !('invalid' in parsed)
-}
-
-function parseQuery(
-  query: string
-):
-  | { invalid: true }
-  | { name: keyof typeof QUERIES; not: boolean; param: string } {
-  let match = query.trim().match(QUERY_REGEXP)
-  if (!match) {
-    return { invalid: true }
-  } else {
-    let [, not, name, param] = match
-    if (isValidQueryName(name!)) {
-      let hasParams = name in QUERIES_WITH_PARAM
-      /* node:coverage ignore next 5 */
-      if (hasParams && !param) {
-        return { invalid: true }
-      } else if (!hasParams && param) {
-        return { invalid: true }
-      }
-      return { name, not: !!not, param: param! }
-    } else {
-      return { invalid: true }
+/**
+ * The first filter which matches decides. A post is deleted only when every
+ * filter before the deleting one answered a clear no. `unsure` tells that
+ * some filter could not answer before the decision.
+ */
+function decide(
+  filters: PreparedFilter[],
+  post: FilterPost
+): { action: FilterAction | undefined; unsure: boolean } {
+  let unsure = false
+  for (let filter of filters) {
+    let answer = filter.test(post)
+    if (answer === undefined) {
+      unsure = true
+    } else if (answer && (filter.action !== 'delete' || !unsure)) {
+      return { action: filter.action, unsure }
     }
   }
-}
-
-export function isValidFilterQuery(query: string): boolean {
-  return isValidQuery(parseQuery(query))
+  return { action: undefined, unsure }
 }
 
 export interface FilterChecker {
-  (post: PostContent): FilterAction | undefined
+  (post: FilterSource): FilterAction | undefined
 }
 
-export function prepareFilters(filters: FilterValue[]): FilterChecker {
-  let checkers = sortFilters(filters)
-    .map<FilterChecker | undefined>(filter => {
-      let parsed = parseQuery(filter.query)
-      if (isValidQuery(parsed)) {
-        let { name, not, param } = parsed
-        if (not) {
-          return post => {
-            return QUERIES[name](post, param) ? undefined : filter.action
-          }
-        } else {
-          return post => {
-            return QUERIES[name](post, param) ? filter.action : undefined
-          }
-        }
-      } else {
-        return undefined
+function getChain(
+  scopes: Map<string, PreparedFilter[]>,
+  own: PreparedFilter[]
+): PreparedFilter[] {
+  return [...own, ...(scopes.get('global') ?? [])]
+}
+
+function groupByScope(filters: FilterValue[]): Map<string, PreparedFilter[]> {
+  let groups = new Map<string, FilterValue[]>()
+  for (let filter of filters) {
+    let key = getScopeKey(getFilterScope(filter))
+    groups.set(key, [...(groups.get(key) ?? []), filter])
+  }
+  return new Map([...groups].map(([key, list]) => [key, prepareList(list)]))
+}
+
+export type FilterLoader = (
+  feed: Pick<FeedValue, 'id'> | undefined
+) => Promise<FilterChecker>
+
+/**
+ * Filters for one refresh. Global filters are loaded once, filters
+ * of a feed on the first post of the feed.
+ */
+export function createFilterLoader(): FilterLoader {
+  let scopes: Promise<Map<string, PreparedFilter[]>> | undefined
+  let feeds = new Map<string, Promise<PreparedFilter[]>>()
+  return async feed => {
+    scopes ??= loadScopeFilters({ global: true }).then(groupByScope)
+    let own: PreparedFilter[] = []
+    if (feed) {
+      let loading = feeds.get(feed.id)
+      if (!loading) {
+        loading = loadScopeFilters({ feedId: feed.id }).then(prepareList)
+        feeds.set(feed.id, loading)
       }
-    })
-    .filter((i): i is FilterChecker => i !== undefined)
-  return post => {
-    for (let checker of checkers) {
-      let action = checker(post)
-      if (action) return action
+      own = await loading
     }
-    return undefined
+    let chain = getChain(await scopes, own)
+    return post => decide(chain, toFilterPost(post)).action
   }
 }
 
-export async function loadFilterChecker(
+/**
+ * Refresh never sees a downloaded article, so filters on saved posts
+ * do not see it too.
+ */
+function withoutArticle(post: PostValue): PostValue {
+  return isFullTextDownloaded(post) ? { ...post, full: null } : post
+}
+
+function loadUnreadPage(
+  scope: FilterScope,
+  after: string
+): Promise<PostValue[]> {
+  let posts = getTables().posts
+  if ('feedId' in scope) {
+    return posts.load`
+      WHERE "read" = 0 AND "later" IS NULL AND "id" > ${after}
+        AND "feedId" = ${scope.feedId}
+      ORDER BY "id" LIMIT 500
+    `
+  } else {
+    return posts.load`
+      WHERE "read" = 0 AND "later" IS NULL AND "id" > ${after}
+      ORDER BY "id" LIMIT 500
+    `
+  }
+}
+
+export type FilterPostChanges = {
+  delete: string[]
+  fast: string[]
+  slow: string[]
+}
+
+/**
+ * Readings of saved unread posts of the scope by pages. `replace` is a new
+ * list of filters of the scope, which is not saved yet.
+ */
+async function* planReadings(
+  scope: FilterScope,
+  replace?: FilterValue[]
+): AsyncGenerator<FilterPostChanges> {
+  let tables = getTables()
+  let [all, accountsList] = await Promise.all([
+    loadFilters(),
+    tables.accounts.load()
+  ])
+  let scopes = groupByScope(all)
+  if (replace) scopes.set(getScopeKey(scope), prepareList(replace))
+  let accounts = new Map(accountsList.map(account => [account.id, account]))
+  let feeds = new Map<string, FeedValue>()
+  let after = ''
+  while (true) {
+    let posts = await loadUnreadPage(scope, after)
+    if (posts.length === 0) return
+    after = posts.at(-1)!.id
+    let missing = [
+      ...new Set(posts.flatMap(post => (post.feedId ? [post.feedId] : [])))
+    ].filter(id => !feeds.has(id))
+    for (let feed of await tables.feeds.load`
+      WHERE "id" IN (SELECT "value" FROM json_each(${JSON.stringify(missing)}))
+    `) {
+      feeds.set(feed.id, feed)
+    }
+    let changes: FilterPostChanges = { delete: [], fast: [], slow: [] }
+    for (let post of posts) {
+      let feed = post.feedId ? feeds.get(post.feedId) : undefined
+      if (post.feedId && !feed) continue
+      let own = feed ? (scopes.get(`feed:${feed.id}`) ?? []) : []
+      let chain = getChain(scopes, own)
+      let action = decide(chain, toFilterPost(withoutArticle(post))).action
+      let reading =
+        action ??
+        (feed
+          ? getFeedReading(feed, accounts.get(feed.accountId ?? ''))
+          : 'fast')
+      if (reading === 'delete') {
+        changes.delete.push(post.id)
+      } else if (reading !== post.reading) {
+        changes[reading].push(post.id)
+      }
+    }
+    yield changes
+  }
+}
+
+/**
+ * Move saved unread posts of the scope between Fun and Useful by filters
+ * and feed reading, and delete posts for `delete` filters.
+ */
+export async function recalcPostsReading(scope: FilterScope): Promise<void> {
+  for await (let changes of planReadings(scope)) {
+    await Promise.all([
+      changes.delete.length > 0 ? deletePost(changes.delete) : undefined,
+      changePost(changes.fast, { reading: 'fast' }),
+      changePost(changes.slow, { reading: 'slow' })
+    ])
+  }
+}
+
+/**
+ * Saved unread posts, which the new list of the scope’s filters
+ * will delete or move.
+ */
+export async function findFilterChanges(
+  scope: FilterScope,
+  filters: FilterValue[]
+): Promise<FilterPostChanges> {
+  let result: FilterPostChanges = { delete: [], fast: [], slow: [] }
+  for await (let changes of planReadings(scope, filters)) {
+    result.delete.push(...changes.delete)
+    result.fast.push(...changes.fast)
+    result.slow.push(...changes.slow)
+  }
+  return result
+}
+
+export type SampleGroup = 'dislike' | 'like' | 'open'
+
+export type SampleOutcome = 'none' | 'unknown' | FilterAction
+
+export type SampleCounts = Record<SampleGroup, Record<SampleOutcome, number>>
+
+export type AffectedSample = {
   feedId: string
-): Promise<FilterChecker> {
-  return prepareFilters(await loadFiltersByFeed(feedId))
+  group: SampleGroup
+  id: string
+  outcome: Exclude<SampleOutcome, 'none'>
+  post: PostSample
+  url: null | string
+}
+
+export type SamplesCheck = { affected: AffectedSample[]; counts: SampleCounts }
+
+function toSampleGroup(type: ReactionType): SampleGroup {
+  return type === 'like' || type === 'dislike' ? type : 'open'
+}
+
+function loadScopeReactions(scope: FilterScope): Promise<ReactionValue[]> {
+  let reactions = getTables().reactions
+  return 'feedId' in scope
+    ? reactions.load`WHERE "feedId" = ${scope.feedId}`
+    : reactions.load()
+}
+
+/**
+ * What the list of filters does with liked, disliked, and opened posts
+ * of the scope. Pass one filter to check it alone.
+ */
+export async function checkSamples(
+  scope: FilterScope,
+  filters: FilterValue[]
+): Promise<SamplesCheck> {
+  let prepared = prepareList(filters)
+  let reactions = await loadScopeReactions(scope)
+  let samples = await loadSamples(reactions.map(reaction => reaction.id))
+  let posts = new Map(samples.map(sample => [sample.id, sample.post]))
+  let counts: SampleCounts = {
+    dislike: { delete: 0, fast: 0, none: 0, slow: 0, unknown: 0 },
+    like: { delete: 0, fast: 0, none: 0, slow: 0, unknown: 0 },
+    open: { delete: 0, fast: 0, none: 0, slow: 0, unknown: 0 }
+  }
+  let affected: AffectedSample[] = []
+  for (let reaction of reactions) {
+    let post = posts.get(reaction.id)
+    if (!post) continue
+    let decision = decide(prepared, toFilterPost(post, true))
+    let outcome: SampleOutcome = decision.unsure
+      ? 'unknown'
+      : (decision.action ?? 'none')
+    let group = toSampleGroup(reaction.type)
+    counts[group][outcome] += 1
+    if (outcome !== 'none') {
+      affected.push({
+        feedId: reaction.feedId,
+        group,
+        id: reaction.id,
+        outcome,
+        post,
+        url: reaction.url
+      })
+    }
+  }
+  return { affected, counts }
+}
+
+/**
+ * Device, which was offline during the deletion, could bring filters
+ * of the deleted feed back.
+ */
+export async function deleteOrphanFilters(): Promise<void> {
+  await getTables().filters.deleteWhere`
+    "feedId" IS NOT NULL AND "feedId" NOT IN (SELECT "id" FROM "feeds")
+  `
 }

@@ -37,6 +37,7 @@ import {
   type MenuItem,
   menuLoading,
   menuSlider,
+  nextUnreadRoute,
   openableMenu,
   openCategory,
   setLayoutType,
@@ -183,7 +184,7 @@ describe('menu', () => {
     await addFilter({
       action: 'fast',
       feedId: feed1,
-      query: 'include(a)'
+      query: '"a"'
     })
     let idC = await addCategory({ title: 'C' })
     let feed2 = await addFeed(
@@ -192,7 +193,7 @@ describe('menu', () => {
     await addFilter({
       action: 'slow',
       feedId: feed2,
-      query: 'include(a)'
+      query: '"a"'
     })
     let idD = await addCategory({ title: 'D' })
     let feed3 = await addFeed(
@@ -273,7 +274,7 @@ describe('menu', () => {
     let unread = await addFeed(testFeed({ reading: 'slow', title: '2' }))
     await addFeed(testFeed({ reading: 'fast', title: '3' }))
     let filtered = await addFeed(testFeed({ reading: 'fast', title: '4' }))
-    await addFilter({ action: 'slow', feedId: filtered, query: 'include(a)' })
+    await addFilter({ action: 'slow', feedId: filtered, query: '"a"' })
     await setTimeout(10)
     deepEqual(visibleSlowMenu.get(), [])
 
@@ -589,12 +590,12 @@ describe('menu', () => {
     let filter = await addFilter({
       action: 'fast',
       feedId: feed1,
-      query: 'include(a)'
+      query: '"a"'
     })
     deepEqual(fastMenu.get(), [{ id: idA, title: 'A' }])
 
     let fast = fastMenu.get()
-    await changeFilter(filter, { query: 'include(b)' })
+    await changeFilter(filter, { query: '"b"' })
     equal(fastMenu.get(), fast)
 
     await changeFilter(filter, { feedId: feed2 })
@@ -615,6 +616,9 @@ describe('menu', () => {
     let empty = fastMenu.get()
     await deleteFilter(filter)
     equal(fastMenu.get(), empty)
+
+    await addFilter({ action: 'fast', query: '"a"' })
+    deepEqual(fastMenu.get(), [GENERAL])
   })
 
   test('hides read categories in fast menu', async t => {
@@ -636,6 +640,38 @@ describe('menu', () => {
     deepEqual(visibleFastMenu.get(), [
       { id: idA, title: 'A' },
       { id: idB, title: 'B' }
+    ])
+  })
+
+  test('shows categories with fast posts without fast feeds', async t => {
+    keepMount(visibleFastMenu)
+    await waitLoading(menuLoading)
+
+    let idA = await addCategory({ title: 'A' })
+    let idB = await addCategory({ title: 'B' })
+    let idC = await addCategory({ title: 'C' })
+    let fast = await addFeed(testFeed({ categoryId: idA, reading: 'fast' }))
+    await addFeed(testFeed({ categoryId: idB, reading: 'slow' }))
+    let moved = await addFeed(testFeed({ categoryId: idC, reading: 'slow' }))
+    await addPost(testPost({ feedId: fast, reading: 'fast' }))
+    await addPost(testPost({ feedId: moved, reading: 'fast' }))
+    await setTimeout(10)
+    deepEqual(visibleFastMenu.get(), [
+      { id: idA, title: 'A' },
+      { id: idC, title: 'C' }
+    ])
+    deepEqual(nextUnreadRoute('fast', { categoryId: idA }), {
+      params: { category: idC },
+      route: 'fast'
+    })
+
+    showReadFeeds.set(true)
+    t.after(() => {
+      showReadFeeds.set(false)
+    })
+    deepEqual(visibleFastMenu.get(), [
+      { id: idA, title: 'A' },
+      { id: idC, title: 'C' }
     ])
   })
 
@@ -694,7 +730,7 @@ describe('menu', () => {
     setTestUser(false)
     setupEnvironment(getTestEnvironment())
     let storage = getEnvironment().persistentStore
-    storage['logux:reducer:slowreader:menu'] = '5'
+    storage['logux:reducer:slowreader:menu'] = '6'
     storage['slowreader:menu'] = JSON.stringify({
       accounts: {},
       avatars: {},
@@ -815,7 +851,7 @@ describe('menu', () => {
       // before the reducer got them
       let storage = getEnvironment().persistentStore
       delete storage['slowreader:menu']
-      storage['logux:reducer:slowreader:menu'] = '5'
+      storage['logux:reducer:slowreader:menu'] = '6'
       setTestUser()
       keepMount(fastMenu)
       keepMount(slowMenu)
@@ -825,7 +861,7 @@ describe('menu', () => {
       deepEqual(slowMenu.get(), [
         [{ id: category, title: 'A' }, [[{ id: feed, title: 'Feed' }, 1]]]
       ])
-      equal(storage['logux:reducer:slowreader:menu'], '5')
+      equal(storage['logux:reducer:slowreader:menu'], '6')
     } finally {
       await cleanClient()
       await setTimeout(100)

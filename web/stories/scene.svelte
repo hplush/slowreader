@@ -37,6 +37,7 @@
     mediaStatistics,
     type NetworkType,
     type NewCategory,
+    type NewFilter,
     type NewReaction,
     type NewSample,
     nightLock,
@@ -100,6 +101,7 @@
     categories,
     children,
     feeds,
+    filters,
     network = 'free',
     oninit = () => {},
     passkeys = true,
@@ -116,6 +118,7 @@
     categories?: NewCategory[]
     children: Snippet
     feeds?: Partial<FeedValue>[]
+    filters?: NewFilter[]
     network?: NetworkType
     oninit?: () => void
     passkeys?: boolean
@@ -171,6 +174,7 @@
       )
     }
 
+    if (filters?.length) await getTables().filters.create(filters)
     if (reactions?.length) await getTables().reactions.create(reactions)
     if (samples?.length) await getTables().samples.create(samples)
     for (let [feedId, count] of Object.entries(seen)) trackSeen(feedId, count)

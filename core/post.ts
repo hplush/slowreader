@@ -4,8 +4,6 @@ import type { SqlStore } from '@nanostores/sql'
 import { atom, type ReadableAtom } from 'nanostores'
 
 import { getClient } from './client.ts'
-import { getFeedReading, loadFeed } from './feed.ts'
-import { loadFilterChecker } from './filter.ts'
 import { humanizeUrl } from './format.ts'
 import { $locale } from './i18n.ts'
 import { nowInSeconds } from './lib/date.ts'
@@ -297,6 +295,12 @@ export function loadPostsForExport(
       SELECT "id" FROM "feeds" WHERE "protected" IS TRUE
     )
     ORDER BY "publishedAt" DESC LIMIT ${limit} OFFSET ${offset}
+  `
+}
+
+export function loadPostsById(ids: string[]): Promise<PostValue[]> {
+  return getTables().posts.load`
+    WHERE "id" IN (SELECT "value" FROM json_each(${JSON.stringify(ids)}))
   `
 }
 
@@ -734,35 +738,6 @@ export function getPostTitle(post: PostContent): string {
   } else {
     return stripHTML(post.originId)
   }
-}
-
-export async function recalcPostsReading(feedId: string): Promise<void> {
-  let feed = await loadFeed(feedId)
-  if (!feed) return
-
-  let [filters, posts, account] = await Promise.all([
-    loadFilterChecker(feedId),
-    loadPostsByFeed(feedId),
-    feed.accountId ? getTables().accounts.get(feed.accountId) : undefined
-  ])
-  let feedReading = getFeedReading(feed, account)
-
-  let fast: string[] = []
-  let slow: string[] = []
-  for (let post of posts) {
-    let reading = filters(post) ?? feedReading
-    if (reading === 'delete' || reading === post.reading) continue
-    if (reading === 'fast') {
-      fast.push(post.id)
-    } else {
-      slow.push(post.id)
-    }
-  }
-
-  await Promise.all([
-    changePost(fast, { reading: 'fast' }),
-    changePost(slow, { reading: 'slow' })
-  ])
 }
 
 let testPostId = 0

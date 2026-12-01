@@ -24,6 +24,7 @@ export const navbarMessages = i18n('navbar', {
   feeds: 'Manage feeds',
   history: 'Reading history',
   import: 'Import',
+  filters: 'Filters',
   interface: 'Interface',
   menu: 'Feeds & settings',
   offlineStatus: 'Offline',

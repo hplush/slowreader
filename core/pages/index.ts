@@ -14,6 +14,7 @@ import { deadFeedsPage } from './dead-feeds.ts'
 import { exportPage } from './export.ts'
 import { fatalPage } from './fatal.ts'
 import { fastPage, slowPage } from './feeds.ts'
+import { filtersPage } from './filters.ts'
 import { forgotPasswordPage } from './forgot-password.ts'
 import { historyPage } from './history.ts'
 import { homePage } from './home.ts'
@@ -35,6 +36,7 @@ export type { CoachPage } from './coach.ts'
 export * from './common.ts'
 export type { DeadFeeds, DeadFeedsPage } from './dead-feeds.ts'
 export type { ExportPage } from './export.ts'
+export type { FiltersPage } from './filters.ts'
 export type { FatalPage } from './fatal.ts'
 export type { FeedsPage } from './feeds.ts'
 export type { ForgotPasswordPage } from './forgot-password.ts'
@@ -61,6 +63,7 @@ export const pages = {
   export: exportPage,
   fast: fastPage,
   fatal: fatalPage,
+  filters: filtersPage,
   feeds: createRedirectPage('feeds', 'add'),
   forgotPassword: forgotPasswordPage,
   history: historyPage,

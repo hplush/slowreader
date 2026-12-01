@@ -279,7 +279,7 @@ describe('post', () => {
     await waitFor(slowPostsCount, count => count === 1)
   })
 
-  test('recalculates reading of feed’s posts', async () => {
+  test('recalculates reading of feed’s unread posts', async () => {
     let feedId = await addFeed(testFeed({ reading: 'fast' }))
     let same = await addPost(testPost({ feedId, reading: 'fast', title: 'A' }))
     let toFast = await addPost(
@@ -292,17 +292,16 @@ describe('post', () => {
       testPost({ feedId, reading: 'fast', title: 'Trash' })
     )
 
-    await addFilter({ action: 'slow', feedId, query: 'include(slow)' })
-    await addFilter({ action: 'delete', feedId, query: 'include(trash)' })
+    await addFilter({ action: 'slow', feedId, query: '"slow"' })
+    await addFilter({ action: 'delete', feedId, query: '"trash"' })
 
     equal((await loadPost(same))!.reading, 'fast')
     equal((await loadPost(toFast))!.reading, 'fast')
     equal((await loadPost(toSlow))!.reading, 'slow')
-    equal((await loadPost(deleted))!.reading, 'fast')
+    equal(await loadPost(deleted), undefined)
 
     await changeFeed(feedId, { reading: 'slow' })
     equal((await loadPost(same))!.reading, 'slow')
-    equal((await loadPost(deleted))!.reading, 'fast')
   })
 
   test('loads post title', () => {

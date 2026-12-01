@@ -508,6 +508,14 @@ export function stripHTML(html: string): string {
   for (let spoiler of root.querySelectorAll('span.spoiler')) {
     spoiler.textContent = '…'
   }
+  return getTextWithBreaks(root)
+}
+
+/**
+ * Text of the element with line breaks after blocks, so words of two
+ * paragraphs are not glued together. It changes the element.
+ */
+export function getTextWithBreaks(root: Element): string {
   for (let block of root.querySelectorAll(
     'blockquote, br, div, h1, h2, h3, h4, h5, h6, li, p, pre, tr'
   )) {

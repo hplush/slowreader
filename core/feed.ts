@@ -4,6 +4,7 @@ import { effect } from 'nanostores'
 
 import { onClient } from './client.ts'
 import { isRemoteError } from './errors.ts'
+import { recalcPostsReading } from './filter.ts'
 import { createDownloadTask, type TextResponse } from './lib/download.ts'
 import {
   type AccountAuth,
@@ -18,8 +19,7 @@ import {
   addPost,
   collapseThreads,
   getSortedAt,
-  processOriginPost,
-  recalcPostsReading
+  processOriginPost
 } from './post.ts'
 import type { PostsList } from './posts-list.ts'
 import { deleteFeedStats, moveFeedStats } from './reactions.ts'
@@ -161,6 +161,7 @@ export function addFeed(
 
 export async function deleteFeed(feedId: string): Promise<void> {
   await getTables().posts.deleteWhere`"feedId" = ${feedId}`
+  await getTables().filters.deleteWhere`"feedId" = ${feedId}`
   await deleteFeedStats([feedId])
   return getTables().feeds.delete(feedId)
 }
@@ -192,7 +193,7 @@ export async function moveFeed(
       if (feed.title !== feed.originTitle) settings.title = feed.title
       await changeFeed(existing.id, settings)
     } else {
-      await recalcPostsReading(existing.id)
+      await recalcPostsReading({ feedId: existing.id })
     }
     await moveFeedStats(feed.id, existing.id)
     await deleteFeed(feed.id)
@@ -215,7 +216,9 @@ export async function changeFeed(
 ): Promise<void> {
   await getTables().feeds.update(feedId, changes)
   if (changes.reading !== undefined) {
-    await Promise.all([feedId].flat().map(id => recalcPostsReading(id)))
+    await Promise.all(
+      [feedId].flat().map(id => recalcPostsReading({ feedId: id }))
+    )
   }
 }
 

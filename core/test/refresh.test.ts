@@ -208,12 +208,12 @@ describe('refresh', () => {
     await addFilter({
       action: 'slow',
       feedId: feedId2,
-      query: 'include(slow)'
+      query: '"slow"'
     })
     await addFilter({
       action: 'delete',
       feedId: feedId2,
-      query: 'include(delete)'
+      query: '"delete"'
     })
 
     deepEqual(refreshErrors.get(), [])
@@ -1271,7 +1271,7 @@ describe('refresh of accounts', () => {
     await addFilter({
       action: 'delete',
       feedId: virtual,
-      query: 'include(spam)'
+      query: '"spam"'
     })
     await addFeed(
       testFeed({ loader: 'rss', url: 'https://carol.social/@carol' })
@@ -1386,6 +1386,35 @@ describe('refresh of accounts', () => {
     let feed = await loadFeed(virtual)
     equal(feed!.lastOriginId, 'b1')
     equal(feed!.lastPublishedAt, 300)
+  })
+
+  test('applies feed and global filters to the timeline', async () => {
+    let accountId = await addAccount(
+      syncedAccount({ lastPublishedAt: 100, url: 'https://me.social/@me' })
+    )
+    let bob = await addFeed(
+      testFeed({ accountId, loader: 'mastodon', reading: 'fast', url: BOB })
+    )
+    await addFilter({ action: 'slow', feedId: bob, query: '"ad"' })
+    await addFilter({ action: 'delete', query: '"ad" or "long"' })
+    await addFilter({ action: 'delete', query: '"spam"' })
+    spyTimeline([
+      by('bob', 'b1', { full: 'ad', publishedAt: 300 }),
+      by('bob', 'b2', { full: 'long', publishedAt: 290 }),
+      by('bob', 'b3', { full: 'spam', publishedAt: 280 }),
+      by('me', 'm1', { full: 'mine', publishedAt: 270 }),
+      by('me', 'm2', { full: 'spam', publishedAt: 260 }),
+      by('me', 'm3', { full: 'ad', publishedAt: 250 })
+    ])
+
+    await refreshPosts()
+    deepEqual(
+      (await loadSorted()).map(i => [i.originId, i.reading]),
+      [
+        ['b1', 'slow'],
+        ['m1', 'fast']
+      ]
+    )
   })
 
   test('sorts timeline by repost time', async () => {

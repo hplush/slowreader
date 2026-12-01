@@ -18,6 +18,7 @@
   import { getPopupHash } from '../stores/url-router.ts'
   import Announce from '../ui/announce.svelte'
   import FeedInfo from '../ui/feed-info.svelte'
+  import FilterList from '../ui/filter-list.svelte'
   import Input from '../ui/input.svelte'
   import Note from '../ui/note.svelte'
   import Popup from '../ui/popup.svelte'
@@ -29,8 +30,15 @@
 
   let { popup }: { popup: FeedSettingsPopup } = $props()
 
-  let { accountError, extract, extractProgress, extractStatus, feed, reader } =
-    $derived(popup)
+  let {
+    accountError,
+    extract,
+    extractProgress,
+    extractStatus,
+    feed,
+    filters,
+    reader
+  } = $derived(popup)
 
   let extractAnnounce = $derived.by(() => {
     if ($extractStatus === 'checking') return $t.extractChecking
@@ -124,5 +132,10 @@
         <Announce text={extractAnnounce} />
       </Stack>
     {/if}
+    <FilterList
+      id={`${$feed.id}-filters`}
+      filters={$filters}
+      newFilter={popup.newFilter}
+    />
   </Stack>
 </Popup>

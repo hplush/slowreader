@@ -30,7 +30,11 @@ import {
   loadFeedsForRefresh,
   type NewFeed
 } from './feed.ts'
-import { type FilterChecker, loadFilterChecker } from './filter.ts'
+import {
+  createFilterLoader,
+  deleteOrphanFilters,
+  type FilterLoader
+} from './filter.ts'
 import { addFullTexts } from './full-text.ts'
 import { clock, dayDiff, nowInSeconds } from './lib/date.ts'
 import { debounceTask } from './lib/debounce.ts'
@@ -229,7 +233,7 @@ interface TargetRefresh {
    * Feeds by URL for the home timeline
    */
   feeds: Map<string, FeedByUrl> | undefined
-  filters: Map<string, FilterChecker>
+  filters: FilterLoader
   fullTextBlocked: boolean
   fullTextErrors: Error[]
   known: Set<string> | undefined
@@ -261,18 +265,6 @@ function isOld(marker: Marker, origin: OriginPost): boolean {
   }
 }
 
-async function getFilters(
-  state: TargetRefresh,
-  feedId: string
-): Promise<FilterChecker> {
-  let filters = state.filters.get(feedId)
-  if (!filters) {
-    filters = await loadFilterChecker(feedId)
-    state.filters.set(feedId, filters)
-  }
-  return filters
-}
-
 function sortPage(posts: OriginPost[]): void {
   if (posts[0] && getSortedAt(posts[0])) {
     posts.sort((a, b) => {
@@ -297,11 +289,9 @@ async function collectFeedPage(
   if (!first || isOld(feed, first)) return true
   state.newest ??= first
 
-  let filters = await getFilters(state, feed.id)
-  let feedReading = getFeedReading(
-    feed,
-    feed.accountId ? await loadAccount(feed.accountId) : undefined
-  )
+  let account = feed.accountId ? await loadAccount(feed.accountId) : undefined
+  let filters = await state.filters(feed)
+  let feedReading = getFeedReading(feed, account)
   let readings = new Map<string, NewPost['reading']>()
   let accepted: OriginPost[] = []
   for (let origin of posts) {
@@ -392,14 +382,11 @@ async function collectAccountPage(
       if (originKey) state.feeds.set(originKey, feed)
     }
     if (feed && feed.accountId !== account.id) continue
-    let reading: NewPost['reading'] | 'delete' = 'fast'
-    if (feed) {
-      reading =
-        (await getFilters(state, feed.id))(origin) ??
-        getFeedReading(feed, account)
-      if (reading === 'delete') continue
-      if (!state.virtual.has(feed.id)) state.virtual.set(feed.id, origin)
-    }
+    let reading =
+      (await state.filters(feed))(origin) ??
+      (feed ? getFeedReading(feed, account) : 'fast')
+    if (reading === 'delete') continue
+    if (feed && !state.virtual.has(feed.id)) state.virtual.set(feed.id, origin)
     readings.set(origin.originId, reading)
     let key = feed?.id ?? account.id
     let group = groups.get(key) ?? [feed, []]
@@ -614,12 +601,13 @@ function loadTargetPosts(target: RefreshTarget, task: DownloadTask): PostsList {
 function createState(
   target: RefreshTarget,
   pages: PostsList,
-  task: DownloadTask
+  task: DownloadTask,
+  filters: FilterLoader
 ): TargetRefresh {
   return {
     adding: [],
     feeds: undefined,
-    filters: new Map(),
+    filters,
     fullTextBlocked: false,
     fullTextErrors: [],
     known: undefined,
@@ -647,7 +635,7 @@ export async function loadRecentPosts(
   if (pages.get().isLoading) await pages.loading
   let error = pages.get().error
   if (error) throw error
-  let state = createState({ feed, owner }, pages, task)
+  let state = createState({ feed, owner }, pages, task, createFilterLoader())
   sortPage(state.page)
   await collectFeedPage(state, feedId)
   let { newest } = state
@@ -732,6 +720,7 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
   let feeds = await loadFeedsForRefresh(owners.map(account => account.id))
   if (dayDiff(previousRefresh) >= 1 && !downloadingCloudData.get()) {
     await deleteOrphanStats()
+    await deleteOrphanFilters()
     if (run !== currentRun) return
   }
   if (auto && feeds.length + accounts.length === 0) {
@@ -781,6 +770,7 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
 
   let failed: [FeedValue, Error][] = []
   let answered = false
+  let filters = createFilterLoader()
   queue = createQueue(targets)
   await queue.start(
     6,
@@ -800,7 +790,7 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
           }
           await trackFeedRedirect(target.feed, task)
         }
-        return processPage(createState(target, pages, task), run)
+        return processPage(createState(target, pages, task, filters), run)
       }
     },
     {
