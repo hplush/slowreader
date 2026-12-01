@@ -1,7 +1,7 @@
 name: Visual Test
 on:
   schedule:
-    - cron: '00 04 */2 * *' # Every 2 days at 04:00 UTC
+    - cron: '00 04 * * 1' # Every Monday at 04:00 UTC
   push:
     branches:
       - main
@@ -49,7 +49,7 @@ jobs:
         id: should_run
         if: github.event_name == 'schedule'
         run: |
-          if [ -n "$(git log --since='24 hours ago' --format=%H -- web/ pnpm-lock.yaml)" ]; then
+          if [ -n "$(git log --since='7 days ago' --format=%H -- web/ pnpm-lock.yaml)" ]; then
             echo "should_run=true" >> "$GITHUB_OUTPUT"
           else
             echo "should_run=false" >> "$GITHUB_OUTPUT"
