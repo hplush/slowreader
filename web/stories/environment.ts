@@ -53,6 +53,10 @@ export function lockAtNight(): void {
  * Route change resets the task, so the answer waits for the story’s page.
  */
 export function answerNightTaskWrong(route: RouteName): void {
+  if (router.get().route === route) {
+    solveNightTask('0')
+    return
+  }
   let unbind = router.listen(current => {
     if (current.route !== route) return
     unbind()

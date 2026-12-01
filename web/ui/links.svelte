@@ -60,6 +60,7 @@
         }}
         aria-controls={i.controls ?? null}
         aria-current={current === i.id ? 'page' : null}
+        aria-haspopup={i.controls ? 'dialog' : null}
         data-anchor={anchor}
         href={i.href}
         role="menuitem"
@@ -211,6 +212,7 @@
       padding-inline-start: 0.5rem;
       overflow: hidden;
       font: var(--secondary-font);
+      line-height: 1.2;
       color: var(--secondary-text-color);
       text-overflow: ellipsis;
       white-space: nowrap;

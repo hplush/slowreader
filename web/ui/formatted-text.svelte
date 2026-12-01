@@ -102,6 +102,7 @@
       image.classList.add('formatted-text_open')
       image.setAttribute('role', 'button')
       image.setAttribute('aria-controls', VIEWER_ID)
+      image.setAttribute('aria-haspopup', 'dialog')
       image.setAttribute('aria-label', image.alt || untrack(() => $t.openImage))
       image.dataset.viewerUrl = url
       image.tabIndex = 0

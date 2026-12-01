@@ -508,6 +508,7 @@
     <button
       class="post-media_open"
       aria-controls={VIEWER_ID}
+      aria-haspopup="dialog"
       aria-label={item.alt ||
         (item.type.startsWith('video') && !item.type.endsWith(';mode=gif')
           ? $t.openVideo

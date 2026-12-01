@@ -149,6 +149,7 @@
           >
             <Button
               aria-controls={getPopupId('feedSettings', $feed.id)}
+              aria-haspopup="dialog"
               href={getPopupHash($router, 'feedSettings', $feed.id)}
               icon={mdiTune}
               joined="end"
@@ -189,6 +190,7 @@
               <Stack align="center" reading="slow">
                 <Button
                   aria-controls={getPopupId('feed', $feed.url)}
+                  aria-haspopup="dialog"
                   href={getPopupHash($router, 'feed', $feed.url)}
                   icon={mdiTextBoxMultipleOutline}
                 >

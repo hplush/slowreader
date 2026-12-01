@@ -36,7 +36,12 @@
   <FeedAvatar {avatar} {feedId} round={hasPersonAvatar(loader)} size="large" />
   <div class="feed-info_text">
     {#if href && edit}
-      <a class="feed-info_edit" aria-controls={controls} {href}>
+      <a
+        class="feed-info_edit"
+        aria-controls={controls}
+        aria-haspopup="dialog"
+        {href}
+      >
         {title}
         <Icon path={mdiPencilOutline} />
         <span class="sr-only">{edit}</span>
@@ -61,7 +66,12 @@
 {/snippet}
 
 {#if href && !edit}
-  <a class="feed-info is-link" aria-controls={controls} {href}>
+  <a
+    class="feed-info is-link"
+    aria-controls={controls}
+    aria-haspopup="dialog"
+    {href}
+  >
     {@render content()}
   </a>
 {:else}

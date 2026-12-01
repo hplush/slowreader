@@ -595,7 +595,12 @@
 <Story name="List" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
     feeds={[
-      { id: 'feed', reading: 'slow', title: 'The Mozilla Blog' },
+      {
+        id: 'feed',
+        reader: 'list',
+        reading: 'slow',
+        title: 'The Mozilla Blog'
+      },
       { id: 'popular', reading: 'slow' }
     ]}
     posts={[...LIST_THREAD, ...POSTS]}
@@ -614,7 +619,9 @@
 
 <Story name="List All Read" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
-    feeds={[{ id: 'feed', reading: 'slow', title: 'The Mozilla Blog' }]}
+    feeds={[
+      { id: 'feed', reader: 'list', reading: 'slow', title: 'The Mozilla Blog' }
+    ]}
     oninit={() => readAfterLoading(pages.slow(), ['post-1', 'post-2'])}
     posts={POSTS.slice(0, 2)}
     route={{ params: { feed: 'feed' }, route: 'slow' }}
@@ -625,7 +632,9 @@
 
 <Story name="List Read" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
-    feeds={[{ id: 'feed', reading: 'slow', title: 'The Mozilla Blog' }]}
+    feeds={[
+      { id: 'feed', reader: 'list', reading: 'slow', title: 'The Mozilla Blog' }
+    ]}
     oninit={() => readAfterLoading(pages.slow(), ['post-2', 'post-3'])}
     posts={POSTS}
     route={{ params: { feed: 'feed' }, route: 'slow' }}
@@ -636,7 +645,9 @@
 
 <Story name="List Opened" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
-    feeds={[{ id: 'feed', reading: 'slow', title: 'The Mozilla Blog' }]}
+    feeds={[
+      { id: 'feed', reader: 'list', reading: 'slow', title: 'The Mozilla Blog' }
+    ]}
     posts={POSTS}
     route={{
       hash: 'post=read:post-1',
@@ -659,13 +670,14 @@
               '<rect width="16" height="16" fill="#0060df"/></svg>'
           ),
         id: 'feed',
+        reader: 'list',
         reading: 'slow',
         title:
           'Very long feed title which does not fit into the header ' +
           'and must be cut with ellipsis to keep the reader switch in place'
       }
     ]}
-    posts={multiply(POSTS, 50)}
+    posts={multiply(POSTS, 10)}
     route={{
       params: { feed: 'feed' },
       route: 'slow'
@@ -875,7 +887,7 @@
     oninit={() => openNextPage(pages.fast())}
     posts={multiply(
       POSTS.map(i => ({ ...i, reading: 'fast' })),
-      50
+      5
     )}
     route={{ params: { category: GENERAL_CATEGORY }, route: 'fast' }}
   >
@@ -901,7 +913,7 @@
     oninit={() => openNextPage(pages.fast())}
     posts={multiply(
       POSTS.map(i => ({ ...i, reading: 'fast' })),
-      50
+      10
     )}
     route={{ params: { category: 'list' }, route: 'fast' }}
   >
@@ -923,7 +935,7 @@
         title: 'The Mozilla Blog'
       }
     ]}
-    posts={multiply(POSTS, 50)}
+    posts={multiply(POSTS, 5)}
     route={{ params: { feed: 'feed', from: '1' }, route: 'slow' }}
   >
     <FeedsPage page={pages.slow()} />
@@ -1058,7 +1070,9 @@
   parameters={{ layout: 'fullscreen' }}
 >
   <Scene
-    feeds={[{ id: 'feed', reading: 'slow', title: 'The Mozilla Blog' }]}
+    feeds={[
+      { id: 'feed', reader: 'list', reading: 'slow', title: 'The Mozilla Blog' }
+    ]}
     posts={POSTS}
     route={{ params: { feed: 'feed' }, route: 'slow' }}
   >

@@ -99,6 +99,7 @@
       <Button
         anchor="feed-settings"
         aria-controls={getPopupId('feedSettings', $feed.id)}
+        aria-haspopup="dialog"
         href={getPopupHash($router, 'feedSettings', $feed.id)}
         icon={mdiTune}
         size={iconsOnly ? 'icon' : undefined}

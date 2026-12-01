@@ -27,6 +27,7 @@
           aria-controls={reaction.popup
             ? getPopupId('post', reaction.popup)
             : null}
+          aria-haspopup={reaction.popup ? 'dialog' : null}
           href={reaction.popup
             ? getPopupHash($router, 'post', reaction.popup)
             : reaction.url}

@@ -65,6 +65,7 @@
   class:is-simplified={simplified}
   class:is-stacked={variant === 'stacked'}
   aria-controls={controls}
+  aria-haspopup={controls ? 'dialog' : null}
   {href}
 >
   {#if variant === 'legend'}
