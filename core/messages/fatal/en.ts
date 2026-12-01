@@ -17,7 +17,7 @@ export const fatalMessages = i18n('fatal', {
   home: 'Home',
   noDbDescription:
     'This browser doesn’t allow Slow Reader to use local database.',
-  noDbText: 'Your feeds can not be saved here',
+  noDbText: 'Your feeds can not be saved',
   noDbTitle: 'No DB',
   notFoundText: 'Page not found',
   notFoundTitle: '404',
