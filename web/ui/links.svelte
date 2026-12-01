@@ -51,9 +51,10 @@
     <li>
       <Clickable
         class={{
-          'is-comfort-mode': i.reading === 'slow',
+          'is-comfort-mode': i.reading === 'slow' && i.variant !== 'dangerous',
           'is-dangerous': i.variant === 'dangerous',
-          'is-non-comfort-mode': i.reading === 'fast',
+          'is-non-comfort-mode':
+            i.reading === 'fast' && i.variant !== 'dangerous',
           'is-read': i.variant === 'read',
           'links_item': true
         }}

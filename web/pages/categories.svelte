@@ -47,7 +47,9 @@
       />
     {/if}
     {#if $groups.length === 0}
-      <NoFeeds />
+      <Stack align="center">
+        <NoFeeds />
+      </Stack>
     {:else}
       <Stack gap="s" role="menu">
         {#each $groups as [category, feeds] (category.id)}
@@ -56,6 +58,7 @@
               aria-describedby={describedby}
               href={getPopupHash($router, 'category', category.id)}
               icon={mdiPencilOutline}
+              role="menuitem"
               size="icon"
             >
               {$t.editCategory}

@@ -238,9 +238,7 @@
     canvas,
     userEvent
   }: StoryContext): Promise<void> {
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Download full post' })
-    )
+    await userEvent.click(await canvas.findByRole('button', { name: 'Full' }))
   }
 
   function open(autoread = false, feedId = 'feed'): () => void {

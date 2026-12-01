@@ -9,7 +9,7 @@
 </script>
 
 <PageIcon path={mdiPackageVariant}>
-  <Stack>
+  <Stack align="center">
     {$t.emptyText}
     <Stack gap="s" row>
       <Button href={getURL('add')} icon={mdiPlusCircleOutline}
