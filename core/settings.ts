@@ -228,7 +228,7 @@ export const remindUseful = syncedSetting('remindUseful', true)
 
 export const removeTrackers = syncedSetting('removeTrackers', true)
 
-export const showUsageBalance = syncedSetting('showUsageBalance', true)
+export const showUsageBalance = syncedSetting('showUsageBalance', false)
 
 export const trackUsage = syncedSetting('trackUsage', true)
 

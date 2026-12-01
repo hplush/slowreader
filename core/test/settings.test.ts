@@ -77,8 +77,8 @@ describe('settings', () => {
     equal(showSensitiveMedia.get(), false)
   })
 
-  test('shows reading balance by default', () => {
-    equal(showUsageBalance.get(), true)
+  test('hides reading balance by default', () => {
+    equal(showUsageBalance.get(), false)
   })
 
   test('reminds about Useful by default', () => {
