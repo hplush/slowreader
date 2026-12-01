@@ -1006,6 +1006,7 @@
       align-items: center;
       padding-inline: calc(var(--safe-side) + var(--navbar-padding));
       clip-path: var(--viewer-bar-clip, none);
+      pointer-events: none;
 
       &:has(:focus-visible) {
         clip-path: none;
@@ -1039,6 +1040,7 @@
       color: var(--viewer-button-color);
       text-decoration: none;
       background: none;
+      pointer-events: auto;
       border: none;
       border-radius: var(--base-radius);
 
