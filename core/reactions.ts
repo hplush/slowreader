@@ -411,6 +411,8 @@ export function getFeedStats(
 export type FeedStatsType = 'disliked' | 'liked' | 'opened' | 'other'
 
 export interface FeedStatsBar {
+  dislikedShare: number
+  likedOrOpenedShare: number
   parts: { count: number; type: FeedStatsType }[]
   total: number
   /**
@@ -421,7 +423,13 @@ export interface FeedStatsBar {
 
 export function getFeedStatsBar(stats: FeedStats): FeedStatsBar {
   let total = getStatsTotal(stats)
+  function share(count: number): number {
+    // Intl rounds 0.995 to 100%, while some posts are still not liked
+    return total > 0 ? Math.floor((count / total) * 100) / 100 : 0
+  }
   return {
+    dislikedShare: share(stats.disliked),
+    likedOrOpenedShare: share(stats.liked + stats.opened),
     parts: (
       [
         ['liked', stats.liked],

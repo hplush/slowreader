@@ -1,1 +1,1 @@
-Green number in feed header and Categories page now counts liked and opened posts.
+Feed header and Categories page now show liked or opened posts and disliked posts in percents of seen posts.

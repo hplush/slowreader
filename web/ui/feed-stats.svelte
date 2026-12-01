@@ -30,6 +30,12 @@
   } = $props()
 
   let bar = $derived(getFeedStatsBar(stats))
+  let likedOrOpenedShare = $derived(
+    $i18nFormat.number(bar.likedOrOpenedShare, { style: 'percent' })
+  )
+  let dislikedShare = $derived(
+    $i18nFormat.number(bar.dislikedShare, { style: 'percent' })
+  )
 
   function getLabel(type: FeedStatsType, count: number): string {
     if (type === 'liked') {
@@ -44,16 +50,14 @@
   }
 </script>
 
-{#snippet number(count: number, label: string, type?: string)}
+{#snippet number(text: string, label: string, type?: string)}
   <li
     class="feed-stats_number"
     class:is-disliked={type === 'disliked'}
     class:is-liked={type === 'liked'}
     title={label}
   >
-    <span aria-hidden="true">
-      {$i18nFormat.number(count, { notation: 'compact' })}
-    </span>
+    <span aria-hidden="true">{text}</span>
     <span class="sr-only">{label}</span>
   </li>
 {/snippet}
@@ -123,15 +127,18 @@
     {/if}
   {:else}
     <ul class="feed-stats_numbers" role="list">
-      {@render number(bar.total, $t.statsSeen(bar.total))}
       {@render number(
-        stats.liked + stats.opened,
-        $t.statsLikedOrOpened({ count: stats.liked + stats.opened }),
+        $i18nFormat.number(bar.total, { notation: 'compact' }),
+        $t.statsSeen(bar.total)
+      )}
+      {@render number(
+        likedOrOpenedShare,
+        $t.statsLikedOrOpened({ share: likedOrOpenedShare }),
         'liked'
       )}
       {@render number(
-        stats.disliked,
-        $t.statsDisliked({ count: stats.disliked }),
+        dislikedShare,
+        $t.statsDislikedShare({ share: dislikedShare }),
         'disliked'
       )}
     </ul>
@@ -149,7 +156,7 @@
       &.is-stacked {
         flex-shrink: 0;
         gap: 0.25rem;
-        width: 5rem;
+        width: 5.5rem;
       }
 
       &.is-link {

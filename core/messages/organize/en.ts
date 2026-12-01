@@ -55,8 +55,9 @@ export const organizeMessages = i18n('organize', {
   slow: 'Useful',
   stats: 'Last 90 days',
   statsDisliked: params('{count} disliked'),
+  statsDislikedShare: params('{share} disliked'),
   statsLiked: params('{count} liked'),
-  statsLikedOrOpened: params('{count} liked or opened'),
+  statsLikedOrOpened: params('{share} liked or opened'),
   statsOpened: params('{count} opened'),
   statsOther: params('{count} only seen'),
   statsSeen: count({

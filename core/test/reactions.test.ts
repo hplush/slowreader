@@ -398,6 +398,8 @@ describe('reactions', () => {
     })
 
     deepEqual(getFeedStatsBar(stats.get().get('a')!), {
+      dislikedShare: 0.1,
+      likedOrOpenedShare: 0.4,
       parts: [
         { count: 2, type: 'liked' },
         { count: 2, type: 'opened' },
@@ -408,11 +410,15 @@ describe('reactions', () => {
       width: 50
     })
     deepEqual(getFeedStatsBar(stats.get().get('b')!), {
+      dislikedShare: 0,
+      likedOrOpenedShare: 1,
       parts: [{ count: 1, type: 'opened' }],
       total: 1,
       width: 5
     })
     deepEqual(getFeedStatsBar(stats.get().get('new')!), {
+      dislikedShare: 0,
+      likedOrOpenedShare: 0,
       parts: [],
       total: 0,
       width: 0
@@ -426,6 +432,11 @@ describe('reactions', () => {
       getFeedStatsBar({ disliked: 0, liked: 0, max: 5, opened: 0, seen: 10 })
         .width,
       100
+    )
+    equal(
+      getFeedStatsBar({ disliked: 0, liked: 2, max: 6, opened: 2, seen: 6 })
+        .likedOrOpenedShare,
+      0.66
     )
 
     let before = stats.get()
