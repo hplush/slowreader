@@ -42,6 +42,7 @@
   import PostQuote from '../post/quote.svelte'
   import PostShare from '../post/share.svelte'
   import PostWarning from '../post/warning.svelte'
+  import SmallLink from '../small-link.svelte'
 
   let {
     author,
@@ -102,19 +103,29 @@
   />
 {/snippet}
 
+{#snippet time(publishedAt: number)}
+  <time
+    datetime={new Date(publishedAt * 1000).toISOString()}
+    title={$i18nFormat.time(new Date(publishedAt * 1000), {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    })}
+  >
+    {formatPublishedDay($i18nFormat, publishedAt)}
+  </time>
+{/snippet}
+
 {#snippet date()}
   {#if post.publishedAt}
-    <time
-      class="feed-post_date"
-      class:is-floating={!hasByline}
-      datetime={new Date(post.publishedAt * 1000).toISOString()}
-      title={$i18nFormat.time(new Date(post.publishedAt * 1000), {
-        dateStyle: 'medium',
-        timeStyle: 'short'
-      })}
-    >
-      {formatPublishedDay($i18nFormat, post.publishedAt)}
-    </time>
+    <span class="feed-post_date" class:is-floating={!hasByline}>
+      {#if url}
+        <SmallLink href={url} tabindex={-1} target="_blank">
+          {@render time(post.publishedAt)}
+        </SmallLink>
+      {:else}
+        {@render time(post.publishedAt)}
+      {/if}
+    </span>
   {/if}
 {/snippet}
 
