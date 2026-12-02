@@ -35,7 +35,7 @@ if (changed) {
   process.stderr.write(
     styleText(
       'yellow',
-      'The script checks staging,  not the current folder. ' +
+      'The script checks staging, not the current folder. ' +
         'Deploy to see results.\n\n'
     )
   )
