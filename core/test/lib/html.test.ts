@@ -399,8 +399,15 @@ describe('html', () => {
     )
   })
 
-  test('removes break left in the end by truncating', () => {
-    equal(truncate('<p>12345</p><br />67890', 0, 5), '<p>12345</p>')
+  test('marks cut when text before it fills the limit exactly', () => {
+    equal(
+      truncate('<p>12345</p><p>67890</p>', 0, 5),
+      '<p>12345</p><p><post-marker>…</post-marker></p>'
+    )
+    equal(
+      truncate('<p>12345</p><br />67890', 0, 5),
+      '<p>12345</p><br><post-marker>…</post-marker>'
+    )
   })
 
   test('handles nested tags when truncating at paragraph', () => {

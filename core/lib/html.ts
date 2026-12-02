@@ -667,11 +667,7 @@ export function truncateDOM(root: Element, min: number, max: number): boolean {
       if (child.nodeType === TEXT_NODE) {
         let text = child.nodeValue!
         let remaining = max - chars
-        if (remaining <= 0) {
-          removeAfter(child)
-          child.remove()
-          cut = true
-        } else if (text.length <= remaining) {
+        if (text.length <= remaining) {
           chars += text.length
           if (SENTENCE_END.test(text.trim())) setCheckpoint(child)
         } else {
