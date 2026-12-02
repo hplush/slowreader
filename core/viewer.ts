@@ -273,7 +273,8 @@ export function isViewerCloseSwipe(
 
 /**
  * Returns `undefined` until finger moved enough to know the direction.
- * Touch pans zoomed photo by native scroll, so `pan` is only for mouse.
+ * Touch pans zoomed photo and swipes photos by native scroll, so `pan`
+ * and `swipe` are only for mouse.
  */
 export function getViewerDragAxis(
   edges: { bottom: boolean; top: boolean },
@@ -281,11 +282,26 @@ export function getViewerDragAxis(
   mouse: boolean,
   dx: number,
   dy: number
-): 'close' | 'none' | 'pan' | undefined {
+): 'close' | 'none' | 'pan' | 'swipe' | undefined {
   if (Math.hypot(dx, dy) <= 8) return undefined
   if (!mouse && isViewerCloseSwipe(edges, dx, dy)) return 'close'
   if (zoom > 1 && mouse) return 'pan'
+  if (mouse && Math.abs(dx) > Math.abs(dy)) return 'swipe'
   return 'none'
+}
+
+/**
+ * `1` moves to the photo on the right side of the screen.
+ */
+export function getViewerSwipeStep(
+  dx: number,
+  duration: number,
+  screen: ViewerScreen
+): -1 | 0 | 1 {
+  if (Math.abs(dx) > screen.width * 0.2 || Math.abs(dx) / duration > 0.5) {
+    return dx < 0 ? 1 : -1
+  }
+  return 0
 }
 
 /**

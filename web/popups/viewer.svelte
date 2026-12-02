@@ -23,6 +23,7 @@
     getViewerMaxZoom,
     getViewerOpenZoom,
     getViewerScrollEdges,
+    getViewerSwipeStep,
     getViewerZoomScroll,
     i18nFormat,
     isLoaderMedia,
@@ -83,6 +84,7 @@
   let dragY = $state(0)
   let scroll = $state({ left: 0, top: 0 })
   let dragging = $state(false)
+  let swipeX = $state(0)
 
   let natural = new SvelteMap<string, { height: number; width: number }>()
   let loaded = new SvelteSet<string>()
@@ -375,8 +377,9 @@
   })
 
   type DragGesture = {
-    axis: 'close' | 'none' | 'pan' | undefined
+    axis: 'close' | 'none' | 'pan' | 'swipe' | undefined
     edges: { bottom: boolean; top: boolean }
+    index: number
     left: number
     startX: number
     startY: number
@@ -406,6 +409,31 @@
       x: list.reduce((sum, i) => sum + i.x, 0) / list.length - rect.left,
       y: list.reduce((sum, i) => sum + i.y, 0) / list.length - rect.top
     }
+  }
+
+  function finishSwipe(start: number, dx: number, duration: number): void {
+    let step = getViewerSwipeStep(dx, duration, screen)
+    let target = start + step * getDirection()
+    if (!items[target]) {
+      step = 0
+      target = start
+    }
+    swipeX = 0
+    if (!strip || useReducedMotion.get() || systemReducedMotion.get()) {
+      current.set(target)
+      return
+    }
+    let animation = strip.animate(
+      [{ translate: `${dx}px 0` }, { translate: `${-step * getStep()}px 0` }],
+      { duration: 300, easing: 'ease-out', fill: 'forwards' }
+    )
+    animation.finished
+      .then(() => {
+        current.set(target)
+        flushSync()
+        animation.cancel()
+      })
+      .catch(() => {})
   }
 
   function tap(event: PointerEvent, slide: HTMLElement): void {
@@ -448,7 +476,14 @@
         }),
         on(slide, 'pointerdown', event => {
           if (!isActive(event)) return
-          if (event.pointerType === 'mouse' && event.button !== 0) return
+          if (
+            event.pointerType === 'mouse' &&
+            (event.button !== 0 ||
+              (event.target instanceof HTMLVideoElement &&
+                event.target.controls))
+          ) {
+            return
+          }
           pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
           if (pointers.size === 2) {
             gesture = { distance: getDistance(), scale: zoom, type: 'pinch' }
@@ -456,6 +491,7 @@
             gesture = {
               axis: undefined,
               edges,
+              index: visible,
               left: slide.scrollLeft,
               startX: event.clientX,
               startY: event.clientY,
@@ -488,12 +524,14 @@
               dy
             )
             dragging = gesture.axis === 'close'
-            if (gesture.axis === 'close' || gesture.axis === 'pan') {
+            if (gesture.axis !== 'none') {
               slide.setPointerCapture(event.pointerId)
             }
           }
           if (gesture.axis === 'close') {
             dragY = dy
+          } else if (gesture.axis === 'swipe') {
+            swipeX = dx
           } else if (gesture.axis === 'pan') {
             slide.scrollLeft = gesture.left - dx
             slide.scrollTop = gesture.top - dy
@@ -512,6 +550,12 @@
             } else {
               dragY = 0
             }
+          } else if (gesture.axis === 'swipe') {
+            finishSwipe(
+              gesture.index,
+              event.clientX - gesture.startX,
+              Date.now() - gesture.time
+            )
           } else if (!gesture.axis) {
             tap(event, slide)
           }
@@ -546,6 +590,7 @@
           gesture = undefined
           dragging = false
           dragY = 0
+          swipeX = 0
         }),
         on(
           slide,
@@ -742,7 +787,7 @@
       })}
       alt={entry.alt ?? ''}
       decoding="async"
-      draggable={!album.protect && !(slideIndex === index && original)}
+      draggable={false}
       loading="lazy"
       onerror={() => {
         broken.add(entry.url)
@@ -810,7 +855,12 @@
   tabindex="-1"
 >
   <div class="viewer_backdrop"></div>
-  <div class="viewer_strip" {@attach watchStrip}>
+  <div
+    style:translate={swipeX ? `${swipeX}px 0` : undefined}
+    class="viewer_strip"
+    class:is-swiping={swipeX !== 0}
+    {@attach watchStrip}
+  >
     {#each items as entry, slideIndex (`${entry.url}${slideIndex}`)}
       {@const box = getBox(entry, slideIndex === index ? zoom : 1)}
       <div
@@ -1073,6 +1123,10 @@
         scroll-behavior: auto;
       }
 
+      html:not(.is-quiet-cursor) &.is-swiping {
+        cursor: grabbing;
+      }
+
       /* Room to pull the first or the last photo, which snaps back */
       &::before,
       &::after {
@@ -1129,8 +1183,18 @@
         transition: none;
       }
 
-      html:not(.is-quiet-cursor) .viewer_slide:not(.is-zoomed) & {
+      html:not(.is-quiet-cursor)
+        .viewer_strip:not(.is-swiping)
+        .viewer_slide:not(.is-zoomed)
+        & {
         cursor: zoom-in;
+      }
+
+      html:not(.is-quiet-cursor)
+        .viewer_strip:not(.is-swiping):has(.viewer_slide + .viewer_slide)
+        .viewer_slide:not(.is-zoomed)
+        & {
+        cursor: grab;
       }
     }
 

@@ -18,6 +18,7 @@ import {
   getViewerMaxZoom,
   getViewerOpenZoom,
   getViewerScrollEdges,
+  getViewerSwipeStep,
   getViewerZoomScroll,
   isSensitiveHidden,
   isViewerCloseSwipe,
@@ -376,6 +377,16 @@ describe('viewer', () => {
     equal(getViewerDragAxis(both, 1, false, 20, 0), 'none')
     equal(getViewerDragAxis(middle, 3, false, 0, 20), 'none')
     equal(getViewerDragAxis(middle, 3, true, 0, 20), 'pan')
+    equal(getViewerDragAxis(both, 1, true, 20, 5), 'swipe')
+    equal(getViewerDragAxis(middle, 3, true, 20, 5), 'pan')
+  })
+
+  test('chooses photo by mouse swipe', () => {
+    let screen = { barAtTop: true, barHeight: 50, height: 800, width: 1000 }
+    equal(getViewerSwipeStep(-300, 1000, screen), 1)
+    equal(getViewerSwipeStep(300, 1000, screen), -1)
+    equal(getViewerSwipeStep(-100, 1000, screen), 0)
+    equal(getViewerSwipeStep(-100, 100, screen), 1)
   })
 
   test('chooses header wheel action', () => {
