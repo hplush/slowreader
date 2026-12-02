@@ -434,7 +434,8 @@
         feedId: 'feed',
         full:
           '<p>Files are loaded by Telegram’s library, not by URL. ' +
-          'The second image is broken. The third one is still loading ' +
+          'The second image is broken and keeps its blurred preview. ' +
+          'The third one is still loading ' +
           'and shows the loader over a blurred preview. The video is a ' +
           'whole file, so it waits for the click. The second video was ' +
           'clicked and shows the loader until the file is ready. ' +
@@ -449,7 +450,7 @@
           '<img src="telegram:5/6/broken" alt="" width="700" height="441">',
         media: [
           { type: 'image', url: 'telegram:5/4' },
-          { type: 'image', url: 'telegram:5/4/broken' },
+          { placeholder: TINY, type: 'image', url: 'telegram:5/4/broken' },
           { placeholder: TINY, type: 'image', url: 'telegram:5/4/loading' },
           {
             placeholder: TINY,

@@ -714,7 +714,12 @@
 
 {#snippet media(entry: ReaderMedia, slideIndex: number)}
   {#if broken.has(entry.url)}
-    <BrokenImage alt={entry.alt} />
+    <BrokenImage
+      alt={entry.alt}
+      height={entry.size?.height}
+      placeholder={$isSensitiveHidden(entry) ? undefined : entry.placeholder}
+      width={entry.size?.width}
+    />
   {:else if $saveData && !$downloadedMedia.has(entry.url)}
     <span class="sr-only">{entry.alt}</span>
   {:else if entry.type === 'video;mode=gif'}

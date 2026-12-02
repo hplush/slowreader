@@ -465,7 +465,12 @@
       class="post-media_item is-broken"
       class:is-sticker={isSticker(item)}
     >
-      <BrokenImage alt={item.alt} />
+      <BrokenImage
+        alt={item.alt}
+        height={item.size?.height}
+        placeholder={isHidden(item) ? undefined : item.placeholder}
+        width={item.size?.width}
+      />
     </span>
   {:else if item.type.startsWith('image') && isLoaderMedia(item.url)}
     {#snippet frame()}

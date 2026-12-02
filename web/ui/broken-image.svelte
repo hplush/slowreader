@@ -1,18 +1,38 @@
 <script lang="ts">
   import { mdiImageOffOutline } from '@mdi/js'
 
+  import { blurredBackground } from '../lib/image.ts'
   import Icon from './icon.svelte'
 
-  let { alt }: { alt?: null | string } = $props()
+  let {
+    alt,
+    height,
+    placeholder,
+    width
+  }: {
+    alt?: null | string
+    height?: null | number
+    placeholder?: null | string
+    width?: null | number
+  } = $props()
 </script>
 
 <span
+  style:background-image={placeholder
+    ? blurredBackground(placeholder, width, height)
+    : undefined}
   class="broken-image"
   aria-label={alt || undefined}
   role={alt ? 'img' : undefined}
   title={alt || undefined}
 >
-  <Icon path={mdiImageOffOutline} />
+  {#if placeholder}
+    <span class="broken-image_badge">
+      <Icon path={mdiImageOffOutline} />
+    </span>
+  {:else}
+    <Icon path={mdiImageOffOutline} />
+  {/if}
 </span>
 
 <style>
@@ -28,6 +48,16 @@
       height: 100%;
       color: var(--secondary-text-color);
       background: --tune-background(--image-placeholder);
+      background-position: center;
+      background-size: cover;
+    }
+
+    .broken-image_badge {
+      display: flex;
+      padding: min(1rem, 20cqmin);
+      color: var(--media-loader-color);
+      background: var(--media-loader-background);
+      border-radius: 50%;
     }
   }
 </style>
