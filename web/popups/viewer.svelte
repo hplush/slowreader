@@ -1038,11 +1038,11 @@
       margin: 0;
       overflow: hidden;
       color: var(--viewer-color);
+      user-select: none;
       background: none;
       border: none;
 
       &.is-protected {
-        user-select: none;
         -webkit-touch-callout: none;
       }
 
