@@ -11,6 +11,7 @@ function schedule(): void {
   if (waiting) return
   waiting = true
   // Safari has no `requestIdleCallback`
+  /* node:coverage ignore next 3 */
   if ('requestIdleCallback' in globalThis) {
     requestIdleCallback(runNext)
   } else {
