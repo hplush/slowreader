@@ -2,6 +2,7 @@ import lz from 'lz-string'
 import {
   atom,
   computed,
+  onMount,
   type ReadableAtom,
   type WritableAtom
 } from 'nanostores'
@@ -31,6 +32,7 @@ import {
   withoutFeedAuthor
 } from '../later.ts'
 import { createDownloadTask } from '../lib/download.ts'
+import { runWhenIdle } from '../lib/idle.ts'
 import { storeFromQuery, viewOf } from '../lib/stores.ts'
 import {
   findPostLoader,
@@ -89,6 +91,36 @@ export function getPostPopupParam(
       return url ?? `id:${post.id}`
     }
   }
+}
+
+function isSlowPostPopupParam(
+  post: Parameters<typeof getPostPopupParam>[0]
+): boolean {
+  if (!('origin' in post)) return false
+  let { full, intro, url } = post.origin
+  if (url && canOpenPostUrl(url)) return false
+  return (full?.length ?? 0) + (intro?.length ?? 0) > 2000
+}
+
+/**
+ * Compression of a long not saved post into the link freezes the page,
+ * so such link is empty at first and is built in idle time while the card
+ * with the link is shown.
+ */
+export function getPostPopupParamStore(
+  post: Parameters<typeof getPostPopupParam>[0],
+  autoread = false
+): ReadableAtom<string | undefined> {
+  if (!isSlowPostPopupParam(post)) {
+    return atom(getPostPopupParam(post, autoread))
+  }
+  let $param = atom<string | undefined>()
+  onMount($param, () => {
+    return runWhenIdle(() => {
+      $param.set(getPostPopupParam(post))
+    })
+  })
+  return $param
 }
 
 export function canOpenPostUrl(url: string): boolean {

@@ -35,6 +35,7 @@ import {
 import {
   canOpenPostUrl,
   getPostPopupParam,
+  getPostPopupParamStore,
   type PostPopup
 } from '../../popups/post.ts'
 import {
@@ -320,6 +321,39 @@ describe('post popup', () => {
     equal(checkLoadedPopup(deleted).post.get().title, 'Network')
     equal(checkLoadedPopup(deleted).read, undefined)
     equal(checkLoadedPopup(deleted).whole, true)
+  })
+
+  test('builds link of long preview in idle time', async () => {
+    let long = 'a'.repeat(2001)
+    equal(
+      getPostPopupParamStore({ feedId: 'f', id: '1' }, true).get(),
+      'read:1'
+    )
+    let short = { full: 'Short', id: '1', originId: '1' }
+    equal(
+      getPostPopupParamStore({ loader: 'rss', origin: short }).get(),
+      getPostPopupParam({ loader: 'rss', origin: short })
+    )
+    let url = 'https://mastodon.social/@jane/1'
+    equal(
+      getPostPopupParamStore({
+        loader: 'mastodon',
+        origin: { full: long, id: '1', originId: '1', url }
+      }).get(),
+      url
+    )
+
+    let preview = {
+      loader: 'rss' as const,
+      origin: { id: '1', intro: long, originId: '1' }
+    }
+    let $param = getPostPopupParamStore(preview)
+    equal($param.get(), undefined)
+    let unbind = $param.listen(() => {})
+    equal($param.get(), undefined)
+    await setTimeout(10)
+    equal($param.get(), getPostPopupParam(preview))
+    unbind()
   })
 
   test('opens candidate post', async () => {

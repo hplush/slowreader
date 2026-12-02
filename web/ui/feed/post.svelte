@@ -12,6 +12,7 @@
     getPopupId,
     getPostIntro,
     getPostPopupParam,
+    getPostPopupParamStore,
     getViewerItems,
     i18nFormat,
     isOpenedPost,
@@ -61,7 +62,7 @@
   } = $props()
 
   let [intro, more] = $derived(getPostIntro(post))
-  let param = $derived(getPostPopupParam(post, autoread))
+  let param = $derived(getPostPopupParamStore(post, autoread))
   let current = $derived(highlight && isOpenedPost($openedPost, post))
 
   let url = $derived(userPostUrl(post))
@@ -143,11 +144,12 @@
   {#if !dynamic}
     <a
       class="feed-post_link"
-      aria-controls={current ? getPopupId('post', param) : null}
+      aria-controls={current && $param ? getPopupId('post', $param) : null}
       aria-current={current ? 'page' : null}
       aria-labelledby={`feed-content-${post.id}`}
       data-anchor="post"
-      href={getPopupHash(highlight ? undefined : $router, 'post', param)}
+      href={$param &&
+        getPopupHash(highlight ? undefined : $router, 'post', $param)}
     ></a>
   {/if}
   <article id={`feed-content-${post.id}`} class="feed-post_content">
@@ -289,11 +291,8 @@
           {/if}
           {#if more}
             <Button
-              href={getPopupHash(
-                highlight ? undefined : $router,
-                'post',
-                param
-              )}
+              href={$param &&
+                getPopupHash(highlight ? undefined : $router, 'post', $param)}
               icon={mdiChevronRight}
               joined={url ? 'end' : undefined}
               size="icon"
