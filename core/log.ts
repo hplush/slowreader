@@ -11,7 +11,7 @@ import {
   parseCrdtType,
   type PersistentStorage
 } from '@logux/client/db'
-import type { Action, MetaTime } from '@logux/core'
+import { type Action, isSameClient, type MetaTime } from '@logux/core'
 import { RETENTION } from '@slowreader/api'
 import debounce from 'just-debounce-it'
 
@@ -160,18 +160,23 @@ export function trackLog(
   }
 
   /**
+   * The shadow would lose values of columns, which only the newer app knows.
+   */
+  function hasNewerColumns(action: Action): boolean {
+    let parsed = parseCrdtType(action.type, crdt)
+    if (!parsed) return true
+    let columns = crdt.tables[parsed.plural]!
+    return parseCrdtRows(action).some(([, fields]) => {
+      return cellsOf(fields).some(cell => !Object.hasOwn(columns, cell))
+    })
+  }
+
+  /**
    * The body duplicates the tables, the shadow keeps only the meta.
    */
   async function shadowAction(id: string): Promise<void> {
     let [action, meta] = await logux.log.byId(id)
-    let parsed = action && parseCrdtType(action.type, crdt)
-    if (!action || !meta || !parsed) return
-    let columns = crdt.tables[parsed.plural]!
-    let newer = parseCrdtRows(action).some(([, fields]) => {
-      return cellsOf(fields).some(cell => !Object.hasOwn(columns, cell))
-    })
-    // The shadow would lose values of columns, which only the newer app knows
-    if (newer) return
+    if (!action || !meta || hasNewerColumns(action)) return
     let reasons = meta.reasons.filter(isCellReason)
     // Owns no cells, so Logux removes it with its last reason
     if (reasons.length === 0) return
@@ -305,6 +310,16 @@ export function trackLog(
         }
         meta.indexes = [plural!, ...indexes]
       }
+      // Shadow action automatically on write to log for better performance
+      if (
+        !meta.sync &&
+        !isSameClient(meta.id, logux.clientId) &&
+        !meta.reasons.includes('applying-to-db') &&
+        meta.reasons.some(isCellReason) &&
+        !hasNewerColumns(action)
+      ) {
+        meta.shadow = true
+      }
     }),
 
     logux.on('add', action => {
@@ -329,7 +344,9 @@ export function trackLog(
         if (plural === 'posts' && verb === 'created') changes.created = ids
       }
       // Actions from the server get no `logux/processed`
-      if (isFromLog(meta) && !meta.sync) changes.shadow = meta.id
+      if (isFromLog(meta) && !meta.sync && !meta.shadow) {
+        changes.shadow = meta.id
+      }
       if (applied.length === 0) tasks.add(keepBooks)
       applied.push(changes)
     }),

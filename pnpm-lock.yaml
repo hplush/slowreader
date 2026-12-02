@@ -317,8 +317,8 @@ importers:
         specifier: 0.8.1
         version: 0.8.1(@logux/core@0.12.2)
       '@logux/client':
-        specifier: 0.30.1
-        version: 0.30.1(@nanostores/sql@0.9.0)(nanostores@1.5.5)(react@19.3.1)
+        specifier: 0.31.0
+        version: 0.31.0(@nanostores/sql@0.9.0)(nanostores@1.5.5)(react@19.3.1)
       '@logux/core':
         specifier: 0.12.2
         version: 0.12.2
@@ -484,8 +484,8 @@ importers:
         version: 2.0.10
     devDependencies:
       '@logux/client':
-        specifier: 0.30.1
-        version: 0.30.1(@nanostores/sql@0.9.0)(nanostores@1.5.5)(react@19.3.1)
+        specifier: 0.31.0
+        version: 0.31.0(@nanostores/sql@0.9.0)(nanostores@1.5.5)(react@19.3.1)
       better-node-test:
         specifier: 2.0.0
         version: 2.0.0
@@ -660,8 +660,8 @@ importers:
         specifier: 1.8.71
         version: 1.8.71
       '@logux/client':
-        specifier: 0.30.1
-        version: 0.30.1(@nanostores/sql@0.9.0)(nanostores@1.5.5)(react@19.3.1)
+        specifier: 0.31.0
+        version: 0.31.0(@nanostores/sql@0.9.0)(nanostores@1.5.5)(react@19.3.1)
       '@logux/core':
         specifier: 0.12.2
         version: 0.12.2
@@ -1646,8 +1646,8 @@ packages:
     peerDependencies:
       '@logux/core': ^0.12.0
 
-  '@logux/client@0.30.1':
-    resolution: {integrity: sha512-Vfzgh02y9tKX2JPBP3Z51MtUgxqE8m0XnCOWOXvHH9/eQXMFJA+dOU+sutNOzrA+FOjc07bx27QbgOykuXk2rw==}
+  '@logux/client@0.31.0':
+    resolution: {integrity: sha512-UtDnyK9SgB+6Ef754g+/9muRbpNdC+jSWujBQmxKD+y39g5jfYwQVJRz4r8zBy1Ulfscp/BE1fvjsoD3M+Vj2g==}
     engines: {node: ^22.0.0 || ^24.0.0 || >=26.0.0}
     peerDependencies:
       '@nanostores/preact': '>=0.0.0'
@@ -6304,7 +6304,7 @@ snapshots:
     dependencies:
       '@logux/core': 0.12.2
 
-  '@logux/client@0.30.1(@nanostores/sql@0.9.0)(nanostores@1.5.5)(react@19.3.1)':
+  '@logux/client@0.31.0(@nanostores/sql@0.9.0)(nanostores@1.5.5)(react@19.3.1)':
     dependencies:
       '@logux/actions': 0.8.1(@logux/core@0.12.2)
       '@logux/core': 0.12.2

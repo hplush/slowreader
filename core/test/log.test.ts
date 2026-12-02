@@ -1070,6 +1070,7 @@ describe('log', () => {
     let posts = await loadPosts()
     equal(posts.length, 150)
     equal(posts.filter(post => post.read === 1).length, 100)
+    deepEqual(new Set(await logTypes()), new Set(['shadow']))
   })
 
   test('restarts the upload without duplicates on the server', async t => {
