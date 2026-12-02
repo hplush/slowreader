@@ -1,9 +1,10 @@
-import { atom } from 'nanostores'
+import { atom, computed } from 'nanostores'
 
 import { NotFoundError } from '../errors.ts'
 import { saveData } from '../lib/network.ts'
 import { setMediaDownloaded } from '../post.ts'
 import { navigate } from '../router.ts'
+import { viewerThumbnails } from '../settings.ts'
 import {
   parseViewerParam,
   stringifyViewerParam,
@@ -37,7 +38,8 @@ export const viewer = definePopup('viewer', async (param, setParam) => {
   return {
     album,
     current: $current,
-    destroy: unbindCurrent
+    destroy: unbindCurrent,
+    thumbnails: computed(viewerThumbnails, show => show && items.length > 1)
   }
 })
 

@@ -288,6 +288,28 @@ export function getViewerDragAxis(
   return 'none'
 }
 
+/**
+ * Horizontal and pinch wheels are left to the browser.
+ */
+export function getViewerHeaderWheel(
+  wheel: {
+    ctrlKey: boolean
+    deltaMode: number
+    deltaX: number
+    deltaY: number
+  },
+  previewsOverflow: boolean
+): { by: number; type: 'scroll' } | { delta: number; type: 'go' } | undefined {
+  if (wheel.ctrlKey || Math.abs(wheel.deltaX) >= Math.abs(wheel.deltaY)) {
+    return undefined
+  }
+  if (previewsOverflow) {
+    let by = wheel.deltaMode === 1 ? wheel.deltaY * 16 : wheel.deltaY
+    return { by, type: 'scroll' }
+  }
+  return { delta: Math.sign(wheel.deltaY), type: 'go' }
+}
+
 export function isViewerDragClosing(
   dragY: number,
   duration: number,

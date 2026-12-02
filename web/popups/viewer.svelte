@@ -5,17 +5,21 @@
     mdiChevronRight,
     mdiClose,
     mdiEyeOutline,
-    mdiShareVariantOutline
+    mdiPlay,
+    mdiShareVariantOutline,
+    mdiUnfoldMoreVertical
   } from '@mdi/js'
   import {
     closeLastPopup,
     commonMessages,
     downloadedMedia,
+    getMediaPreview,
     getViewerBarCover,
     getViewerBox,
     getViewerClickZoom,
     getViewerDragAxis,
     getViewerFit,
+    getViewerHeaderWheel,
     getViewerMaxZoom,
     getViewerOpenZoom,
     getViewerScrollEdges,
@@ -38,7 +42,8 @@
     type ViewerBox,
     type ViewerFit,
     type ViewerPopup,
-    type ViewerTap
+    type ViewerTap,
+    viewerThumbnails
   } from '@slowreader/core'
   import { flushSync, onMount, tick } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
@@ -58,7 +63,7 @@
 
   let { popup }: { popup: ViewerPopup } = $props()
 
-  let { album, current } = $derived(popup)
+  let { album, current, thumbnails } = $derived(popup)
   let items = $derived(album.items)
   let index = $derived($current)
   let item = $derived(items[index]!)
@@ -82,8 +87,10 @@
   let natural = new SvelteMap<string, { height: number; width: number }>()
   let loaded = new SvelteSet<string>()
   let broken = new SvelteSet<string>()
+  let thumbnailRatios = new SvelteMap<string, number>()
 
   let strip: HTMLElement | undefined
+  let bar: HTMLElement | undefined = $state()
   let slides: HTMLElement[] = $state([])
   let shown = -1
 
@@ -259,6 +266,54 @@
 
   function close(): void {
     closeLastPopup()
+  }
+
+  function getThumbnailRatio(media: ReaderMedia): number {
+    let size = getSize(media)
+    return size
+      ? size.width / size.height
+      : (thumbnailRatios.get(media.url) ?? 1)
+  }
+
+  async function toggleThumbnails(show: boolean): Promise<void> {
+    viewerThumbnails.set(show)
+    await tick()
+    bar
+      ?.querySelector<HTMLElement>(
+        show ? '.viewer_thumbnail[aria-current="true"]' : '.viewer_count'
+      )
+      ?.focus()
+  }
+
+  let scrollHeaderByWheel: Attachment<HTMLElement> = element => {
+    return on(
+      element,
+      'wheel',
+      event => {
+        let row = element.querySelector<HTMLElement>('.viewer_thumbnails')
+        let action = getViewerHeaderWheel(
+          event,
+          !!row && row.scrollWidth > row.clientWidth
+        )
+        if (!action) return
+        event.preventDefault()
+        if (action.type === 'scroll' && row) {
+          row.scrollLeft += action.by * getDirection()
+        } else if (action.type === 'go' && !scrollingTo) {
+          go(action.delta)
+        }
+      },
+      { passive: false }
+    )
+  }
+
+  let followVisible: Attachment<HTMLElement> = element => {
+    let thumbnail = element.children[visible]
+    if (!(thumbnail instanceof HTMLElement)) return
+    thumbnail.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (element.contains(document.activeElement)) {
+      thumbnail.focus({ preventScroll: true })
+    }
   }
 
   async function save(): Promise<void> {
@@ -801,8 +856,11 @@
     {/each}
   </div>
   <div
+    bind:this={bar}
     style:--viewer-bar-clip={barClip}
     class="viewer_bar"
+    class:is-thumbnails={$thumbnails}
+    {@attach scrollHeaderByWheel}
     bind:offsetHeight={barHeight}
   >
     <Clickable
@@ -813,7 +871,76 @@
     >
       <Icon path={mdiClose} />
     </Clickable>
-    {#if items.length > 1}
+    {#if $thumbnails}
+      <Clickable
+        class="viewer_button viewer_collapse"
+        aria-label={$t.hideThumbnails}
+        onclick={() => {
+          void toggleThumbnails(false)
+        }}
+        title={$t.hideThumbnails}
+      >
+        <Icon path={mdiUnfoldMoreVertical} />
+      </Clickable>
+      <div class="viewer_thumbnails" {@attach followVisible}>
+        {#each items as entry, thumbnailIndex (`${entry.url}${thumbnailIndex}`)}
+          {@const file = getMediaPreview(entry, $saveData, $downloadedMedia)}
+          <button
+            style:aspect-ratio={getThumbnailRatio(entry)}
+            class="viewer_thumbnail"
+            aria-current={thumbnailIndex === visible ? 'true' : undefined}
+            aria-label={entry.alt ||
+              $t.imagePosition({
+                current: $i18nFormat.number(thumbnailIndex + 1),
+                total: $i18nFormat.number(items.length)
+              })}
+            onclick={() => {
+              current.set(thumbnailIndex)
+            }}
+            tabindex={thumbnailIndex === visible ? 0 : -1}
+            type="button"
+          >
+            {#if entry.placeholder && !$isSensitiveHidden(entry)}
+              <img
+                class="viewer_preview"
+                alt=""
+                draggable={!album.protect}
+                src={entry.placeholder}
+              />
+            {/if}
+            {#if file}
+              <img
+                class="viewer_preview"
+                class:is-blurred={$isSensitiveHidden(entry)}
+                {@attach mediaSrc(file, {
+                  copies: file === entry.url ? entry.copies : undefined,
+                  once: album.protect,
+                  published: album.published
+                })}
+                alt=""
+                decoding="async"
+                draggable={!album.protect}
+                loading="lazy"
+                onload={event => {
+                  let img = event.currentTarget
+                  if (!getSize(entry) && img instanceof HTMLImageElement) {
+                    thumbnailRatios.set(
+                      entry.url,
+                      img.naturalWidth / img.naturalHeight
+                    )
+                  }
+                }}
+              />
+            {/if}
+            {#if isPlayer(entry)}
+              <span class="viewer_play">
+                <Icon path={mdiPlay} />
+              </span>
+            {/if}
+          </button>
+        {/each}
+      </div>
+    {:else if items.length > 1}
       <div class="viewer_counter">
         {#if $layoutType !== 'mobile'}
           <Clickable
@@ -828,12 +955,19 @@
             <Icon path={mdiChevronLeft} />
           </Clickable>
         {/if}
-        <span class="viewer_count" aria-hidden="true">
+        <Clickable
+          class="viewer_button viewer_count"
+          aria-hidden="true"
+          onclick={() => {
+            void toggleThumbnails(true)
+          }}
+          title={$t.showThumbnails}
+        >
           {$t.imageCounter({
             current: $i18nFormat.number(visible + 1),
             total: $i18nFormat.number(items.length)
           })}
-        </span>
+        </Clickable>
         {#if $layoutType !== 'mobile'}
           <Clickable
             class="viewer_button"
@@ -848,6 +982,8 @@
           </Clickable>
         {/if}
       </div>
+    {/if}
+    {#if items.length > 1}
       <span class="sr-only" aria-live="polite">{position}</span>
     {/if}
     {#if !album.protect}
@@ -1054,7 +1190,7 @@
       box-sizing: border-box;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      gap: 0.5rem;
+      gap: 0.25rem;
       align-items: center;
       padding-inline: calc(var(--safe-side) + var(--navbar-padding));
       clip-path: var(--viewer-bar-clip, none);
@@ -1062,6 +1198,10 @@
 
       &:has(:focus-visible) {
         clip-path: none;
+      }
+
+      &.is-thumbnails {
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
       }
 
       @media (--no-mobile) {
@@ -1129,14 +1269,85 @@
     }
 
     .viewer_count {
-      font: var(--control-font);
-      color: var(--viewer-button-color);
+      padding-inline: 0.5rem;
       font-variant-numeric: tabular-nums;
+    }
+
+    .viewer_thumbnails {
+      display: flex;
+      grid-column: 3;
+      justify-self: center;
+      gap: 0.25rem;
+      max-width: 100%;
+      padding: 0.25rem;
+      overflow: auto hidden;
+      pointer-events: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+
+    .viewer_thumbnail {
+      position: relative;
+      box-sizing: border-box;
+      display: grid;
+      flex: none;
+      min-width: calc(var(--control-height) / 2);
+      max-width: calc(var(--control-height) * 2);
+      height: var(--control-height);
+      padding: 0;
+      overflow: hidden;
+      background: var(--viewer-hover-background);
+      border: none;
+      border-radius: calc(var(--base-radius) / 2);
+      opacity: 50%;
+
+      &:hover,
+      &[aria-current='true'] {
+        opacity: 100%;
+      }
+
+      &[aria-current='true'] {
+        outline: 2px solid var(--viewer-color);
+        outline-offset: 1px;
+      }
+
+      &:focus-visible {
+        @mixin focus;
+      }
+
+      html:not(.is-quiet-cursor) & {
+        cursor: pointer;
+      }
+    }
+
+    .viewer_preview {
+      grid-area: 1 / 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+
+      &.is-blurred {
+        filter: blur(0.25rem);
+      }
+    }
+
+    .viewer_play {
+      --icon-size: 1rem;
+
+      display: flex;
+      grid-area: 1 / 1;
+      place-self: center;
+      color: var(--viewer-color);
+      filter: drop-shadow(0 0 0.125rem var(--viewer-background));
+    }
+
+    .viewer_collapse {
+      grid-column: 2;
     }
 
     .viewer_actions {
       display: flex;
-      grid-column: 3;
+      grid-column: -2;
       justify-self: end;
       gap: 0.25rem;
     }

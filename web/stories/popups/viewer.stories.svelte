@@ -1,5 +1,10 @@
 <script lang="ts" module>
-  import { type Popup, popups, type PostValue } from '@slowreader/core'
+  import {
+    type Popup,
+    popups,
+    type PostValue,
+    viewerThumbnails
+  } from '@slowreader/core'
   import { defineMeta } from '@storybook/addon-svelte-csf'
 
   import ViewerPopupComponent from '../../popups/viewer.svelte'
@@ -50,6 +55,7 @@
   <Scene
     feeds={[{ id: 'feed', title: 'Example' }]}
     oninit={() => {
+      viewerThumbnails.set(false)
       popup = popups.viewer('3:id:post-1')
     }}
     posts={album([imgExample, emojiExample, imgExample, imgExample])}
@@ -63,6 +69,7 @@
   <Scene
     feeds={[{ id: 'feed', title: 'Example' }]}
     oninit={() => {
+      viewerThumbnails.set(true)
       popup = popups.viewer('2:id:post-1')
     }}
     posts={album([imgExample], {
@@ -90,6 +97,7 @@
   <Scene
     feeds={[{ id: 'feed', loader: 'telegram', title: 'Channel' }]}
     oninit={() => {
+      viewerThumbnails.set(true)
       popup = popups.viewer('1:id:post-1')
     }}
     posts={album([imgExample, imgExample], {
@@ -113,6 +121,7 @@
   <Scene
     feeds={[{ id: 'feed', title: 'Example' }]}
     oninit={() => {
+      viewerThumbnails.set(true)
       popup = popups.viewer('1:id:post-1')
     }}
     posts={album([imgExample, imgExample], {

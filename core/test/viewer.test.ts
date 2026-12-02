@@ -13,6 +13,7 @@ import {
   getViewerClickZoom,
   getViewerDragAxis,
   getViewerFit,
+  getViewerHeaderWheel,
   getViewerItems,
   getViewerMaxZoom,
   getViewerOpenZoom,
@@ -36,7 +37,8 @@ import {
   setMediaDownloaded,
   showSensitiveMedia,
   testFeed,
-  testPost
+  testPost,
+  viewerThumbnails
 } from '../index.ts'
 import { getPostPopupParam } from '../popups/post.ts'
 import {
@@ -105,6 +107,7 @@ describe('viewer', () => {
   afterEach(async () => {
     showSensitiveMedia.set(false)
     saveDataMode.set('auto')
+    viewerThumbnails.set(false)
     await cleanClient()
   })
 
@@ -218,6 +221,25 @@ describe('viewer', () => {
     equal(isSensitiveHidden.get()(media), true)
     showSensitiveMedia.set(true)
     equal(isSensitiveHidden.get()(media), false)
+  })
+
+  test('shows previews only for album by setting', async () => {
+    let post = await addAlbumPost()
+    openViewer(
+      (await loadViewerAlbum(getPostPopupParam(post)))!,
+      'https://a.com/1.jpg'
+    )
+    let viewer = (await waitViewer()).fullscreen!
+    equal(viewer.thumbnails.get(), false)
+    viewerThumbnails.set(true)
+    equal(viewer.thumbnails.get(), true)
+    closeLastPopup()
+
+    openViewer(
+      { items: [photo('https://a.com/one.jpg')], protect: false, published: 0 },
+      'https://a.com/one.jpg'
+    )
+    equal((await waitViewer()).fullscreen!.thumbnails.get(), false)
   })
 
   test('marks shown photos as downloaded in save data mode', async () => {
@@ -354,6 +376,25 @@ describe('viewer', () => {
     equal(getViewerDragAxis(both, 1, false, 20, 0), 'none')
     equal(getViewerDragAxis(middle, 3, false, 0, 20), 'none')
     equal(getViewerDragAxis(middle, 3, true, 0, 20), 'pan')
+  })
+
+  test('chooses header wheel action', () => {
+    let wheel = { ctrlKey: false, deltaMode: 0, deltaX: 0, deltaY: 40 }
+    deepEqual(getViewerHeaderWheel(wheel, false), { delta: 1, type: 'go' })
+    deepEqual(getViewerHeaderWheel({ ...wheel, deltaY: -3 }, false), {
+      delta: -1,
+      type: 'go'
+    })
+    deepEqual(getViewerHeaderWheel(wheel, true), { by: 40, type: 'scroll' })
+    deepEqual(
+      getViewerHeaderWheel({ ...wheel, deltaMode: 1, deltaY: 3 }, true),
+      {
+        by: 48,
+        type: 'scroll'
+      }
+    )
+    equal(getViewerHeaderWheel({ ...wheel, deltaX: 50 }, true), undefined)
+    equal(getViewerHeaderWheel({ ...wheel, ctrlKey: true }, false), undefined)
   })
 
   test('closes viewer by long or fast drag', () => {

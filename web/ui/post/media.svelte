@@ -14,6 +14,7 @@
     downloadedMedia,
     formatSize,
     getMediaCollage,
+    getMediaPreview,
     i18nFormat,
     isLoaderMedia,
     isMediaCached,
@@ -167,13 +168,6 @@
       item => isHidden(item) && !waitsClick(item, $saveData, $downloadedMedia)
     )
   )
-
-  function shownPoster(item: ReaderMedia): string | undefined {
-    if (!item.poster) return undefined
-    return !$saveData || $downloadedMedia.has(item.poster)
-      ? item.poster
-      : undefined
-  }
 
   function autoplay(item: ReaderMedia): Attachment<HTMLElement> {
     return watchVideo({
@@ -349,7 +343,9 @@
     class:is-round={isRoundVideo(item)}
     {@attach focusClicked(item.url)}
     {@attach mediaSrc(item.url, { published, stream: true, web: false })}
-    {@attach mediaSrc(shownPoster(item), { attribute: 'poster' })}
+    {@attach mediaSrc(getMediaPreview(item, $saveData, $downloadedMedia), {
+      attribute: 'poster'
+    })}
     aria-busy={waitsFile(item)}
     aria-label={item.alt}
     autoplay={clicked === item.url && !isLoaderMedia(item.url)}
@@ -396,7 +392,9 @@
     {onload}
     placeholder={isHidden(item) ? undefined : item.placeholder}
     play={item.type.startsWith('video') && !item.type.endsWith(';mode=gif')}
-    poster={isHidden(item) ? undefined : shownPoster(item)}
+    poster={isHidden(item)
+      ? undefined
+      : getMediaPreview(item, $saveData, $downloadedMedia)}
     round={isRoundVideo(item)}
     sensitive={isHidden(item)}
     url={item.url}

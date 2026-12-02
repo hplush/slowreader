@@ -158,6 +158,10 @@ export const useReducedMotion = persistentBoolean('slowreader:reduced-motion')
 
 export const useQuietCursor = persistentBoolean('slowreader:quiet-cursor')
 
+export const viewerThumbnails = persistentBoolean(
+  'slowreader:viewer-thumbnails'
+)
+
 /**
  * Percents of the whole text and UI scale.
  */

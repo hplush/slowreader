@@ -709,6 +709,20 @@ export function waitsClick(
 }
 
 /**
+ * Video shows its poster. Data saver shows only files,
+ * which the user already downloaded.
+ */
+export function getMediaPreview(
+  media: PostMedia,
+  saveData: boolean,
+  downloaded: ReadonlySet<string>
+): string | undefined {
+  let file = media.type.startsWith('video') ? media.poster : media.url
+  if (!file || (saveData && !downloaded.has(file))) return undefined
+  return file
+}
+
+/**
  * Text cut from the article shows only some of its images, but the rest
  * should not fill the card.
  */

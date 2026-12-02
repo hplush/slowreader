@@ -22,6 +22,7 @@ import {
   getPostIntro,
   getPostTitle,
   getQuotedText,
+  getMediaPreview,
   isLoaderMedia,
   loadPost,
   loadPostsForExport,
@@ -90,6 +91,26 @@ describe('post', () => {
     )
     let d = { fromText: true, type: 'image', url: 'https://example.com/d.jpg' }
     deepEqual(getMediaOutsideText([b, c, d], sized, false), [c])
+  })
+
+  test('chooses preview file of media', () => {
+    let image = { type: 'image', url: 'https://example.com/a.jpg' }
+    let video = {
+      poster: 'https://example.com/a.jpg',
+      type: 'video/mp4',
+      url: 'https://example.com/a.mp4'
+    }
+    let downloaded = new Set(['https://example.com/a.jpg'])
+    equal(getMediaPreview(image, false, new Set()), image.url)
+    equal(getMediaPreview(image, true, new Set()), undefined)
+    equal(getMediaPreview(image, true, downloaded), image.url)
+    equal(getMediaPreview(video, false, new Set()), video.poster)
+    equal(getMediaPreview(video, true, new Set([video.url])), undefined)
+    equal(getMediaPreview(video, true, downloaded), video.poster)
+    equal(
+      getMediaPreview({ ...video, poster: undefined }, false, new Set()),
+      undefined
+    )
   })
 
   test('waits click for media in Save Data mode', () => {
