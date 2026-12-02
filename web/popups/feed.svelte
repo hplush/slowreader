@@ -43,6 +43,7 @@
     categories,
     deleting,
     feed,
+    likes,
     owner,
     posts,
     previews,
@@ -81,6 +82,7 @@
       <Feed
         feedUrl={popup.param}
         highlight={false}
+        likes={$likes}
         posts={$previews}
         userPostUrl={$userPostUrl}
       />

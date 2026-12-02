@@ -5,7 +5,7 @@ import { onClient } from './client.ts'
 import { isFullTextDownloaded } from './full-text.ts'
 import { currentDay, nowInSeconds } from './lib/date.ts'
 import { warnIfOpened } from './lib/sign-out.ts'
-import type { ParsedPost } from './post.ts'
+import type { OriginPost, ParsedPost } from './post.ts'
 import {
   getCrdt,
   getTables,
@@ -42,9 +42,21 @@ export type {
 }
 
 /**
- * Only posts of followed feeds have reactions.
+ * Only posts of followed feeds have reactions. Not saved post has its URL
+ * as the ID and gives its sample from `origin`.
  */
-export type ReactedPost = { feedId: string; id: string; url?: null | string }
+export type ReactedPost =
+  | { feedId: string; id: string; origin: OriginPost; url: string }
+  | { feedId: string; id: string; url?: null | string }
+
+export function toUnsavedReacted(
+  feedId: string,
+  origin: OriginPost
+): ReactedPost | undefined {
+  return origin.url
+    ? { feedId, id: origin.url, origin, url: origin.url }
+    : undefined
+}
 
 export function getReaction(
   postId: string
@@ -81,6 +93,45 @@ export function getFeedReactions(feedId: string): SqlStore<ReactionValue[]> {
     WHERE "feedId" = ${feedId}
     ORDER BY "at" DESC
   `
+}
+
+/**
+ * Likes (`true`) and dislikes of the feed’s posts by URL for previews,
+ * which do not know the ID of the saved post.
+ */
+export function getFeedLikes(
+  $feedId: ReadableAtom<string | undefined>
+): ReadableAtom<ReadonlyMap<string, boolean>> {
+  let $likes = atom<ReadonlyMap<string, boolean>>(new Map())
+  onMount($likes, () => {
+    let unbindReactions = (): void => {}
+    let unbindFeed = $feedId.subscribe(feedId => {
+      unbindReactions()
+      $likes.set(new Map())
+      if (!feedId) {
+        unbindReactions = () => {}
+        return
+      }
+      unbindReactions = getFeedReactions(feedId).subscribe(query => {
+        if (query.status !== 'ready') return
+        $likes.set(
+          new Map(
+            query.value.flatMap(row => {
+              if (!row.url || (row.type !== 'like' && row.type !== 'dislike')) {
+                return []
+              }
+              return [[row.url, row.type === 'like'] as const]
+            })
+          )
+        )
+      })
+    })
+    return () => {
+      unbindFeed()
+      unbindReactions()
+    }
+  })
+  return $likes
 }
 
 type WithoutNull<Value> = { [Key in keyof Value]: Exclude<Value[Key], null> }
@@ -129,7 +180,9 @@ function toSampleMedia(
   )
 }
 
-function toSampleQuoted(quoted: null | QuotedPost): null | SampleQuoted {
+function toSampleQuoted(
+  quoted: null | QuotedPost | undefined
+): null | SampleQuoted {
   if (!quoted) return null
   return withoutEmpty({
     author: toSampleAuthor(quoted.author),
@@ -152,7 +205,7 @@ function toSampleQuoted(quoted: null | QuotedPost): null | SampleQuoted {
  * Downloaded article is dropped, since filters on refresh never see it.
  * Text is cut to 4,000 chars, so the sum of exactly 4,000 means a cut text.
  */
-export function toSample(post: PostValue): PostSample {
+export function toSample(post: OriginPost | PostValue): PostSample {
   let title = (post.title ?? '').slice(0, 4000)
   let intro = (post.intro ?? '').slice(0, 4000 - title.length)
   let full = isFullTextDownloaded(post) ? '' : (post.full ?? '')
@@ -168,7 +221,7 @@ export function toSample(post: PostValue): PostSample {
     quoted: toSampleQuoted(post.quoted),
     replied: toSampleQuoted(post.replied),
     repostedBy: toSampleAuthor(post.repostedBy),
-    signals: post.signals,
+    signals: 'signals' in post ? post.signals : null,
     title,
     unsupported: post.unsupported,
     updatedAt: post.updatedAt,
@@ -198,17 +251,42 @@ export function sampleToPost(
   }
 }
 
-/**
- * Post popup opened by URL has no post in the database, so it has no sample.
- */
-async function addSampleOfSavedPost(id: string): Promise<void> {
-  let post = await getTables().posts.get(id)
+async function addSampleOfReacted(reacted: ReactedPost): Promise<void> {
+  let post =
+    'origin' in reacted
+      ? reacted.origin
+      : await getTables().posts.get(reacted.id)
   if (!post) return
-  if (post.feedId) {
-    let feed = await getTables().feeds.get(post.feedId)
-    if (feed?.protected) return
+  let feed = await getTables().feeds.get(reacted.feedId)
+  if (feed?.protected) return
+  await getTables().samples.create({ id: reacted.id, post: toSample(post) })
+}
+
+/**
+ * Reaction to not saved post keeps its URL as the ID after refresh saves
+ * the post. Not saved post can have a reaction of the deleted saved one.
+ */
+async function loadReactionOf(
+  post: ReactedPost
+): Promise<ReactionValue | undefined> {
+  let reactions = getTables().reactions
+  if ('origin' in post) {
+    let [byUrl] = await reactions.load`WHERE "url" = ${post.url} LIMIT 1`
+    return byUrl
   }
-  await getTables().samples.create({ id, post: toSample(post) })
+  return (
+    (await reactions.get(post.id)) ??
+    (post.url ? await reactions.get(post.url) : undefined)
+  )
+}
+
+export async function loadSavedReacted(post: {
+  feedId: string
+  id: string
+  url?: null | string
+}): Promise<ReactedPost> {
+  let reaction = await loadReactionOf(post)
+  return reaction ? { ...post, id: reaction.id } : post
 }
 
 export function addSample(samples: NewSample[]): Promise<string[]> {
@@ -263,19 +341,19 @@ export async function setPostReaction(
   type: PostReaction
 ): Promise<void> {
   let reactions = getTables().reactions
-  let exists = !!(await reactions.get(post.id))
+  let existing = await loadReactionOf(post)
   if (type === 'none') {
-    if (!exists) return
-    await reactions.delete(post.id)
-    await getTables().samples.deleteWhere`"id" = ${post.id}`
+    if (!existing) return
+    await reactions.delete(existing.id)
+    await getTables().samples.deleteWhere`"id" = ${existing.id}`
     return
   }
   let fields = { at: nowInSeconds(), type, url: post.url }
-  if (exists) {
-    await reactions.update(post.id, fields)
+  if (existing) {
+    await reactions.update(existing.id, fields)
   } else {
     await reactions.create({ ...fields, feedId: post.feedId, id: post.id })
-    await addSampleOfSavedPost(post.id)
+    await addSampleOfReacted(post)
   }
 }
 
@@ -285,18 +363,24 @@ export async function setPostReaction(
  * for the database to not delay the action itself.
  */
 export function trackInterest(
-  post: { feedId?: null | string; id: string; url?: null | string },
+  post:
+    | { feedId?: null | string; id: string; url?: null | string }
+    | ReactedPost,
   type: PostInterest
 ): void {
   let { feedId, id, url } = post
   if (!feedId || !hasDatabase()) return
-  let reactions = getTables().reactions
-  reactions
-    .get(id)
+  loadReactionOf({ ...post, feedId })
     .then(async reaction => {
       if (!reaction) {
-        await reactions.create({ at: nowInSeconds(), feedId, id, type, url })
-        await addSampleOfSavedPost(id)
+        await getTables().reactions.create({
+          at: nowInSeconds(),
+          feedId,
+          id,
+          type,
+          url
+        })
+        await addSampleOfReacted({ ...post, feedId })
       }
     })
     .catch(warnIfOpened)
@@ -304,11 +388,12 @@ export function trackInterest(
 
 /**
  * Likes (`true`) and dislikes of posts, which are still in the database,
- * for post cards.
+ * for post cards. Reaction to not saved post is by its URL.
  */
 export const likedPosts = lazyDbQuery(
   () => getTables().reactions.select`
-    WHERE "type" IN ('like', 'dislike') AND "id" IN (SELECT "id" FROM "posts")
+    WHERE "type" IN ('like', 'dislike')
+      AND ("id" IN (SELECT "id" FROM "posts") OR "id" = "url")
   `,
   rows => new Map(rows.map(row => [row.id, row.type === 'like']))
 )

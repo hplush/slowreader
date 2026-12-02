@@ -19,6 +19,7 @@ import {
   likedPosts,
   loadReactedByUrl,
   loadSamplesForExport,
+  loadSavedReacted,
   moveFeed,
   type ReactionValue,
   type SampleValue,
@@ -29,6 +30,7 @@ import {
   testFeed,
   testPost,
   toSample,
+  toUnsavedReacted,
   trackInterest,
   trackSeen,
   updateMaxSeen,
@@ -190,6 +192,56 @@ describe('reactions', () => {
       (await loadReactions()).map(row => row.id),
       ['by-url', 'old', 'opened']
     )
+  })
+
+  test('reacts to not saved post by URL', async () => {
+    let feed = await addFeed(testFeed())
+    let url = 'https://a.com/new'
+    equal(toUnsavedReacted(feed, { id: '1', originId: '1' }), undefined)
+    let preview = toUnsavedReacted(feed, {
+      id: 'origin',
+      intro: 'New',
+      originId: 'new',
+      url
+    })!
+    await setPostReaction(preview, 'like')
+    deepEqual(withoutTime(await loadReactions()), [
+      { feedId: feed, id: url, type: 'like', url }
+    ])
+    deepEqual(await loadSamples(), [{ id: url, post: { intro: 'New' } }])
+    await waitUntil(() => likedPosts.get()?.get(url) === true)
+
+    let saved = await addPost(testPost({ feedId: feed, url }))
+    let post = { feedId: feed, id: saved, url }
+    equal((await loadSavedReacted(post)).id, url)
+    await setPostReaction(post, 'dislike')
+    trackInterest(post, 'open')
+    await setTimeout(50)
+    deepEqual(
+      (await loadReactions()).map(row => [row.id, row.type]),
+      [[url, 'dislike']]
+    )
+
+    let same = await addPost(testPost({ feedId: feed, url: 'https://a.com/2' }))
+    let copy = await addPost(testPost({ feedId: feed, url: 'https://a.com/2' }))
+    await setPostReaction(
+      { feedId: feed, id: same, url: 'https://a.com/2' },
+      'like'
+    )
+    let other = { feedId: feed, id: copy, url: 'https://a.com/2' }
+    equal((await loadSavedReacted(other)).id, copy)
+    await setPostReaction(other, 'dislike')
+    equal((await getTables().reactions.get(same))!.type, 'like')
+
+    await setPostReaction(
+      toUnsavedReacted(feed, {
+        id: 'origin',
+        originId: '2',
+        url: 'https://a.com/2'
+      })!,
+      'none'
+    )
+    equal((await loadReactions()).length, 2)
   })
 
   test('keeps no sample of protected feed', async () => {

@@ -4601,6 +4601,48 @@ describe('telegram loader', () => {
     await waitLoading(opened.loading)
     equal(checkLoadedPopup(opened).post.get().full, '<p>Post 3</p>')
 
+    function albumPhoto(id: number, album: string): TelegramObject {
+      return message(id, {
+        content: {
+          '@type': 'messagePhoto',
+          'caption': {
+            '@type': 'formattedText',
+            'text': id === 6 ? 'Album' : ''
+          },
+          'photo': {
+            '@type': 'photo',
+            'sizes': [{ height: 200, photo: file(id, 100), width: 320 }]
+          }
+        },
+        media_album_id: album
+      })
+    }
+    testTelegram.answers.getMessage = albumPhoto(7, 'a')
+    let requested: unknown
+    testTelegram.answers.getMessages = ({ message_ids: ids }) => {
+      requested = ids
+      return {
+        '@type': 'messages',
+        'messages': [
+          null,
+          albumPhoto(9, 'b'),
+          albumPhoto(8, 'a'),
+          albumPhoto(7, 'a'),
+          albumPhoto(6, 'a'),
+          message(5)
+        ]
+      }
+    }
+    let album = await telegram.getPostByUrl!(task, 'https://t.me/news/7')
+    deepEqual(
+      [album.full, album.originId, album.url, album.media?.length],
+      ['<p>Album</p>', '8', 'https://t.me/news/6', 3]
+    )
+    deepEqual(
+      requested,
+      Array.from({ length: 19 }, (_, i) => (16 - i) * 1048576)
+    )
+
     // Mention of a user or a link to group’s message looks like channel’s one
     for (let [name, param] of [
       ['feed', 'https://t.me/group'],

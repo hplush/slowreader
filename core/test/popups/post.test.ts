@@ -203,6 +203,54 @@ describe('post popup', () => {
     })
   })
 
+  test('reacts to not saved post of followed feed', async () => {
+    let feed = await addFeed(
+      testFeed({ loader: 'mastodon', url: 'https://mastodon.social/@jane' })
+    )
+    let url = 'https://mastodon.social/@jane/1'
+    let mastodon = loaders.mastodon as Required<typeof loaders.mastodon>
+    spyOn(mastodon, 'getPostByUrl', (task, postUrl) =>
+      Promise.resolve({
+        author: {
+          title: 'Jane',
+          url: postUrl.startsWith(url)
+            ? 'https://mastodon.social/@jane'
+            : 'https://mastodon.social/@john'
+        },
+        id: postUrl,
+        originId: '1',
+        title: 'Network',
+        url: postUrl
+      })
+    )
+    spyOn(mastodon, 'getThreadAncestors', () => Promise.resolve([]))
+    spyOn(mastodon, 'getThreadDescendants', () => Promise.resolve([]))
+
+    let popup = openTestPopup('post', url)
+    await waitLoading(popup.loading)
+    let loaded = checkLoadedPopup(popup)
+    deepEqual(
+      [loaded.reacted?.feedId, loaded.reacted?.id, loaded.reacted?.url],
+      [feed, url, url]
+    )
+    await setPostReaction(loaded.reacted!, 'like')
+    await waitUntil(() => loaded.reaction.get() === 'like')
+    deepEqual(await getTables().samples.load(), [
+      { id: url, post: { title: 'Network' } }
+    ])
+
+    let other = openTestPopup('post', 'https://mastodon.social/@john/2')
+    await waitLoading(other.loading)
+    equal(checkLoadedPopup(other).reacted, undefined)
+
+    let saved = await addPost(testPost({ feedId: feed, url }))
+    let stored = openTestPopup('post', `id:${saved}`)
+    await waitLoading(stored.loading)
+    equal(checkLoadedPopup(stored).reacted!.id, url)
+    await waitUntil(() => checkLoadedPopup(stored).reaction.get() === 'like')
+    equal((await getTables().reactions.load()).length, 1)
+  })
+
   test('read saved post', async () => {
     let feed = await addFeed(testFeed({ categoryId: GENERAL_CATEGORY }))
     let id1 = await addPost(testPost({ feedId: feed }))

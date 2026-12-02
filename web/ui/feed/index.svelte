@@ -14,6 +14,7 @@
     autoread = false,
     feedUrl,
     highlight = true,
+    likes,
     posts,
     userPostUrl
   }: {
@@ -21,6 +22,7 @@
     autoread?: boolean
     feedUrl?: string
     highlight?: boolean
+    likes?: ReadonlyMap<string, boolean>
     posts: readonly (PreviewPost | ReaderPost)[]
     userPostUrl: UserPostUrl
   } = $props()
@@ -34,6 +36,7 @@
       {autoread}
       feedUrl={author?.url ?? feedUrl}
       {highlight}
+      {likes}
       {post}
       {userPostUrl}
     />

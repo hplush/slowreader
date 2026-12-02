@@ -50,6 +50,7 @@
     autoread,
     feedUrl,
     highlight,
+    likes,
     post,
     userPostUrl
   }: {
@@ -57,6 +58,7 @@
     autoread: boolean
     feedUrl: string | undefined
     highlight: boolean
+    likes: ReadonlyMap<string, boolean> | undefined
     post: PreviewPost | ReaderPost
     userPostUrl: UserPostUrl
   } = $props()
@@ -69,11 +71,18 @@
   let hasByline = $derived(!!(author || post.author || post.repostedBy))
   let feedInHeader = $derived(!!author && !post.repostedBy)
   let dynamic = $derived('dynamic' in post ? post.dynamic : undefined)
-  let reacted = $derived(
-    'feedId' in post && post.feedId
+  let reacted = $derived.by(() => {
+    if ('origin' in post) return post.reacted
+    return post.feedId
       ? { feedId: post.feedId, id: post.id, url: post.url }
       : undefined
-  )
+  })
+  let tracked = $derived('origin' in post ? undefined : reacted)
+  let liked = $derived.by(() => {
+    if (!post.url) return $likedPosts?.get(post.id)
+    if ('origin' in post) return likes?.get(post.url)
+    return $likedPosts?.get(post.id) ?? $likedPosts?.get(post.url)
+  })
   let viewerSource = $derived(
     'origin' in post ? undefined : getPostPopupParam(post)
   )
@@ -89,7 +98,7 @@
           }
         : loadViewerAlbum(viewerSource!),
       photoUrl,
-      reacted
+      tracked
     )
   }
 </script>
@@ -136,7 +145,7 @@
   class:is-current={current}
   class:is-protected={post.protected}
   class:is-read={'read' in post && post.read}
-  {@attach trackPostLinks(reacted)}
+  {@attach trackPostLinks(tracked)}
   oncopy={event => {
     if (post.protected) event.preventDefault()
   }}
@@ -267,17 +276,13 @@
       <footer class="feed-post_actions">
         {#if reacted}
           <div class="feed-post_action">
-            <PostLikes
-              liked={$likedPosts?.get(post.id)}
-              post={reacted}
-              variant="plain"
-            />
+            <PostLikes {liked} post={reacted} variant="plain" />
           </div>
         {/if}
         <div class="feed-post_fill"></div>
         <div class="feed-post_action">
           {#if url}
-            <PostShare joined="start" post={reacted} {url} variant="plain" />
+            <PostShare joined="start" post={tracked} {url} variant="plain" />
             <Button
               href={url}
               icon={mdiOpenInNew}

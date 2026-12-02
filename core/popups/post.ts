@@ -15,7 +15,7 @@ import {
   UserFacingError,
   warn
 } from '../errors.ts'
-import { type FeedValue, loadFeed } from '../feed.ts'
+import { type FeedValue, loadFeed, loadFeedByUrl } from '../feed.ts'
 import { formatDuration, formatPublishedAt, i18nFormat } from '../format.ts'
 import {
   downloadFullText,
@@ -59,8 +59,10 @@ import {
   getPostReaction,
   getReaction,
   loadReactedByUrl,
+  loadSavedReacted,
   type PostReaction,
   type ReactedPost,
+  toUnsavedReacted,
   trackInterest
 } from '../reactions.ts'
 import { closeLastPopup } from '../router.ts'
@@ -138,6 +140,18 @@ export function loadPopupPost(param: string): Promise<PostValue | undefined> {
   }
 }
 
+async function loadNetworkReacted(
+  post: OriginPost
+): Promise<ReactedPost | undefined> {
+  if (!post.url) return undefined
+  let reacted = await loadReactedByUrl(post.url)
+  if (reacted) return reacted
+  let { author, ...withoutAuthor } = post
+  let feed = author?.url && (await loadFeedByUrl(author.url))
+  // Feed’s posts have no author equal to the feed
+  return feed ? toUnsavedReacted(feed.id, withoutAuthor) : undefined
+}
+
 export type PostExtractStatus =
   | { error: string; status: 'failed' }
   | { status: 'done' }
@@ -171,15 +185,19 @@ export const post = definePopup('post', async loader => {
   if (stored) {
     $post = storeFromQuery(getPost(stored.id), stored, row => row)
     if (stored.feedId) {
-      reacted = { feedId: stored.feedId, id: stored.id, url: stored.url }
+      reacted = await loadSavedReacted({
+        feedId: stored.feedId,
+        id: stored.id,
+        url: stored.url
+      })
       trackInterest(reacted, 'open')
     }
   } else if (target.startsWith('https:')) {
     service = findPostLoader(target)
     if (!service) throw new NotFoundError()
-    reacted = await loadReactedByUrl(target)
     let postLoader: Loader = loaders[service]
     let $byUrl = atom(await postLoader.getPostByUrl!(task, target))
+    reacted = await loadNetworkReacted({ ...$byUrl.get(), url: target })
     updating = loadThreadByUrl(task, postLoader, {
       ...$byUrl.get(),
       url: target
@@ -199,7 +217,7 @@ export const post = definePopup('post', async loader => {
     }
     $post = atom(preview)
     $parts.set([preview, ...(preview.threadParts ?? [])])
-    if (preview.url) reacted = await loadReactedByUrl(preview.url)
+    reacted = await loadNetworkReacted(preview)
     let postLoader: Loader = loaders[service]
     if (preview.url && postLoader.getPostByUrl) {
       // Preview has no parts of reposted threads

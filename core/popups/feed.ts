@@ -44,7 +44,7 @@ import {
   getPostsActivity,
   type PostsList
 } from '../posts-list.ts'
-import { getFeedStats } from '../reactions.ts'
+import { getFeedLikes, getFeedStats, toUnsavedReacted } from '../reactions.ts'
 import type { FeedChanges } from '../schema.ts'
 import { addThreadStarts } from '../thread.ts'
 import { type CreatedLoadedPopup, definePopup } from './common.ts'
@@ -296,8 +296,9 @@ export const feed = definePopup('feed', async url => {
     }
   }
 
+  let $feedId = computed($feed, created => created?.id)
   let $stats = getFeedStats(
-    computed($feed, created => (created ? [created.id] : []))
+    computed($feedId, feedId => (feedId ? [feedId] : []))
   )
 
   let title = ''
@@ -330,8 +331,14 @@ export const feed = definePopup('feed', async url => {
     owner: $owner,
     loader: service,
     posts,
-    previews: computed(posts, value =>
-      collapseThreads(value.list).map(i => toPreviewPost(i, service))
+    likes: getFeedLikes($feedId),
+    previews: computed([posts, $feedId], (value, feedId) =>
+      collapseThreads(value.list).map(i => {
+        let preview = toPreviewPost(i, service)
+        return feedId
+          ? { ...preview, reacted: toUnsavedReacted(feedId, i) }
+          : preview
+      })
     ),
     remove,
     reading: computed([$feed, $owner], (created, owner) =>

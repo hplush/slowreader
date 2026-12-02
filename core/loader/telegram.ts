@@ -2477,15 +2477,35 @@ export const telegram: Loader = {
       url: await loadChannelUrl(name, id),
       ...getAvatar('channel', id, chat.photo)
     }
+    let messageId = Number(parseLink(URL.parse(url))!.post) * MESSAGE_ID_STEP
     let message = await sendToTelegram(name, {
       '@type': 'getMessage',
       'chat_id': chatId,
-      'message_id': Number(parseLink(URL.parse(url))!.post) * MESSAGE_ID_STEP
+      'message_id': messageId
     })
-    await completeCutText(name, message)
-    let post = toPost(channel, chatId, [message])
+    let album = [message]
+    let albumId = getAlbumId(message)
+    if (albumId) {
+      // Album has up to 10 messages with sequential IDs
+      let around = await sendToTelegram(name, {
+        '@type': 'getMessages',
+        'chat_id': chatId,
+        'message_ids': Array.from(
+          { length: 19 },
+          (_, i) => messageId + (9 - i) * MESSAGE_ID_STEP
+        )
+      })
+      album = (
+        (Array.isArray(around.messages) ? around.messages : []).filter(
+          isObject
+        ) as TelegramObject[]
+      ).filter(i => getAlbumId(i) === albumId)
+    }
+    let first = album.at(-1)!
+    await completeCutText(name, first)
+    let post = toPost(channel, chatId, album)
     if (!post) throw new NotFoundError()
-    await loadSources(name, channel, chatId, new Map([[post, message]]), [])
+    await loadSources(name, channel, chatId, new Map([[post, first]]), [])
     return { author: channel, ...post, id: url }
   },
 

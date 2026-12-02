@@ -17,6 +17,7 @@ import {
   GENERAL_CATEGORY,
   getLinkPopup,
   getPopupId,
+  getTables,
   HTTPStatusError,
   loaders,
   loadFeed,
@@ -237,6 +238,43 @@ describe('feed popup', () => {
 
     await loaded.remove()
     equal(loaded.stats.get(), undefined)
+  })
+
+  test('reacts to previews of followed feed', async t => {
+    let feedId = await addFeed(
+      testFeed({ loader: 'mastodon', url: 'https://mastodon.social/@jane' })
+    )
+    let url = 'https://mastodon.social/@jane/1'
+    spyOn(loaders.mastodon, 'getPosts', () => {
+      return createPostsList(() => {
+        return Promise.resolve([
+          [
+            { originId: '1', title: 'A', url },
+            { originId: '2', title: 'No URL' }
+          ],
+          undefined
+        ])
+      })
+    })
+    t.after(restoreAll)
+    await setPostReaction({ feedId, id: 'deleted', url }, 'like')
+
+    let popup = openTestPopup('feed', 'https://mastodon.social/@jane')
+    await waitLoading(popup.loading)
+    let loaded = checkLoadedPopup(popup)
+    t.after(loaded.likes.listen(() => {}))
+    await waitUntil(() => loaded.likes.get().get(url) === true)
+    let [preview, noUrl] = loaded.previews.get()
+    deepEqual([preview!.reacted?.feedId, preview!.reacted?.id], [feedId, url])
+    equal(noUrl!.reacted, undefined)
+
+    await setPostReaction(preview!.reacted!, 'dislike')
+    await waitUntil(() => loaded.likes.get().get(url) === false)
+    equal((await getTables().reactions.load()).length, 1)
+
+    await loaded.remove()
+    await waitUntil(() => loaded.likes.get().size === 0)
+    equal(loaded.previews.get()[0]!.reacted, undefined)
   })
 
   test('keeps title of unsubscribed feed without origin title', async () => {

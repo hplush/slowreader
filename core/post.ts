@@ -19,6 +19,7 @@ import {
 import { getStableId } from './lib/stable-id.ts'
 import { truncateText } from './lib/text.ts'
 import type { LoaderName } from './loader/index.ts'
+import type { ReactedPost } from './reactions.ts'
 import {
   lazyDbQuery,
   getCrdt,
@@ -244,6 +245,7 @@ export type PreviewPost = WithHandles<
     loader: LoaderName
     media: ReaderMedia[]
     origin: OriginPost
+    reacted?: ReactedPost
     threadPosition: number
     threadSize: number
   } & Omit<OriginPost, 'full' | 'intro' | 'media' | 'url'> &
