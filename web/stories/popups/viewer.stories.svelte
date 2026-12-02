@@ -3,6 +3,7 @@
     type Popup,
     popups,
     type PostValue,
+    viewerAlt,
     viewerThumbnails
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/addon-svelte-csf'
@@ -56,9 +57,23 @@
     feeds={[{ id: 'feed', title: 'Example' }]}
     oninit={() => {
       viewerThumbnails.set(false)
+      viewerAlt.set(true)
       popup = popups.viewer('3:id:post-1')
     }}
-    posts={album([imgExample, emojiExample, imgExample, imgExample])}
+    posts={album([imgExample, emojiExample, imgExample, imgExample], {
+      media: [imgExample, emojiExample, imgExample, imgExample].map(
+        (url, index) => ({
+          alt:
+            index === 2
+              ? 'Aerial view of a mountain coast at sunset. ' +
+                'A long bay curves to the right, and small towns line ' +
+                'the shore under green hills.\nTaken from a plane window.'
+              : `Photo ${index + 1}`,
+          type: 'image',
+          url: `${url}#${index}`
+        })
+      )
+    })}
     route="slow"
   >
     {@render viewer()}
@@ -70,6 +85,7 @@
     feeds={[{ id: 'feed', title: 'Example' }]}
     oninit={() => {
       viewerThumbnails.set(true)
+      viewerAlt.set(false)
       popup = popups.viewer('2:id:post-1')
     }}
     posts={album([imgExample], {
@@ -98,6 +114,7 @@
     feeds={[{ id: 'feed', loader: 'telegram', title: 'Channel' }]}
     oninit={() => {
       viewerThumbnails.set(true)
+      viewerAlt.set(true)
       popup = popups.viewer('1:id:post-1')
     }}
     posts={album([imgExample, imgExample], {

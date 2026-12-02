@@ -40,6 +40,7 @@
     saveData,
     postMessages as t,
     useReducedMotion,
+    viewerAlt,
     type ViewerBox,
     type ViewerFit,
     type ViewerPopup,
@@ -64,7 +65,7 @@
 
   let { popup }: { popup: ViewerPopup } = $props()
 
-  let { album, current, thumbnails } = $derived(popup)
+  let { album, current, hasAlt, thumbnails } = $derived(popup)
   let items = $derived(album.items)
   let index = $derived($current)
   let item = $derived(items[index]!)
@@ -81,6 +82,12 @@
   let barHeight = $state(0)
   let zoom = $state(1)
   let original = $derived(zoom > 1)
+  let altShown = $derived(
+    $viewerAlt &&
+      !!visibleItem.alt &&
+      !$isSensitiveHidden(visibleItem) &&
+      !original
+  )
   let dragY = $state(0)
   let scroll = $state({ left: 0, top: 0 })
   let dragging = $state(false)
@@ -1036,42 +1043,60 @@
     {#if items.length > 1}
       <span class="sr-only" aria-live="polite">{position}</span>
     {/if}
-    {#if !album.protect}
+    {#if hasAlt || !album.protect}
       <div class="viewer_actions">
-        {#if isLoaderMedia(visibleItem.url) ? $canShareFiles : $canShare}
+        {#if hasAlt}
           <Clickable
-            class="viewer_button"
-            aria-label={$t.shareMedia}
-            onclick={share}
-            title={$t.shareMedia}
+            class="viewer_button viewer_alt-button"
+            aria-pressed={$viewerAlt}
+            disabled={!visibleItem.alt}
+            onclick={() => {
+              viewerAlt.set(!$viewerAlt)
+            }}
+            title={$t.imageDescription}
           >
-            <Icon path={mdiShareVariantOutline} />
+            {$t.alt}
           </Clickable>
         {/if}
-        {#if isLoaderMedia(visibleItem.url)}
-          <Clickable
-            class="viewer_button"
-            aria-label={$t.download}
-            onclick={save}
-            title={$t.download}
-          >
-            <Icon path={mdiArrowDown} />
-          </Clickable>
-        {:else}
-          <Clickable
-            class="viewer_button"
-            aria-label={$t.download}
-            href={visibleItem.url}
-            rel="noopener"
-            target="_blank"
-            title={$t.download}
-          >
-            <Icon path={mdiArrowDown} />
-          </Clickable>
+        {#if !album.protect}
+          {#if isLoaderMedia(visibleItem.url) ? $canShareFiles : $canShare}
+            <Clickable
+              class="viewer_button"
+              aria-label={$t.shareMedia}
+              onclick={share}
+              title={$t.shareMedia}
+            >
+              <Icon path={mdiShareVariantOutline} />
+            </Clickable>
+          {/if}
+          {#if isLoaderMedia(visibleItem.url)}
+            <Clickable
+              class="viewer_button"
+              aria-label={$t.download}
+              onclick={save}
+              title={$t.download}
+            >
+              <Icon path={mdiArrowDown} />
+            </Clickable>
+          {:else}
+            <Clickable
+              class="viewer_button"
+              aria-label={$t.download}
+              href={visibleItem.url}
+              rel="noopener"
+              target="_blank"
+              title={$t.download}
+            >
+              <Icon path={mdiArrowDown} />
+            </Clickable>
+          {/if}
         {/if}
       </div>
     {/if}
   </div>
+  {#if altShown}
+    <p class="viewer_alt" aria-hidden="true">{visibleItem.alt}</p>
+  {/if}
 </dialog>
 
 <style lang="postcss">
@@ -1407,6 +1432,52 @@
 
     .viewer_collapse {
       grid-column: 2;
+    }
+
+    .viewer_alt-button {
+      width: var(--control-height);
+      font: var(--badge-font);
+      font-weight: var(--bold-weight);
+
+      &[aria-pressed='true'] {
+        &,
+        &:hover,
+        &:focus-visible {
+          color: var(--viewer-background);
+          background: var(--viewer-color);
+        }
+      }
+    }
+
+    .viewer_alt {
+      position: absolute;
+      inset-inline: 0;
+      box-sizing: border-box;
+      width: fit-content;
+      max-width: min(
+        40rem,
+        100% - 2 * (var(--safe-side) + var(--navbar-padding))
+      );
+      max-height: 30%;
+      padding: 0.5rem 0.75rem;
+      margin: 0 auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      font: var(--secondary-font);
+      line-height: 1.35;
+      color: var(--viewer-color);
+      white-space: pre-line;
+      user-select: text;
+      background: var(--viewer-alt-background);
+      border-radius: var(--base-radius);
+
+      @media (--no-mobile) {
+        top: calc(var(--navbar-height) + var(--safe-top));
+      }
+
+      @media (--mobile) {
+        top: calc(var(--safe-top) + var(--navbar-padding));
+      }
     }
 
     .viewer_actions {

@@ -162,6 +162,8 @@ export const viewerThumbnails = persistentBoolean(
   'slowreader:viewer-thumbnails'
 )
 
+export const viewerAlt = persistentBoolean('slowreader:viewer-alt')
+
 /**
  * Percents of the whole text and UI scale.
  */

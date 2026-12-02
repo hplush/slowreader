@@ -4,6 +4,7 @@ import { i18n } from '../../i18n.ts'
 
 export const postMessages = i18n('post', {
   afterFirst: params('{time} after'),
+  alt: 'ALT',
   audioFile: 'Audio',
   copyUrl: 'Copy post URL',
   dislike: 'Dislike',
@@ -18,6 +19,7 @@ export const postMessages = i18n('post', {
   hideWarning: 'Hide',
   hideThumbnails: 'Hide images',
   imageCounter: params('{current} / {total}'),
+  imageDescription: 'Image description',
   imagePosition: params('Image {current} of {total}'),
   nextImage: 'Next image',
   like: 'Like',

@@ -39,6 +39,7 @@ import {
   showSensitiveMedia,
   testFeed,
   testPost,
+  viewerAlt,
   viewerThumbnails
 } from '../index.ts'
 import { getPostPopupParam } from '../popups/post.ts'
@@ -109,6 +110,7 @@ describe('viewer', () => {
     showSensitiveMedia.set(false)
     saveDataMode.set('auto')
     viewerThumbnails.set(false)
+    viewerAlt.set(false)
     await cleanClient()
   })
 
@@ -224,7 +226,7 @@ describe('viewer', () => {
     equal(isSensitiveHidden.get()(media), false)
   })
 
-  test('shows previews only for album by setting', async () => {
+  test('shows previews and ALT button by album', async () => {
     let post = await addAlbumPost()
     openViewer(
       (await loadViewerAlbum(getPostPopupParam(post)))!,
@@ -232,15 +234,22 @@ describe('viewer', () => {
     )
     let viewer = (await waitViewer()).fullscreen!
     equal(viewer.thumbnails.get(), false)
+    equal(viewer.hasAlt, false)
     viewerThumbnails.set(true)
     equal(viewer.thumbnails.get(), true)
     closeLastPopup()
 
     openViewer(
-      { items: [photo('https://a.com/one.jpg')], protect: false, published: 0 },
+      {
+        items: [photo('https://a.com/one.jpg', { alt: 'Cat' })],
+        protect: false,
+        published: 0
+      },
       'https://a.com/one.jpg'
     )
-    equal((await waitViewer()).fullscreen!.thumbnails.get(), false)
+    let single = (await waitViewer()).fullscreen!
+    equal(single.thumbnails.get(), false)
+    equal(single.hasAlt, true)
   })
 
   test('marks shown photos as downloaded in save data mode', async () => {

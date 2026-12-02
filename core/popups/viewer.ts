@@ -39,6 +39,7 @@ export const viewer = definePopup('viewer', async (param, setParam) => {
     album,
     current: $current,
     destroy: unbindCurrent,
+    hasAlt: items.some(item => !!item.alt),
     thumbnails: computed(viewerThumbnails, show => show && items.length > 1)
   }
 })

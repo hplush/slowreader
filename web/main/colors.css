@@ -13,6 +13,7 @@
   --viewer-color: oklch(0.96 0 0);
   --viewer-button-color: oklch(0.78 0 0);
   --viewer-hover-background: oklch(1 0 0 / 15%);
+  --viewer-alt-background: oklch(0.16 0 0 / 85%);
   --qr-background: oklch(1 0 0);
   --qr-color: oklch(0 0 0);
   --paper-color: oklch(0.99 0 70);
