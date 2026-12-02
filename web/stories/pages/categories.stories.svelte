@@ -1,5 +1,10 @@
 <script context="module" lang="ts">
-  import { type FeedValue, pages } from '@slowreader/core'
+  import {
+    type FeedValue,
+    GENERAL_CATEGORY,
+    getTables,
+    pages
+  } from '@slowreader/core'
   import { defineMeta } from '@storybook/addon-svelte-csf'
 
   import CategoriesPage from '../../pages/categories.svelte'
@@ -55,6 +60,37 @@
     { reading: 'slow', title: 'My friend' }
   ]
 
+  function addUsage(): void {
+    let end = new Date(2026, 0, 1, 12).getTime()
+    let hour = 60 * 60 * 1000
+    void getTables().usages.create([
+      {
+        categoryId: 'code',
+        from: end - 30 * hour,
+        to: end - 28 * hour,
+        type: 'slow'
+      },
+      {
+        categoryId: 'code',
+        from: end - 5 * hour,
+        to: end - 4.5 * hour,
+        type: 'fast'
+      },
+      {
+        categoryId: 'design',
+        from: end - 3 * hour,
+        to: end - 2.8 * hour,
+        type: 'fast'
+      },
+      {
+        categoryId: GENERAL_CATEGORY,
+        from: end - 2 * hour,
+        to: end - 1 * hour,
+        type: 'slow'
+      }
+    ])
+  }
+
   const CATEGORIES = [
     { id: 'code', title: 'Code' },
     { id: 'empty', title: 'Empty' },
@@ -79,6 +115,7 @@
     categories={CATEGORIES}
     feeds={FEEDS}
     oninit={() => {
+      addUsage()
       pages.categories().toggle('code')
       pages.categories().toggle('empty')
       pages.categories().toggle('design')
@@ -105,6 +142,7 @@
     categories={CATEGORIES}
     feeds={FEEDS}
     oninit={() => {
+      addUsage()
       pages.categories().toggle('code')
     }}
   >

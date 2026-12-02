@@ -11,6 +11,8 @@ import { getFeedReadings, getFeeds } from '../feed.ts'
 import { getFeedStats } from '../reactions.ts'
 import { navigate } from '../router.ts'
 import type { PostValue } from '../schema.ts'
+import { trackUsage } from '../settings.ts'
+import { type UsageCategory, usageCategories } from '../usage.ts'
 import { createPage, routeParam } from './common.ts'
 import { injectFollowsSync } from './mixins/follows-sync.ts'
 import { injectOpenedFeed } from './mixins/opened-feed.ts'
@@ -94,7 +96,15 @@ export const categoriesPage = createPage('categories', () => {
       let expanded = new Set($expanded.get())
       if (!expanded.delete(categoryId)) expanded.add(categoryId)
       $expanded.set(expanded)
-    }
+    },
+    usage: computed(
+      [trackUsage, usageCategories],
+      (tracking, list): ReadonlyMap<string, UsageCategory['parts']> => {
+        return new Map(
+          tracking ? list.map(category => [category.id, category.parts]) : []
+        )
+      }
+    )
   }
 })
 

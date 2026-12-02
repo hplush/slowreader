@@ -9,9 +9,11 @@ import {
   addFeed,
   addPost,
   changeAccount,
+  clock,
   deleteCategory,
   GENERAL_CATEGORY,
   getGeneralCategory,
+  getTables,
   loadAccount,
   loadCategory,
   loadFeed,
@@ -22,13 +24,15 @@ import {
   testFeed,
   trackSeen,
   testPost,
+  trackUsage,
   waitLoading
 } from '../../index.ts'
 import {
   cleanClient,
   startClient,
   startUserBeforeKey,
-  openPage
+  openPage,
+  waitFor
 } from '../utils.ts'
 
 describe('categories page', () => {
@@ -38,6 +42,8 @@ describe('categories page', () => {
 
   afterEach(async () => {
     restoreAll()
+    trackUsage.set(true)
+    clock.set(new Date())
     await cleanClient()
   })
 
@@ -129,6 +135,31 @@ describe('categories page', () => {
       params: {},
       route: 'welcome'
     })
+  })
+
+  test('shows reading time of categories', async t => {
+    let news = await addCategory({ title: 'News' })
+    let now = Date.now()
+    await getTables().usages.create({
+      categoryId: news,
+      from: now - 60 * 60 * 1000,
+      to: now,
+      type: 'slow'
+    })
+    clock.set(new Date(now))
+    let page = openPage({ params: {}, route: 'categories' })
+    t.after(page.usage.listen(() => {}))
+    await waitFor(page.usage, usage => usage.size === 1)
+    deepEqual(
+      page.usage
+        .get()
+        .get(news)
+        ?.map(part => [part.type, part.width]),
+      [['slow', 100]]
+    )
+
+    trackUsage.set(false)
+    equal(page.usage.get().size, 0)
   })
 
   test('adds category and scrolls to it', async () => {

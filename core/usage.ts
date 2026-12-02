@@ -4,10 +4,11 @@ import { computed, effect } from 'nanostores'
 
 import { onClient } from './client.ts'
 import { getEnvironment } from './environment.ts'
+import { i18nFormat } from './format.ts'
 import { clock } from './lib/date.ts'
 import { warnIfOpened } from './lib/sign-out.ts'
 import { openedCategoryId } from './menu.ts'
-import { commonMessages } from './messages/index.ts'
+import { coachMessages, commonMessages } from './messages/index.ts'
 import { nightLockState } from './night-lock.ts'
 import { shownReader } from './reader.ts'
 import { router } from './router.ts'
@@ -398,7 +399,13 @@ export interface UsageCategory {
   /**
    * Width is in percents of the category with the longest reading.
    */
-  parts: { minutesPerDay: number; type: UsageType; width: number }[]
+  parts: {
+    label: string
+    minutesPerDay: number
+    type: UsageType
+    width: number
+  }[]
+  perDay: string
   title: string
 }
 
@@ -409,8 +416,24 @@ let $categories = lazyDbQuery(() => getTables().categories.select())
  * is first. Deleted category is not counted.
  */
 export const usageCategories = computed(
-  [usageSessions, $categories, clock, commonMessages],
-  (sessions, categories, now, t): UsageCategory[] => {
+  [
+    usageSessions,
+    $categories,
+    clock,
+    commonMessages,
+    coachMessages,
+    i18nFormat
+  ],
+  (sessions, categories, now, t, coach, format): UsageCategory[] => {
+    function perDay(minutes: number): string {
+      return coach.usagePerDay({
+        minutes: format.number(minutes, {
+          maximumFractionDigits: 0,
+          maximumSignificantDigits: 1,
+          roundingPriority: 'morePrecision'
+        })
+      })
+    }
     let since = now.getTime() - WEEK
     let sums = [
       { id: GENERAL_CATEGORY, title: t.generalCategory },
@@ -436,8 +459,13 @@ export const usageCategories = computed(
       ...category,
       parts: category.parts.map(part => {
         let width = (part.minutesPerDay / sums[0]!.minutesPerDay) * 100
-        return { ...part, width }
-      })
+        let label = coach.usageCategoryPart({
+          duration: perDay(part.minutesPerDay),
+          type: t[part.type]
+        })
+        return { ...part, label, width }
+      }),
+      perDay: perDay(category.minutesPerDay)
     }))
   }
 )

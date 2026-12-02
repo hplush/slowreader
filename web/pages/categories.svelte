@@ -19,10 +19,11 @@
   import PopupablePage from '../ui/popupable-page.svelte'
   import Stack from '../ui/stack.svelte'
   import Title from '../ui/title.svelte'
+  import UsageBar from '../ui/usage-bar.svelte'
 
   let { page }: { page: CategoriesPage } = $props()
 
-  let { expanded, groups, opened, readings, scrollTarget, stats, sync } =
+  let { expanded, groups, opened, readings, scrollTarget, stats, sync, usage } =
     $derived(page)
 </script>
 
@@ -77,6 +78,9 @@
               {$t.editCategory}
             </Button>
           {/snippet}
+          {#snippet extra()}
+            <UsageBar compact parts={$usage.get(category.id) ?? []} />
+          {/snippet}
           <Foldable
             id={`${category.id}-feeds`}
             {@attach category.id === $scrollTarget &&
@@ -86,6 +90,7 @@
               })}
             {actions}
             disabled={feeds.length === 0}
+            extra={$usage.has(category.id) ? extra : undefined}
             hint={$t.feedsCount(feeds.length)}
             onexpand={() => {
               page.expand(category.id)

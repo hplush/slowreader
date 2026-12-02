@@ -10,6 +10,7 @@
     actions,
     children,
     disabled = false,
+    extra,
     hint,
     id,
     onexpand,
@@ -23,6 +24,7 @@
     actions: Snippet<[string]>
     children: Snippet
     disabled?: boolean
+    extra?: Snippet
     hint: string
     id: string
     onexpand: () => void
@@ -58,8 +60,15 @@
       <span class="foldable_icon">
         <Icon path={mdiChevronDown} />
       </span>
-      <span id={`${id}-title`} class="foldable_title">{title}</span>
-      <span class="foldable_hint" aria-hidden="true">{short}</span>
+      <span class="foldable_main">
+        <span class="foldable_line">
+          <span id={`${id}-title`} class="foldable_title">{title}</span>
+          <span class="foldable_hint" aria-hidden="true">{short}</span>
+        </span>
+        {#if extra}
+          <span class="foldable_extra">{@render extra()}</span>
+        {/if}
+      </span>
       <span class="sr-only">{hint}</span>
     </Clickable>
     {@render actions(`${id}-title`)}
@@ -93,10 +102,10 @@
       display: flex;
       flex: 1 1 0;
       gap: 0.5rem;
-      align-items: baseline;
+      align-items: center;
       min-width: 0;
-      padding: max(0rem, (var(--control-height) - 1lh) / 2) 0.5rem
-        max(0rem, (var(--control-height) - 1lh) / 2) 0.25rem;
+      min-height: var(--control-height);
+      padding: 0.125rem 0.5rem 0.125rem 0.25rem;
       margin-inline-start: -0.25rem;
       font: var(--secondary-title-font);
       text-align: start;
@@ -114,7 +123,8 @@
     }
 
     .foldable_icon {
-      align-self: center;
+      align-self: flex-start;
+      margin-block: calc((1lh - var(--icon-size)) / 2);
       width: var(--icon-size);
       height: var(--icon-size);
       rotate: -90deg;
@@ -130,6 +140,44 @@
 
       .foldable_button[aria-disabled='true'] & {
         visibility: hidden;
+      }
+    }
+
+    .foldable_main {
+      display: flex;
+      flex: 1 1 0;
+      gap: 0.5rem;
+      align-items: center;
+      min-width: 0;
+
+      @media (--mobile) {
+        flex-direction: column;
+        gap: 0;
+        align-items: stretch;
+      }
+    }
+
+    .foldable_line {
+      display: flex;
+      flex: 1 1 0;
+      gap: 0.5rem;
+      align-items: baseline;
+      min-width: 0;
+    }
+
+    .foldable_extra {
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      width: 5rem;
+
+      @media (--mobile) {
+        align-self: flex-end;
+        width: 40%;
+      }
+
+      .foldable_button:active & {
+        translate: 0 1px;
       }
     }
 

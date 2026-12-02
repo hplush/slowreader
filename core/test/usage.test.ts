@@ -477,15 +477,34 @@ describe('usage', () => {
         id: news,
         minutesPerDay: 240,
         parts: [
-          { minutesPerDay: 60, type: 'slow', width: 25 },
-          { minutesPerDay: 180, type: 'fast', width: 75 }
+          {
+            label: 'Useful, 60 min/day',
+            minutesPerDay: 60,
+            type: 'slow',
+            width: 25
+          },
+          {
+            label: 'Fun, 180 min/day',
+            minutesPerDay: 180,
+            type: 'fast',
+            width: 75
+          }
         ],
+        perDay: '240 min/day',
         title: 'News'
       },
       {
         id: GENERAL_CATEGORY,
         minutesPerDay: 120,
-        parts: [{ minutesPerDay: 120, type: 'slow', width: 50 }],
+        parts: [
+          {
+            label: 'Useful, 120 min/day',
+            minutesPerDay: 120,
+            type: 'slow',
+            width: 50
+          }
+        ],
+        perDay: '120 min/day',
         title: 'General'
       }
     ])
