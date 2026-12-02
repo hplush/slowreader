@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { mdiScaleBalance } from '@mdi/js'
+  import { mdiChartBar, mdiScaleBalance } from '@mdi/js'
   import {
     type CoachPage,
     formatDuration,
     formatHour,
+    getPopupId,
     i18nFormat,
     remindUseful,
+    router,
     settingsMessages,
     showUsageBalance,
     solveNightTask,
@@ -13,6 +15,8 @@
     trackUsage
   } from '@slowreader/core'
 
+  import { getPopupHash } from '../stores/url-router.ts'
+  import Button from '../ui/button.svelte'
   import Card from '../ui/card.svelte'
   import NightTask from '../ui/night-task.svelte'
   import ReadingNumbers from '../ui/reading-numbers.svelte'
@@ -20,7 +24,6 @@
   import Stack from '../ui/stack.svelte'
   import Switch from '../ui/switch.svelte'
   import ThinPage from '../ui/thin-page.svelte'
-  import UsageCategories from '../ui/usage-categories.svelte'
   import UsageTimeline from '../ui/usage-timeline.svelte'
 
   let { page }: { page: CoachPage } = $props()
@@ -29,7 +32,6 @@
     nightLockEnabled,
     nightLockFrom,
     nightLockTo,
-    usageCategories,
     usageSum,
     usageTimeline
   } = $derived(page)
@@ -65,7 +67,14 @@
                 parts={$usageTimeline.parts}
               />
             </Stack>
-            <UsageCategories categories={$usageCategories} />
+            <Button
+              aria-controls={getPopupId('usage', '1')}
+              href={getPopupHash($router, 'usage', '1')}
+              icon={mdiChartBar}
+              size="wide"
+            >
+              {$t.usageCategories}
+            </Button>
           </Stack>
           <Switch
             icon={mdiScaleBalance}

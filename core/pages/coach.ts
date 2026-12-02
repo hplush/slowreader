@@ -2,7 +2,7 @@ import { atom, computed } from 'nanostores'
 
 import { nightLockState, unlockCurrentPage } from '../night-lock.ts'
 import { nightLock } from '../settings.ts'
-import { usageCategories, usageSum, usageTimeline } from '../usage.ts'
+import { usageSum, usageTimeline } from '../usage.ts'
 import { createPage } from './common.ts'
 
 export const coachPage = createPage('coach', () => {
@@ -35,7 +35,6 @@ export const coachPage = createPage('coach', () => {
     nightLockFrom: computed(nightLock, lock => lock.from),
     nightLockTo: computed(nightLock, lock => lock.to),
     params: {},
-    usageCategories,
     usageSum,
     usageTimeline
   }

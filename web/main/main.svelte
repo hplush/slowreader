@@ -53,6 +53,7 @@
   import RefreshPopup from '../popups/refresh.svelte'
   import SessionPopup from '../popups/session.svelte'
   import StatsPopup from '../popups/stats.svelte'
+  import UsagePopup from '../popups/usage.svelte'
   import ViewerPopup from '../popups/viewer.svelte'
   import Button from '../ui/button.svelte'
   import Navbar from '../ui/navbar/index.svelte'
@@ -188,6 +189,8 @@
         <ExperimentsPopup {popup} />
       {:else if isPopup(popup, 'experiment')}
         <ExperimentPopup {popup} />
+      {:else if isPopup(popup, 'usage')}
+        <UsagePopup {popup} />
       {:else}
         {missedPopup(popup)}
       {/if}

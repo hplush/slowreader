@@ -7,6 +7,7 @@ export const organizeMessages = i18n('organize', {
   account: params('{service} account'),
   accountReading: 'Account',
   addCategory: 'Add category',
+  addShort: 'Add',
   anonymous: 'Anonymous',
   categoriesTitle: 'Categories',
   deleteCategory: 'Delete category',

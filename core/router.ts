@@ -58,6 +58,7 @@ export const popupNames = {
   refresh: true,
   session: true,
   stats: true,
+  usage: true,
   viewer: true
 }
 

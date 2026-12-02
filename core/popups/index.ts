@@ -13,6 +13,7 @@ import { post } from './post.ts'
 import { refresh } from './refresh.ts'
 import { session } from './session.ts'
 import { stats } from './stats.ts'
+import { usage } from './usage.ts'
 import { viewer } from './viewer.ts'
 
 export type { AccountPopup } from './account.ts'
@@ -39,6 +40,7 @@ export {
 export type { RefreshPopup } from './refresh.ts'
 export type { SessionPopup } from './session.ts'
 export type { StatsPopup } from './stats.ts'
+export type { UsagePopup } from './usage.ts'
 export type { ViewerPopup } from './viewer.ts'
 
 export const popups = {
@@ -55,6 +57,7 @@ export const popups = {
   refresh,
   session,
   stats,
+  usage,
   viewer
 } satisfies {
   [Name in PopupName]: PopupCreator<Name>

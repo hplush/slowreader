@@ -20,33 +20,40 @@
 </script>
 
 {#if categories.length > 0}
-  <ul class="usage-categories" aria-label={$t.usageCategories} role="list">
-    {#each categories as category (category.id)}
-      <li>
-        <div class="usage-categories_title">
-          <span class="usage-categories_name">{category.title}</span>
-          <span>{perDay(category.minutesPerDay)}</span>
-        </div>
-        <div class="usage-categories_bar">
-          {#each category.parts as part (part.type)}
-            {@const label = $t.usageCategoryPart({
-              duration: perDay(part.minutesPerDay),
-              type: $commonMessages[part.type]
-            })}
-            <span
-              style:--usage-width="max({part.width}%, var(--min-size))"
-              class="usage-categories_part"
-              class:is-fast={part.type === 'fast'}
-              class:is-slow={part.type === 'slow'}
-              title={label}
-            >
-              <span class="sr-only">{label}</span>
-            </span>
-          {/each}
-        </div>
-      </li>
-    {/each}
-  </ul>
+  <div class="usage-categories">
+    <ul
+      class="usage-categories_list"
+      aria-label={$t.usageCategories}
+      role="list"
+    >
+      {#each categories as category (category.id)}
+        <li>
+          <div class="usage-categories_title">
+            <span class="usage-categories_name">{category.title}</span>
+            <span>{perDay(category.minutesPerDay)}</span>
+          </div>
+          <div class="usage-categories_bar">
+            {#each category.parts as part (part.type)}
+              {@const label = $t.usageCategoryPart({
+                duration: perDay(part.minutesPerDay),
+                type: $commonMessages[part.type]
+              })}
+              <span
+                style:--usage-width="max({part.width}%, var(--min-size))"
+                class="usage-categories_part"
+                class:is-fast={part.type === 'fast'}
+                class:is-slow={part.type === 'slow'}
+                title={label}
+              >
+                <span class="sr-only">{label}</span>
+              </span>
+            {/each}
+          </div>
+        </li>
+      {/each}
+    </ul>
+    <p class="usage-categories_period">{$t.usageWeek}</p>
+  </div>
 {/if}
 
 <style>
@@ -54,7 +61,18 @@
     .usage-categories {
       display: flex;
       flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .usage-categories_list {
+      display: flex;
+      flex-direction: column;
       gap: 0.5rem;
+    }
+
+    .usage-categories_period {
+      font: var(--secondary-font);
+      color: var(--secondary-text-color);
     }
 
     .usage-categories_title {

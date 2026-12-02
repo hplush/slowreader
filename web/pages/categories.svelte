@@ -1,8 +1,11 @@
 <script lang="ts">
-  import { mdiPencilOutline, mdiPlusCircleOutline } from '@mdi/js'
+  import { mdiChartBar, mdiPencilOutline, mdiPlusCircleOutline } from '@mdi/js'
   import {
     type CategoriesPage,
+    coachMessages,
     commonMessages as common,
+    getPopupId,
+    layoutType,
     router,
     organizeMessages as t
   } from '@slowreader/core'
@@ -28,15 +31,25 @@
     <Title>
       {$t.categoriesTitle}
       {#snippet action()}
-        <Button
-          icon={mdiPlusCircleOutline}
-          onclick={() => {
-            let title = prompt($common.categoryName)
-            if (title) page.add(title)
-          }}
-        >
-          {$t.addCategory}
-        </Button>
+        <Stack gap="s" row width="auto">
+          <Button
+            aria-controls={getPopupId('usage', '1')}
+            href={getPopupHash($router, 'usage', '1')}
+            icon={mdiChartBar}
+            size={$layoutType === 'mobile' ? 'icon' : 'inline'}
+          >
+            {$coachMessages.usageShort}
+          </Button>
+          <Button
+            icon={mdiPlusCircleOutline}
+            onclick={() => {
+              let title = prompt($common.categoryName)
+              if (title) page.add(title)
+            }}
+          >
+            {$layoutType === 'mobile' ? $t.addShort : $t.addCategory}
+          </Button>
+        </Stack>
       {/snippet}
     </Title>
     {#if $sync !== 'none'}

@@ -18,16 +18,23 @@ export const coachMessages = i18n('coach', {
   settingsLocked: params('Solve a task to change settings until {time}'),
   to: 'To',
   unlock: 'Unlock',
-  usageCategories: 'Categories for the last 7 days',
+  usageCategories: 'Reading time by category',
   usageCategoryPart: params('{type}, {duration}'),
   usageDayAgo: '24h ago',
+  usageDisabled: 'Reading statistics are turned off.',
+  usageEmpty:
+    'You haven’t read anything in the last 7 days. ' +
+    'Once you start, you’ll see how much time you spend on each category.',
   usageNow: 'now',
   usagePerDay: params('{minutes} min/day'),
   usagePart: params('{type}, {duration}, {from}–{to}'),
   usagePartAt: params('{type}, {duration}, {time}'),
   usageSessions: '24h sessions',
+  usageShort: 'Stats',
   usageNote:
     'When you see how you spend your reading time, it is easier to change your habits.',
   usageTitle: 'Reading statistics',
+  usageWeek: 'Last 7 days',
+  usageTurnOn: 'Turn on in Coach',
   wrong: 'Wrong answer. Try another task.'
 })
