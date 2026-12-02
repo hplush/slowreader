@@ -530,6 +530,23 @@
     }
     let arrow = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
     let video = isPlayer(item) ? slides[index]?.querySelector('video') : null
+    if (
+      event.key === ' ' &&
+      video &&
+      // Focused video and buttons already react to Space by themselves
+      !(
+        event.target instanceof Element &&
+        event.target.closest('a, button, video')
+      )
+    ) {
+      event.preventDefault()
+      if (video.paused) {
+        video.play().catch(() => {})
+      } else {
+        video.pause()
+      }
+      return
+    }
     if (arrow && video && (event.shiftKey || items.length === 1)) {
       event.preventDefault()
       video.currentTime = Math.min(
