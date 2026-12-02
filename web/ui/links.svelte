@@ -66,21 +66,21 @@
         role="menuitem"
         tabindex={-1}
       >
-        {#if i.avatar}
+        <span class="links_text">
           <span class="links_main">
-            <FeedAvatar
-              avatar={i.avatar.url}
-              icon={i.avatar.icon}
-              round={i.avatar.round}
-            />
+            {#if i.avatar}
+              <FeedAvatar
+                avatar={i.avatar.url}
+                icon={i.avatar.icon}
+                round={i.avatar.round}
+              />
+            {/if}
             {@render item(i.item)}
           </span>
-        {:else}
-          {@render item(i.item)}
-        {/if}
-        {#if i.hint}
-          <span class="links_hint">{i.hint}</span>
-        {/if}
+          {#if i.hint}
+            <span class="links_hint">{i.hint}</span>
+          {/if}
+        </span>
         {@const icon = i.mark}
         {#if icon}
           <div class="links_mark" title={i.markTitle}>
@@ -196,6 +196,19 @@
       }
     }
 
+    .links_text {
+      display: flex;
+      flex: 1 1 auto;
+      gap: 0.25rem 0.5rem;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 0;
+
+      @media (--mobile) {
+        flex-wrap: wrap-reverse;
+      }
+    }
+
     .links_main {
       display: flex;
       flex: 1 1 auto;
@@ -206,16 +219,17 @@
 
     .links_hint {
       flex-shrink: 0;
-      align-self: center;
       max-width: 50%;
-      margin-inline-start: auto;
-      padding-inline-start: 0.5rem;
       overflow: hidden;
       font: var(--secondary-font);
       line-height: 1.2;
       color: var(--secondary-text-color);
       text-overflow: ellipsis;
       white-space: nowrap;
+
+      @media (--mobile) {
+        max-width: 100%;
+      }
 
       .links_item.is-dangerous & {
         color: var(--dangerous-text-color);

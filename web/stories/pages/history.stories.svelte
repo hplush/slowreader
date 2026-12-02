@@ -26,6 +26,10 @@
     },
     {
       feedId: 'blog',
+      title: 'Long post title next to a short feed name, which does not fit'
+    },
+    {
+      feedId: 'blog',
       title:
         'Pneumonoultramicroscopicsilicovolcanoconiosis' +
         'Pneumonoultramicroscopicsilicovolcanoconiosis'
@@ -47,7 +51,7 @@
   </Scene>
 </Story>
 
-<Story name="List" asChild parameters={{ layout: 'fullscreen' }}>
+{#snippet list()}
   <Scene
     feeds={[
       { id: 'blog', title: 'Blog' },
@@ -58,4 +62,17 @@
   >
     <HistoryPage page={pages.history()} />
   </Scene>
+{/snippet}
+
+<Story name="List" asChild parameters={{ layout: 'fullscreen' }}>
+  {@render list()}
+</Story>
+
+<Story
+  name="List Mobile"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  {@render list()}
 </Story>
