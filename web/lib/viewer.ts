@@ -50,18 +50,12 @@ function addOpenerSize(
   }
 }
 
-/**
- * Album of the card is loaded from the database on click, so the card
- * does not build it on every render.
- */
 export function openViewerFrom(
   element: HTMLElement,
-  album: OpenedAlbum | Promise<OpenedAlbum | undefined>,
+  album: OpenedAlbum,
   url: string,
   reacted?: ReactedPost
 ): void {
   opener = element
-  void Promise.resolve(album).then(loaded => {
-    if (loaded) openViewer(addOpenerSize(loaded, url, element), url, reacted)
-  })
+  openViewer(addOpenerSize(album, url, element), url, reacted)
 }

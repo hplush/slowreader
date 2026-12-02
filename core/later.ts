@@ -55,6 +55,8 @@ export function loadLaterPosts(): ReadableAtom<ReaderPost[] | undefined> {
       SELECT "id", "media", "mediaSizes", "originId", "paid",
         "publishedAt", "sortedAt", "later", "read", "title", "url",
         "feedId", "author",
+        (SELECT "protected" FROM "feeds"
+          WHERE "feeds"."id" = "posts"."feedId") AS "protected",
         "preview", "quoted", "lang", "poll", "replied",
         "repostedBy", "threadId", "unsupported", "warning",
         (SELECT COUNT(*) FROM "posts" AS "thread"

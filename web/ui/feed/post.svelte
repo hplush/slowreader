@@ -17,7 +17,6 @@
     i18nFormat,
     isOpenedPost,
     likedPosts,
-    loadViewerAlbum,
     openedPost,
     postMessages,
     type PreviewPost,
@@ -90,13 +89,12 @@
   function openPhoto(photoUrl: string, opener: HTMLElement): void {
     openViewerFrom(
       opener,
-      'origin' in post
-        ? {
-            items: getViewerItems(post.media),
-            protect: !!post.protected,
-            published: post.publishedAt
-          }
-        : loadViewerAlbum(viewerSource!),
+      {
+        items: getViewerItems(post.media),
+        postId: viewerSource,
+        protect: !!post.protected,
+        published: post.publishedAt
+      },
       photoUrl,
       tracked
     )
