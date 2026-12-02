@@ -145,13 +145,16 @@ locale.subscribe(lang => {
   root.lang = lang
 })
 
-window.addEventListener('load', () => {
+function afterPageLoad(): void {
   updateTheme()
-})
-
-window.addEventListener('load', () => {
   void import('./devtools.ts').then(() => {})
-})
+}
+
+if (document.readyState === 'complete') {
+  afterPageLoad()
+} else {
+  window.addEventListener('load', afterPageLoad)
+}
 
 if (staging || ['127.0.0.1', 'localhost'].includes(location.hostname)) {
   if (location.search.includes('benchmark')) {
