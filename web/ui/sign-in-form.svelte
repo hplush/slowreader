@@ -41,8 +41,7 @@
   })
 
   async function signInByPasskey(): Promise<void> {
-    await page.signInByPasskey()
-    page.startAutofill()
+    if (!(await page.signInByPasskey())) page.startAutofill()
   }
 </script>
 
