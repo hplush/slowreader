@@ -818,6 +818,19 @@
   {/if}
 {/snippet}
 
+{#snippet collapse()}
+  <Clickable
+    class="viewer_button viewer_collapse"
+    aria-label={$t.hideThumbnails}
+    onclick={() => {
+      void toggleThumbnails(false)
+    }}
+    title={$t.hideThumbnails}
+  >
+    <Icon path={mdiUnfoldMoreVertical} />
+  </Clickable>
+{/snippet}
+
 {#snippet loader(entry: ReaderMedia)}
   {#if isLoaderMedia(entry.url) && !loaded.has(entry.url)}
     <svg
@@ -929,16 +942,9 @@
       <Icon path={mdiClose} />
     </Clickable>
     {#if $thumbnails}
-      <Clickable
-        class="viewer_button viewer_collapse"
-        aria-label={$t.hideThumbnails}
-        onclick={() => {
-          void toggleThumbnails(false)
-        }}
-        title={$t.hideThumbnails}
-      >
-        <Icon path={mdiUnfoldMoreVertical} />
-      </Clickable>
+      {#if $layoutType !== 'mobile'}
+        {@render collapse()}
+      {/if}
       <div class="viewer_thumbnails" {@attach followVisible}>
         {#each items as entry, thumbnailIndex (`${entry.url}${thumbnailIndex}`)}
           {@const file = getMediaPreview(entry, $saveData, $downloadedMedia)}
@@ -997,6 +1003,9 @@
           </button>
         {/each}
       </div>
+      {#if $layoutType === 'mobile'}
+        {@render collapse()}
+      {/if}
     {:else if items.length > 1}
       <div class="viewer_counter">
         {#if $layoutType !== 'mobile'}
@@ -1043,7 +1052,7 @@
     {#if items.length > 1}
       <span class="sr-only" aria-live="polite">{position}</span>
     {/if}
-    {#if hasAlt || !album.protect}
+    {#if (hasAlt || !album.protect) && !($thumbnails && $layoutType === 'mobile')}
       <div class="viewer_actions">
         {#if hasAlt}
           <Clickable
@@ -1291,6 +1300,10 @@
 
       &.is-thumbnails {
         grid-template-columns: auto auto minmax(0, 1fr) auto;
+
+        @media (--mobile) {
+          grid-template-columns: auto minmax(0, 1fr) auto;
+        }
       }
 
       @media (--no-mobile) {
@@ -1301,7 +1314,6 @@
 
       @media (--mobile) {
         bottom: 0;
-        grid-template-columns: auto 1fr auto;
         height: var(--bottom-panel-height);
         padding-bottom: max(var(--navbar-padding), var(--safe-bottom));
       }
@@ -1363,8 +1375,14 @@
     }
 
     .viewer_thumbnails {
+      box-sizing: border-box;
       display: flex;
       grid-column: 3;
+
+      @media (--mobile) {
+        grid-column: 2;
+      }
+
       justify-self: center;
       gap: 0.25rem;
       max-width: 100%;
@@ -1432,6 +1450,10 @@
 
     .viewer_collapse {
       grid-column: 2;
+
+      @media (--mobile) {
+        grid-column: 3;
+      }
     }
 
     .viewer_alt-button {
