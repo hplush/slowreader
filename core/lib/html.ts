@@ -695,8 +695,7 @@ export function truncateDOM(root: Element, min: number, max: number): boolean {
 }
 
 /**
- * `<br><br>…` in the end is a paragraph break, and a tag which separated
- * something from the cut part has nothing to separate anymore.
+ * `<br><br>…` in the end is a paragraph break.
  */
 function cleanTail(root: Element, document: Document): void {
   let last = root.lastChild
@@ -715,8 +714,5 @@ function cleanTail(root: Element, document: Document): void {
       paragraph.append(createMarker(document, '…'))
       root.append(paragraph)
     }
-  }
-  while (isTag(root.lastChild, 'br') || isTag(root.lastChild, 'hr')) {
-    root.lastChild!.remove()
   }
 }
