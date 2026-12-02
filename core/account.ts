@@ -137,11 +137,14 @@ export async function addAccount(fields: NewAccount): Promise<string> {
   return getTables().accounts.create({ follow: same.length === 0, ...fields })
 }
 
-export function changeAccount(
+export async function changeAccount(
   accountId: string,
   changes: AccountChanges
 ): Promise<void> {
-  return getTables().accounts.update(accountId, changes)
+  await getTables().accounts.update(accountId, changes)
+  if (changes.categoryId !== undefined) {
+    await recalcPostsReading({ global: true })
+  }
 }
 
 /**

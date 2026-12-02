@@ -109,7 +109,7 @@ export function loadFeedsForRefresh(
 
 export type FeedByUrl = Pick<
   FeedValue,
-  'accountId' | 'id' | 'loader' | 'reading' | 'url'
+  'accountId' | 'categoryId' | 'id' | 'loader' | 'reading' | 'url'
 >
 
 /**
@@ -117,7 +117,8 @@ export type FeedByUrl = Pick<
  */
 export async function loadFeedsByUrls(): Promise<Map<string, FeedByUrl>> {
   let rows = await getCrdt().select<Pick<FeedValue, 'loaderData'> & FeedByUrl>`
-    SELECT "id", "url", "accountId", "loader", "loaderData", "reading"
+    SELECT "id", "url", "accountId", "categoryId", "loader", "loaderData",
+      "reading"
     FROM "feeds"
   `
   let feeds = new Map<string, FeedByUrl>()
@@ -215,7 +216,7 @@ export async function changeFeed(
   changes: FeedChanges
 ): Promise<void> {
   await getTables().feeds.update(feedId, changes)
-  if (changes.reading !== undefined) {
+  if (changes.reading !== undefined || changes.categoryId !== undefined) {
     await Promise.all(
       [feedId].flat().map(id => recalcPostsReading({ feedId: id }))
     )

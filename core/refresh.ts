@@ -290,7 +290,7 @@ async function collectFeedPage(
   state.newest ??= first
 
   let account = feed.accountId ? await loadAccount(feed.accountId) : undefined
-  let filters = await state.filters(feed)
+  let filters = await state.filters(feed, account)
   let feedReading = getFeedReading(feed, account)
   let readings = new Map<string, NewPost['reading']>()
   let accepted: OriginPost[] = []
@@ -373,6 +373,7 @@ async function collectAccountPage(
       created.push(virtual)
       feed = {
         accountId: account.id,
+        categoryId: null,
         id: virtual.id,
         loader: account.service,
         reading: null,
@@ -383,7 +384,7 @@ async function collectAccountPage(
     }
     if (feed && feed.accountId !== account.id) continue
     let reading =
-      (await state.filters(feed))(origin) ??
+      (await state.filters(feed, account))(origin) ??
       (feed ? getFeedReading(feed, account) : 'fast')
     if (reading === 'delete') continue
     if (feed && !state.virtual.has(feed.id)) state.virtual.set(feed.id, origin)

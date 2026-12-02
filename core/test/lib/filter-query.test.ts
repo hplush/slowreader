@@ -21,7 +21,7 @@ function check(
   source: FilterSource,
   sample = false
 ): FilterAnswer {
-  return prepareFilterQuery(query)(toFilterPost(source, sample))
+  return prepareFilterQuery(query)(toFilterPost(source, undefined, sample))
 }
 
 function print(query: string): string {
@@ -369,6 +369,24 @@ describe('filter query', () => {
     equal(check('length:<1', {}), true)
   })
 
+  test('checks category and source', () => {
+    let post = toFilterPost({}, { category: 'Tech News', via: 'mastodon' })
+    equal(prepareFilterQuery('category:"tech news"')(post), true)
+    equal(prepareFilterQuery('category:news')(post), true)
+    equal(prepareFilterQuery('category:"games"')(post), false)
+    equal(prepareFilterQuery('via:Mastodon')(post), true)
+    equal(prepareFilterQuery('via:rss')(post), false)
+    equal(check('category:"tech" or via:rss', {}), undefined)
+    deepEqual(parseFilterQuery('via:x'), {
+      error: {
+        code: 'value',
+        position: 4,
+        values: ['bluesky', 'mastodon', 'rss', 'telegram']
+      },
+      valid: false
+    })
+  })
+
   test('answers with three values', () => {
     let post: FilterSource = { title: 'a' }
     equal(check('future:x', post), undefined)
@@ -385,7 +403,7 @@ describe('filter query', () => {
   })
 
   test('builds visible text once', () => {
-    let post = toFilterPost({ full: '<p>a</p>' })
+    let post = toFilterPost({ full: '<p>a</p>' }, undefined)
     equal(prepareFilterQuery('"a"')(post), true)
     equal(post.html.size, 1)
     equal(prepareFilterQuery('length:<5 and link:a.com')(post), false)

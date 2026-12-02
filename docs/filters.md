@@ -84,6 +84,15 @@ length:<300
 
 `length` counts chars of the post’s text.
 
+## Category and Source
+
+```text
+category:"news"
+via:telegram
+```
+
+`category` matches words in the feed’s category name. `via` is `telegram`, `mastodon`, `bluesky`, or `rss`, which includes Atom and JSON Feed.
+
 ## Rare
 
 ```text

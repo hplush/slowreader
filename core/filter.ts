@@ -1,9 +1,11 @@
 import type { SqlStore } from '@nanostores/sql'
 import { computed, type ReadableAtom } from 'nanostores'
 
-import { getFeedReading } from './feed.ts'
+import { getGeneralCategory, loadCategories } from './category.ts'
+import { getFeedCategory, getFeedReading } from './feed.ts'
 import { isFullTextDownloaded } from './full-text.ts'
 import {
+  type FilterFeed,
   type FilterPost,
   type FilterSource,
   type FilterTest,
@@ -16,6 +18,7 @@ import { filtersMessages } from './messages/index.ts'
 import { changePost, deletePost } from './post.ts'
 import { loadSamples } from './reactions.ts'
 import {
+  type AccountValue,
   type FeedValue,
   type FilterChanges,
   type FilterValue,
@@ -257,19 +260,53 @@ function groupByScope(filters: FilterValue[]): Map<string, PreparedFilter[]> {
   return new Map([...groups].map(([key, list]) => [key, prepareList(list)]))
 }
 
+type CategoryTitles = Map<string, string>
+
+async function loadCategoryTitles(): Promise<CategoryTitles> {
+  let categories = [getGeneralCategory(), ...(await loadCategories())]
+  return new Map(categories.map(category => [category.id, category.title]))
+}
+
+type FilterFeedSource = Pick<FeedValue, 'categoryId' | 'loader'>
+
+type FilterAccountSource = Pick<AccountValue, 'categoryId' | 'service'>
+
+function toFilterFeed(
+  titles: CategoryTitles,
+  feed: FilterFeedSource | undefined,
+  account: FilterAccountSource | undefined
+): FilterFeed | undefined {
+  let loader = feed?.loader ?? account?.service
+  if (!loader) return undefined
+  let categoryId = getFeedCategory(
+    { categoryId: feed?.categoryId ?? null },
+    account
+  )
+  return {
+    category: titles.get(categoryId) ?? '',
+    via:
+      loader === 'atom' || loader === 'jsonFeed' || loader === 'rss1'
+        ? 'rss'
+        : loader
+  }
+}
+
 export type FilterLoader = (
-  feed: Pick<FeedValue, 'id'> | undefined
+  feed: (FilterFeedSource & Pick<FeedValue, 'id'>) | undefined,
+  account: FilterAccountSource | undefined
 ) => Promise<FilterChecker>
 
 /**
- * Filters for one refresh. Global filters are loaded once, filters
- * of a feed on the first post of the feed.
+ * Filters for one refresh. Global filters and categories are loaded once,
+ * filters of a feed on the first post of the feed.
  */
 export function createFilterLoader(): FilterLoader {
   let scopes: Promise<Map<string, PreparedFilter[]>> | undefined
+  let titles: Promise<CategoryTitles> | undefined
   let feeds = new Map<string, Promise<PreparedFilter[]>>()
-  return async feed => {
+  return async (feed, account) => {
     scopes ??= loadScopeFilters({ global: true }).then(groupByScope)
+    titles ??= loadCategoryTitles()
     let own: PreparedFilter[] = []
     if (feed) {
       let loading = feeds.get(feed.id)
@@ -280,7 +317,8 @@ export function createFilterLoader(): FilterLoader {
       own = await loading
     }
     let chain = getChain(await scopes, own)
-    return post => decide(chain, toFilterPost(post)).action
+    let context = toFilterFeed(await titles, feed, account)
+    return post => decide(chain, toFilterPost(post, context)).action
   }
 }
 
@@ -326,9 +364,10 @@ async function* planReadings(
   replace?: FilterValue[]
 ): AsyncGenerator<FilterPostChanges> {
   let tables = getTables()
-  let [all, accountsList] = await Promise.all([
+  let [all, accountsList, titles] = await Promise.all([
     loadFilters(),
-    tables.accounts.load()
+    tables.accounts.load(),
+    loadCategoryTitles()
   ])
   let scopes = groupByScope(all)
   if (replace) scopes.set(getScopeKey(scope), prepareList(replace))
@@ -353,12 +392,13 @@ async function* planReadings(
       if (post.feedId && !feed) continue
       let own = feed ? (scopes.get(`feed:${feed.id}`) ?? []) : []
       let chain = getChain(scopes, own)
-      let action = decide(chain, toFilterPost(withoutArticle(post))).action
-      let reading =
-        action ??
-        (feed
-          ? getFeedReading(feed, accounts.get(feed.accountId ?? ''))
-          : 'fast')
+      let account = accounts.get(feed?.accountId ?? post.accountId ?? '')
+      let context = toFilterFeed(titles, feed, account)
+      let action = decide(
+        chain,
+        toFilterPost(withoutArticle(post), context)
+      ).action
+      let reading = action ?? (feed ? getFeedReading(feed, account) : 'fast')
       if (reading === 'delete') {
         changes.delete.push(post.id)
       } else if (reading !== post.reading) {
@@ -436,10 +476,20 @@ export async function checkSamples(
   scope: FilterScope,
   filters: FilterValue[]
 ): Promise<SamplesCheck> {
+  let tables = getTables()
   let prepared = prepareList(filters)
   let reactions = await loadScopeReactions(scope)
-  let samples = await loadSamples(reactions.map(reaction => reaction.id))
+  let feedIds = [...new Set(reactions.map(reaction => reaction.feedId))]
+  let [samples, feedsList, accounts, titles] = await Promise.all([
+    loadSamples(reactions.map(reaction => reaction.id)),
+    tables.feeds.load`
+      WHERE "id" IN (SELECT "value" FROM json_each(${JSON.stringify(feedIds)}))
+    `,
+    tables.accounts.load(),
+    loadCategoryTitles()
+  ])
   let posts = new Map(samples.map(sample => [sample.id, sample.post]))
+  let feeds = new Map(feedsList.map(feed => [feed.id, feed]))
   let counts: SampleCounts = {
     dislike: { delete: 0, fast: 0, none: 0, slow: 0, unknown: 0 },
     like: { delete: 0, fast: 0, none: 0, slow: 0, unknown: 0 },
@@ -449,7 +499,10 @@ export async function checkSamples(
   for (let reaction of reactions) {
     let post = posts.get(reaction.id)
     if (!post) continue
-    let decision = decide(prepared, toFilterPost(post, true))
+    let feed = feeds.get(reaction.feedId)
+    let account = accounts.find(i => i.id === feed?.accountId)
+    let context = toFilterFeed(titles, feed, account)
+    let decision = decide(prepared, toFilterPost(post, context, true))
     let outcome: SampleOutcome = decision.unsure
       ? 'unknown'
       : (decision.action ?? 'none')

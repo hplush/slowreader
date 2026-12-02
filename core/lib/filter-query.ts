@@ -82,7 +82,18 @@ export type FilterSource = {
 
 type HtmlText = { links: string[]; text: string }
 
+export const FILTER_VIA = ['bluesky', 'mastodon', 'rss', 'telegram'] as const
+
+export type FilterFeed = {
+  category: string
+  via: (typeof FILTER_VIA)[number]
+}
+
 export type FilterPost = {
+  /**
+   * Samples of deleted feeds have no feed.
+   */
+  feed: FilterFeed | undefined
   html: Map<string, HtmlText>
   /**
    * Samples keep no alt texts and no thread.
@@ -92,8 +103,12 @@ export type FilterPost = {
   texts: Map<string, string | undefined>
 }
 
-export function toFilterPost(source: FilterSource, sample = false): FilterPost {
-  return { html: new Map(), sample, source, texts: new Map() }
+export function toFilterPost(
+  source: FilterSource,
+  feed: FilterFeed | undefined,
+  sample = false
+): FilterPost {
+  return { feed, html: new Map(), sample, source, texts: new Map() }
 }
 
 export type FilterTest = (post: FilterPost) => FilterAnswer
@@ -233,6 +248,7 @@ function readHtml(post: FilterPost, html: string): HtmlText {
 type TextField =
   | 'alt'
   | 'author'
+  | 'category'
   | 'poll'
   | 'preview'
   | 'quote'
@@ -272,6 +288,8 @@ function readField(post: FilterPost, field: TextField): string[] | undefined {
     return pollTexts(source.poll)
   } else if (field === 'warning') {
     return [source.warning ?? '']
+  } else if (field === 'category') {
+    return post.feed && [post.feed.category]
   } else {
     return [source.author?.title ?? '', source.author?.url ?? '']
   }
@@ -376,6 +394,7 @@ type TermDefinition =
 const TERMS = new Map<string, TermDefinition>([
   ['alt', { field: 'alt', type: 'text' }],
   ['author', { field: 'author', type: 'text' }],
+  ['category', { field: 'category', type: 'text' }],
   [
     'has',
     {
@@ -435,7 +454,16 @@ const TERMS = new Map<string, TermDefinition>([
   ['preview', { field: 'preview', type: 'text' }],
   ['quote', { field: 'quote', type: 'text' }],
   ['text', { field: 'text', type: 'text' }],
-  ['title', { field: 'title', type: 'text' }]
+  ['title', { field: 'title', type: 'text' }],
+  [
+    'via',
+    {
+      type: 'flag',
+      values: new Map<string, FilterTest>(
+        FILTER_VIA.map(via => [via, post => post.feed && post.feed.via === via])
+      )
+    }
+  ]
 ])
 
 class QueryParseError extends Error {

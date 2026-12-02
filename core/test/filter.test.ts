@@ -3,9 +3,11 @@ import { afterEach, beforeEach, describe, test } from 'node:test'
 
 import {
   addAccount,
+  addCategory,
   addFeed,
   addFilter,
   addPost,
+  changeAccount,
   changeFeed,
   changeFilter,
   checkSamples,
@@ -16,6 +18,7 @@ import {
   deleteOrphanFilters,
   findFilterChanges,
   type FilterValue,
+  GENERAL_CATEGORY,
   getScopeFilters,
   getTables,
   loadFilters,
@@ -147,15 +150,15 @@ describe('filter', () => {
     await addFilter({ action: 'slow', feedId: feed.id, query: '"election"' })
 
     let load = createFilterLoader()
-    let check = await load(feed)
+    let check = await load(feed, undefined)
     equal(check({ full: 'election' }), 'slow')
     equal(check({ full: 'war' }), 'delete')
     equal(check({ full: 'other' }), undefined)
 
-    let checkOther = await load(other)
+    let checkOther = await load(other, undefined)
     equal(checkOther({ full: 'election' }), 'delete')
 
-    let checkOwn = await load(undefined)
+    let checkOwn = await load(undefined, undefined)
     equal(checkOwn({ full: 'war' }), 'delete')
 
     let added = await addFilter({
@@ -163,8 +166,11 @@ describe('filter', () => {
       feedId: feed.id,
       query: '"other"'
     })
-    equal((await load(feed))({ full: 'other' }), undefined)
-    equal((await createFilterLoader()(feed))({ full: 'other' }), 'delete')
+    equal((await load(feed, undefined))({ full: 'other' }), undefined)
+    equal(
+      (await createFilterLoader()(feed, undefined))({ full: 'other' }),
+      'delete'
+    )
     await deleteFilter(added)
   })
 
@@ -175,7 +181,7 @@ describe('filter', () => {
     await addFilter({ action: 'delete', feedId: feed.id, query: '"b"' })
     await addFilter({ action: 'fast', feedId: feed.id, query: '"b"' })
 
-    let check = await createFilterLoader()(feed)
+    let check = await createFilterLoader()(feed, undefined)
     equal(check({ full: 'b' }), 'fast')
     equal(check({ full: 'c' }), undefined)
   })
@@ -350,6 +356,52 @@ describe('filter', () => {
         ['like', 'delete', 'Ad', feedA]
       ]
     )
+  })
+
+  test('filters by category and source', async () => {
+    let tech = await addCategory({ title: 'Tech News' })
+    let account = testAccount({ categoryId: tech, service: 'telegram' })
+    await addAccount(account)
+    let rss = testFeed({ categoryId: tech, loader: 'rss1' })
+    let atom = testFeed({ loader: 'atom' })
+    let channel = testFeed({
+      accountId: account.id,
+      categoryId: null,
+      loader: 'telegram'
+    })
+    await addFeed([rss, atom, channel])
+
+    await addFilter({ action: 'slow', query: 'category:"tech"' })
+    await addFilter({ action: 'delete', query: 'via:telegram' })
+    await addFilter({ action: 'fast', query: 'category:"general"' })
+
+    let load = createFilterLoader()
+    equal((await load(rss, undefined))({}), 'slow')
+    equal((await load(atom, undefined))({}), 'fast')
+    equal((await load(channel, account))({}), 'slow')
+    equal((await load(undefined, account))({}), 'slow')
+    equal((await load(undefined, undefined))({}), undefined)
+
+    let post = await addPost(testPost({ feedId: atom.id, reading: 'fast' }))
+    let own = await addPost(
+      testPost({ accountId: account.id, feedId: null, reading: 'fast' })
+    )
+    await changeFeed(atom.id, { categoryId: tech })
+    equal((await loadPost(post))!.reading, 'slow')
+    await changeAccount(account.id, { categoryId: GENERAL_CATEGORY })
+    equal(await loadPost(own), undefined)
+
+    for (let [feedId, type] of [
+      [rss.id, 'like'],
+      ['deleted', 'dislike']
+    ] as const) {
+      let id = await addPost(testPost({ feedId, read: 1 }))
+      await setPostReaction({ feedId, id }, type)
+    }
+    let { counts } = await checkSamples({ global: true }, [
+      filter({ action: 'delete', feedId: null, query: 'via:rss' })
+    ])
+    deepEqual([counts.like.delete, counts.dislike.unknown], [1, 1])
   })
 
   test('deletes filters with feed', async () => {
