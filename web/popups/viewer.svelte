@@ -697,7 +697,7 @@
     document.getElementById(VIEWER_ID)?.focus({ preventScroll: true })
     let openerSize = getOpenerSize(item.url)
     let fit = getFit(item)
-    if (items.length === 1 && openerSize && fit) {
+    if ($layoutType === 'mobile' && items.length === 1 && openerSize && fit) {
       zoomAt(getViewerOpenZoom(fit, openerSize, screen), width / 2, height / 2)
     }
     return () => {
