@@ -1014,6 +1014,64 @@ describe('log', () => {
     )
   })
 
+  test('applies received actions by a few transactions', async () => {
+    let transactions = 0
+    setupEnvironment({
+      ...getTestEnvironment(),
+      databaseCreator() {
+        let driver = nodeDriver(join(dir, 'app.sqlite'))
+        return openDb({
+          ...driver,
+          transaction(callback, opts) {
+            transactions += 1
+            return driver.transaction(callback, opts)
+          }
+        })
+      },
+      server: server!
+    })
+    let credentials = await signUpCloudUser()
+    let feedId = await addFeed(testFeed())
+    await waitSync()
+    let device = await connectOtherDevice(credentials)
+    getClient().node.connection.disconnect()
+    await setTimeout(SETTLE)
+
+    for (let i = 0; i < 15; i++) {
+      await device.process({
+        records: Array.from({ length: 10 }, (_, j) => {
+          return {
+            feedId,
+            id: `other-${i}-${j}`,
+            originId: `other-${i}-${j}`,
+            publishedAt: 1000,
+            read: 0,
+            reading: 'slow',
+            title: 'A'
+          }
+        }),
+        type: 'posts/created'
+      })
+    }
+    for (let i = 0; i < 100; i++) {
+      await device.process({
+        fields: { read: 1 },
+        id: `other-${i % 15}-${Math.floor(i / 15)}`,
+        type: 'posts/changed'
+      })
+    }
+
+    transactions = 0
+    await getClient().node.connection.connect()
+    await waitUntil(async () => (await logEntries()).length === 116)
+    await waitSync()
+
+    ok(transactions < 30, `${transactions} transactions`)
+    let posts = await loadPosts()
+    equal(posts.length, 150)
+    equal(posts.filter(post => post.read === 1).length, 100)
+  })
+
   test('restarts the upload without duplicates on the server', async t => {
     // Browser keeps the client ID in localStorage between starts
     let original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')

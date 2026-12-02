@@ -18,6 +18,12 @@ import debounce from 'just-debounce-it'
 import { warn } from './errors.ts'
 import { deletePost } from './post.ts'
 
+interface Applied {
+  cells?: () => Promise<unknown>
+  created?: string[]
+  shadow?: string
+}
+
 export interface LogTracker {
   destroy(): void
   finish(): Promise<void>
@@ -113,33 +119,35 @@ export function trackLog(
   /**
    * Remove `won` cells from older actions and `lost` cells from this one.
    */
-  async function forgetCells(
+  function forgetCells(
     plural: string,
     ids: string[],
     won: string[],
     lost: string[],
     meta: ClientMeta | MetaTime
-  ): Promise<void> {
+  ): Promise<unknown> {
+    let writes: Promise<unknown>[] = []
     if (won.length > 0) {
-      // Shadow of this action may look older, `exceptIndex` keeps its cells
-      await Promise.all(
-        ids.map(id => {
-          return logux.log.removeReason(won, {
+      for (let id of ids) {
+        // Shadow of this action may look older, `exceptIndex` keeps its cells
+        writes.push(
+          logux.log.removeReason(won, {
             exceptIndex: meta.id,
             index: `${plural}/${id}`,
             olderThan: meta
           })
-        })
-      )
+        )
+      }
     }
     if (isFromLog(meta)) {
       if (lost.length > 0) {
-        await logux.log.removeReason(lost, { id: meta.id })
+        writes.push(logux.log.removeReason(lost, { id: meta.id }))
       }
     } else if (won.length > 0) {
       // Restored from the tables, so the won cells go back to its shadow
-      await logux.log.addReason(won, { index: meta.id })
+      writes.push(logux.log.addReason(won, { index: meta.id }))
     }
+    return Promise.all(writes)
   }
 
   async function findShadow(id: string): Promise<ClientMeta | undefined> {
@@ -235,6 +243,34 @@ export function trackLog(
     await expireTombstones()
   }
 
+  // A slow phone applies a sync message for seconds, so the changes applied
+  // meanwhile share the next task and their writes share one transaction
+  let applied: Applied[] = []
+
+  async function keepBooks(): Promise<void> {
+    let batch = applied
+    applied = []
+    await Promise.all(batch.flatMap(changes => changes.cells?.() ?? []))
+    // Refresh could add a post again after its deletion
+    let resurrected: string[] = []
+    await Promise.all(
+      batch
+        .flatMap(changes => changes.created ?? [])
+        .map(id => {
+          return logux.log.each({ index: `posts/${id}` }, (post, deleted) => {
+            if (deleted.reasons.includes('tombstone')) {
+              resurrected.push(id)
+              return false
+            }
+          })
+        })
+    )
+    if (resurrected.length > 0) await deletePost(resurrected)
+    // Update replays an action twice, parallel shadowing would add two shadows
+    let shadows = new Set(batch.flatMap(changes => changes.shadow ?? []))
+    await Promise.all([...shadows].map(id => shadowAction(id)))
+  }
+
   let restoredCells = new Map<string, Set<string>>()
 
   let unbinds = [
@@ -284,36 +320,18 @@ export function trackLog(
       let parsed = parseCrdtType(action.type, crdt)
       if (!parsed) return
       let { plural, verb } = parsed
+      let changes: Applied = {}
       if (touched.length > 0) {
         let ids = [...new Set(touched.map(cell => cell[1]))]
         let winners = new Set(toReasons(won))
         let lost = toReasons(touched).filter(cell => !winners.has(cell))
-        tasks.add(() => forgetCells(plural, ids, [...winners], lost, meta))
-        if (plural === 'posts' && verb === 'created') {
-          // Refresh could add a post again after its deletion
-          tasks.add(async () => {
-            let resurrected: string[] = []
-            await Promise.all(
-              ids.map(id => {
-                return logux.log.each(
-                  { index: `posts/${id}` },
-                  (post, deleted) => {
-                    if (deleted.reasons.includes('tombstone')) {
-                      resurrected.push(id)
-                      return false
-                    }
-                  }
-                )
-              })
-            )
-            if (resurrected.length > 0) await deletePost(resurrected)
-          })
-        }
+        changes.cells = () => forgetCells(plural, ids, [...winners], lost, meta)
+        if (plural === 'posts' && verb === 'created') changes.created = ids
       }
       // Actions from the server get no `logux/processed`
-      if (isFromLog(meta) && !meta.sync) {
-        tasks.add(() => shadowAction(meta.id))
-      }
+      if (isFromLog(meta) && !meta.sync) changes.shadow = meta.id
+      if (applied.length === 0) tasks.add(keepBooks)
+      applied.push(changes)
     }),
 
     logux.on('clean', (action, meta) => {
