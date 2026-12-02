@@ -300,10 +300,12 @@ export const post = definePopup('post', async loader => {
     let account = accountId ? await loadAccount(accountId) : undefined
     service = feedValue?.loader ?? account?.service
     let threadId = postValue.threadId ?? postValue.originId
-    let sourceId = feedId ?? accountId
-    if (postValue.threadId && sourceId) {
+    if (postValue.threadId) {
       $parts.set(
-        startFirst(await loadThreadPosts(sourceId, threadId), threadId)
+        startFirst(
+          await loadThreadPosts(feedId ?? accountId, threadId),
+          threadId
+        )
       )
     }
     // Refresh could save the reposted thread start without its parts

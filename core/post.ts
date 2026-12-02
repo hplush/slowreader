@@ -313,12 +313,20 @@ export function loadPostsByFeed(feedId: string): Promise<PostValue[]> {
 }
 
 /**
- * All posts of the thread in the order of writing.
+ * All posts of the thread in the order of writing. Thread added to Read later
+ * by a link has no source.
  */
 export function loadThreadPosts(
-  sourceId: string,
+  sourceId: null | string | undefined,
   threadId: string
 ): Promise<PostValue[]> {
+  if (!sourceId) {
+    return getTables().posts.load`
+      WHERE "threadId" = ${threadId} AND "later" IS NOT NULL
+        AND "author" ->> 'feedId' IS NULL AND "author" ->> 'accountId' IS NULL
+      ORDER BY "publishedAt" ASC, "id" ASC
+    `
+  }
   return getTables().posts.load`
     WHERE "threadId" = ${threadId} AND (
       "feedId" = ${sourceId} OR "accountId" = ${sourceId} OR (

@@ -20,6 +20,7 @@ import {
   loaders,
   loadPost,
   loadPosts,
+  loadThreadPosts,
   moveToLater,
   onPostsMoved,
   type PostValue,
@@ -373,6 +374,7 @@ describe('read later', () => {
         publishedAt: 10
       })
     )
+    spyOn(mastodon, 'getThreadDescendants', () => Promise.resolve([]))
     await addLaterPost(createDownloadTask(), 'https://mastodon.social/@a/1')
     let [post] = await laterPosts()
     equal(post?.full, '<p>Toot</p>')
@@ -382,6 +384,67 @@ describe('read later', () => {
       title: 'Alice',
       url: 'https://mastodon.social/@alice'
     })
+  })
+
+  test('adds whole thread of social network', async () => {
+    let mastodon = loaders.mastodon as Required<Loader>
+    spyOn(mastodon, 'isPostUrl', () => true)
+    spyOn(mastodon, 'getPostByUrl', () =>
+      Promise.resolve({
+        author: { title: 'Alice', url: 'https://mastodon.social/@alice' },
+        full: '<p>2</p>',
+        id: '2',
+        originId: '2',
+        publishedAt: 20,
+        selfReplyTo: '1'
+      })
+    )
+    spyOn(mastodon, 'getThreadAncestors', () =>
+      Promise.resolve([
+        {
+          full: '<p>1</p>',
+          originId: '1',
+          publishedAt: 10,
+          url: 'https://mastodon.social/@alice/1'
+        }
+      ])
+    )
+    spyOn(mastodon, 'getThreadDescendants', () =>
+      Promise.resolve([
+        {
+          full: '<p>3</p>',
+          originId: '3',
+          publishedAt: 30,
+          url: 'https://mastodon.social/@alice/3'
+        }
+      ])
+    )
+    equal(
+      await addLaterPost(
+        createDownloadTask(),
+        'https://mastodon.social/@alice/2'
+      ),
+      'added'
+    )
+    let parts = await loadThreadPosts(undefined, '1')
+    deepEqual(
+      parts.map(i => [i.full, i.merged, i.threadId, i.author?.title]),
+      [
+        ['<p>2</p>', true, '1', 'Alice'],
+        ['<p>3</p>', true, '1', 'Alice'],
+        ['<p>1</p>', false, '1', 'Alice']
+      ]
+    )
+    equal(
+      await addLaterPost(
+        createDownloadTask(),
+        'https://mastodon.social/@alice/3'
+      ),
+      'already'
+    )
+
+    await deleteFromLater(parts.find(i => !i.merged)!)
+    deepEqual(await laterPosts(), [])
   })
 
   test('rejects wrong links', async () => {

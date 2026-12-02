@@ -1046,6 +1046,35 @@ describe('post popup', () => {
     equal(await loadPost(id), undefined)
   })
 
+  test('shows thread added by link to Read later', async () => {
+    let author = { title: 'Alice', url: 'https://mastodon.social/@alice' }
+    let start = await addPost(
+      testPost({ author, feedId: null, later: 1, originId: 's', threadId: 's' })
+    )
+    await addPost(
+      testPost({
+        author,
+        feedId: null,
+        later: 1,
+        merged: true,
+        originId: 'p',
+        publishedAt: 2000,
+        threadId: 's'
+      })
+    )
+    let opened = openTestPopup(
+      'post',
+      getPostPopupParam({ feedId: null, id: start })
+    )
+    await waitLoading(opened.loading)
+    let popup = checkLoadedPopup(opened)
+    keepMount(popup.thread)
+    deepEqual(
+      popup.thread.get().map(part => part.originId),
+      ['p']
+    )
+  })
+
   test('saves preview to Read later', async () => {
     let preview = toPreviewPost(
       { full: 'Preview', id: '1', originId: '1' },

@@ -37,6 +37,7 @@ import {
   lazyDbQuery,
   type PostChanges
 } from './schema.ts'
+import { loadThreadByUrl } from './thread.ts'
 
 export const laterCount = lazyDbQuery(
   db => db.store<{ total: number }>`
@@ -235,10 +236,9 @@ export async function returnFromLater(post: PostValue): Promise<void> {
 
 export async function deleteFromLater(post: PostValue): Promise<void> {
   let sourceId = post.author?.feedId ?? post.author?.accountId
-  let parts =
-    post.threadId && sourceId
-      ? await loadThreadPosts(sourceId, post.threadId)
-      : [post]
+  let parts = post.threadId
+    ? await loadThreadPosts(sourceId, post.threadId)
+    : [post]
   await deletePost(parts.map(part => part.id))
 }
 
@@ -319,10 +319,22 @@ export async function addLaterPost(
   if (saved.length > 0) return 'already'
   let now = nowInSeconds()
   let name = findPostLoader(url)
-  let getPostByUrl = name && loaders[name].getPostByUrl
-  if (getPostByUrl) {
-    let origin = await getPostByUrl(task, url)
-    await addPost(toLaterPost({ ...origin, url }, undefined, now))
+  let loader = name && loaders[name]
+  if (loader && loader.getPostByUrl) {
+    let origin = { ...(await loader.getPostByUrl(task, url)), url }
+    let thread = await loadThreadByUrl(task, loader, origin)
+    let threadId = thread.length > 1 ? thread[0]!.originId : undefined
+    // Card shows the date of adding, parts keep their order in the thread
+    await addPost(
+      thread.map((part, index) => ({
+        ...toLaterPost(
+          part,
+          undefined,
+          index === 0 ? now : (part.publishedAt ?? now)
+        ),
+        ...(threadId && { merged: index > 0, threadId })
+      }))
+    )
   } else {
     let article = await downloadArticle(task, url)
     let avatar = await findSiteIcon(task, url)
