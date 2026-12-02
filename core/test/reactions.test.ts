@@ -13,6 +13,7 @@ import {
   deleteFeed,
   deleteOrphanStats,
   getFeedStats,
+  getFeedLikes,
   getFeedStatsBar,
   getPostReaction,
   getTables,
@@ -242,6 +243,31 @@ describe('reactions', () => {
       'none'
     )
     equal((await loadReactions()).length, 2)
+  })
+
+  test('collects likes of feed by URL', async t => {
+    let feed = await addFeed(testFeed())
+    let $feedId = atom<string | undefined>(undefined)
+    let likes = getFeedLikes($feedId)
+    t.after(() => {
+      cleanStores(likes)
+    })
+    likes.listen(() => {})
+    await setPostReaction(
+      { feedId: feed, id: 'a', url: 'https://a.com/1' },
+      'like'
+    )
+    await setPostReaction({ feedId: feed, id: 'b' }, 'like')
+    trackInterest({ feedId: feed, id: 'c', url: 'https://a.com/3' }, 'open')
+    await waitUntil(async () => (await loadReactions()).length === 3)
+    equal(likes.get().size, 0)
+
+    $feedId.set(feed)
+    await waitUntil(() => likes.get().size > 0)
+    deepEqual([...likes.get()], [['https://a.com/1', true]])
+
+    $feedId.set(undefined)
+    equal(likes.get().size, 0)
   })
 
   test('keeps no sample of protected feed', async () => {
