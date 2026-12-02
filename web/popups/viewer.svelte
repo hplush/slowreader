@@ -765,9 +765,6 @@
       onerror={() => {
         broken.add(entry.url)
       }}
-      onloadeddata={() => {
-        loaded.add(entry.url)
-      }}
       onloadedmetadata={event => {
         let video = event.currentTarget
         if (!entry.size?.width || !entry.size.height) {
@@ -776,6 +773,9 @@
             width: video.videoWidth
           })
         }
+      }}
+      onloadstart={() => {
+        loaded.add(entry.url)
       }}
       playsinline
       preload={slideIndex === index ? 'auto' : 'none'}
