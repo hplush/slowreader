@@ -863,6 +863,7 @@
   id={VIEWER_ID}
   style:--viewer-fade={1 - Math.min(Math.abs(dragY) / height, 1)}
   class="viewer"
+  class:is-dragging={dragging}
   class:is-protected={album.protect}
   {@attach autoplayOnlyInside}
   aria-label={visibleItem.alt || position}
@@ -1298,6 +1299,11 @@
       padding-inline: calc(var(--safe-side) + var(--navbar-padding));
       clip-path: var(--viewer-bar-clip, none);
       pointer-events: none;
+      transition: opacity var(--simple-time);
+
+      .viewer.is-dragging & {
+        opacity: 0%;
+      }
 
       &:has(:focus-visible) {
         clip-path: none;
@@ -1497,6 +1503,11 @@
       user-select: text;
       background: var(--viewer-alt-background);
       border-radius: var(--base-radius);
+      transition: opacity var(--simple-time);
+
+      .viewer.is-dragging & {
+        opacity: 0%;
+      }
 
       @media (--no-mobile) {
         top: calc(var(--navbar-height) + var(--safe-top));
