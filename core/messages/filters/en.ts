@@ -41,6 +41,11 @@ export const filtersMessages = i18n('filters', {
   valueError: 'Wrong value',
   errorValues: params('Wrong value, allowed: {values}'),
   fast: 'Move to Fun',
+  feedFilters: count({
+    many: '{count} filters',
+    one: '{count} filter'
+  }),
+  feeds: 'Feeds with own filters',
   help: 'Help',
   globalNote:
     'Filters for all feeds. Feeds have own filters in their settings, which are asked first.',

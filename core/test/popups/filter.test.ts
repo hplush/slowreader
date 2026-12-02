@@ -5,10 +5,12 @@ import {
   addFeed,
   addFilter,
   addPost,
+  deleteFilter,
   getNewFilterParam,
   loadFilters,
   loadPost,
   openedPopups,
+  openPopup,
   setPostReaction,
   testFeed,
   testPost,
@@ -288,5 +290,35 @@ describe('filter popup', () => {
       ]
     )
     unbind()
+  })
+
+  test('shows feeds with own filters on the page', async t => {
+    let a = await addFeed(testFeed({ title: 'A', url: 'https://a.com/' }))
+    let b = await addFeed(testFeed({ title: 'B', url: 'https://b.com/' }))
+    await addFeed(testFeed({ title: 'C', url: 'https://c.com/' }))
+    await addFilter({ action: 'delete', query: '"ad"' })
+    await addFilter({ action: 'slow', feedId: b, query: '"b"' })
+    let second = await addFilter({ action: 'fast', feedId: b, query: '"c"' })
+    await addFilter({ action: 'fast', feedId: a, query: '"a"' })
+    let page = openPage({ params: {}, route: 'filters' })
+    t.after(page.feeds.listen(() => {}))
+    t.after(page.feedHints.listen(() => {}))
+    await waitUntil(() => page.feeds.get().length === 2)
+    deepEqual(
+      page.feeds.get().map(feed => feed.title),
+      ['A', 'B']
+    )
+    await waitUntil(() => Object.keys(page.feedHints.get()).length === 2)
+    await waitUntil(
+      () => page.feedHints.get()['https://b.com/'] === '2 filters'
+    )
+    equal(page.feedHints.get()['https://a.com/'], '1 filter')
+
+    await deleteFilter(second)
+    await waitUntil(() => page.feedHints.get()['https://b.com/'] === '1 filter')
+
+    equal(page.openedFeed.get(), undefined)
+    openPopup('feedSettings', b)
+    equal(page.openedFeed.get(), b)
   })
 })

@@ -24,6 +24,10 @@
   parameters={{ layout: 'fullscreen' }}
 >
   <Scene
+    feeds={[
+      { id: 'news', title: 'News', url: 'https://news.com/' },
+      { id: 'blog', title: 'Blog', url: 'https://blog.com/' }
+    ]}
     filters={[
       { action: 'delete', id: 'a', priority: 100, query: '"erid" or "#ad"' },
       {
@@ -33,7 +37,16 @@
         query:
           '# Spanish media\n(has:photo or has:video) and lang:es\nand not ("svelte" or "react")'
       },
-      { action: 'fast', id: 'c', priority: 300, query: 'include(text)' }
+      { action: 'fast', id: 'c', priority: 300, query: 'include(text)' },
+      {
+        action: 'delete',
+        feedId: 'news',
+        id: 'd',
+        priority: 100,
+        query: '"a"'
+      },
+      { action: 'slow', feedId: 'news', id: 'e', priority: 200, query: '"b"' },
+      { action: 'fast', feedId: 'blog', id: 'f', priority: 100, query: '"c"' }
     ]}
     route="filters"
   >

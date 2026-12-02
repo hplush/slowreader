@@ -24,6 +24,7 @@
     hints,
     id,
     list,
+    popup = 'feed',
     readings,
     stats,
     variant
@@ -34,22 +35,26 @@
     hints?: Record<string, string>
     id?: string
     list: readonly FeedLike[]
+    popup?: 'feed' | 'feedSettings'
     readings?: Record<string, 'fast' | 'slow'>
     stats?: ReadonlyMap<string, FeedStatsValue>
     variant?: 'dangerous'
   } = $props()
 
   let links = $derived(
-    list.map(feed => ({
-      controls: getPopupId('feed', feed.url),
-      hint: hints?.[feed.url],
-      href: getPopupHash($router, 'feed', feed.url),
-      id: feed.url,
-      item: feed,
-      mark: mdiChevronRight,
-      reading: readings?.[feed.url],
-      variant
-    }))
+    list.map(feed => {
+      let param = popup === 'feedSettings' && 'id' in feed ? feed.id : feed.url
+      return {
+        controls: getPopupId(popup, param),
+        hint: hints?.[feed.url],
+        href: getPopupHash($router, popup, param),
+        id: param,
+        item: feed,
+        mark: mdiChevronRight,
+        reading: readings?.[feed.url],
+        variant
+      }
+    })
   )
 </script>
 
