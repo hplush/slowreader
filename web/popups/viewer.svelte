@@ -4,7 +4,8 @@
     mdiChevronLeft,
     mdiChevronRight,
     mdiClose,
-    mdiEyeOutline
+    mdiEyeOutline,
+    mdiShareVariantOutline
   } from '@mdi/js'
   import {
     closeLastPopup,
@@ -47,6 +48,7 @@
 
   import { waitImageDecoded } from '../lib/image.ts'
   import { autoplayOnlyInside, hiddenControls, mediaSrc } from '../lib/media.ts'
+  import { canShare, canShareFiles, shareFile, shareUrl } from '../lib/share.ts'
   import { getOpenerSize, VIEWER_ID } from '../lib/viewer.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import BrokenImage from '../ui/broken-image.svelte'
@@ -269,6 +271,15 @@
     setTimeout(() => {
       URL.revokeObjectURL(link.href)
     }, 1000)
+  }
+
+  async function share(): Promise<void> {
+    if (isLoaderMedia(visibleItem.url)) {
+      let file = await loadMediaFile(visibleItem.url, album.published)
+      if (file) await shareFile(file)
+    } else {
+      await shareUrl(visibleItem.url)
+    }
   }
 
   let watchStrip: Attachment<HTMLElement> = element => {
@@ -823,27 +834,39 @@
       <span class="sr-only" aria-live="polite">{position}</span>
     {/if}
     {#if !album.protect}
-      {#if isLoaderMedia(visibleItem.url)}
-        <Clickable
-          class="viewer_button viewer_save"
-          aria-label={$t.download}
-          onclick={save}
-          title={$t.download}
-        >
-          <Icon path={mdiArrowDown} />
-        </Clickable>
-      {:else}
-        <Clickable
-          class="viewer_button viewer_save"
-          aria-label={$t.download}
-          href={visibleItem.url}
-          rel="noopener"
-          target="_blank"
-          title={$t.download}
-        >
-          <Icon path={mdiArrowDown} />
-        </Clickable>
-      {/if}
+      <div class="viewer_actions">
+        {#if isLoaderMedia(visibleItem.url) ? $canShareFiles : $canShare}
+          <Clickable
+            class="viewer_button"
+            aria-label={$t.shareMedia}
+            onclick={share}
+            title={$t.shareMedia}
+          >
+            <Icon path={mdiShareVariantOutline} />
+          </Clickable>
+        {/if}
+        {#if isLoaderMedia(visibleItem.url)}
+          <Clickable
+            class="viewer_button"
+            aria-label={$t.download}
+            onclick={save}
+            title={$t.download}
+          >
+            <Icon path={mdiArrowDown} />
+          </Clickable>
+        {:else}
+          <Clickable
+            class="viewer_button"
+            aria-label={$t.download}
+            href={visibleItem.url}
+            rel="noopener"
+            target="_blank"
+            title={$t.download}
+          >
+            <Icon path={mdiArrowDown} />
+          </Clickable>
+        {/if}
+      </div>
     {/if}
   </div>
 </dialog>
@@ -1094,9 +1117,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .viewer_save {
+    .viewer_actions {
+      display: flex;
       grid-column: 3;
       justify-self: end;
+      gap: 0.25rem;
     }
   }
 </style>

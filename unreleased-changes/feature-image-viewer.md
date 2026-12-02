@@ -1,5 +1,5 @@
 # Image viewer
 
-Tap any photo, image or video of a post to see it over the whole screen: zoom photos, watch videos with sound, swipe to other photos and videos of the post or download them. Swipe down, Back or Esc closes it.
+Tap any photo, image or video of a post to see it over the whole screen: zoom photos, watch videos with sound, swipe to other photos and videos of the post, share or download them. Swipe down, Back or Esc closes it.
 
 Videos in the feed play silently without player buttons, so they look clean even in a small collage. In the opened post, videos wait for your tap and keep player buttons.

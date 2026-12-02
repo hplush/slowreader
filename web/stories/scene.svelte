@@ -80,7 +80,7 @@
   import { testCredentials } from '@slowreader/core/test'
   import { onDestroy, type Snippet } from 'svelte'
 
-  import { canShare } from '../lib/share.ts'
+  import { canShare, canShareFiles } from '../lib/share.ts'
   import {
     extensionStore,
     installingExtension,
@@ -202,6 +202,7 @@
     currentPage.get().destroy()
     setPasskeySupport(passkeys)
     canShare.set(share)
+    canShareFiles.set(share)
     setNetworkType({ online: true, saveData: false, type: network })
     if (user) {
       hasCloud.set(true)

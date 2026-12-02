@@ -40,6 +40,7 @@ export const postMessages = i18n('post', {
   paid: 'Paid content',
   rightAfter: 'Right after',
   share: 'Share post',
+  shareMedia: 'Share',
   repostedBy: params('Reposted by {name}'),
   showSensitive: 'Show sensitive media',
   showSpoiler: 'Show hidden text',
