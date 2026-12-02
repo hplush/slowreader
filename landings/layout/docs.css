@@ -135,7 +135,7 @@ body {
   }
 
   /* 45–75 characters per line are the most readable */
-  & > :is(p, ul) {
+  & > :is(p, pre, ul) {
     max-inline-size: 34rem;
   }
 
@@ -191,16 +191,66 @@ body {
     mask-composite: subtract;
   }
 
-  /* Monospace fonts have smaller x-height than Catamaran */
-  code {
-    padding: 0.15em 0.35em;
+  /* Plain `monospace` would trigger browser quirk with smaller font size */
+  :is(code, pre) {
     font-family: ui-monospace, monospace;
+  }
+
+  /* Monospace fonts have smaller x-height than Catamaran */
+  :not(pre) > code,
+  pre {
     font-size: 0.85em;
     background: oklch(1 0 0 / 10%);
-    border-radius: 0.375rem;
 
     @media (prefers-color-scheme: light) {
       background: oklch(0 0 0 / 6%);
+    }
+  }
+
+  :not(pre) > code {
+    padding: 0.15em 0.35em;
+    border-radius: 0.375rem;
+  }
+
+  pre {
+    padding: 0.6em 0.9em;
+    line-height: 1.5;
+
+    /* Line breaks inside a filter query are just spaces */
+    white-space: pre-wrap;
+    border-radius: 0.75rem;
+  }
+
+  /* APCA Lc 60+ on code background for 16px text */
+  .doc_comment {
+    color: oklch(0.8 0 0);
+
+    @media (prefers-color-scheme: light) {
+      color: oklch(0.48 0 0);
+    }
+  }
+
+  .doc_string {
+    color: oklch(0.84 0.1 150);
+
+    @media (prefers-color-scheme: light) {
+      color: oklch(0.45 0.12 150);
+    }
+  }
+
+  .doc_prefix {
+    color: oklch(0.84 0.09 60);
+
+    @media (prefers-color-scheme: light) {
+      color: oklch(0.5 0.13 50);
+    }
+  }
+
+  .doc_operator {
+    color: oklch(0.82 0.08 300);
+
+    @media (prefers-color-scheme: light) {
+      color: oklch(0.5 0.14 300);
     }
   }
 

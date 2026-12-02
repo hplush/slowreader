@@ -1,4 +1,4 @@
-import { marked } from 'marked'
+import { Marked } from 'marked'
 import { readdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
@@ -18,6 +18,37 @@ export const typograf = new Typograf({
 export const docPages = readdirSync(DOCS)
   .filter(i => i.endsWith('.md'))
   .map(i => join(PAGES, i.replace(/\.md$/, '.html')))
+
+export function escapeXml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+}
+
+function highlightFilter(query: string): string {
+  let html = ''
+  let last = 0
+  for (let match of query.matchAll(
+    /(?<comment>#.*)|(?<string>"(?:\\.|[^"\\])*"?)|(?<prefix>[\w-]+:)|(?<operator>\b(?:and|or|not)\b)/gi
+  )) {
+    let [type] = Object.entries(match.groups!).find(([, text]) => text)!
+    html += escapeXml(query.slice(last, match.index))
+    html += `<span class="doc_${type}">${escapeXml(match[0])}</span>`
+    last = match.index + match[0].length
+  }
+  return html + escapeXml(query.slice(last))
+}
+
+let parser = new Marked({
+  renderer: {
+    code({ lang, text }) {
+      if (lang !== 'filter') return false
+      return `<pre><code>${highlightFilter(text)}</code></pre>\n`
+    }
+  }
+})
 
 export function replaceTemplate(
   template: string,
@@ -46,7 +77,7 @@ export function docs(): Plugin {
       ])
       let title = markdown.match(/^# (.+)$/m)?.[1] ?? basename(id, '.html')
       return replaceTemplate(layout, {
-        content: typograf.execute(marked.parse(markdown, { async: false })),
+        content: typograf.execute(parser.parse(markdown, { async: false })),
         title
       })
     },

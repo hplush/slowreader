@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { Plugin } from 'vite'
 
-import { replaceTemplate, typograf } from './docs.ts'
+import { escapeXml, replaceTemplate, typograf } from './docs.ts'
 
 const CHANGELOG = join(import.meta.dirname, '..', '..', 'CHANGELOG.md')
 // Vite names the result file by the page path inside `landings/`
@@ -42,14 +42,6 @@ function parseChangelog(markdown: string): Release[] {
 
 function toHtml(markdown: string): string {
   return typograf.execute(marked.parse(markdown, { async: false }))
-}
-
-function escapeXml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
 }
 
 export const releasePages = [

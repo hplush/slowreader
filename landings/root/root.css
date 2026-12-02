@@ -596,6 +596,12 @@ main > .section.is-mobile {
   margin-inline: auto;
 }
 
+.footer_columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem 6rem;
+}
+
 .footer_links {
   display: flex;
   flex-direction: column;

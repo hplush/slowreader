@@ -8,25 +8,25 @@ The first filter which matches decides.
 
 ## Examples
 
-```text
+```filter
 "erid" or "#ad"
 ```
 
 Posts with the word “erid” or “#ad” anywhere.
 
-```text
+```filter
 is:repost and not "svelte"
 ```
 
 Reposts without “svelte”.
 
-```text
+```filter
 (has:photo or has:video) and lang:es
 ```
 
 Spanish posts with a photo or a video.
 
-```text
+```filter
 # Keep only frontend news
 not ("svelte" or "react")
 ```
@@ -35,7 +35,7 @@ With the delete action, keeps only posts about Svelte or React.
 
 ## Words
 
-```text
+```filter
 "giveaway"
 title:"weekly digest"
 text:"giveaway"
@@ -47,7 +47,7 @@ A word anywhere, only in the title, only in the post’s own text, or from the o
 
 ## Reposts and Replies
 
-```text
+```filter
 is:repost
 is:reply
 is:quote
@@ -56,7 +56,7 @@ is:thread
 
 ## Photos, Videos, and Audio
 
-```text
+```filter
 has:photo
 has:video
 has:audio
@@ -68,7 +68,7 @@ media:>3
 
 ## Links
 
-```text
+```filter
 link:youtube.com
 has:link
 ```
@@ -77,7 +77,7 @@ has:link
 
 ## Language and Length
 
-```text
+```filter
 lang:es
 length:<300
 ```
@@ -86,7 +86,7 @@ length:<300
 
 ## Category and Source
 
-```text
+```filter
 category:"news"
 via:telegram
 ```
@@ -95,7 +95,7 @@ via:telegram
 
 ## Rare
 
-```text
+```filter
 quote:"sponsored"
 preview:"subscribe"
 alt:"screenshot"
