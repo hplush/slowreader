@@ -20,6 +20,7 @@ import {
   loadPosts,
   loaders,
   router,
+  setLayoutType,
   testAccount,
   testFeed,
   trackSeen,
@@ -116,6 +117,9 @@ describe('categories page', () => {
       [feed1]: { disliked: 0, liked: 0, max: 2, opened: 0, seen: 2 },
       [feed2]: { disliked: 0, liked: 0, max: 2, opened: 0, seen: 0 }
     })
+    setLayoutType('mobile')
+    deepEqual([...page.stats.get()], [])
+    setLayoutType('desktop')
 
     let idC = await addCategory({ title: 'C' })
     let idB = await addCategory({ title: 'B' })
@@ -158,6 +162,9 @@ describe('categories page', () => {
       [['slow', 100]]
     )
 
+    setLayoutType('mobile')
+    equal(page.usage.get().size, 0)
+    setLayoutType('desktop')
     trackUsage.set(false)
     equal(page.usage.get().size, 0)
   })

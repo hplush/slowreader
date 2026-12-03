@@ -7,6 +7,7 @@ import {
   type FeedsByCategory,
   getCategories
 } from '../category.ts'
+import { layoutType } from '../environment.ts'
 import { getFeedReadings, getFeeds } from '../feed.ts'
 import { getFeedStats } from '../reactions.ts'
 import { navigate } from '../router.ts'
@@ -85,7 +86,8 @@ export const categoriesPage = createPage('categories', () => {
     scrollTarget: $scrollTarget,
     // User can have 10K feeds, so only opened categories are counted
     stats: getFeedStats(
-      computed([$groups, $expanded], (groups, expanded) => {
+      computed([$groups, $expanded, layoutType], (groups, expanded, layout) => {
+        if (layout === 'mobile') return []
         return groups.flatMap(([category, feeds]) => {
           return expanded.has(category.id) ? feeds.map(feed => feed.id) : []
         })
@@ -98,10 +100,12 @@ export const categoriesPage = createPage('categories', () => {
       $expanded.set(expanded)
     },
     usage: computed(
-      [trackUsage, usageCategories],
-      (tracking, list): ReadonlyMap<string, UsageCategory['parts']> => {
+      [trackUsage, usageCategories, layoutType],
+      (tracking, list, layout): ReadonlyMap<string, UsageCategory['parts']> => {
         return new Map(
-          tracking ? list.map(category => [category.id, category.parts]) : []
+          tracking && layout !== 'mobile'
+            ? list.map(category => [category.id, category.parts])
+            : []
         )
       }
     )

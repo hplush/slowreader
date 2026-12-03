@@ -142,7 +142,6 @@
     categories={CATEGORIES}
     feeds={FEEDS}
     oninit={() => {
-      addUsage()
       pages.categories().toggle('code')
     }}
   >

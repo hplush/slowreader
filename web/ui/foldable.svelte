@@ -123,8 +123,6 @@
     }
 
     .foldable_icon {
-      align-self: flex-start;
-      margin-block: calc((1lh - var(--icon-size)) / 2);
       width: var(--icon-size);
       height: var(--icon-size);
       rotate: -90deg;
@@ -149,12 +147,6 @@
       gap: 0.5rem;
       align-items: center;
       min-width: 0;
-
-      @media (--mobile) {
-        flex-direction: column;
-        gap: 0;
-        align-items: stretch;
-      }
     }
 
     .foldable_line {
@@ -170,11 +162,6 @@
       flex-direction: column;
       flex-shrink: 0;
       width: 5rem;
-
-      @media (--mobile) {
-        align-self: flex-end;
-        width: 40%;
-      }
 
       .foldable_button:active & {
         translate: 0 1px;
