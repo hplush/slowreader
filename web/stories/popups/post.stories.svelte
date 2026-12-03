@@ -238,7 +238,7 @@
     canvas,
     userEvent
   }: StoryContext): Promise<void> {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Full' }))
+    await userEvent.click(await canvas.findByRole('button', { name: /full/i }))
   }
 
   function open(autoread = false, feedId = 'feed'): () => void {
@@ -740,6 +740,7 @@
         url: 'https://example.com/news/4'
       }
     ]}
+    share={false}
   >
     {#if popup}
       <LoadedPopup {popup}>

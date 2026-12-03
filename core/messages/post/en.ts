@@ -12,6 +12,7 @@ export const postMessages = i18n('post', {
   downloadImage: 'Download image',
   downloadSensitive: 'Download & show',
   extract: 'Full',
+  extractPill: 'Download full post',
   extracted: 'Full post downloaded',
   file: 'File',
   sensitiveMedia: 'Sensitive media',

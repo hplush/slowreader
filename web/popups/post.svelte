@@ -8,6 +8,7 @@
     mdiEyeCheck,
     mdiEyeCheckOutline,
     mdiOpenInNew,
+    mdiShareVariantOutline,
     mdiThumbDown,
     mdiThumbUp,
     mdiTrashCanOutline
@@ -17,15 +18,18 @@
     hasPersonAvatar,
     humanizeUrl,
     laterMessages,
+    layoutType,
     type PostPopup,
     router,
     setPostReaction,
-    postMessages as t
+    postMessages as t,
+    trackInterest
   } from '@slowreader/core'
   import { onMount } from 'svelte'
 
   import { autoplayOnlyInside } from '../lib/media.ts'
   import { trackPostLinks } from '../lib/post-links.ts'
+  import { canShare, shareUrl } from '../lib/share.ts'
   import { onNextVisibility } from '../lib/visitibility.ts'
   import { getPopupHash } from '../stores/url-router.ts'
   import Announce from '../ui/announce.svelte'
@@ -91,6 +95,22 @@
   })
 </script>
 
+{#snippet share()}
+  {#if $canShare && url}
+    <Button
+      icon={mdiShareVariantOutline}
+      joined="end"
+      onclick={() => {
+        if (reacted) trackInterest(reacted, 'share')
+        shareUrl(url)
+      }}
+      variant={popup.whole ? undefined : 'attention'}
+    >
+      {$t.shareMedia}
+    </Button>
+  {/if}
+{/snippet}
+
 {#snippet date()}
   <SmallLink href={url} target="_blank">
     {$publishedAt}
@@ -133,7 +153,7 @@
       store={later}
     />
     {#if url}
-      <Stack gap="none" row width="auto">
+      <Stack gap="s" row width="auto">
         <PostShare joined="start" post={reacted} {url} />
         <Button
           href={url}
@@ -200,9 +220,22 @@
         {/each}
       </Stack>
       <Stack gap="l">
-        {#if url && !popup.whole}
-          <Stack align="center">
-            {#if $extractStatus && $extractStatus.status !== 'done'}
+        {#if url}
+          <Stack align="center" gap="m">
+            {#if popup.whole}
+              <Stack gap="none" row>
+                <Button
+                  href={url}
+                  icon={mdiOpenInNew}
+                  joined={$canShare ? 'start' : undefined}
+                  size="wide"
+                  target="_blank"
+                >
+                  {$t.openInApp}
+                </Button>
+                {@render share()}
+              </Stack>
+            {:else if $extractStatus && $extractStatus.status !== 'done' && (!$canShare || $layoutType === 'desktop')}
               <Stack gap="xs" row>
                 <Button
                   {@attach link => {
@@ -219,27 +252,43 @@
                 </Button>
                 <Button
                   icon={mdiArrowDownBoldBoxOutline}
-                  joined="end"
+                  joined={$canShare ? 'middle' : 'end'}
                   loader={$extractStatus.status === 'downloading'}
                   onclick={extract}
                   variant="attention"
                 >
                   {$t.extract}
                 </Button>
+                {@render share()}
               </Stack>
             {:else}
-              <Button
-                {@attach link => {
-                  openLink = link
-                }}
-                href={url}
-                icon={mdiOpenInNew}
-                size="wide"
-                target="_blank"
-                variant="attention"
-              >
-                {$t.url}
-              </Button>
+              <Stack gap="xs" row>
+                <Button
+                  {@attach link => {
+                    openLink = link
+                  }}
+                  href={url}
+                  icon={mdiOpenInNew}
+                  joined={$canShare ? 'start' : undefined}
+                  size="wide"
+                  target="_blank"
+                  variant="attention"
+                >
+                  {$t.url}
+                </Button>
+                {@render share()}
+              </Stack>
+              {#if $extractStatus && $extractStatus.status !== 'done'}
+                <Button
+                  icon={mdiArrowDownBoldBoxOutline}
+                  loader={$extractStatus.status === 'downloading'}
+                  onclick={extract}
+                  size="wide"
+                  variant="secondary"
+                >
+                  {$t.extractPill}
+                </Button>
+              {/if}
             {/if}
             {#if $extractStatus?.status === 'failed'}
               <Error>{$extractStatus.error}</Error>
@@ -247,7 +296,7 @@
             <Announce text={extractAnnounce} />
           </Stack>
         {/if}
-        {#if reacted || popup.read}
+        {#if reacted || !$post.later}
           <Stack>
             {#if reacted}
               <Radio
@@ -265,11 +314,19 @@
                 ]}
               />
             {/if}
-            {#if popup.read && !$post.later}
+            {#if !$post.later}
+              {#if popup.read}
+                <Switch
+                  icon={mdiEyeCheckOutline}
+                  label={$t.readCheckbox}
+                  store={popup.read}
+                />
+              {/if}
               <Switch
-                icon={mdiEyeCheckOutline}
-                label={$t.readCheckbox}
-                store={popup.read}
+                disabled={$laterLocked}
+                icon={mdiBookmarkPlusOutline}
+                label={$laterMessages.save}
+                store={later}
               />
             {/if}
           </Stack>
