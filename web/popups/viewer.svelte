@@ -1185,6 +1185,12 @@
       scroll-snap-stop: always;
       scrollbar-width: none;
 
+      html:not(.is-quiet-cursor)
+        .viewer_strip:not(.is-swiping)
+        &:not(.is-zoomed) {
+        cursor: pointer;
+      }
+
       &.is-zoomed {
         overflow: auto;
         touch-action: pan-x pan-y;
@@ -1349,11 +1355,7 @@
       border-radius: var(--base-radius);
 
       &:hover:not([aria-disabled='true']),
-      &:focus-visible,
-      .viewer:has(.viewer_slide:hover):not(
-          :has(.viewer_photo:hover, .viewer_cover :is(a, button):hover)
-        )
-        &.viewer_close {
+      &:focus-visible {
         color: var(--viewer-color);
         background: var(--viewer-hover-background);
       }
