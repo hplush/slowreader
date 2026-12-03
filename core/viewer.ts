@@ -193,6 +193,9 @@ export function getViewerOpenZoom(
 ): number {
   if (fit.width > opener.width * 1.2) return 1
   let zoom = Math.min(3, screen.height / fit.height)
+  if (fit.width > fit.height) {
+    zoom = Math.min(zoom, Math.max(2, fit.width / fit.height))
+  }
   return zoom < 1.2 ? 1 : zoom
 }
 

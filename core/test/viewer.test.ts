@@ -475,9 +475,18 @@ describe('viewer', () => {
   test('zooms photo of the same size on opening', () => {
     let phone = { barAtTop: false, barHeight: 74, height: 844, width: 390 }
     let landscape = getViewerFit({ height: 300, width: 400 }, phone)!
+    equal(getViewerOpenZoom(landscape, { height: 268, width: 358 }, phone), 2)
+    let wide = getViewerFit({ height: 900, width: 1600 }, phone)!
+    equal(getViewerOpenZoom(wide, { height: 201, width: 358 }, phone), 2)
+    let portrait = getViewerFit({ height: 1200, width: 900 }, phone)!
     equal(
-      getViewerOpenZoom(landscape, { height: 268, width: 358 }, phone),
-      844 / 292.5
+      getViewerOpenZoom(portrait, { height: 477, width: 358 }, phone),
+      844 / portrait.height
+    )
+    let square = getViewerFit({ height: 400, width: 400 }, phone)!
+    equal(
+      getViewerOpenZoom(square, { height: 358, width: 358 }, phone),
+      844 / 390
     )
     let panorama = getViewerFit({ height: 100, width: 400 }, phone)!
     equal(getViewerOpenZoom(panorama, { height: 90, width: 358 }, phone), 3)
