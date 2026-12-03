@@ -224,9 +224,11 @@
 
   function getSlideScroll(slideIndex: number): number {
     if (!strip) return 0
+    let room = getComputedStyle(strip, '::before')
     let start =
-      parseFloat(getComputedStyle(strip, '::before').width) +
-      parseFloat(getComputedStyle(strip).columnGap)
+      room.content === 'none'
+        ? 0
+        : parseFloat(room.width) + parseFloat(getComputedStyle(strip).columnGap)
     return start + slideIndex * getStep()
   }
 
@@ -1244,6 +1246,18 @@
       &::after {
         flex: 0 0 15%;
         content: '';
+      }
+
+      /* Firefox has own bounce */
+      @supports (-moz-appearance: none) {
+        &::before {
+          content: none;
+        }
+
+        &::after {
+          flex-basis: 0.125rem;
+          margin-inline-start: -1rem;
+        }
       }
     }
 
