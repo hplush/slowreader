@@ -1,1 +1,1 @@
-Photos of a downloaded full article are now saved for offline reading, even when the feed gave the post its own image.
+Photos of a downloaded full article and the feed’s photo on the post card are now saved for offline reading.

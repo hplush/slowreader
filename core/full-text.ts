@@ -185,8 +185,7 @@ type TextPost = {
 }
 
 /**
- * Images of the feed’s text are replaced by the article’s ones. The same
- * picture often has another URL on the page and would be shown twice.
+ * Images of the feed’s text are kept for the intro, which cards show.
  */
 export function toFullTextChanges(
   post: TextPost,
@@ -200,11 +199,16 @@ export function toFullTextChanges(
   let kept = (post.media ?? []).flatMap((item, index) => {
     return item.fromText ? [] : [{ item, size: post.mediaSizes?.[index] }]
   })
+  let intro = post.intro || post.full || undefined
   let media =
-    uniqueMedia([...kept.map(i => i.item), ...findMediaInText(full)]) ?? []
+    uniqueMedia([
+      ...kept.map(i => i.item),
+      ...findMediaInText(full),
+      ...findMediaInText(intro)
+    ]) ?? []
   return {
     full,
-    intro: post.intro || post.full || undefined,
+    intro,
     media,
     mediaSizes: media.map((_, index) => kept[index]?.size ?? null)
   }

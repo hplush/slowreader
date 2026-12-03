@@ -196,7 +196,12 @@ describe('full text', () => {
       },
       { full: 'Feed 2', id: '2', originId: '2', url: 'https://a.com/2' },
       { full: 'Feed 3', id: '3', originId: '3' },
-      { full: 'Feed 4', id: '4', originId: '4', url: 'https://a.com/4' },
+      {
+        full: 'Feed 4<img src="https://a.com/intro.png">',
+        id: '4',
+        originId: '4',
+        url: 'https://a.com/4'
+      },
       {
         full: 'Feed 5',
         id: '5',
@@ -219,9 +224,10 @@ describe('full text', () => {
     equal(result.posts[1]!.intro, undefined)
     equal(result.posts[2]!.full, 'Feed 3')
     ok(result.posts[3]!.full.includes(TEXT))
-    equal(result.posts[3]!.intro, 'Feed 4')
+    equal(result.posts[3]!.intro, 'Feed 4<img src="https://a.com/intro.png">')
     deepEqual(result.posts[3]!.media, [
-      { alt: 'A', fromText: true, type: 'image', url: 'https://a.com/a.png' }
+      { alt: 'A', fromText: true, type: 'image', url: 'https://a.com/a.png' },
+      { fromText: true, type: 'image', url: 'https://a.com/intro.png' }
     ])
     deepEqual(result.posts[4]!.media, [
       { type: 'image', url: 'https://a.com/feed.png' },
