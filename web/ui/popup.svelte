@@ -192,6 +192,10 @@
       padding: var(--page-padding) var(--popup-padding);
       padding-bottom: calc(var(--page-padding) + var(--safe-bottom));
 
+      @media (--tablet) {
+        padding-bottom: calc(var(--page-padding) + var(--bottom-panel-height));
+      }
+
       @media (--mobile) {
         padding: 0;
       }
