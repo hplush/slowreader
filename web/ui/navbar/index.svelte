@@ -12,8 +12,7 @@
     isRefreshing,
     layoutType,
     menuSlider,
-    openRefresh,
-    refreshPosts,
+    refreshOrOpenPopup,
     refreshStatus,
     refreshTotalProgress,
     router,
@@ -70,10 +69,8 @@
             $refreshStatus === 'refreshingError'}
           href={getPopupHash($router, 'refresh', '1')}
           onclick={e => {
-            if (!$openRefresh) {
-              e.preventDefault()
-              void refreshPosts()
-            }
+            e.preventDefault()
+            refreshOrOpenPopup()
           }}
           size="icon"
         >

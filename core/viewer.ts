@@ -263,6 +263,19 @@ export function isViewerDoubleTap(
 }
 
 /**
+ * `undefined` while the finger is too close to the start point to tell
+ * a gesture from a tap.
+ */
+export function getGestureDirection(
+  dx: number,
+  dy: number
+): 'down' | 'left' | 'right' | 'up' | undefined {
+  if (Math.hypot(dx, dy) <= 8) return undefined
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left'
+  return dy > 0 ? 'down' : 'up'
+}
+
+/**
  * Pass edges from the swipe start: reaching an edge during the swipe
  * must not close the viewer.
  */
@@ -286,10 +299,11 @@ export function getViewerDragAxis(
   dx: number,
   dy: number
 ): 'close' | 'none' | 'pan' | 'swipe' | undefined {
-  if (Math.hypot(dx, dy) <= 8) return undefined
+  let direction = getGestureDirection(dx, dy)
+  if (!direction) return undefined
   if (zoom > 1 && mouse) return 'pan'
   if (isViewerCloseSwipe(edges, dx, dy)) return 'close'
-  if (mouse && Math.abs(dx) > Math.abs(dy)) return 'swipe'
+  if (mouse && (direction === 'left' || direction === 'right')) return 'swipe'
   return 'none'
 }
 

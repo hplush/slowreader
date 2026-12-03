@@ -358,6 +358,48 @@ export async function setPostReaction(
 }
 
 /**
+ * Like and dislike buttons: pressing the current choice removes it.
+ */
+export function togglePostReaction(
+  post: ReactedPost,
+  liked: boolean | undefined,
+  type: 'dislike' | 'like'
+): Promise<void> {
+  return setPostReaction(post, liked === (type === 'like') ? 'none' : type)
+}
+
+const SWIPE_THRESHOLD = 80
+
+/**
+ * Like and dislike button, which the swipe of a post card presses
+ * if the finger is released after `enough`.
+ */
+export function getSwipeReaction(dx: number): {
+  enough: boolean
+  type: 'dislike' | 'like'
+} {
+  return {
+    enough: Math.abs(dx) >= SWIPE_THRESHOLD,
+    type: dx < 0 ? 'dislike' : 'like'
+  }
+}
+
+/**
+ * Distance from the finger down to the point, which the swiped card
+ * turns around.
+ */
+export const SWIPE_RADIUS = 1600
+
+/**
+ * Radians. The card follows the finger by an arc and resists after
+ * the reaction is chosen.
+ */
+export function getSwipeAngle(dx: number): number {
+  let extra = Math.max(Math.abs(dx) - SWIPE_THRESHOLD, 0)
+  return (Math.sign(dx) * (Math.abs(dx) - extra * 0.7)) / SWIPE_RADIUS
+}
+
+/**
  * User opened, shared the post or opened a link from it. It never replaces
  * a choice, which user already made for the post, and does not wait
  * for the database to not delay the action itself.

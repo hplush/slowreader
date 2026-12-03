@@ -7,6 +7,7 @@ import {
   closeLastPopup,
   downloadedMedia,
   GENERAL_CATEGORY,
+  getGestureDirection,
   getTables,
   getViewerBarCover,
   getViewerBox,
@@ -390,6 +391,20 @@ describe('viewer', () => {
     equal(getViewerDragAxis(middle, 3, true, 0, 20), 'pan')
     equal(getViewerDragAxis(both, 1, true, 20, 5), 'swipe')
     equal(getViewerDragAxis(middle, 3, true, 20, 5), 'pan')
+  })
+
+  test('waits for a finger move to tell the direction', () => {
+    equal(getGestureDirection(0, 0), undefined)
+    equal(getGestureDirection(8, 0), undefined)
+    equal(getGestureDirection(-5, 5), undefined)
+    equal(getGestureDirection(9, 0), 'right')
+    equal(getGestureDirection(-9, 0), 'left')
+    equal(getGestureDirection(20, -19), 'right')
+    equal(getGestureDirection(-20, 19), 'left')
+    equal(getGestureDirection(0, 9), 'down')
+    equal(getGestureDirection(0, -9), 'up')
+    equal(getGestureDirection(20, 20), 'down')
+    equal(getGestureDirection(-20, -20), 'up')
   })
 
   test('chooses photo by mouse swipe', () => {

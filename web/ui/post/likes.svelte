@@ -7,8 +7,8 @@
   } from '@mdi/js'
   import {
     type ReactedPost,
-    setPostReaction,
-    postMessages as t
+    postMessages as t,
+    togglePostReaction
   } from '@slowreader/core'
 
   import Button, { type ButtonVariant } from '../button.svelte'
@@ -32,7 +32,7 @@
     icon={liked === true ? mdiThumbUp : mdiThumbUpOutline}
     joined="start"
     onclick={() => {
-      setPostReaction(post, liked === true ? 'none' : 'like')
+      togglePostReaction(post, liked, 'like')
     }}
     size="icon"
     {variant}
@@ -45,7 +45,7 @@
     icon={liked === false ? mdiThumbDown : mdiThumbDownOutline}
     joined="end"
     onclick={() => {
-      setPostReaction(post, liked === false ? 'none' : 'dislike')
+      togglePostReaction(post, liked, 'dislike')
     }}
     size="icon"
     {variant}

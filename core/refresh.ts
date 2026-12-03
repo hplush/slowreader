@@ -87,6 +87,7 @@ import {
   releaseRefreshLock,
   requestRefreshLock
 } from './refresh-lock.ts'
+import { openPopup, router } from './router.ts'
 import {
   freeDatabasePages,
   getCrdt,
@@ -865,6 +866,25 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
       refreshStatus.set('no')
     }, 1000)
   }
+}
+
+/**
+ * Refresh button and pull gesture show the running refresh or its errors
+ * instead of starting it again.
+ */
+export function refreshOrOpenPopup(): void {
+  if (!openRefresh.get()) {
+    void refreshPosts()
+  } else if (router.get().popups.at(-1)?.popup !== 'refresh') {
+    openPopup('refresh', '1')
+  }
+}
+
+/**
+ * `1` means that releasing the finger starts the refresh.
+ */
+export function getPullProgress(dy: number): number {
+  return Math.min(Math.max(dy, 0) / 128, 1)
 }
 
 let remotePostsMedia = debounceTask(async () => {

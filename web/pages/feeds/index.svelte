@@ -44,6 +44,7 @@
   import NumberPagination from '../../ui/number-pagination.svelte'
   import PageIcon from '../../ui/page-icon.svelte'
   import PopupablePage from '../../ui/popupable-page.svelte'
+  import PullToRefresh from '../../ui/pull-to-refresh.svelte'
   import Stack from '../../ui/stack.svelte'
   import ThinPage from '../../ui/thin-page.svelte'
   import FeedsEmptyPage from './empty.svelte'
@@ -92,6 +93,7 @@
 
 {#if $menu}
   <ThinPage title={page.reading === 'slow' ? $navbar.slow : $navbar.fast}>
+    <PullToRefresh />
     {#if page.reading === 'fast'}
       <div {@attach keepMenuScroll(page.reading)}>
         <NavbarFast />
@@ -135,6 +137,7 @@
   </ThinPage>
 {:else}
   <PopupablePage title={page.reading === 'slow' ? $navbar.slow : $navbar.fast}>
+    <PullToRefresh />
     <Stack height="stretch">
       <Stack align="center" justify="space-between" row>
         {#if $feed}

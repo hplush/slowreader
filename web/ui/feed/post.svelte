@@ -28,6 +28,7 @@
   import type { Snippet } from 'svelte'
 
   import { trackPostLinks } from '../../lib/post-links.ts'
+  import { type PostSwipe, swipePostReaction } from '../../lib/post-swipe.ts'
   import { openViewerFrom } from '../../lib/viewer.ts'
   import { getPopupHash } from '../../stores/url-router.ts'
   import Button from '../button.svelte'
@@ -50,6 +51,7 @@
     feedUrl,
     highlight,
     likes,
+    onswipe,
     post,
     userPostUrl
   }: {
@@ -58,6 +60,7 @@
     feedUrl: string | undefined
     highlight: boolean
     likes: ReadonlyMap<string, boolean> | undefined
+    onswipe: (swipe: PostSwipe | undefined) => void
     post: PreviewPost | ReaderPost
     userPostUrl: UserPostUrl
   } = $props()
@@ -144,6 +147,9 @@
   class:is-protected={post.protected}
   class:is-read={'read' in post && post.read}
   {@attach trackPostLinks(tracked)}
+  {@attach reacted &&
+    !dynamic &&
+    swipePostReaction(reacted, () => liked, onswipe)}
   oncopy={event => {
     if (post.protected) event.preventDefault()
   }}
@@ -315,10 +321,20 @@
     .feed-post {
       --feed-post-background: var(--current-background);
 
+      /* Scrollable text drops card’s touch-action: no swipe over its links */
+      --formatted-text-touch-action: pan-y pinch-zoom;
+
       position: relative;
 
       /* Long name in one line makes the whole list wider in Firefox */
       contain: inline-size;
+      touch-action: pan-y pinch-zoom;
+
+      &.is-swiping {
+        z-index: 1;
+        box-shadow: var(--current-shadow);
+        will-change: rotate;
+      }
 
       &.is-protected {
         user-select: none;

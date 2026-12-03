@@ -304,6 +304,7 @@
       text-wrap: pretty;
 
       &.is-scroll {
+        touch-action: var(--formatted-text-touch-action, auto);
         overflow: auto hidden;
       }
 

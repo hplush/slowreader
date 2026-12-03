@@ -16,6 +16,8 @@ import {
   getFeedLikes,
   getFeedStatsBar,
   getPostReaction,
+  getSwipeAngle,
+  getSwipeReaction,
   getTables,
   likedPosts,
   loadReactedByUrl,
@@ -27,10 +29,12 @@ import {
   saveSeen,
   seenBuffer,
   setPostReaction,
+  SWIPE_RADIUS,
   testAccount,
   testFeed,
   testPost,
   toSample,
+  togglePostReaction,
   toUnsavedReacted,
   trackInterest,
   trackSeen,
@@ -132,6 +136,46 @@ describe('reactions', () => {
       type: 'open',
       url: 'https://example.com/2'
     })
+  })
+
+  test('removes reaction by the second press of its button', async () => {
+    let post = { feedId: 'feed', id: 'post', url: 'https://example.com/1' }
+
+    await togglePostReaction(post, undefined, 'like')
+    equal((await loadReactions())[0]!.type, 'like')
+
+    await togglePostReaction(post, true, 'dislike')
+    equal((await loadReactions())[0]!.type, 'dislike')
+
+    await togglePostReaction(post, false, 'dislike')
+    deepEqual(await loadReactions(), [])
+
+    await togglePostReaction(post, undefined, 'dislike')
+    await togglePostReaction(post, false, 'like')
+    equal((await loadReactions())[0]!.type, 'like')
+
+    await togglePostReaction(post, true, 'like')
+    deepEqual(await loadReactions(), [])
+  })
+
+  test('chooses reaction by swipe distance', () => {
+    deepEqual(getSwipeReaction(0), { enough: false, type: 'like' })
+    deepEqual(getSwipeReaction(79), { enough: false, type: 'like' })
+    deepEqual(getSwipeReaction(80), { enough: true, type: 'like' })
+    deepEqual(getSwipeReaction(300), { enough: true, type: 'like' })
+    deepEqual(getSwipeReaction(-1), { enough: false, type: 'dislike' })
+    deepEqual(getSwipeReaction(-79), { enough: false, type: 'dislike' })
+    deepEqual(getSwipeReaction(-80), { enough: true, type: 'dislike' })
+  })
+
+  test('slows the card turn down after the reaction is chosen', () => {
+    equal(getSwipeAngle(0), 0)
+    equal(getSwipeAngle(40), 40 / SWIPE_RADIUS)
+    equal(getSwipeAngle(-40), -40 / SWIPE_RADIUS)
+    equal(getSwipeAngle(80), 80 / SWIPE_RADIUS)
+    equal(getSwipeAngle(-80), -80 / SWIPE_RADIUS)
+    equal(getSwipeAngle(180), 110 / SWIPE_RADIUS)
+    equal(getSwipeAngle(-180), -110 / SWIPE_RADIUS)
   })
 
   test('tracks interest to posts without a reaction', async () => {

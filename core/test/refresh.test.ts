@@ -20,6 +20,7 @@ import {
   deleteFeed,
   downloadingCloudData,
   fastPostsMaxAge,
+  getPullProgress,
   getTables,
   lastRefresh,
   type LoadedAuthor,
@@ -44,12 +45,14 @@ import {
   type PostsListResult,
   type PostValue,
   refreshErrors,
+  refreshOrOpenPopup,
   refreshPosts,
   refreshProgress,
   refreshStatistics,
   refreshStatus,
   refreshTotalProgress,
   robotsRecords,
+  router,
   saveDataMode,
   seenBuffer,
   setPostReaction,
@@ -614,6 +617,31 @@ describe('refresh', () => {
     })
     stopRefreshing()
     equal(refreshStatus.get(), 'no')
+  })
+
+  test('opens popup instead of the second refresh', async t => {
+    await addFeed(testFeed({ url: 'https://one.com/' }))
+    expectRequest('https://one.com/').andWait()
+    t.after(() => {
+      stopRefreshing()
+    })
+
+    refreshOrOpenPopup()
+    await setTimeout(10)
+    equal(refreshStatus.get(), 'refreshing')
+    deepEqual(router.get().popups, [])
+
+    refreshOrOpenPopup()
+    refreshOrOpenPopup()
+    deepEqual(router.get().popups, [{ param: '1', popup: 'refresh' }])
+  })
+
+  test('counts pull progress', () => {
+    equal(getPullProgress(-50), 0)
+    equal(getPullProgress(0), 0)
+    equal(getPullProgress(32), 0.25)
+    equal(getPullProgress(128), 1)
+    equal(getPullProgress(500), 1)
   })
 
   test('is ready for network errors', async () => {
