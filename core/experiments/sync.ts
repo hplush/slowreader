@@ -9,15 +9,49 @@ import type { Experiment, ExperimentRecords } from './common.ts'
 
 interface Round {
   at: string
+  blocked: { count: number; ms: number }
   boot?: number
   events: [number, string, number?][]
   hiddenFor?: number
   progress: [number, number, number, number, number][]
   reason: 'activity' | 'boot' | 'connecting' | 'visible'
   received: Record<string, number>
+  scripts: Record<string, number>
   sent: Record<string, number>
+  /**
+   * Transactions longer than 100 ms: start, wait before the callback,
+   * statements, waiting for statement answers, slowest statement, time
+   * between statements, commit.
+   */
+  slow: [number, number, number, number, number, number, number][]
   took: number
   transactions: { count: number; slowest: number; total: number }
+}
+
+function getScripts(entry: PerformanceEntry): [string, number][] {
+  if (!('scripts' in entry) || !Array.isArray(entry.scripts)) return []
+  let scripts: unknown[] = entry.scripts
+  return scripts.flatMap(script => {
+    if (
+      typeof script !== 'object' ||
+      !script ||
+      !('duration' in script) ||
+      typeof script.duration !== 'number'
+    ) {
+      return []
+    }
+    let file =
+      'sourceURL' in script && typeof script.sourceURL === 'string'
+        ? script.sourceURL.split('/').pop()
+        : ''
+    let position =
+      'sourceCharPosition' in script ? String(script.sourceCharPosition) : ''
+    let invoker =
+      'invoker' in script && typeof script.invoker === 'string'
+        ? script.invoker
+        : ''
+    return [[`${file}:${position} ${invoker}`, script.duration]]
+  })
 }
 
 function collect(records: ExperimentRecords): () => void {
@@ -57,6 +91,13 @@ function collect(records: ExperimentRecords): () => void {
     sample()
     round.took = Math.round(last - started)
     round.transactions.total = Math.round(round.transactions.total)
+    round.blocked.ms = Math.round(round.blocked.ms)
+    round.scripts = Object.fromEntries(
+      Object.entries(round.scripts)
+        .toSorted((a, b) => b[1] - a[1])
+        .slice(0, 10)
+        .map(([name, ms]) => [name, Math.round(ms)])
+    )
     if (round.reason !== 'activity' || round.took >= 2000) {
       records.setRecords([...records.loadRecords(), round].slice(-20))
     }
@@ -86,10 +127,13 @@ function collect(records: ExperimentRecords): () => void {
         at: new Date().toISOString(),
         events: [],
         ...(hiddenFor !== undefined && { hiddenFor }),
+        blocked: { count: 0, ms: 0 },
         progress: [],
         reason,
         received: {},
+        scripts: {},
         sent: {},
+        slow: [],
         took: 0,
         transactions: { count: 0, slowest: 0, total: 0 }
       }
@@ -155,14 +199,59 @@ function collect(records: ExperimentRecords): () => void {
     let origin = db.transaction.bind(db)
     db.transaction = (callback, opts) => {
       let begin = performance.now()
-      let result = origin(callback, opts)
+      let entered = begin
+      let left = begin
+      let statements = 0
+      let waiting = 0
+      let waitingFrom = 0
+      let running = 0
+      let slowest = 0
+      let result = origin(tx => {
+        entered = performance.now()
+        let { driver } = tx
+        let { exec, select } = driver
+        function measure<Result>(promise: Promise<Result>): Promise<Result> {
+          let sent = performance.now()
+          statements += 1
+          if (running === 0) waitingFrom = sent
+          running += 1
+          let done = (): void => {
+            let now = performance.now()
+            slowest = Math.max(slowest, now - sent)
+            running -= 1
+            if (running === 0) waiting += now - waitingFrom
+          }
+          promise.then(done, done)
+          return promise
+        }
+        driver.exec = (query, params) => measure(exec(query, params))
+        driver.select = (query, params) => measure(select(query, params))
+        let leave = (): void => {
+          left = performance.now()
+        }
+        let body = callback(tx)
+        body.then(leave, leave)
+        return body
+      }, opts)
       let end = (): void => {
         if (!round) return
-        let took = performance.now() - begin
+        let now = performance.now()
+        let took = now - begin
         round.transactions.count += 1
         round.transactions.total += took
         if (took > round.transactions.slowest) {
           round.transactions.slowest = Math.round(took)
+        }
+        if (took >= 100 && round.slow.length < 40) {
+          round.slow.push([
+            Math.round(begin - started),
+            Math.round(entered - begin),
+            statements,
+            Math.round(waiting),
+            Math.round(slowest),
+            Math.round(left - entered - waiting),
+            Math.round(now - left)
+          ])
         }
         extend()
       }
@@ -199,6 +288,24 @@ function collect(records: ExperimentRecords): () => void {
     }
   }
 
+  let longFrame = PerformanceObserver.supportedEntryTypes.find(
+    (type: string) => type === 'long-animation-frame'
+  )
+  let frames: PerformanceObserver | undefined
+  if (longFrame) {
+    frames = new PerformanceObserver(list => {
+      if (!round) return
+      for (let entry of list.getEntries()) {
+        round.blocked.count += 1
+        round.blocked.ms += entry.duration
+        for (let [name, ms] of getScripts(entry)) {
+          round.scripts[name] = (round.scripts[name] ?? 0) + ms
+        }
+      }
+    })
+    frames.observe({ type: longFrame })
+  }
+
   start('boot')
   round!.boot = Math.round(started)
 
@@ -226,6 +333,7 @@ function collect(records: ExperimentRecords): () => void {
 
   return () => {
     finish()
+    frames?.disconnect()
     for (let unbind of unbinds) unbind()
   }
 }
@@ -236,7 +344,8 @@ export const syncTimeline: Experiment = {
   description:
     'Saves on this device, when the sync connected, got changes of other ' +
     'devices, and finished writing them. Only types and counts of changes, ' +
-    'no feeds or texts.',
+    'no feeds or texts. Also timings of database writes and of slow ' +
+    'app code.',
   hidden: false,
   name: 'syncTimeline',
   onStart: collect,
