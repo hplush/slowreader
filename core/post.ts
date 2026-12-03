@@ -808,7 +808,7 @@ function countPosts(
 ): ReadableAtom<number | undefined> {
   return lazyDbQuery(
     db => db.store<{ total: number }>`
-      SELECT COUNT("originId") AS "total" FROM "posts"
+      SELECT COUNT(*) AS "total" FROM "posts"
       WHERE "reading" = ${reading} AND "read" IN (0, 1)
     `,
     rows => rows[0]!.total

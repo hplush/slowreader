@@ -566,11 +566,20 @@ onClient(logux => {
  * on the database of the new user.
  */
 let $unread = lazyDbQuery(
+  // Without explicit indexes SQLite takes the reading index for both parts
+  // and reads the row of every unread post to get its feed
   db => db.store<UnreadCount>`
-    SELECT "feedId", "accountId", "reading", COUNT("originId") AS "unread"
-    FROM "posts"
-    WHERE "read" = 0 AND "merged" = 0 AND "reading" IN ('fast', 'slow')
-    GROUP BY "feedId", "accountId", "reading"
+    SELECT "feedId", NULL AS "accountId", "reading", COUNT(*) AS "unread"
+    FROM "posts" INDEXED BY "posts_feedId_reading_read_merged_sortedAt_id"
+    WHERE "feedId" IS NOT NULL
+      AND "read" = 0 AND "merged" = 0 AND "reading" IN ('fast', 'slow')
+    GROUP BY "feedId", "reading"
+    UNION ALL
+    SELECT NULL AS "feedId", "accountId", "reading", COUNT(*) AS "unread"
+    FROM "posts" INDEXED BY "posts_accountId_reading_read_merged_sortedAt_id"
+    WHERE "accountId" IS NOT NULL
+      AND "read" = 0 AND "merged" = 0 AND "reading" IN ('fast', 'slow')
+    GROUP BY "accountId", "reading"
   `,
   (rows): UnreadCounts => {
     let counts: UnreadCounts = { fast: new Map(), slow: new Map() }

@@ -1,8 +1,8 @@
 import { LoguxError } from '@logux/core'
-import { openDb } from '@nanostores/sql'
+import { openDb, type SqlParam } from '@nanostores/sql'
 import { nodeDriver } from '@nanostores/sql/node'
 import { cleanStores, keepMount } from 'nanostores'
-import { deepEqual, equal } from 'node:assert/strict'
+import { deepEqual, equal, ok } from 'node:assert/strict'
 import { rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -29,11 +29,13 @@ import {
   deleteFeed,
   deleteFilter,
   fastMenu,
+  fastPostsCount,
   GENERAL_CATEGORY,
   getClient,
   getDatabase,
   getEnvironment,
   getTables,
+  laterCount,
   type MenuItem,
   menuLoading,
   menuSlider,
@@ -44,6 +46,7 @@ import {
   setupEnvironment,
   showReadFeeds,
   slowMenu,
+  slowPostsCount,
   syncError,
   syncStatus,
   syncStatusType,
@@ -64,6 +67,7 @@ import {
   getTestEnvironment,
   openRoute,
   setTestUser,
+  waitFor,
   waitUntil
 } from './utils.ts'
 
@@ -216,6 +220,8 @@ describe('menu', () => {
     await addPost(testPost({ feedId: feed4, reading: 'slow' }))
     await addPost(testPost({ feedId: feed5, reading: 'slow' }))
     await addPost(testPost({ feedId: feed5, reading: 'slow' }))
+    await addPost(testPost({ feedId: feed5, read: 1, reading: 'slow' }))
+    await addPost(testPost({ feedId: feed5, merged: true, reading: 'slow' }))
     deepEqual(slowMenu.get(), [
       [
         GENERAL,
@@ -260,6 +266,50 @@ describe('menu', () => {
       { id: idB, title: 'B' },
       { id: idA, title: 'Z' }
     ])
+  })
+
+  test('counts posts without reading post rows', async () => {
+    await cleanClient()
+    let queries: { params: SqlParam[]; query: string }[] = []
+    startClient({
+      databaseCreator() {
+        let driver = nodeDriver(':memory:')
+        return openDb({
+          ...driver,
+          subscribe(query, params, cb, onError) {
+            queries.push({ params, query })
+            return driver.subscribe(query, params, cb, onError)
+          }
+        })
+      }
+    })
+    for (let store of [slowMenu, laterCount, fastPostsCount, slowPostsCount]) {
+      keepMount(store)
+    }
+    await waitFor(laterCount, count => count !== undefined)
+    await waitFor(fastPostsCount, count => count !== undefined)
+    await waitFor(slowPostsCount, count => count !== undefined)
+    await waitLoading(menuLoading)
+
+    let counters = queries.filter(i => i.query.includes('"posts"'))
+    equal(counters.length, 4)
+    for (let { params, query } of counters) {
+      let rows = await getDatabase().driver.select(
+        `EXPLAIN QUERY PLAN ${query}`,
+        params
+      )
+      let lines = rows
+        .map(row => (row as { detail: string }).detail)
+        .filter(line => / posts( |$)/.test(line))
+      ok(lines.length > 0)
+      for (let line of lines) {
+        ok(!line.startsWith('SCAN'), `${line} in ${query}`)
+        // Read later page has few posts, reading their rows is fast
+        if (!query.includes('"later"')) {
+          ok(line.includes('COVERING INDEX'), `${line} in ${query}`)
+        }
+      }
+    }
   })
 
   test('shows read useful feeds by setting', async t => {
@@ -331,6 +381,10 @@ describe('menu', () => {
     deepEqual(fastMenu.get(), [GENERAL, { id: idA, title: 'A' }])
     deepEqual(unreadFastMenu.get(), [])
     deepEqual(slowMenu.get(), [])
+
+    await addPost(testPost({ accountId, feedId: null, read: 2 }))
+    await addPost(testPost({ accountId, feedId: null, merged: true }))
+    deepEqual(unreadFastMenu.get(), [])
 
     await addPost(testPost({ accountId, feedId: null, reading: 'fast' }))
     deepEqual(unreadFastMenu.get(), [{ id: idA, title: 'A' }])

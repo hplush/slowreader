@@ -40,8 +40,9 @@ import {
 import { loadThreadByUrl } from './thread.ts'
 
 export const laterCount = lazyDbQuery(
+  // SQLite scans all posts for `IS NOT NULL` without the explicit index
   db => db.store<{ total: number }>`
-    SELECT COUNT("id") AS "total" FROM "posts"
+    SELECT COUNT(*) AS "total" FROM "posts" INDEXED BY "posts_later_id"
     WHERE "later" IS NOT NULL AND "read" = 0 AND "merged" = 0
   `,
   rows => rows[0]!.total

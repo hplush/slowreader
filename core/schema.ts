@@ -339,10 +339,11 @@ export const postsTable = defineCrdtTable(
     url: optional(string())
   },
   [
-    // Pages of the feed reader and of the list reader. `id` repeats
-    // the cursor of the readers to keep the pages sorted by the index
+    // Pages of the feed reader and of the list reader, and unread counters
+    // of the menu. `id` repeats the cursor of the readers to keep the pages
+    // sorted by the index
     ['feedId', 'reading', 'read', 'merged', 'sortedAt DESC', 'id DESC'],
-    // The same for a category, and unread counters of the menu
+    // The same for a category, and total posts count
     ['reading', 'read', 'merged', 'sortedAt DESC', 'id DESC'],
     // The same for posts of the account without a feed
     ['accountId', 'reading', 'read', 'merged', 'sortedAt DESC', 'id DESC'],
