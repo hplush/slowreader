@@ -349,3 +349,38 @@ export function getViewerZoomScroll(
     top: after.top + v * after.height - point.y
   }
 }
+
+/**
+ * Pinch stretches the already drawn photo and applies the zoom only
+ * on release, since a new size on every finger move redraws and decodes
+ * the photo. The point of the photo under the fingers follows them.
+ */
+export function getViewerPinch(
+  before: ViewerBox,
+  after: ViewerBox,
+  scroll: { left: number; top: number },
+  start: { x: number; y: number },
+  center: { x: number; y: number },
+  screen: ViewerScreen
+): {
+  scale: number
+  scroll: { left: number; top: number }
+  x: number
+  y: number
+} {
+  let target = getViewerZoomScroll(before, after, scroll, start)
+  let left = Math.min(
+    Math.max(target.left + start.x - center.x, 0),
+    after.canvasWidth - screen.width
+  )
+  let top = Math.min(
+    Math.max(target.top + start.y - center.y, 0),
+    after.canvasHeight - screen.height
+  )
+  return {
+    scale: after.width / before.width,
+    scroll: { left, top },
+    x: after.left - left - before.left + scroll.left,
+    y: after.top - top - before.top + scroll.top
+  }
+}

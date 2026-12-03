@@ -22,6 +22,7 @@
     getViewerHeaderWheel,
     getViewerMaxZoom,
     getViewerOpenZoom,
+    getViewerPinch,
     getViewerScrollEdges,
     getViewerSwipeStep,
     getViewerZoomScroll,
@@ -89,6 +90,7 @@
       !original
   )
   let dragY = $state(0)
+  let pinchView: { scale: number; x: number; y: number } | undefined = $state()
   let scroll = $state({ left: 0, top: 0 })
   let dragging = $state(false)
   let swipeX = $state(0)
@@ -395,9 +397,19 @@
     type: 'drag'
   }
 
-  type Gesture =
-    | { distance: number; scale: number; type: 'pinch' }
-    | DragGesture
+  type PinchGesture = {
+    before: ViewerBox
+    distance: number
+    finish?: { left: number; top: number; zoom: number }
+    scroll: { left: number; top: number }
+    start: { x: number; y: number }
+    type: 'pinch'
+    zoom: number
+  }
+
+  type Gesture = DragGesture | PinchGesture
+
+  let pinchFrame: number | undefined
 
   let pointers = new Map<number, { x: number; y: number }>()
   let gesture: Gesture | undefined
@@ -416,6 +428,37 @@
       x: list.reduce((sum, i) => sum + i.x, 0) / list.length - rect.left,
       y: list.reduce((sum, i) => sum + i.y, 0) / list.length - rect.top
     }
+  }
+
+  function stretchByPinch(slide: HTMLElement): void {
+    pinchFrame = undefined
+    let fit = getFit(item)
+    if (gesture?.type !== 'pinch' || !fit || isPlayer(item)) return
+    let next = Math.min(
+      Math.max((gesture.zoom * getDistance()) / gesture.distance, 1),
+      getViewerMaxZoom(fit, screen)
+    )
+    let { scroll: target, ...view } = getViewerPinch(
+      gesture.before,
+      getBox(item, next),
+      gesture.scroll,
+      gesture.start,
+      getCenter(slide),
+      screen
+    )
+    gesture.finish = { ...target, zoom: next }
+    pinchView = view
+  }
+
+  function finishPinch(slide: HTMLElement, pinch: PinchGesture): void {
+    if (pinchFrame) cancelAnimationFrame(pinchFrame)
+    pinchFrame = undefined
+    pinchView = undefined
+    if (!pinch.finish) return
+    zoom = pinch.finish.zoom
+    flushSync()
+    slide.scrollLeft = pinch.finish.left
+    slide.scrollTop = pinch.finish.top
   }
 
   function finishSwipe(start: number, dx: number, duration: number): void {
@@ -493,7 +536,15 @@
           }
           pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
           if (pointers.size === 2) {
-            gesture = { distance: getDistance(), scale: zoom, type: 'pinch' }
+            gesture = {
+              before: getBox(item, zoom),
+              distance: getDistance(),
+              scroll: { left: slide.scrollLeft, top: slide.scrollTop },
+              start: getCenter(slide),
+              type: 'pinch',
+              zoom
+            }
+            pinchView = { scale: 1, x: 0, y: 0 }
           } else if (pointers.size === 1) {
             gesture = {
               axis: undefined,
@@ -512,12 +563,9 @@
           if (!pointers.has(event.pointerId) || !gesture) return
           pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
           if (gesture.type === 'pinch') {
-            let center = getCenter(slide)
-            zoomAt(
-              (gesture.scale * getDistance()) / gesture.distance,
-              center.x,
-              center.y
-            )
+            pinchFrame ??= requestAnimationFrame(() => {
+              stretchByPinch(slide)
+            })
             return
           }
           let dx = event.clientX - gesture.startX
@@ -547,6 +595,7 @@
         on(slide, 'pointerup', event => {
           if (!pointers.delete(event.pointerId) || !gesture) return
           if (gesture.type === 'pinch') {
+            finishPinch(slide, gesture)
             gesture = undefined
             return
           }
@@ -594,6 +643,7 @@
         ),
         on(slide, 'pointercancel', event => {
           pointers.delete(event.pointerId)
+          if (gesture?.type === 'pinch') finishPinch(slide, gesture)
           gesture = undefined
           dragging = false
           dragY = 0
@@ -906,12 +956,17 @@
             style:left={`${box.left}px`}
             style:width={`${box.width}px`}
             style:height={`${box.height}px`}
+            style:transform={slideIndex === index && pinchView
+              ? `translate(${pinchView.x}px, ${pinchView.y}px) ` +
+                `scale(${pinchView.scale})`
+              : undefined}
             style:translate={slideIndex === index && dragY
               ? `0 ${dragY}px`
               : undefined}
             class="viewer_photo"
             class:is-blurred={$isSensitiveHidden(entry)}
             class:is-dragging={dragging}
+            class:is-pinching={slideIndex === index && !!pinchView}
           >
             {@render media(entry, slideIndex)}
           </div>
@@ -1227,6 +1282,11 @@
 
       &.is-dragging {
         transition: none;
+      }
+
+      &.is-pinching {
+        transform-origin: 0 0;
+        will-change: transform;
       }
 
       html:not(.is-quiet-cursor)

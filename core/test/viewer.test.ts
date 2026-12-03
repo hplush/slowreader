@@ -17,6 +17,7 @@ import {
   getViewerItems,
   getViewerMaxZoom,
   getViewerOpenZoom,
+  getViewerPinch,
   getViewerScrollEdges,
   getViewerSwipeStep,
   getViewerZoomScroll,
@@ -444,6 +445,29 @@ describe('viewer', () => {
         point
       ),
       { left: 300, top: 200 }
+    )
+  })
+
+  test('stretches photo by pinch and keeps it under fingers', () => {
+    let screen = { barAtTop: false, barHeight: 50, height: 850, width: 400 }
+    let fit = getViewerFit({ height: 400, width: 400 }, screen)!
+    let before = getViewerBox(fit, 1, screen)
+    let after = getViewerBox(fit, 2, screen)
+    let start = { x: 300, y: 600 }
+    let scroll = { left: 0, top: 0 }
+    deepEqual(getViewerPinch(before, after, scroll, start, start, screen), {
+      scale: 2,
+      scroll: { left: 300, top: 0 },
+      x: -300,
+      y: -200
+    })
+    deepEqual(
+      getViewerPinch(before, after, scroll, start, { x: 250, y: 600 }, screen),
+      { scale: 2, scroll: { left: 350, top: 0 }, x: -350, y: -200 }
+    )
+    deepEqual(
+      getViewerPinch(before, after, scroll, start, { x: 0, y: 600 }, screen),
+      { scale: 2, scroll: { left: 400, top: 0 }, x: -400, y: -200 }
     )
   })
 
