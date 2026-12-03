@@ -94,6 +94,7 @@
   let scroll = $state({ left: 0, top: 0 })
   let dragging = $state(false)
   let swipeX = $state(0)
+  let sliding = $state(false)
 
   let natural = new SvelteMap<string, { height: number; width: number }>()
   let loaded = new SvelteSet<string>()
@@ -473,17 +474,26 @@
       current.set(target)
       return
     }
-    let animation = strip.animate(
-      [{ translate: `${dx}px 0` }, { translate: `${-step * getStep()}px 0` }],
-      { duration: 300, easing: 'ease-out', fill: 'forwards' }
-    )
-    animation.finished
+    sliding = true
+    let shift = `${-step * getStep()}px 0`
+    let animations = slides.map(slide => {
+      return slide.animate([{ translate: `${dx}px 0` }, { translate: shift }], {
+        duration: 300,
+        easing: 'ease-out',
+        fill: 'forwards'
+      })
+    })
+    Promise.all(animations.map(animation => animation.finished))
       .then(() => {
+        // Scroll snaps to shifted slides, so the shift goes before the scroll
+        for (let animation of animations) animation.cancel()
+        sliding = false
         current.set(target)
         flushSync()
-        animation.cancel()
       })
-      .catch(() => {})
+      .catch(() => {
+        sliding = false
+      })
   }
 
   function tap(event: PointerEvent, slide: HTMLElement): void {
@@ -932,14 +942,16 @@
 >
   <div class="viewer_backdrop"></div>
   <div
-    style:translate={swipeX ? `${swipeX}px 0` : undefined}
     class="viewer_strip"
-    class:is-swiping={swipeX !== 0}
+    class:is-grabbing={swipeX !== 0 || dragging}
+    class:is-sliding={swipeX !== 0 || sliding}
     {@attach watchStrip}
   >
     {#each items as entry, slideIndex (`${entry.url}${slideIndex}`)}
       {@const box = getBox(entry, slideIndex === index ? zoom : 1)}
+      <!-- Strip cuts photos at its own edges, so it can't move itself -->
       <div
+        style:translate={swipeX ? `${swipeX}px 0` : undefined}
         class="viewer_slide"
         class:is-at-bottom={edges.bottom}
         class:is-at-top={edges.top}
@@ -1218,7 +1230,12 @@
         scroll-behavior: auto;
       }
 
-      html:not(.is-quiet-cursor) &.is-swiping {
+      /* Snap points move with shifted slides and would scroll the strip */
+      &.is-sliding {
+        scroll-snap-type: none;
+      }
+
+      html:not(.is-quiet-cursor) &.is-grabbing {
         cursor: grabbing;
       }
 
@@ -1241,7 +1258,7 @@
       scrollbar-width: none;
 
       html:not(.is-quiet-cursor)
-        .viewer_strip:not(.is-swiping)
+        .viewer_strip:not(.is-grabbing)
         &:not(.is-zoomed) {
         cursor: pointer;
       }
@@ -1290,14 +1307,14 @@
       }
 
       html:not(.is-quiet-cursor)
-        .viewer_strip:not(.is-swiping)
+        .viewer_strip:not(.is-grabbing)
         .viewer_slide:not(.is-zoomed)
         & {
         cursor: zoom-in;
       }
 
       html:not(.is-quiet-cursor)
-        .viewer_strip:not(.is-swiping):has(.viewer_slide + .viewer_slide)
+        .viewer_strip:not(.is-grabbing):has(.viewer_slide + .viewer_slide)
         .viewer_slide:not(.is-zoomed)
         & {
         cursor: grab;

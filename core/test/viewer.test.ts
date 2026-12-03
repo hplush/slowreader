@@ -383,7 +383,8 @@ describe('viewer', () => {
 
     equal(getViewerDragAxis(both, 1, false, 0, 5), undefined)
     equal(getViewerDragAxis(both, 1, false, 0, 20), 'close')
-    equal(getViewerDragAxis(both, 1, true, 0, 20), 'none')
+    equal(getViewerDragAxis(both, 1, true, 0, 20), 'close')
+    equal(getViewerDragAxis(both, 1, true, 0, -20), 'close')
     equal(getViewerDragAxis(both, 1, false, 20, 0), 'none')
     equal(getViewerDragAxis(middle, 3, false, 0, 20), 'none')
     equal(getViewerDragAxis(middle, 3, true, 0, 20), 'pan')
