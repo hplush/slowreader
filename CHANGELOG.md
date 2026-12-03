@@ -1,5 +1,107 @@
 # Change Log
 
+## 0.20261203.0
+
+_2026-12-03 · +15249 −3270_
+
+### Post Date Link
+
+Date in post card opens the post on its website in a new tab.
+
+### Reading Time by Category
+
+Reading time by category moved from the Coach page to its own popup. Open it by the Reading time by category button on the Coach page or by the new Stats button on the Categories page.
+
+### Copy Errors
+
+If the app hit errors, About page shows `Copy errors` button. It copies the last errors with debug details, so you can send them to developers from a phone, which has no browser console.
+
+### Simpler Feed Popup
+
+Feed popup now shows only follow settings and recent posts. Click on statistics in the feed header or in the feed popup to see liked, opened, and disliked posts of the feed. Feed name, account, view, and full posts download moved to the Settings button next to the feed name in the feed header and in the feed popup.
+
+### Filters
+
+Filters delete posts or move them between Fun and Useful. Add them in feed settings or for all feeds in **Settings → Filters**. Feed filters are asked first, so a feed can keep posts which a filter for all feeds deletes.
+
+Before saving, the popup shows what the filter does with your liked, disliked, and opened posts, and how many unread posts it will delete or move. A new filter applies to saved unread posts too.
+
+Old filters from backups use another syntax and do nothing. Rewrite them in the new one.
+
+### Forgot Password Page
+
+Sign in form has `Forgot password?` link. The page explains why we can’t restore a password, what to search in your mail to find the email with it, and how to start again with a new account.
+
+### Image viewer
+
+Tap any photo, image or video of a post to see it over the whole screen: zoom photos, watch videos with sound, swipe or drag by mouse to other photos and videos of the post, share or download them. Tap the counter to see all of them as small previews. Swipe or drag by mouse up or down, Back or Esc closes it.
+
+Videos in the feed play silently without player buttons, so they look clean even in a small collage. In the opened post, videos wait for your tap and keep player buttons.
+
+### Add to Read later by link
+
+Open `/later?add=URL` to save a page to Read later, for example from a bookmarklet or another app.
+
+Link to a Bluesky or Mastodon post saves its whole thread.
+
+### Mark as read setting
+
+Fun posts are now marked as read on open, like Useful posts. To keep posts unread on open, set **Mark as read on** to **None** in Posts settings.
+
+### Media collage
+
+Posts with several photos or videos show them as a compact collage in the feed list, like Telegram albums. Tap a photo to see it in full size.
+
+### Migration progress
+
+The local database update after the app’s update shows a progress bar, so you can see how long to wait.
+
+### Read Feeds and Categories
+
+Posts settings have `Show read feeds and categories` switch. It keeps all Useful feeds and Fun categories in the menu, not only ones with unread posts, so you can go back to a feed you already read.
+
+### Security & Privacy
+
+- Updated `glibc-2.44-locale-posix`, `glibc-2.44`, `ld-linux-2.44`, `libcrypt1-2.44` to 2.44-r31 to fix CVE-2026-124024.
+- Updated `openssl-4.0-libcrypto`, `openssl-4.0-libssl` to 4.0.4-r0 to fix CVE-2026-107493, CVE-2026-107494, CVE-2026-107496, CVE-2026-121481, CVE-2026-121482, CVE-2026-124709, CVE-2026-35190, CVE-2026-84786, CVE-2026-88822, CVE-2026-88823, CVE-2026-95690, CVE-2026-95691, CVE-2026-95692.
+
+### Fixes
+
+- Categories page has button to create a new empty category.
+- Add page now mentions Telegram and links to accounts and RSS import.
+- Balance smile near Useful and Fun menu is now hidden by default, you can enable it on Coach page.
+- Post card in the feed shows the full post’s photos right after you download it, without reopening the feed.
+- Post card now shows … when long text is cut right at the end of a paragraph.
+- Categories page shows feed URL or account handle under the feed name.
+- Categories page uses smaller category names to fit more on the screen.
+- Added Copy button to the paper with user ID and password after sign up or password change.
+- Feed popup of a feed with long posts opens faster.
+- Feed header and Categories page now show liked or opened posts and disliked posts in percents of seen posts.
+- Like and dislike buttons on posts of followed feed in feed popup and in post opened by link.
+- Downloading the full post from the site no longer shows the same photo twice.
+- Photos of a downloaded full article and the feed’s photo on the post card are now saved for offline reading.
+- Fun menu used to list all categories, even already read ones; now it shows only categories with unread posts, and the `Show read feeds and categories` switch brings back the full list.
+- Hashtags in Telegram, Mastodon, and Bluesky posts are grey to not distract from the text.
+- Post popup in Read later shows loader on Delete until the post is deleted.
+- Fixed loss of changes, made while another tab was open, on devices signed in later.
+- Sign in page no longer shows “The app crashed” right after opening when the browser can’t use passkeys on this domain.
+- Screen readers now say when a link or button opens a popup.
+- Back button no longer opens a popup again after you closed it.
+- Link preview in opened post takes the full width.
+- Private windows and blocked cookies explain right on opening that feeds can not be saved there, instead of a crash after a long loading.
+- Podcast episode covers and RSS post pictures given only as a thumbnail are shown with the post.
+- RSS posts from blogs like WordPress and Squarespace show the whole post from the feed, not only its summary.
+- Self-hosted servers no longer suggest the browser extension, which works only on `slowreader.app`.
+- Sped up the upload of local data after sign up.
+- App with cloud sync opens faster, because it no longer reads all saved changes on every start.
+- Fixed slow sync after another device changed many posts.
+- Fixed Telegram action links, like direct messages or boost, opening in Slow Reader instead of Telegram.
+- Post popup of Telegram post with several photos shows all of them.
+- New Telegram posts keep coming at once after you switch to another tab, instead of waiting for the next refresh.
+- Public Telegram channels show `@channel` handle instead of `t.me` address.
+- After sign in on a new device, the app opens your Telegram account to sign in to it on this device too.
+- Photos in feed posts are saved for offline reading in the biggest size the site offers, not the smallest one.
+
 ## 0.20261126.0
 
 _2026-11-26 · +15391 −1859_
