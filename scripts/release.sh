@@ -247,17 +247,19 @@ fi
 
 shopt -s nullglob
 FEATURES=("$ROOT"/unreleased-changes/feature-*.md)
+IMPROVEMENTS=("$ROOT"/unreleased-changes/improvement-*.md)
 SECURITY=("$ROOT"/unreleased-changes/security-*.md)
 FIXES=("$ROOT"/unreleased-changes/fix-*.md)
-if [ ${#FEATURES[@]} -eq 0 ] && [ ${#SECURITY[@]} -eq 0 ] \
-  && [ ${#FIXES[@]} -eq 0 ] && [ ! -s "$WORK/deps.md" ]; then
+if [ ${#FEATURES[@]} -eq 0 ] && [ ${#IMPROVEMENTS[@]} -eq 0 ] \
+  && [ ${#SECURITY[@]} -eq 0 ] && [ ${#FIXES[@]} -eq 0 ] \
+  && [ ! -s "$WORK/deps.md" ]; then
   error "Add changes to unreleased-changes/"
 fi
 {
   echo "## $VERSION"
   echo
   echo "_$(date -u +%Y-%m-%d) · ${DIFF}_"
-  for file in "${FEATURES[@]}"; do
+  for file in "${FEATURES[@]}" "${IMPROVEMENTS[@]}"; do
     echo
     sed '1s/^# /### /' "$file"
   done
@@ -322,7 +324,8 @@ fi
   tail -n +2 "$ROOT/CHANGELOG.md"
 } > "$WORK/CHANGELOG.md"
 mv "$WORK/CHANGELOG.md" "$ROOT/CHANGELOG.md"
-git -C "$ROOT" rm -q "${FEATURES[@]}" "${SECURITY[@]}" "${FIXES[@]}"
+git -C "$ROOT" rm -q "${FEATURES[@]}" "${IMPROVEMENTS[@]}" "${SECURITY[@]}" \
+  "${FIXES[@]}"
 sed -i.bak "s/^export const VERSION = '.*'$/export const VERSION = '$VERSION'/" \
   "$ROOT/api/index.ts"
 rm "$ROOT/api/index.ts.bak"
