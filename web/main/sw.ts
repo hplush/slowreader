@@ -73,7 +73,9 @@ async function fromCache(url: string, search = ''): Promise<Response> {
   let cache = await caches.open(commit)
   let cached = await cache.match(url)
   // Worker takes its location from the response URL, and SQLite’s OPFS
-  // worker needs the query of the request there
+  // worker needs the query of the request there.
+  // TODO: Remove when all user will migrate to new sahpool database
+  // `search` argument, return `cached` as is
   if (cached) return new Response(cached.body, cached)
   try {
     let response = await fetch(url + search, { integrity: assets[url] })

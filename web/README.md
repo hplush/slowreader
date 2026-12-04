@@ -27,8 +27,8 @@ We use **Svelte** as the UI framework and **Vite** as the builder.
   - [`sw.ts`](./main/sw.ts): service worker, which precaches the app to work offline, serves saved post media, and gives loader’s video to the player by parts.
   - [`environment.ts`](./main/environment.ts): how client core should work with browser environment.
   - [`check-storage.ts`](./main/check-storage.ts): check on the start that the browser gives the storage.
-  - [`database.ts`](./main/database.ts): choose the SQLite storage engine and open the database.
-  - [`db-worker.ts`](./main/db-worker.ts): SQLite worker with the drivers for both storage engines. See [client storage](#client-storage).
+  - [`database.ts`](./main/database.ts): page side of the database: starts the worker and connects core to it.
+  - [`db-worker.ts`](./main/db-worker.ts): worker side: SQLite opens the file and runs queries there, since browsers give OPFS file handles only to workers. See [client storage](#client-storage).
   - [`browser.ts`](./main/browser.ts): connect core stores to global browser settings like `document.title`.
   - [`extension.ts`](./main/extension.ts): make network request through the browser extension.
   - [`telegram.ts`](./main/telegram.ts): start and stop Telegram’s library in its worker and pass requests to it.
@@ -71,11 +71,15 @@ We use **Svelte** as the UI framework and **Vite** as the builder.
 
 ## Client Storage
 
-We keep SQLite as a file in OPFS, but only cross-origin isolated pages can do it. Browsers without the isolation, like Safari, use the [`opfs-sahpool` VFS](https://sqlite.org/wasm/doc/trunk/persistence.md). Only one tab opens the database, and other tabs send queries to its worker.
+Data is in SQLite, which runs in [`main/db-worker.ts`](./main/db-worker.ts) by the [SQLite WASM driver](https://github.com/nanostores/sql#sqlite-wasm) of Nano Stores SQL.
 
-The engine is chosen on the first start and saved as `slowreader:vfs` in `localStorage`, since the engines can not read each other’s files.
+SQLite keeps files in [OPFS](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system), the browser’s private file system of the site.
 
-SQLite runs in [`main/db-worker.ts`](./main/db-worker.ts) with the [SQLite WASM driver](https://github.com/nanostores/sql#sqlite-wasm) of Nano Stores SQL.
+SQLite needs its file calls to finish at once, but OPFS opens files asynchronously. So the [`opfs-sahpool` VFS](https://sqlite.org/wasm/doc/trunk/persistence.md) opens 6 files in the `.opfs-sahpool` folder on the start and keeps them open. SQLite’s database and journal get two of them, the file names are random, and the real name is in the file’s header.
+
+We use `opfs-sahpool` over `opfs` VFS because it writes many times faster in Firefox and works without cross-origin isolation, which Safari doesn’t have.
+
+Open files are locked, so only the worker of one tab opens the database, and workers of other tabs send their queries to it.
 
 ## Telegram Library
 
@@ -89,7 +93,7 @@ I mode to quickly see the app with some example content. We pre-generate databas
 
 `/copy-demo-db` copies the demo database to OPFS and the demo settings to `localStorage`, then opens the app.
 
-The page writes a plain file from a worker, since Safari has no `createWritable()` on pages. The `opfs-sahpool` engine can not see the file, so in that mode the app imports the file into the pool on the next start and removes it.
+The page writes a plain file from a worker, since Safari has no `createWritable()` on pages, and sets `slowreader:importDemo`. On the next start the app moves the file into the pool and removes the mark.
 
 [Demo Database workflow](../.github/workflows/demo-db.yml) rebuilds the files every Monday and pushes them with landing screenshots and OG image by [`demo/Dockerfile`](./demo/Dockerfile) as `slowreader-demo` image. Run `pnpm update-docker` to pin the latest one in the [main image](../Dockerfile).
 

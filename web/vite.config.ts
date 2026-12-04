@@ -307,7 +307,9 @@ export default defineConfig(() => ({
       collectPackages(workerPackages),
       {
         // SQLite starts this worker by a URL from a variable,
-        // so Vite copies it as a static file without minification
+        // so Vite copies it as a static file without minification.
+        // TODO: Remove when all user will migrate to new sahpool database
+        // the whole plugin
         async generateBundle(options, bundle) {
           for (let file of Object.values(bundle)) {
             if (

@@ -1,6 +1,3 @@
-// SQLite storage engine. Isolated browsers keep the database as a file
-// in OPFS, the others use the pool of the `opfs-sahpool` VFS.
-
 import { type Database, openDb } from '@nanostores/sql'
 import { type WasmDriver, wasmDriver } from '@nanostores/sql/wasm'
 import { fatal, showCrash, trackError, userId } from '@slowreader/core'
@@ -8,16 +5,6 @@ import { fatal, showCrash, trackError, userId } from '@slowreader/core'
 import { storage, storageError } from './check-storage.ts'
 import type { FromWorker } from './db-worker.ts'
 import { deleteTelegramDatabases } from './telegram.ts'
-
-type Vfs = 'opfs' | 'sahpool'
-
-function chooseVfs(): Vfs {
-  let saved = storage['slowreader:vfs']
-  if (saved === 'opfs' || saved === 'sahpool') return saved
-  let vfs: Vfs = crossOriginIsolated ? 'opfs' : 'sahpool'
-  storage['slowreader:vfs'] = vfs
-  return vfs
-}
 
 // The opened database holds its files, so they are deleted on the next start
 if (!storageError && storage['slowreader:wipe']) {
@@ -33,20 +20,23 @@ if (!storageError && storage['slowreader:wipe']) {
   delete storage['slowreader:wipe']
 }
 
-let vfs = chooseVfs()
+// Old code of a frozen tab or a rolled back deploy reads it to open the pool.
+// Added on 2026-12-04, delete when that code is not used anymore.
+// TODO: Remove when all user will migrate to new sahpool database
+storage['slowreader:vfs'] = 'sahpool'
 
 let current: undefined | WasmDriver
 
-// Browsers evict best-effort storage under disk pressure. Chrome grants
-// the persistence silently to the sites the user comes back to, Firefox
-// asks, so the app waits for the account to have something worth asking for.
+// Without it the browser can delete data on low disk space.
+// Firefox shows a prompt, so we ask only when there is an account.
 userId.subscribe(user => {
   if (user) void navigator.storage.persist()
 })
 
 export function createDatabase(): Database {
   let worker = new Worker(new URL('./db-worker.ts', import.meta.url), {
-    name: vfs,
+    // Signal for the worker to import the file of the demo page
+    name: storage['slowreader:importDemo'] ? 'demo' : '',
     type: 'module'
   })
   worker.addEventListener('message', ({ data }: MessageEvent<FromWorker>) => {
@@ -54,6 +44,8 @@ export function createDatabase(): Database {
       fatal.set({ error: data.error, type: 'noDb' })
     } else if (data.type === 'crash') {
       showCrash(data.error)
+    } else if (data.type === 'demoImported') {
+      delete storage['slowreader:importDemo']
     } else {
       trackError(data.error)
     }

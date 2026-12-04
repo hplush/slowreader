@@ -6,8 +6,6 @@ type Manifest = {
   storage: Record<string, string>
 }
 
-const DATABASE = 'slowreader.sqlite'
-
 // The app’s leader tab holds this lock while it is open
 const APP_LOCK = 'logux_leader'
 
@@ -78,7 +76,7 @@ function write(bytes: Uint8Array<ArrayBuffer>): Promise<void> {
       worker.terminate()
       reject(new Error(e.message))
     })
-    worker.postMessage({ bytes, name: DATABASE } satisfies ToWorker, [
+    worker.postMessage({ bytes, name: 'demo.sqlite' } satisfies ToWorker, [
       bytes.buffer
     ])
   })
@@ -131,6 +129,7 @@ async function copy(): Promise<void> {
   }
   localStorage.setItem('slowreader:userId', getRandomUserId())
   localStorage.setItem('slowreader:demo', 'yes')
+  localStorage.setItem('slowreader:importDemo', 'yes')
 
   location.href = '/app'
 }
