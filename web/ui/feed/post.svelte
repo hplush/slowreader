@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    mdiBookmarkPlusOutline,
     mdiCashLock,
     mdiChevronRight,
     mdiOpenInNew,
@@ -17,6 +18,7 @@
     i18nFormat,
     isOpenedPost,
     likedPosts,
+    moveToLaterById,
     openedPost,
     postMessages,
     type PreviewPost,
@@ -80,6 +82,17 @@
       : undefined
   })
   let tracked = $derived('origin' in post ? undefined : reacted)
+  let movable = $derived(!('origin' in post) && !post.later)
+  let moving = $state(false)
+
+  async function moveToLater(): Promise<void> {
+    moving = true
+    try {
+      await moveToLaterById(post.id)
+    } finally {
+      moving = false
+    }
+  }
   let liked = $derived.by(() => {
     if (!post.url) return $likedPosts?.get(post.id)
     if ('origin' in post) return likes?.get(post.url)
@@ -284,6 +297,19 @@
           </div>
         {/if}
         <div class="feed-post_fill"></div>
+        {#if movable}
+          <div class="feed-post_action">
+            <Button
+              icon={mdiBookmarkPlusOutline}
+              loader={moving}
+              onclick={moveToLater}
+              size="icon"
+              variant="plain"
+            >
+              {$t.addToLater}
+            </Button>
+          </div>
+        {/if}
         <div class="feed-post_action">
           {#if url}
             <PostShare joined="start" post={tracked} {url} variant="plain" />

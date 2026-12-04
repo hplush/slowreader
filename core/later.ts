@@ -18,6 +18,7 @@ import { laterMessages } from './messages/index.ts'
 import {
   addPost,
   deletePost,
+  loadPost,
   loadPostByUrl,
   loadThreadPosts,
   type NewPost,
@@ -172,6 +173,15 @@ export async function moveToLater(post: PostValue): Promise<void> {
   })
   if (post.feedId) trackInterest(post, 'open')
   emitMoved(parts.map(part => part.id))
+}
+
+/**
+ * Card’s post misses columns and has handles in the author, so the card
+ * can’t be passed to `moveToLater()`.
+ */
+export async function moveToLaterById(id: string): Promise<void> {
+  let post = await loadPost(id)
+  if (post) await moveToLater(post)
 }
 
 function hasFeedAuthor(post: OriginPost | PostValue): post is PostValue {
