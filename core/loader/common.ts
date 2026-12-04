@@ -115,17 +115,10 @@ export type SignInAnswer =
   | { type: 'input'; value: string }
 
 /**
- * Account with tokens for requests. Loader changes `account.credentials`
- * after the token refresh.
- */
-/**
  * Link from post’s text or link preview. Loader, which is not sure
  * by URL alone, can check where the link is from.
  */
 export interface TextLink {
-  /**
-   * Loader of the post with this link.
-   */
   postLoader: LoaderName | undefined
   /**
    * Empty for link preview: its title is not a handle from a mention.
@@ -202,9 +195,6 @@ export interface AccountLoader<Data = unknown> {
    */
   endDeviceSession?(device: string): Promise<void>
 
-  /**
-   * The first field of the sign in form.
-   */
   firstField: SignInField
 
   follow(auth: AccountAuth, url: string): Promise<void>
@@ -264,8 +254,8 @@ export interface AccountLoader<Data = unknown> {
   ): Promise<string[]>
 
   /**
-   * Move read position of the feed on the service to this post. We call it
-   * a few seconds after user read posts here, with the newest read post,
+   * Move read position of the feed on the service to this post. The app calls
+   * it a few seconds after user read posts here, with the newest read post,
    * which has no unread posts under it.
    */
   setReadPosition?(
@@ -282,8 +272,6 @@ export interface AccountLoader<Data = unknown> {
 
   /**
    * Post’s URL on user’s server, where user can vote or reply.
-   *
-   * For instance, on Mastodon it will return URL on user's server.
    */
   getUserPostUrl?(server: string, url: string): string
 
@@ -305,9 +293,6 @@ export interface AccountLoader<Data = unknown> {
 }
 
 export type Loader = {
-  /**
-   * Service supports user’s accounts.
-   */
   account?: AccountLoader
 
   /**
@@ -361,9 +346,8 @@ export type Loader = {
   ): Promise<ParsedPost[]>
 
   /**
-   * Extracts the feed's posts.
-   *
-   * If the URL’s document was already downloaded during the feed’s search.
+   * Pass `text`, if the URL’s document was already downloaded during
+   * the feed’s search.
    */
   getPosts(
     task: DownloadTask,

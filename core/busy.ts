@@ -9,7 +9,7 @@ export interface BusyValue {
 let tasks: BusyValue[] = []
 
 /**
- * Show loader over whole app until task is running.
+ * Task to show in the loader over whole app.
  */
 export const busy = atom<BusyValue | false>(false)
 

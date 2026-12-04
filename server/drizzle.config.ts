@@ -1,5 +1,3 @@
-// Config to drizzle-kit CLI
-
 import { defineConfig } from 'drizzle-kit'
 import { join } from 'node:path'
 

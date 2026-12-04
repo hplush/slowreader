@@ -218,7 +218,7 @@ export class TelegramError extends Error {
 }
 
 /**
- * When some object was not find to render 404 popup/page in UI.
+ * Object was not found, so UI renders 404 popup or page.
  */
 export class NotFoundError extends Error {
   static is(thrown: unknown): thrown is NotFoundError {

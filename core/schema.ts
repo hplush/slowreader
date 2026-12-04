@@ -511,8 +511,8 @@ export function getCrdt(): CrdtDatabase {
 }
 
 /**
- * Is the database still open. Sign-out closes it, so async tasks started
- * before it should stop instead of throwing.
+ * Sign-out closes the database, so async tasks started before it should
+ * check it to stop instead of throwing.
  */
 export function hasDatabase(): boolean {
   return !!currentTables
@@ -594,12 +594,8 @@ export async function freeDatabasePages(): Promise<void> {
 
 /**
  * Remove all rows from all tables, but keep the database working.
- *
- * Sign-out cleans the database by `Client#clean()`, which also stops it.
- * This function is for tests and visual stories, which reset the data
- * between cases and keep using the same client: the client can’t be
- * replaced in the same page, since mounted SQL stores will keep
- * the subscription to the previous database.
+ * For tests and visual stories: the client can’t be replaced on the same
+ * page, since mounted SQL stores keep the subscription to the old database.
  */
 export async function cleanDatabase(): Promise<void> {
   await currentCrdt?.empty()
@@ -789,8 +785,7 @@ function openDatabase(logux: CrossTabClient, db: Database): void {
     if (openedDatabase.get() === db) reportDatabaseError(error)
   })
 
-  // The upload of the previous start was not finished, so it must be restarted.
-  // Remove in the next release: the mark was `slowreader:migrating` before
+  // Old name of the upload mark. Remove in the next release.
   if (store['slowreader:migrating']) uploadingLocalData.set(true)
   delete store['slowreader:migrating']
   let unfinished = uploadingLocalData.get()

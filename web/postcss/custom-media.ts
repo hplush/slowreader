@@ -1,5 +1,5 @@
-// PostCSS plugin for @custom-media. We are using own implementation
-// to load definitions from specific file.
+// PostCSS plugin for @custom-media. Own implementation loads definitions
+// from a specific file.
 
 import { readFileSync } from 'node:fs'
 import { type AtRule, parse, type PluginCreator } from 'postcss'

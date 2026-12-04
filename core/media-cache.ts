@@ -261,9 +261,8 @@ async function loadWantedMedia(
   onlySlow: boolean
 ): Promise<Map<string, WantedMedia>> {
   let wanted = new Map<string, WantedMedia>()
-  // Loader needs to start its library to give an avatar again, so the menu
-  // would wait for it on every start. We keep these small files with any
-  // settings, after the page asked for them.
+  // Kept with any settings: loader needs to start its library to give
+  // an avatar again, so the menu would wait for it on every start
   let avatars = await getCrdt().select<{ avatar: string }>`
     SELECT "avatar" FROM "feeds" WHERE "avatar" IS NOT NULL
     UNION SELECT "avatar" FROM "accounts" WHERE "avatar" IS NOT NULL

@@ -212,7 +212,7 @@ function getCanonicalUrl(
 }
 
 /**
- * Names are plain text in menus and labels, so we do not show emoji there
+ * Names are plain text in menus and labels, which can not show emoji images
  */
 function removeShortcodes(name: string): string {
   return name
@@ -1297,9 +1297,9 @@ export const mastodon: Loader = {
     return undefined
   },
 
-  // Mastodon has many servers, so we know its links only by path, and other
-  // sites have the same paths. In post’s text we trust only a link from
-  // Mastodon’s post, or a profile, which text looks like a handle.
+  // Mastodon has many servers, so only the path tells its links, and other
+  // sites have the same paths. In post’s text only a link from Mastodon’s
+  // post, or a profile, which text looks like a handle, is trusted.
   isPostUrl(url, link) {
     return (
       (POST.test(url.pathname) || PLEROMA_POST.test(url.pathname)) &&

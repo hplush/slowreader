@@ -58,7 +58,7 @@ jobs:
         run: |
           HALF_YEAR_AGO=$(date -u -d '6 months ago' +%Y-%m-%dT%H:%M:%SZ)
           VERSIONS="orgs/hplush/packages/container/slowreader-demo/versions"
-          # Dockerfile pins demo image by digest, so we keep old images
+          # Dockerfile pins demo image by digest, so old images are kept
           # to rebuild the same image from 6 months old commits
           OLD=$(gh api --paginate "$VERSIONS?per_page=100" \
             | jq -r --arg date "$HALF_YEAR_AGO" \

@@ -651,7 +651,7 @@ async function loadDynamicPosts(feedId: string): Promise<PreviewPost[]> {
 /**
  * Posts, which the service shows with the feed only at the moment of reading,
  * like ads in Telegram. Only for a single Useful feed. Service changes them,
- * but we do not ask it on every opening, and never in Save Data mode.
+ * but the app asks it once in 5 minutes and never in Save Data mode.
  */
 export function loadDynamicFor(
   filter: PostFilter

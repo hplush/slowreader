@@ -33,12 +33,11 @@ export async function checkDnsHealth(hosts: string[]): Promise<boolean> {
       results.push(fail(`NsLookup.io can not audit DNS of ${host}`))
       continue
     }
-    // We do not send or receive mail on these domains
+    // No mail on these domains
     let skip = ['mx']
     let zone = host.split('.').slice(-2).join('.')
-    // Subdomain is a record inside the zone, not a zone of its own.
-    // DNSSEC keys, DS and CAA are set on the zone and cover the subdomain,
-    // and NS records checks look for a delegation the subdomain has not.
+    // Subdomain is not a zone: zone’s DNSSEC, DS and CAA cover it,
+    // and it has no NS delegation
     if (zone !== host) skip.push('nsConfig', 'dnssec', 'caa')
     let categories = Object.entries(health.categories).filter(
       ([name]) => !skip.includes(name)

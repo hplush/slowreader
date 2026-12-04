@@ -244,8 +244,8 @@ export function canStreamMedia(): boolean {
 }
 
 /**
- * Random URL does not tell the post to our server, if the service worker
- * will miss the request, and does not work after the video was closed.
+ * Random URL does not tell the post to the server, if the service worker
+ * misses the request, and does not work after the video was closed.
  */
 function openStream(url: string, signal: AbortSignal): StreamPath {
   navigator.serviceWorker.addEventListener('message', answerToPlayer)
@@ -350,8 +350,8 @@ function watchPlace(
 }
 
 /**
- * Browser can not load media of some our loaders by URL on its own,
- * like `telegram:` URL. We load its file and show it by a local URL.
+ * Browser can’t load media of some loaders by URL, like `telegram:` URL,
+ * so the app loads its file and shows it by a local URL.
  * Media on the screen is loaded first, then media within one screen from it.
  * The rest of the page waits for the scroll.
  *

@@ -11,8 +11,8 @@ import { type PopupName, router } from './router.ts'
 let prevPopups: Popup[] = []
 
 /**
- * Manages popup life-cycle by reusing existing popup instances when possible
- * and destroying unused ones to prevent memory leaks
+ * Popup models of the current route. Models of still opened popups are reused,
+ * closed ones are destroyed.
  */
 export const openedPopups: ReadableAtom<Popup[]> = computed(router, route => {
   let lastIndex = -1

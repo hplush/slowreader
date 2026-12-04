@@ -47,8 +47,7 @@
     '  <p>For more information, visit our <a href="https://example.com">website</a>.</p>\n' +
     '  <p>Telegram post ends with <span class="hashtag">#fish</span> <span class="hashtag">#biology</span>, Mastodon post with <a class="hashtag" href="https://mastodon.social/tags/fish">#fish</a></p>\n'
 
-  // get document.referrer if our story inside iframe
-  let currHref =
+  let visitedHref =
     window.location !== window.parent.location
       ? document.referrer
       : document.location.href
@@ -57,7 +56,7 @@
     '<ul>\n' +
     '  <li>Simple list item</li>\n' +
     `  <li><a href="https://example${Math.round(Math.random() * 1000)}.com">Item with not visited link</a></li>\n` +
-    `  <li><a href="${currHref}">Item with visited link</a></li>\n` +
+    `  <li><a href="${visitedHref}">Item with visited link</a></li>\n` +
     '  <li><strong>Strong list item</strong></li>\n' +
     '  <li>Item <i>with itallic formatt</i></li>\n' +
     '</ul>'

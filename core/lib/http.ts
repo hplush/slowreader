@@ -10,9 +10,8 @@ import {
 } from '../errors.ts'
 
 /**
- * Takes fetch() wrapper from `@slowreader/api/http` and do the request
- * using test’s mock if necessary and checking for network/server errors
- * to simplify page’s code.
+ * Sends request of `@slowreader/api` (by test server’s mock in tests)
+ * and throws app’s errors on network and server problems.
  */
 export async function checkErrors<Params extends object, ResponseJSON>(
   requester: Requester<Params, ResponseJSON>,

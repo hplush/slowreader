@@ -230,7 +230,7 @@ export interface Environment {
   ): Promise<PasskeyResult<AuthenticationResponse> | undefined>
 
   /**
-   * Restore server’s session token saves in `saveSession()`.
+   * Restore server’s session token saved by `saveSession()`.
    */
   getSession(): string | undefined
 
@@ -325,9 +325,8 @@ export interface Environment {
   savePassword(fields: SavedPassword): Promise<void>
 
   /**
-   * Save server's session token to some secure storage.
-   * For instance, in web we are putting it to httpOnly cookie,
-   * which can't be accessed from JS code.
+   * Save server's session token to some secure storage,
+   * like httpOnly cookie in web, which scripts can't read.
    */
   saveSession(session: string | undefined): void
 

@@ -382,7 +382,8 @@ export async function onlyNewPosts<Post extends { id: string }>(
 }
 
 /**
- * The same for the home timeline, which puts posts to the virtual feeds too.
+ * Like `loadPostOriginIdsByFeed()` for the home timeline, which puts posts
+ * to the virtual feeds too.
  */
 export function loadPostOriginIdsByAccount(
   accountId: string
@@ -673,10 +674,7 @@ export function processOriginPost(
 
 /**
  * The intro’s DOM and `true` when the article has more text than the intro.
- *
- * The card gets a sanitized node and not a string: the text is sanitized
- * once here, instead of being serialized back and parsed and sanitized
- * again on the render.
+ * Node instead of string, so the render will not parse and sanitize it again.
  */
 export function getPostIntro(
   post: Pick<ReaderPost, 'threadPosition' | 'threadSize'> & PostCardText

@@ -43,7 +43,7 @@
       aria-expanded={open}
       {disabled}
       onclick={(e: MouseEvent) => {
-        // Only for mouse click, space/Enter we will handle below
+        // Keyboard click has zero detail and is handled in onkeydown
         if (e.detail) ontoggle()
       }}
       onkeydown={(e: KeyboardEvent) => {

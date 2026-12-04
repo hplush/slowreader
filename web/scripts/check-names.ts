@@ -1,4 +1,4 @@
-// Check that all CSS classes in Svelte files follow our BEM name system:
+// Check that all CSS classes in Svelte files follow the BEM name system:
 // ui/foo/bar.svelte should have only classes like: .foo-bar, .foo-bar_element,
 // .foo-bar_element.is-modifier. Also force using only colors from tokens.
 

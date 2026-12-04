@@ -275,8 +275,7 @@ function sortPage(posts: OriginPost[]): void {
 }
 
 /**
- * Collect a single page of the feed. Returns `false` if the feed was deleted
- * during the refresh.
+ * Returns `false` if the feed was deleted during the refresh.
  */
 async function collectFeedPage(
   state: TargetRefresh,
@@ -682,7 +681,7 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
 
   // Other device could already load these posts and move feed markers
   await waitSyncOrOffline()
-  // The lock can be asked only by one of them
+  // News loading asks for the same lock, and only one request can wait for it
   await loadingNews.wait()
   if (run !== currentRun) return
   refreshStatistics.setKey('initializing', 'lock')
@@ -825,7 +824,6 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
     for (let [feed, error] of failed) await trackFeedError(feed, error)
   }
 
-  // Read position to and from services, like Telegram
   try {
     await sendReadPositions()
     await deletePostsReadInService()

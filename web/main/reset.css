@@ -1,5 +1,3 @@
-/* Remove default padding */
-
 body,
 h1,
 h2,
@@ -22,8 +20,6 @@ dialog {
   margin: 0;
 }
 
-/* Use screen height */
-
 html {
   height: 100%;
 }
@@ -37,15 +33,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Fix default display */
-
 img,
 label,
 legend {
   display: block;
 }
-
-/* Global font in controls */
 
 input,
 button,
@@ -60,15 +52,13 @@ button {
   -webkit-appearance: button;
 }
 
-/* Remove border in Firefox */
-
 fieldset,
 dialog {
   border: none;
 }
 
-/* Remove Firefox’s frame of broken image, while we load file of loader’s
-   media like telegram: URL and <img> has no src yet */
+/* Firefox shows a frame of broken image, while the file of loader’s media
+   like telegram: URL is loading and <img> has no src yet */
 
 img:not([src]) {
   content: url('data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');

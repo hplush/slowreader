@@ -99,10 +99,9 @@ export function nextPager(
   let request = 0
 
   /**
-   * `readPage()` reads the whole page, so unread posts above the next page
-   * are the same as above the current one. The cursor of the previous page
-   * is reused instead of a query, which would see the marks only after
-   * the background write.
+   * After `readPage()` unread posts above the next page are the same, so
+   * the previous cursor is reused instead of a query, which would see the read
+   * marks only after the background write.
    */
   let keepPrevFrom = false
 

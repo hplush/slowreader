@@ -1003,7 +1003,6 @@ describe('rss loader', () => {
     let callCount = 0
     let capturedOpts: RequestInit | undefined
 
-    // Mock initial and refreshing requests
     setRequestMethod((url, opts) => {
       if (++callCount === 1) {
         return Promise.resolve(
@@ -1034,12 +1033,10 @@ describe('rss loader', () => {
 
     let task = createDownloadTask()
 
-    // Initial request
     let page1 = loaders.rss.getPosts(task, 'https://example.com/news/')
     await page1.loading
     equal(page1.get().list.length, 1)
 
-    // Refreshing request
     let page2 = loaders.rss.getPosts(
       task,
       'https://example.com/news/',

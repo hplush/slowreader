@@ -44,9 +44,6 @@ function redact(value: unknown): unknown {
   }
 }
 
-/**
- * Remove secrets from any log record
- */
 export function redactLogger(logger: BaseServer['logger']): void {
   for (let level of ['debug', 'error', 'fatal', 'info', 'warn'] as const) {
     let original = logger[level].bind(logger)

@@ -76,7 +76,6 @@ type RequiredKeys<T> = {
   [K in keyof T]-?: {} extends Pick<T, K> ? never : K
 }[keyof T]
 
-// Constructing a type without optional keys
 type WithoutOptional<T> = Pick<T, RequiredKeys<T>>
 
 export type ParamlessRouteName = {
@@ -136,8 +135,7 @@ function validParams(
 export const router = atom<Route>({ params: {}, popups: [], route: 'home' })
 
 /**
- * Parses popup routes from hash string format `popup=param,popup2=param2`
- * into an array of popup route objects.
+ * Hash format is `popup=param,popup2=param2`.
  */
 export function parsePopups(hash: string): PopupRoute[] {
   let popups: PopupRoute[] = []
@@ -220,8 +218,7 @@ onEnvironment(({ baseRouter }) => {
 let routerListenersRunning = false
 
 /**
- * Changes current route. Pass a callback to build the new route from
- * the current one.
+ * Pass a callback to build the new route from the current one.
  *
  * @param replace Replace the current history entry instead of adding a new
  *                one, so the Back button skips the current route. Use it
@@ -258,7 +255,7 @@ function changeRoute(
 }
 
 /**
- * Converts popup routes to a hash string format `popup=param,popup2=param2`
+ * Hash format is `popup=param,popup2=param2`.
  */
 export function stringifyPopups(popups: readonly PopupRoute[]): string {
   return popups

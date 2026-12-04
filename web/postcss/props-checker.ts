@@ -1,5 +1,5 @@
-// PostCSS plugin for ../script/check-css.ts to check that we use
-// all defined CSS Custom Properties.
+// PostCSS plugin for scripts/check-css-props.ts to check that all defined
+// CSS Custom Properties are used.
 
 import { join } from 'node:path'
 import type { Node, Plugin } from 'postcss'

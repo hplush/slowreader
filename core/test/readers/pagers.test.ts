@@ -201,7 +201,6 @@ describe('next pager', () => {
     await deletePost(second.slice(5, 10).map(post => post.id))
     let removed = new Set(second.slice(0, 10).map(post => post.title!))
 
-    // Walk the rest of the feed from the same cursor
     await moveTo(page, pagination.prevFrom.get())
     while (true) {
       for (let title of titles(reader)) shown.add(title)

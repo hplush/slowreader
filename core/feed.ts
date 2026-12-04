@@ -89,12 +89,9 @@ export function loadFeeds(): Promise<FeedValue[]> {
 }
 
 /**
- * Feeds with `accountId` get posts from the account’s home timeline.
- * Frequent feeds go first, since they have more posts to load.
- */
-/**
- * Home timeline of the account refreshes its feeds. Only accounts of services
- * without timeline need a separate refresh for every feed.
+ * Feeds without account and feeds of `accountIds`, since other accounts
+ * refresh their feeds by home timeline. Frequent feeds go first, since they
+ * have more posts to load.
  */
 export function loadFeedsForRefresh(
   accountIds: string[]

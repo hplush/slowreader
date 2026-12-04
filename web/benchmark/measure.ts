@@ -174,10 +174,8 @@ export async function measure(
   let longestTask: number
   try {
     await action()
-    // A scenario can wait for the idle inside its own steps (`open()` waits
-    // before the next navigation). Such a wait takes `CALM` frames after
-    // the work was over, so its own answer about the calm moment is taken
-    // instead of the moment when the wait was finished
+    // Steps like `open()` wait for idle by themselves, and that wait ends
+    // `CALM` frames after the work, so its calm moment is the real end
     let nested = lastIdle
     let idle = await waitIdle()
     loaders = stopLoaders()

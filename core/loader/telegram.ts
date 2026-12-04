@@ -155,7 +155,7 @@ interface Session {
    */
   downloads: Map<number, Download>
   /**
-   * We asked TDLib to end the session, so it is not user’s sign out
+   * App asked TDLib to end the session, so it is not user’s sign out
    * in another Telegram app.
    */
   ending: boolean
@@ -202,9 +202,6 @@ interface Session {
     }
   >
   waiters: Set<(state: TelegramObject) => void>
-  /**
-   * Requests, which wait for the end of the active ones.
-   */
   waiting: Record<Urgency, (() => void)[]>
 }
 
@@ -512,7 +509,7 @@ async function destroyTelegram(name: string): Promise<void> {
 
 /**
  * End the session in Telegram too, so its devices list will not show it.
- * Offline we can not wait for Telegram forever.
+ * Offline the app can not wait for Telegram forever.
  */
 async function signOutFromTelegram(name: string): Promise<void> {
   let session = getSession(name)
@@ -665,7 +662,7 @@ async function toStep(
   } else if (state['@type'] === 'authorizationStateReady') {
     return await loadAccount(name)
   } else {
-    // Sign up, forced email setup, or another step, which we do not support
+    // Sign up, forced email setup, or another step, which app does not support
     await destroyTelegram(name)
     throw new UserFacingError(t.get().telegramOfficialApp)
   }
@@ -722,9 +719,6 @@ function loadMoreChats(name: string): Promise<void> {
   return session.loadingChats
 }
 
-/**
- * Load the top of the chat list with all chats, which had news after the date.
- */
 async function loadChatsSince(name: string, date: number): Promise<void> {
   // Sign out during the loading replaces the session
   while (getSession(name).depth > Math.max(date, 0)) await loadMoreChats(name)
@@ -756,8 +750,8 @@ async function loadChannelUrl(
 }
 
 /**
- * Chat list has private chats and groups too. We take only channels
- * and drop the rest here, so they never reach the database.
+ * Chat list has private chats and groups too. They are dropped here,
+ * so they never reach the database.
  */
 async function toFollows(
   name: string,
@@ -831,7 +825,7 @@ async function loadChat(
 
 /**
  * Feed’s preview and a feed without account have no account to ask,
- * so we try every Telegram session of this device.
+ * so every Telegram session of this device is tried.
  */
 async function askAnySession<Answer>(
   ask: (name: string) => Promise<Answer>
@@ -852,13 +846,6 @@ async function askAnySession<Answer>(
   throw error
 }
 
-/**
- * TDLib chat ID of a private channel, or username of a public one.
- */
-/**
- * `channel` is TDLib chat ID of a private channel, username of a public one,
- * or invite code with `+`, which a username can not have.
- */
 const ACTION_PARAMS = [
   'attach',
   'boost',
@@ -875,6 +862,10 @@ const ACTION_PARAMS = [
   'voicechat'
 ]
 
+/**
+ * `channel` is TDLib chat ID of a private channel, username of a public one,
+ * or invite code with `+`, which a username can not have.
+ */
 function parseLink(
   url: null | URL
 ): { channel: number | string; post: string | undefined } | undefined {
@@ -1161,7 +1152,7 @@ interface FormattedText {
 
 /**
  * Post with rich formatting has own text format: a tree instead of a string
- * with entities. We flatten it to format both by the same code.
+ * with entities. It is flattened to format both by the same code.
  */
 function flattenRichText(
   rich: unknown,
@@ -1461,7 +1452,7 @@ function getPreview(content: Record<string, unknown>): PostPreview | undefined {
 
 /**
  * TDLib knows chats and users from the posts, which it already loaded.
- * Forward from a private channel has no source, which we could ask.
+ * Forward from a private channel has no source to ask.
  */
 async function loadForwardAuthor(
   name: string,
@@ -1592,7 +1583,7 @@ async function loadSources(
 }
 
 /**
- * Telegram sends a photo in a few sizes, we take the biggest one.
+ * Telegram sends a photo in a few sizes. They are sorted from the biggest one.
  */
 function getPhotoSizes(photo: unknown): Record<string, unknown>[] {
   if (!isObject(photo) || !Array.isArray(photo.sizes)) return []

@@ -58,7 +58,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           # Harden Runner can’t block network on free ARM runners,
-          # so we build ARM image by emulation
+          # so ARM image is built by emulation
           docker run --privileged --rm \
             tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 \
             --install arm64
@@ -147,7 +147,7 @@ jobs:
           awk -v version="## $TAG" \
             '$0 == version { found = 1; next } /^## / { found = 0 } found && !/^_[0-9]{4}-[0-9]{2}-[0-9]{2}.*_$/' \
             CHANGELOG.md > notes.md
-          # Release page can’t show packages, so we link the image version
+          # Release page can’t show packages, so notes link the image version
           PACKAGE=$(gh api --paginate \
             orgs/hplush/packages/container/slowreader/versions \
             --jq ".[] | select(.name == \"$DIGEST\") | .id")

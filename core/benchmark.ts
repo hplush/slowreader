@@ -48,9 +48,6 @@ export function recordLoaders(): () => LoaderSpan[] {
   }
 }
 
-/**
- * Loaders, which are rendered right now.
- */
 export function getRenderedLoaders(): LoaderSpan[] {
   return [...rendered]
 }

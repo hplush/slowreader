@@ -1286,7 +1286,7 @@ describe('accounts page with Telegram', () => {
     equal(page.step.get().type, 'form')
     equal(page.error.get(), accountsMessages.get().tooManyAttempts)
 
-    // Step, which we do not support, ends the sign in
+    // Unsupported step ends the sign in
     testTelegram.answers.requestQrCodeAuthentication = moveTo(
       'WaitOtherDeviceConfirmation',
       { link: 'tg://login?token=1' }

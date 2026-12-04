@@ -361,9 +361,9 @@ export const post = definePopup('post', async loader => {
       function formatAfterFirst(
         part: OriginPost | PostValue
       ): string | undefined {
-        // Reposts from old versions have the repost’s date in `publishedAt`
         if (!part.publishedAt || !first.publishedAt) return undefined
         let diff = Math.round(part.publishedAt - first.publishedAt)
+        // Reposts from old versions have the repost’s date in `publishedAt`
         if (diff < 0) return undefined
         if (diff === 0) return t.rightAfter
         return t.afterFirst({ time: formatDuration(format, diff) })

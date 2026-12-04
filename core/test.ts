@@ -506,7 +506,7 @@ export function mockRequest(): void {
 }
 
 /**
- * Mark that we are waiting HTTP request and define HTTP response
+ * Requests must come in the order of `expectRequest()` calls.
  */
 export function expectRequest(url: string): RequestMock {
   let expect: RequestExpect = {
@@ -528,9 +528,6 @@ export function expectRequest(url: string): RequestMock {
     andFail() {
       expect.error = true
     },
-    /**
-     * Setup simple immediately response
-     */
     andRespond(status, body = '', contentType = 'text/html', headers = {}) {
       expect.contentType = contentType
       expect.headers = headers

@@ -1,6 +1,5 @@
-// Loaders report themselves to the benchmark. Reporter is empty by default
-// and `benchmark.ts` sets the real one, so clients will not download
-// benchmark tools.
+// Reporter is empty by default and `benchmark.ts` sets the real one,
+// so clients will not download benchmark tools
 
 export interface LoaderReporter {
   (name: string): () => void

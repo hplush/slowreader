@@ -942,8 +942,8 @@ describe('refresh', () => {
 
     equal(aAttempts.length, 2)
     let aDiff = aAttempts[1]! - aAttempts[0]!
+    // Milliseconds are truncated to seconds, so 1 second could be 900 ms
     ok(aDiff >= 900, `${aDiff}ms should be >= 900ms`)
-    // We are testing ≥900ms because milliseconds are truncated to seconds
 
     equal(bAttempts.length, 2)
     let bDiff = bAttempts[1]! - bAttempts[0]!
@@ -1952,7 +1952,7 @@ describe('auto refresh', () => {
       return Promise.resolve([])
     })
     nightLock.set({ enabled: true, from: 0, to: 24 })
-    // The first refresh was a moment ago
+    // Only the night lock must stop it, not the refresh above
     lastRefresh.set(0)
     await refreshPosts({ auto: true })
     equal(refreshStatus.get(), 'no')

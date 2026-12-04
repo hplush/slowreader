@@ -160,9 +160,8 @@ let pages = (['slow', 'fast'] as const).map(reading => {
       }
     )
 
-    // Only the emptiness matters here, while the count changes on every added
-    // or deleted post. Without it every post of the refresh would re-create
-    // the reader.
+    // The count changes on every post of the refresh, which would re-create
+    // the reader, while only the emptiness matters
     let $noPosts = computed(
       reading === 'fast' ? fastPostsCount : slowPostsCount,
       count => count === 0

@@ -58,11 +58,6 @@ export async function throws(
 }
 
 /**
- * Wait until the client will receive all expected actions.
- *
- * Use it instead of `setTimeout()` to not depend on the machine’s speed.
- */
-/**
  * Data actions of the client without `logux/prepare`, which the server
  * sends in front of the actions on every connection.
  */
@@ -70,6 +65,9 @@ function dataActions(client: TestClient): object[] {
   return client.log.actions().filter(i => i.type !== 'logux/prepare')
 }
 
+/**
+ * Use it instead of `setTimeout()` to not depend on the machine’s speed.
+ */
 export async function waitForActions(
   client: TestClient,
   expected: object[]

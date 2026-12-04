@@ -74,7 +74,7 @@ export type AddLinksValue = Record<
 >
 
 function isValidDomain(url: string): boolean {
-  // Heuristic for https→http check, so we don't need to be 100% accurate
+  // Only for the https→http retry, so it does not need to be accurate
   let parsed = new URL(url)
   return /\w+\.\w\w\w*/.test(parsed.hostname)
 }
@@ -96,16 +96,7 @@ export const addPage = createPage('add', () => {
   void loadTelegramApp()
   let $url = routeParam('add', 'url')
 
-  /**
-   * Map of all URLs found in the document with URLs as keys and loading state
-   * as values.
-   */
   let $links = map<AddLinksValue>({})
-
-  /**
-   * List of feed URLs extracted from the given URL so user will decide
-   * what to follow
-   */
   let $candidates = atom<FeedLoader[]>([])
 
   let $error = computed([$links, t], (links, messages) => {
@@ -210,7 +201,7 @@ export const addPage = createPage('add', () => {
   let searched: string | undefined
   let unbindUrl = $url.subscribe(url => {
     lastUrl = url ?? ''
-    // Skips the URL normalization below
+    // Opening the normalized URL below calls it again
     if (url === searched) return
     reset()
     searched = url
@@ -221,9 +212,6 @@ export const addPage = createPage('add', () => {
     if (searched !== url) openUrl(searched, true, false)
   })
 
-  /**
-   * Removes duplicated feed links differing only by protocol.
-   */
   function dedupeLinks(links: string[]): string[] {
     let seen = new Set<string>()
     return links.filter(link => {
@@ -234,10 +222,6 @@ export const addPage = createPage('add', () => {
     })
   }
 
-  /**
-   * Extracts links to all known feed types from the HTTP response containing
-   * the HTML document.
-   */
   function getLinksFromText(response: TextResponse): string[] {
     let names = Object.keys(loaders) as LoaderName[]
     return dedupeLinks(
@@ -252,7 +236,6 @@ export const addPage = createPage('add', () => {
     )
   }
 
-  /** Guess a list of default/fallback links for all feed types */
   function getSuggestedLinksFromText(response: TextResponse): string[] {
     let names = Object.keys(loaders) as LoaderName[]
     return names.reduce<string[]>((links, name) => {
@@ -265,20 +248,12 @@ export const addPage = createPage('add', () => {
     $worse.set([...$worse.get(), ...worse.map(toLinkKey)])
   }
 
-  /**
-   * Adds a possible feed URL, its meta and type, to the list of possible URLs.
-   */
   function addCandidate(url: string, candidate: FeedLoader): void {
     $links.setKey(url, { state: 'processed' })
     if ($candidates.get().some(i => i.url === candidate.url)) return
     $candidates.set([...$candidates.get(), candidate])
   }
 
-  /**
-   * Given the link to the document, checks every link found in the document
-   * for a feed. Populates the list of pending URLs, "candidates".
-   * Also accepts a direct feed link.
-   */
   async function addLink(
     task: DownloadTask,
     url: string,

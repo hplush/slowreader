@@ -4,18 +4,16 @@
 
 set -e
 
-# Load projects from pnpm-workspace.yaml and add scripts and infra
+# Projects from pnpm-workspace.yaml
 ALL_PROJECTS=$(pnpm config get packages --json | grep -o '"[^"]*"' | tr -d '"' | tr '\n' ' ')
 ALL_PROJECTS="$ALL_PROJECTS scripts infra"
 
-# Function to determine which projects to check based on file paths
 get_projects_from_files() {
   projects=""
   for file in "$@"; do
-    # Remove leading ./ and extract the first directory component
     project=$(echo "$file" | sed 's|^\./||' | cut -d'/' -f1)
 
-    # If file is in root (no directory), use scripts project
+    # Root files belong to scripts project
     if [ "$project" = "$file" ] || [ -z "$project" ]; then
       project="scripts"
     fi
@@ -48,7 +46,6 @@ if [ $# -eq 0 ]; then
   PROJECTS_TO_CHECK="$ALL_PROJECTS"
   FILES_PROVIDED=false
 else
-  # Convert absolute paths to relative paths if needed
   RELATIVE_FILES=""
   for file in "$@"; do
     case "$file" in

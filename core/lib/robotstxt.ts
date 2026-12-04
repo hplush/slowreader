@@ -31,7 +31,7 @@ function matchesRule(rule: string, path: string): boolean {
 }
 
 /**
- * RFC 9309: group of our product token or `*` group, rules of groups
+ * RFC 9309: `slowreader` group or `*` group, rules of groups
  * with the same agent are merged.
  */
 export function parseRobots(text: string): RobotsRule[] {

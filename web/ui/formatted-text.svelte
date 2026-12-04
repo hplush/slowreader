@@ -1,5 +1,5 @@
 <script lang="ts">
-  /* We escape and have XSS tests */
+  /* HTML is escaped and has XSS tests */
   /* eslint svelte/no-at-html-tags: "off" */
 
   import {
@@ -51,8 +51,8 @@
       typeof html === 'object'
         ? (html.cloneNode(true) as Element)
         : sanitizeDOM(html ?? '')
-    // Browser can not load loader’s image by URL and would show it as broken
-    // before we load the file
+    // Browser can’t load loader’s image by URL and would show it as broken
+    // before the app loads the file
     let loaderUrls = new Map<Element, string>()
     let imageUrls = new Map<Element, string>()
     for (let image of content.querySelectorAll('img')) {

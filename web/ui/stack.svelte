@@ -30,7 +30,7 @@
   } = $props()
 </script>
 
-<!-- We need tabindex on <div> for simpler focus to edit/delete -->
+<!-- tabindex on <div> makes focus to edit/delete simpler -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   class="stack"

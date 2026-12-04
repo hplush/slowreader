@@ -105,7 +105,7 @@ type CreatedPasskey =
   | { type: 'noPrf' }
 
 /**
- * Some providers give PRF output only on `get()`, so we ask it right after
+ * Some providers give PRF output only on `get()`, so it is asked right after
  * the creation. Local check doesn’t need server’s challenge.
  */
 export async function createWithPrf(

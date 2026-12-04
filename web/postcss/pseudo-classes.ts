@@ -1,6 +1,6 @@
 // PostCSS plugin to add .is-pseudo-active for each :active and so on
 // for other pseudo-classes (:hover, :active, :focus-visible).
-// We are then using these classes in Storybook and KeyUX.
+// Storybook and KeyUX use these classes.
 
 import type { Plugin } from 'postcss'
 

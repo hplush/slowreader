@@ -171,9 +171,6 @@ export async function updateAccountProfile(
   }
 }
 
-/**
- * End the session, which the service keeps only on this device.
- */
 async function endDeviceSession(accountId: string): Promise<void> {
   let { [accountId]: session, ...rest } = deviceSessions.get()
   if (!session) return
@@ -710,7 +707,7 @@ export async function deletePostsReadInService(): Promise<void> {
 export async function syncAccounts(accounts: AccountValue[]): Promise<void> {
   let services = new Set(accounts.filter(needFollowsSync).map(i => i.service))
   await Promise.all([...services].map(syncFollows))
-  // Telegram loaded the whole chat list for follows, so only now we can find
+  // Telegram loaded the whole chat list for follows, so only now it can find
   // posts, which were read in Telegram’s app in channels without news
   try {
     await deletePostsReadInService()
@@ -745,7 +742,7 @@ export function continueAccountSignIn(
 }
 
 /**
- * Other errors are our bugs, so the user gets a generic text and we a warning.
+ * Other errors are app bugs: user gets a generic text, developers a warning.
  */
 export function signInErrorToMessage(error: unknown): string {
   if (error instanceof UserFacingError || NetworkError.is(error)) {

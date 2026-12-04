@@ -541,7 +541,7 @@ async function toQuoted(
 }
 
 /**
- * Quote can be a feed, a list, or a starter pack, which we do not show
+ * Quote can be a feed, a list, or a starter pack, which are not shown
  */
 async function parseQuote(
   record: BlueskyQuoteRecord,
@@ -675,9 +675,6 @@ function getItemTime(item: BlueskyFeedItem): number | undefined {
   return toTime(item.reason?.indexedAt ?? item.post.record.createdAt)
 }
 
-/**
- * Earlier refresh already loaded them
- */
 function isOlderThanRefresh(
   item: BlueskyFeedItem,
   refreshedAt: number | undefined
@@ -687,7 +684,7 @@ function isOlderThanRefresh(
 }
 
 /**
- * Feed has replies to others too, which we skip like Mastodon’s
+ * Feed has replies to others too, which are skipped like Mastodon’s
  * `exclude_replies`. Author’s replies to own thread are thread parts.
  */
 function isReplyToOthers(item: BlueskyFeedItem): boolean {
@@ -1087,7 +1084,7 @@ function parseHandle(input: string): string {
 
 /**
  * Accounts on Eurosky, Blacksky, or self-hosted PDS can’t sign in
- * through `bsky.social`, so we always ask the handle to find user’s server.
+ * through `bsky.social`, so the handle is always asked to find user’s server.
  */
 async function resolveHandle(
   task: DownloadTask,

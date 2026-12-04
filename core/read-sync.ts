@@ -14,12 +14,11 @@ interface ReadPosition {
 }
 
 /**
- * Telegram, like other messengers, has no read flag for every post. It keeps
- * only a read position of the channel: this post and all posts before it
- * are read.
+ * Telegram has no read flag for every post, only a read position
+ * of the channel: this post and all posts before it are read.
  *
  * It is the newest read post of the feed, which Telegram does not know yet.
- * Read posts are deleted later, so we can not find it again on the next start.
+ * Read posts are deleted later, so the next start can not find it again.
  */
 export const readPositions = persistentJSON<Record<string, ReadPosition>>(
   'slowreader:read-positions',
@@ -63,8 +62,8 @@ export async function sendReadPositions(): Promise<void> {
 }
 
 /**
- * Read position marks all older posts as read in Telegram too, so we can
- * take only the newest read post without unread posts under it.
+ * Read position marks all older posts as read in Telegram too, so it is only
+ * the newest read post without unread posts under it.
  */
 async function queueReadPositions(postIds: string[]): Promise<void> {
   let feeds = await getCrdt().select<{ id: string; loader: LoaderName }>`
@@ -95,7 +94,7 @@ async function queueReadPositions(postIds: string[]): Promise<void> {
       positions[feed.id] = position
       readPositions.set(positions)
       clearTimeout(sending)
-      // User reads posts one by one, we wait for the end to send one request
+      // User reads posts one by one, so a single request waits for the last one
       sending = setTimeout(sendReadPositions, 3000)
     }
   }

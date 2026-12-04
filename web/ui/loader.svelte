@@ -1,8 +1,7 @@
 <script lang="ts" module>
-  // On the app start the loader from index.html is replaced by this component.
-  // It is the same animation, but the new element starts it from the beginning,
-  // so the bar jumps. We move every loader to the phase of the first one:
-  // the animation continues on the app start and all loaders bounce in sync.
+  // On the app start this component replaces the loader from index.html.
+  // New element starts the animation from the beginning and the bar jumps,
+  // so every loader takes the phase of the first one.
   let phase: number | undefined
 
   function syncPhase(loader: Element): void {

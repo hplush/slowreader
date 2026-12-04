@@ -1,7 +1,7 @@
-// TDLib, Telegram’s own library, compiled to WebAssembly in our
+// TDLib, Telegram’s own library, compiled to WebAssembly in
 // @hplush/tdlib package. It has access to the whole Telegram account,
 // so it lives in own worker, which nginx.conf allows only to download
-// our files and to connect to Telegram.
+// the app’s files and to connect to Telegram.
 
 import glue from '@hplush/tdlib/td_wasm.js?url'
 import wasm from '@hplush/tdlib/td_wasm.wasm?url'
@@ -89,7 +89,7 @@ async function load(): Promise<(message: ToTelegramWorker) => void> {
 
   /**
    * TDLib writes its database to memory. Emscripten copies it to IndexedDB
-   * only on our request, so the session key is lost without it.
+   * only on request, so the session key is lost without it.
    */
   function save(): Promise<void> {
     saving = saving.then(
@@ -124,7 +124,7 @@ async function load(): Promise<(message: ToTelegramWorker) => void> {
       })
     } else {
       // TDLib needs one more call to end closing, but asks to sleep 10000 s.
-      // Only WebSocket close event was waking it up, and offline there is none.
+      // Only WebSocket close event wakes it up, and offline there is none.
       timer = setTimeout(receiveAll, closing ? 0 : getTimeout() * 1000)
     }
   }

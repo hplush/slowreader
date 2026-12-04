@@ -29,7 +29,6 @@ export function truncateText(text: string, min: number, max: number): string {
 
   let upToMax = text.slice(0, max)
 
-  // Try to cut by sentence
   let bySentence = findLastMatch(
     text.slice(0, max + 1),
     SENTENCE_WITH_NEWLINE,
@@ -37,10 +36,8 @@ export function truncateText(text: string, min: number, max: number): string {
   )
   if (bySentence) return bySentence.trimEnd() + ' …'
 
-  // Try to cut by word
   let byWord = findLastMatch(upToMax, /\s/g, min)
   if (byWord) return byWord.trimEnd() + ' …'
 
-  // Truncate at the middle of the word
   return upToMax + '…'
 }

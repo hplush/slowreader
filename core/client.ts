@@ -40,7 +40,7 @@ import { syncServer } from './sync-server.ts'
 
 let testTime: TestTime | undefined
 
-// Server must read them
+// Server must read them, so they are not encrypted
 const SERVER_ACTIONS = [
   addPasskeyAction,
   deleteOtherSessions,
@@ -203,11 +203,8 @@ onEnvironment(({ databaseCreator }) => {
     })
     /* node:coverage enable */
 
-    // The key is loaded from IndexedDB after the page was opened. Only
-    // the sync uses it, so the database is ready for the page right away,
-    // and the client connects only after the key is loaded.
-    // Key changes come with a change of the user or of the cloud mode,
-    // which re-create the client.
+    // Only the sync needs the key, so the page can use the database before
+    // the key is loaded from IndexedDB. New key always comes with new client.
     encryptActions(logux, waitEncryptionKey(), {
       clean: false,
       ignore: SERVER_ACTIONS

@@ -9,19 +9,11 @@ import {
 import { request } from '../request.ts'
 import { parseDocument } from './html.ts'
 
-/**
- * Extracts encoding from XML declaration, e.g., "ISO-8859-1" from
- * `<?xml version="1.0" encoding="ISO-8859-1"?>`.
- */
 function extractXmlEncoding(text: string): string | undefined {
   let match = text.match(/^<\?xml\s+[^>]*encoding\s*=\s*["']([^"']+)["']/i)
   return match?.[1]?.toUpperCase()
 }
 
-/**
- * Attempts to extract charset from Content-Type header, e.g., "ISO-8859-1" from
- * `Content-Type: text/html; charset=ISO-8859-1`.
- */
 function extractCharsetFromHeader(
   headers: Headers | undefined
 ): string | undefined {
@@ -63,12 +55,7 @@ export interface DownloadTask {
   text(...args: Parameters<typeof request>): Promise<TextResponse>
 }
 
-/**
- * Detects content type by analyzing the text content for common patterns
- * like HTML doctype, XML declarations, RSS/Atom feed elements,
- * and JSON Feed format.
- */
-function detectType(text: string): string | undefined {
+function detectTypeByText(text: string): string | undefined {
   let lower = text.toLowerCase()
   let beginning = lower.slice(0, 100)
   if (/^\s*<!doctype html/i.test(beginning)) {
@@ -100,9 +87,7 @@ function fixPopularIssues(text: string): string {
 }
 
 /**
- * Decodes bytes using the appropriate encoding based on XML declaration
- * and HTTP Content-Type header. Tries declared encoding first if it differs
- * from the header charset.
+ * XML declaration wins over the header charset.
  */
 function decodeWithProperEncoding(
   buffer: Uint8Array,
@@ -132,7 +117,7 @@ export function createTextResponse(
   let jsonCache: JSONDocument | undefined
 
   let contentType =
-    detectType(text) ?? headers.get('content-type') ?? 'text/plain'
+    detectTypeByText(text) ?? headers.get('content-type') ?? 'text/plain'
   if (contentType.includes(';')) {
     contentType = contentType.split(';')[0]!
   }
@@ -326,7 +311,7 @@ export function downloadText(
 }
 
 /**
- * Helper to put in `catch` block to ignore error on aborting download tasks.
+ * Put it into `catch` to ignore the error of an aborted download task.
  */
 export function ignoreAbortError(error: unknown): void {
   if (!(error instanceof Error) || error.name !== 'AbortError') throw error

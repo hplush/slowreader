@@ -3098,7 +3098,7 @@ describe('telegram loader', () => {
     testTelegram.answers.getChat = fail('Chat not found')
     deepEqual(await loadFeedPosts(), [])
 
-    // TDLib forgets the chat list on restart, but we remember the lost chat
+    // TDLib forgets chats on restart, but the app remembers the lost chat
     sendTelegramUpdate(state('Closed'))
     testTelegram.requests = []
     deepEqual(await loadFeedPosts(), [])
@@ -3285,7 +3285,7 @@ describe('telegram loader', () => {
     push(-1001, 4)
     await setTimeout(1200)
     equal((await loadPosts()).length, 2)
-    // It could ask the feed before the post, so we check after it
+    // Other device could load the feed before the post, so news wait for unlock
     await getClient().log.add(refreshUnlocked({}))
     await waitUntil(async () => (await loadPosts()).length === 3)
 

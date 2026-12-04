@@ -90,7 +90,7 @@ export function saveSeen(): void {
         )
       `
       let day = Math.floor(hour / 24)
-      // Another tab could save the same feed while we were loading the rows.
+      // Another tab could save the same feed during the load.
       // Its counter before this hour is right, the row already has its write.
       let loaded = seenBuffer.get()
       let base = { ...(loaded?.hour === hour ? loaded : seen).base }

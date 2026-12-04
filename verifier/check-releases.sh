@@ -4,23 +4,16 @@
 # Stop on any unexpected error, the next release, publish, or manual run will try again
 set -euo pipefail
 
-# Repository with the source code and releases
 REPO=hplush/slowreader
-# Registry where the release workflow pushes images
 IMAGE=ghcr.io/hplush/slowreader
 # Last commit with verifier code, so anyone can read the code behind the result
-
 VERIFIER=$(git -C "$(dirname "$0")" log -1 --format=%H -- check-releases.sh check-site.sh allowed_signers .gitlab-ci.yml)
-# Folder for results inside the current folder
 mkdir -p releases
-# Folder for temporary files
 WORK=$(mktemp -d)
-# Remove temporary files on exit
 trap 'rm -rf "$WORK"' EXIT
 
 # Add release data to the result from stdin and put its signature to the append-only log
 save() {
-  # Result with tag, image, commit, and verifier version
   # Signer and build only after their checks passed, so the page knows the failed step
   jq --arg tag "$TAG" --arg image "$IMAGE@$DIGEST" --arg commit "$COMMIT" --arg verifier "$VERIFIER" \
     --arg signer "$SIGNER" --arg build "$BUILD" \
@@ -30,30 +23,22 @@ save() {
   # Public Rekor log keeps signatures forever, so nobody can change the result
   cosign sign-blob --yes --key "$COSIGN_KEY" \
     --bundle "releases/$TAG.sigstore.json" "releases/$TAG.json" > /dev/null
-  # Attempts counter is not needed anymore
   rm -f "releases/$TAG.tries"
 }
 
-# Save the release as broken with the reason
 broken() {
-  # Result with the reason
   jq -n --arg reason "$1" '{status: "broken", reason: $reason}' | save
 }
 
-# Go through recent releases
 for TAG in $(gh release list --repo "$REPO" --json tagName --jq '.[].tagName'); do
-  # Skip already checked releases
   [ -f "releases/$TAG.json" ] && continue
   # Release with only notes, like after failed image build, has nothing to deploy and check
   ASSETS=$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name')
   grep -qx image.txt <<< "$ASSETS" || continue
-  # Unknown until we read the release
+  # Values stay unknown in the result if a check fails before them
   DIGEST=unknown
-  # Unknown until we verify CI provenance
   COMMIT=unknown
-  # Unknown until we verify maintainer signature
   SIGNER=""
-  # Unknown until we verify CI provenance
   BUILD=""
   # Count attempts, because regular errors stop the script before saving
   echo >> "releases/$TAG.tries"
@@ -65,7 +50,6 @@ for TAG in $(gh release list --repo "$REPO" --json tagName --jq '.[].tagName'); 
 
   # Image name with digest and its signature from the release
   gh release download "$TAG" --repo "$REPO" --pattern 'image.txt*' --dir "$WORK" --clobber
-  # Image digest
   DIGEST=$(cut -d@ -f2 "$WORK/image.txt")
   # Maintainer’s hardware key signature proves that a human approved the image
   if ! ssh-keygen -Y verify -f "$(dirname "$0")/allowed_signers" -I release -n slowreader-release \
@@ -105,11 +89,9 @@ for TAG in $(gh release list --repo "$REPO" --json tagName --jq '.[].tagName'); 
     --output "type=oci,dest=$WORK/replay.tar,rewrite-timestamp=true"
   # Clean the previous release’s rebuild
   rm -rf "$WORK/replay" && mkdir "$WORK/replay"
-  # Unpack the rebuilt image
   tar -xf "$WORK/replay.tar" -C "$WORK/replay"
-  # Rebuilt image manifest
   REBUILT=$(jq -r '.manifests[0].digest' "$WORK/replay/index.json")
-  # Rebuilt image must have the same files and settings
+  # Same config digest means the rebuilt image has the same files and settings
   if [ "$(jq -r .config.digest "$WORK/replay/blobs/sha256/${REBUILT#sha256:}")" != "$CONFIG" ]; then
     broken "rebuild gives a different image"
     continue
@@ -119,8 +101,6 @@ for TAG in $(gh release list --repo "$REPO" --json tagName --jq '.[].tagName'); 
   CONTAINER=$(docker create "$IMAGE@$DIGEST")
   # Hashes of web client files for check-site.sh
   docker cp "$CONTAINER:/var/www/manifest.json" "$WORK/manifest.json"
-  # Remove the container
   docker rm "$CONTAINER" > /dev/null
-  # All checks passed, save manifest to check the website
   jq '{status: "verified", manifest: .}' "$WORK/manifest.json" | save
 done

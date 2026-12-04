@@ -118,7 +118,7 @@ type Sorted = [string, string][]
  */
 interface MenuState {
   /**
-   * Category and reading of the account. Account’s own posts are always fast.
+   * Account’s own posts are always fast.
    */
   accounts: Record<string, [categoryId: string, reading: 'fast' | 'slow']>
   avatars: Record<string, string>
@@ -560,10 +560,8 @@ onClient(logux => {
 })
 
 /**
- * Unread posts count by feed ID. `undefined` until the SQL query is loaded.
- *
- * The query is subscribed only while the menu is rendered and is re-created
- * on the database of the new user.
+ * Unread posts count by feed or account ID. `undefined` until the SQL query
+ * is loaded.
  */
 let $unread = lazyDbQuery(
   // Without explicit indexes SQLite takes the reading index for both parts

@@ -43,15 +43,12 @@ export const accountsPage = createPage('accounts', () => {
   let $submitting = atom(false)
   let $service = routeParam('accounts', 'service')
 
-  /**
-   * Data of the loader between form fields.
-   */
-  let asked: { data: unknown } | undefined
+  let signInState: { data: unknown } | undefined
 
   let scanning: object | undefined
 
   function open(step: AccountsStep, label?: string): void {
-    asked = undefined
+    signInState = undefined
     $error.set(undefined)
     $label.set(label)
     $input.set('')
@@ -96,8 +93,8 @@ export const accountsPage = createPage('accounts', () => {
   }
 
   /**
-   * Errors after the return from the service are not about user’s input.
-   * Mostly they are our bugs, so user should report them.
+   * Errors after the return from the service are app bugs, not wrong input,
+   * so user should report them.
    */
   async function finishReturn(callback: string): Promise<void> {
     open({ type: 'list' })
@@ -119,13 +116,13 @@ export const accountsPage = createPage('accounts', () => {
       await signedIn(service, step)
     } else if (step.type === 'ask') {
       open({ field: step.field, service, type: 'form' }, step.label)
-      asked = { data: step.data }
+      signInState = { data: step.data }
     } else if (step.type === 'scan') {
       open({ link: step.link, service, type: 'scan' })
       let current = { data: step.data }
-      asked = current
+      signInState = current
       let following = await step.wait()
-      if (asked === current) await next(service, following)
+      if (signInState === current) await next(service, following)
     } else {
       // Web never returns here, only native clients with in-app browser
       /* node:coverage ignore next 6 */
@@ -147,9 +144,9 @@ export const accountsPage = createPage('accounts', () => {
     try {
       await next(
         step.service,
-        asked === undefined
+        signInState === undefined
           ? await startAccountSignIn(step.service, value)
-          : await continueAccountSignIn(step.service, asked.data, {
+          : await continueAccountSignIn(step.service, signInState.data, {
               type: 'input',
               value
             })
@@ -166,10 +163,10 @@ export const accountsPage = createPage('accounts', () => {
    */
   function leaveForm(): void {
     let step = $step.get()
-    if (step.type !== 'list' && asked) {
-      void loaders[step.service].account!.cancelSignIn?.(asked.data)
+    if (step.type !== 'list' && signInState) {
+      void loaders[step.service].account!.cancelSignIn?.(signInState.data)
     }
-    asked = undefined
+    signInState = undefined
     scanning = undefined
   }
 

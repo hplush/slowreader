@@ -20,7 +20,7 @@ export const userId = persistentAtom<string | undefined>('slowreader:userId')
 export const encryptionKey = atom<CryptoKey | undefined>()
 
 /**
- * Key loader helper to simplify client's code.
+ * Returns the key or waits until the environment loads it.
  */
 export function waitEncryptionKey(): CryptoKey | Promise<CryptoKey> {
   return (

@@ -1,6 +1,6 @@
 /*
- * This file will be also used in HTML before app loaded and started.
- * So we can’t use CSS Custom Properties from outside.
+ * This file is also used in HTML before the app starts,
+ * so it can’t use CSS Custom Properties from outside.
  */
 :root {
   @media (prefers-color-scheme: light) {

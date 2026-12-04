@@ -1,6 +1,3 @@
-// Helpers to work with Nano Stores and Logux to simplify code
-// by moving complexity to helper.
-
 import { loguxSubscribe, loguxUnsubscribe } from '@logux/actions'
 import { type CrossTabClient, loadValue } from '@logux/client'
 import type { SqlStore } from '@nanostores/sql'
@@ -29,10 +26,8 @@ export function increaseKey<Key extends string>(
 }
 
 /**
- * Return promise which wait until store stop to have `false`.
- *
- * It is useful in tests for stores like `page.loading`
- * to avoid flaky `setTimeout`.
+ * Wait until the store has `false`. Useful in tests for stores
+ * like `page.loading` to avoid flaky `setTimeout`.
  */
 export function waitLoading(store: ReadableAtom): Promise<void> {
   return new Promise<void>(resolve => {
@@ -50,9 +45,6 @@ export function waitLoading(store: ReadableAtom): Promise<void> {
   })
 }
 
-/**
- * Return promise which wait until the store will have the next value.
- */
 export function nextValue(store: ReadableAtom): Promise<void> {
   return new Promise<void>(resolve => {
     let unbind = store.listen(() => {
@@ -84,8 +76,6 @@ export async function waitSql<Value>(
 /**
  * Subscribe to store and run callback on every store’s change until callback
  * return `true`.
- *
- * Abstraction to simplify complex code.
  */
 export function subscribeUntil<Value>(
   store: ReadableAtom<Value>,

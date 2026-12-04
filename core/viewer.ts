@@ -183,8 +183,8 @@ export function isViewerPixelated(
 }
 
 /**
- * On mobile post with 1 image will opens an image in viewer in the same size
- * as it was in feed. It useless so we apply zoom.
+ * Without the zoom, a photo, which already fills the card on mobile, would open
+ * in the same size.
  */
 export function getViewerOpenZoom(
   fit: ViewerFit,

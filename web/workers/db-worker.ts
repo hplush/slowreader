@@ -43,7 +43,6 @@ async function importDemo(pool: SAHPoolUtil): Promise<void> {
   await root.removeEntry(DEMO)
 }
 
-// Migration old versions where we use OPFS VFS
 // TODO: Remove when all user will migrate to new sahpool database
 async function migrateOldOpfsIfNecessary(
   sqlite3: Sqlite3Static,

@@ -38,7 +38,7 @@ export async function measureStorage(): Promise<StorageSize> {
   let localStorage = localStorageSize()
   // `estimate().usage` counts the OPFS files by the disk space they reserve,
   // which is gigabytes for a database of a hundred megabytes, so the total
-  // is the sum of the sizes we can measure ourselves
+  // is the sum of the sizes the app can measure itself
   return {
     indexedDB,
     localStorage,

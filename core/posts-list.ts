@@ -36,7 +36,7 @@ function addIds(posts: ParsedPost[]): OriginPost[] {
 }
 
 /**
- * Feed’s posts. Abstraction to hide complexity with pagination.
+ * Feed’s posts, loaded page by page by `next()`.
  */
 export function createPostsList(load: FirstPageLoader): PostsList {
   let $map = map<StoreValue<PostsList>>({

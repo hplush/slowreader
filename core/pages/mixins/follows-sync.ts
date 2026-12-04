@@ -8,7 +8,7 @@ export type FollowsSync = 'checking' | 'done' | 'none' | 'syncing'
  * Feeds list shows the loader with the follows sync.
  *
  * `none` means no sync needed on this page, so the page will not reserve space
- *  for the loader.
+ * for the loader.
  */
 export function injectFollowsSync(): { sync: WritableAtom<FollowsSync> } {
   let $sync = atom<FollowsSync>('checking')

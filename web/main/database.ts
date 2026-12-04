@@ -69,12 +69,11 @@ window.addEventListener('storage', event => {
 })
 
 // Old code of a frozen tab or a rolled back deploy reads it to open the pool.
-// Added on 2026-12-04, delete when that code is not used anymore.
-// TODO: Remove when all user will migrate to new sahpool database
+// TODO: Remove when all users migrate to sahpool database. Added 2026-12-04.
 storage['slowreader:vfs'] = 'sahpool'
 
 // Without it the browser can delete data on low disk space.
-// Firefox shows a prompt, so we ask only when there is an account.
+// Firefox shows a prompt, so the app asks only when there is an account.
 userId.subscribe(user => {
   if (user) void navigator.storage.persist()
 })

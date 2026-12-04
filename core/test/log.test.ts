@@ -81,11 +81,7 @@ async function logTypes(): Promise<string[]> {
   return (await logEntries()).map(entry => entry[0].type)
 }
 
-/**
- * Wait until every own action was sent, confirmed by the server
- * and replaced by the shadow.
- */
-async function waitSync(): Promise<void> {
+async function waitAllShadowed(): Promise<void> {
   let logux = getClient()
   await waitUntil(() => logux.connected)
   await logux.waitFor('synchronized')
@@ -143,12 +139,9 @@ describe('log', () => {
     if (between) await between()
     userId.set(user)
     await waitUntil(() => !!client.get())
-    await waitSync()
+    await waitAllShadowed()
   }
 
-  /**
-   * Another device of the same user, which talks to the server directly.
-   */
   async function connectOtherDevice(
     credentials: Credentials
   ): Promise<TestClient> {
@@ -176,14 +169,11 @@ describe('log', () => {
   async function signUpCloudUser(): Promise<Credentials> {
     let credentials = generateCredentials()
     await signUpByPassword(credentials)
-    await waitSync()
+    await waitAllShadowed()
     return credentials
   }
 
-  /**
-   * Drop the local data and download it again, like after the sign in.
-   * `restartApp()` does nothing in tests, so the client is restarted by hand.
-   */
+  // `restartApp()` does nothing in tests, so the client is restarted by hand
   async function redownload(): Promise<void> {
     let page = openPage({ params: {}, route: 'storage' })
     await page.resetDatabase()
@@ -210,7 +200,7 @@ describe('log', () => {
     await signUpCloudUser()
 
     let feedId = await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
 
     let entries = await logEntries()
     equal(entries.length, 1)
@@ -227,9 +217,9 @@ describe('log', () => {
     await signUpCloudUser()
 
     let feedId = await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
     await changeFeed(feedId, { title: 'B' })
-    await waitSync()
+    await waitAllShadowed()
 
     let entries = await logEntries()
     equal(entries.length, 2)
@@ -245,11 +235,11 @@ describe('log', () => {
     await signUpCloudUser()
 
     let feedId = await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
     let created = await getServerLogIds()
 
     await deleteFeed(feedId)
-    await waitSync()
+    await waitAllShadowed()
     await waitUntil(async () => (await getServerLogIds()).length === 1)
 
     let stored = await getServerLogIds()
@@ -269,9 +259,9 @@ describe('log', () => {
       to: 2,
       type: 'slow'
     })
-    await waitSync()
+    await waitAllShadowed()
     await getTables().usages.delete(id)
-    await waitSync()
+    await waitAllShadowed()
     await waitUntil(async () => (await getServerLogIds()).length === 0)
     await waitUntil(async () => (await logEntries()).length === 0)
   })
@@ -290,11 +280,11 @@ describe('log', () => {
       type: 'like'
     })
     let sample = await getTables().samples.create({ post: { title: 'A' } })
-    await waitSync()
+    await waitAllShadowed()
     await getTables().views.delete(view)
     await getTables().reactions.delete(reaction)
     await getTables().samples.delete(sample)
-    await waitSync()
+    await waitAllShadowed()
     await waitUntil(async () => (await getServerLogIds()).length === 0)
     await waitUntil(async () => (await logEntries()).length === 0)
   })
@@ -304,7 +294,7 @@ describe('log', () => {
 
     let feedId = await addFeed(testFeed({ title: 'A' }))
     await changeFeed(feedId, { title: 'B' })
-    await waitSync()
+    await waitAllShadowed()
     let before = await loadFeeds()
 
     // Any change in the tables schema re-creates the database. The schema
@@ -346,7 +336,7 @@ describe('log', () => {
     // The server could get `0/clean` after the restore, so the log is checked
     // when the client finished with the re-sent actions
     await setTimeout(SETTLE)
-    await waitSync()
+    await waitAllShadowed()
     equal((await getServerLogIds()).length, 2)
   })
 
@@ -354,16 +344,14 @@ describe('log', () => {
     await signUpCloudUser()
 
     let feedId = await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
     await changeFeed(feedId, { title: 'B' })
     let lost = (await logEntries()).find(entry => {
       return entry[0].type === 'feeds/changed'
     })!
     await changeFeed(feedId, { title: 'C' })
-    await waitSync()
+    await waitAllShadowed()
 
-    // The action, which owns nothing, is removed from the log
-    // and from the server without any shadow
     let entries = await logEntries()
     equal(entries.length, 2)
     equal(
@@ -380,7 +368,7 @@ describe('log', () => {
 
     let feedIds = await addFeed([testFeed({ title: 'A' }), testFeed()])
     await changeFeed(feedIds, { reading: 'slow' })
-    await waitSync()
+    await waitAllShadowed()
 
     let entries = await logEntries()
     equal(entries.length, 2)
@@ -398,7 +386,7 @@ describe('log', () => {
 
     await deleteFeed(feedIds[0]!)
     await deleteFeed(feedIds[1]!)
-    await waitSync()
+    await waitAllShadowed()
     deepEqual(
       (await logEntries()).map(entry => entry[1].reasons),
       [['tombstone'], ['tombstone']]
@@ -420,14 +408,14 @@ describe('log', () => {
       { ...post, title: '5' }
     ])
     await changePost(['x', 'x'], { reading: 'slow' })
-    await waitSync()
+    await waitAllShadowed()
     deepEqual(
       (await loadPosts()).map(i => [i.id, i.reading]),
       [['x', 'slow']]
     )
 
     await deletePost(['x', 'x'])
-    await waitSync()
+    await waitAllShadowed()
     deepEqual(await loadPosts(), [])
   })
 
@@ -451,7 +439,7 @@ describe('log', () => {
   test('re-downloads the data on the user request', async () => {
     await signUpCloudUser()
     await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
     await waitUntil(() => typeof storage['slowreader:menu'] === 'string')
 
     let page = openPage({ params: {}, route: 'storage' })
@@ -469,7 +457,7 @@ describe('log', () => {
     await addFeed(testFeed({ title: 'A' }))
     await addFeed(testFeed({ title: 'B' }))
     await addFeed(testFeed({ title: 'C' }))
-    await waitSync()
+    await waitAllShadowed()
 
     let page = openPage({ params: {}, route: 'storage' })
     await page.resetDatabase()
@@ -499,7 +487,6 @@ describe('log', () => {
     await waitUntil(() => !downloadingCloudData.get())
     equal(busy.get(), false)
     equal((await loadFeeds()).length, 3)
-    // The loader shows the share of the received actions
     ok(progresses.some(progress => progress !== undefined && progress < 1))
     equal(progresses.at(-1), 1)
   })
@@ -539,8 +526,7 @@ describe('log', () => {
     getClient().node.connection.disconnect()
     await setTimeout(SETTLE)
 
-    // The change before its create was lost, when the decryption
-    // of the smaller action finished first
+    // Smaller actions decrypt faster and could be applied before the create
     await device.process({
       fields: { loader: 'rss', reading: 'fast', title: 'A', url: 'A' },
       id: 'other-1',
@@ -578,7 +564,7 @@ describe('log', () => {
     ok(progresses.some(progress => progress !== undefined && progress > 0))
     // The actions without cells were removed from the server
     await waitUntil(async () => (await getServerLogIds()).length === 3)
-    await waitSync()
+    await waitAllShadowed()
     deepEqual(await logTypes(), ['shadow', 'shadow', 'shadow'])
     let [created, changed, deleted] = await logEntries()
     ok(created![1].reasons.includes('feeds/other-1'))
@@ -595,7 +581,7 @@ describe('log', () => {
     let feedId = await addFeed(testFeed({ title: 'A' }))
     let postId = await addPost(testPost({ feedId, originId: 'post-1' }))
     await deletePost(postId)
-    await waitSync()
+    await waitAllShadowed()
     getClient().node.connection.disconnect()
     await setTimeout(SETTLE)
 
@@ -620,7 +606,7 @@ describe('log', () => {
     await redownload()
     await waitUntil(async () => (await loadPosts()).length === 0)
     // The downloaded tombstone and the new one, which removed the post again
-    await waitSync()
+    await waitAllShadowed()
     let tombstones = (await logEntries()).filter(entry => {
       return entry[1].reasons.includes('tombstone')
     })
@@ -646,7 +632,7 @@ describe('log', () => {
     let feedId = await addFeed(testFeed({ title: 'A' }))
     let postId = await addPost(testPost({ feedId, originId: 'post-1' }))
     await deletePost(postId)
-    await waitSync()
+    await waitAllShadowed()
 
     await restartClient(async () => {
       await device.process({
@@ -691,7 +677,7 @@ describe('log', () => {
   test('removes the download mark if the database is already filled', async () => {
     await signUpCloudUser()
     await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
 
     // For instance, the app was closed during the download
     downloadingCloudData.set(true)
@@ -800,7 +786,7 @@ describe('log', () => {
     let device = await connectOtherDevice(credentials)
 
     let feedId = await addFeed(testFeed({ title: 'New' }))
-    await waitSync()
+    await waitAllShadowed()
 
     // The action of another device was created before ours, but came later
     await device.process(
@@ -819,7 +805,7 @@ describe('log', () => {
     await signUpCloudUser()
 
     let feedId = await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
     let original = (await logEntries())[0]![0] as ShadowAction
 
     // The server re-sends the actions, which the client did not confirm
@@ -827,7 +813,7 @@ describe('log', () => {
       { fields: { title: 'A' }, id: feedId, type: 'feeds/created' },
       { id: original.id }
     )
-    await waitSync()
+    await waitAllShadowed()
 
     let entries = await logEntries()
     equal(entries.length, 1)
@@ -839,7 +825,7 @@ describe('log', () => {
     await signUpCloudUser()
 
     let feedId = await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
     let original = (await logEntries())[0]![0] as ShadowAction
 
     // The tab was closed between adding the shadow and clearing the original.
@@ -875,7 +861,7 @@ describe('log', () => {
     await signUpCloudUser()
 
     let feedId = await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
     // The row was deleted before the retention window
     await getClient().log.add(
       { id: feedId, type: 'feeds/deleted' },
@@ -888,7 +874,7 @@ describe('log', () => {
   test('re-downloads the data on the server request', async () => {
     await signUpCloudUser()
     await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
 
     // The device was offline longer than the tombstone retention window
     await server!.log.add(dbReset({}), {
@@ -901,7 +887,7 @@ describe('log', () => {
   test('re-downloads the data when the database file was lost', async () => {
     await signUpCloudUser()
     await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
 
     let user = userId.get()!
     getClient().node.connection.disconnect()
@@ -925,7 +911,7 @@ describe('log', () => {
   test('re-downloads the data on the database error', async () => {
     await signUpCloudUser()
     await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
 
     let error = new Error('Broken database')
     expectWarning(() => {
@@ -939,7 +925,7 @@ describe('log', () => {
   test('keeps the data when another tab made the database busy', async () => {
     await signUpCloudUser()
     await addFeed(testFeed({ title: 'A' }))
-    await waitSync()
+    await waitAllShadowed()
 
     lastReset.set(undefined)
     let error = new Error('SQLITE_BUSY: transaction was lost')
@@ -959,7 +945,7 @@ describe('log', () => {
     await waitUntil(async () => (await logTypes()).length === 0)
 
     await signUpByPassword(credentials)
-    await waitSync()
+    await waitAllShadowed()
 
     deepEqual(await logTypes(), ['shadow'])
     equal((await getServerLogIds()).length, 1)
@@ -998,7 +984,7 @@ describe('log', () => {
 
     transactions = 0
     await signUpByPassword(credentials)
-    await waitSync()
+    await waitAllShadowed()
 
     ok(transactions < 50, `${transactions} transactions`)
     equal((await getServerLogIds()).length, 5)
@@ -1032,7 +1018,7 @@ describe('log', () => {
     })
     let credentials = await signUpCloudUser()
     let feedId = await addFeed(testFeed())
-    await waitSync()
+    await waitAllShadowed()
     let device = await connectOtherDevice(credentials)
     getClient().node.connection.disconnect()
     await setTimeout(SETTLE)
@@ -1064,7 +1050,7 @@ describe('log', () => {
     transactions = 0
     await getClient().node.connection.connect()
     await waitUntil(async () => (await logEntries()).length === 116)
-    await waitSync()
+    await waitAllShadowed()
 
     ok(transactions < 30, `${transactions} transactions`)
     let posts = await loadPosts()
@@ -1092,7 +1078,7 @@ describe('log', () => {
     await startLocalUser(credentials)
     await addFeed(testFeed({ title: 'A' }))
     await signUpByPassword(credentials)
-    await waitSync()
+    await waitAllShadowed()
     let uploaded = await getServerLogIds()
 
     await restartClient(() => {
@@ -1109,7 +1095,7 @@ describe('log', () => {
     await startLocalUser(credentials)
     await addFeed(testFeed({ title: 'A' }))
     await signUpByPassword(credentials)
-    await waitSync()
+    await waitAllShadowed()
     let uploaded = await getServerLogIds()
     let restarts = spyOn(getEnvironment(), 'restartApp')
     t.after(() => {

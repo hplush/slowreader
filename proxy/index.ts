@@ -364,12 +364,10 @@ export function createProxy(
     }
 
     try {
-      // We do not typically need non-GET to load RSS
       if (req.method !== 'GET') {
         throw new BadRequestError('Only GET is allowed', 405)
       }
 
-      // We only allow request from our app
       let origin = req.headers.origin
       if (!origin && req.headers.referer) {
         origin = new URL(req.headers.referer).origin
@@ -570,7 +568,6 @@ export function createProxy(
       }
     } catch (e) {
       /* node:coverage disable */
-      // Known errors
       if (e instanceof Error && e.message === 'Invalid URL') {
         sendError(400, 'Invalid URL')
         return
@@ -579,7 +576,6 @@ export function createProxy(
         return
       }
 
-      // Unknown or Internal errors
       if (e instanceof Error) {
         process.stderr.write(styleText('red', e.stack ?? e.message) + '\n')
       } else if (typeof e === 'string') {

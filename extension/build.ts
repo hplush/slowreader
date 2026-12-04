@@ -50,8 +50,8 @@ async function make(local: boolean): Promise<void> {
   }
 
   /**
-   * Chrome, Firefox, and Safari all run a content script as a classic script,
-   * none of them supports ES modules there, so we bundle every file to IIFE.
+   * Chrome, Firefox, and Safari run a content script only as a classic script,
+   * not as an ES module.
    */
   for (let name of ['background', 'content', 'options']) {
     await build({

@@ -489,7 +489,6 @@ describe('json feed loader', () => {
     await expectNotMine(loaders.jsonFeed, exampleJson('[]'))
     await expectNotMine(loaders.jsonFeed, exampleJson('{'))
 
-    // not valid versions
     let notValidDataVersions = [
       'https://somejson.org/version/1.1',
       'https://jsonfeed.org/version/2.1',
@@ -850,7 +849,6 @@ describe('json feed loader', () => {
     let callCount = 0
     let capturedOpts: RequestInit | undefined
 
-    // Mock initial and refreshing requests
     setRequestMethod((url, opts) => {
       if (++callCount === 1) {
         return Promise.resolve(
@@ -882,12 +880,10 @@ describe('json feed loader', () => {
 
     let task = createDownloadTask()
 
-    // Initial request
     let page1 = loaders.jsonFeed.getPosts(task, 'https://example.com/news/')
     await page1.loading
     equal(page1.get().list.length, 1)
 
-    // Refreshing request
     let page2 = loaders.jsonFeed.getPosts(
       task,
       'https://example.com/news/',
