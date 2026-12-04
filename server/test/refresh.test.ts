@@ -152,7 +152,11 @@ describe('server refresh lock', () => {
       globalThis,
       'setTimeout',
       (cb: () => void, ms: number): ReturnType<typeof original> => {
-        if (new Error().stack!.includes('modules/refresh.ts')) {
+        // Logux starts its own processing timer from the same stack
+        if (
+          ms === 30 * 60_000 &&
+          new Error().stack!.includes('modules/refresh.ts')
+        ) {
           silences.push(cb)
           return original(() => {}, ms)
         }
