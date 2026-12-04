@@ -2380,7 +2380,7 @@ describe('telegram loader', () => {
       {
         '@type': 'downloadFile',
         'file_id': 22,
-        'limit': 10,
+        'limit': 5000,
         'offset': 0,
         'priority': 32,
         'synchronous': true
@@ -2457,6 +2457,183 @@ describe('telegram loader', () => {
       rejects(unwanted, { name: 'AbortError' })
     ])
     equal(finish.length, 2)
+  })
+
+  test('downloads the video ahead of its player', async () => {
+    let { getMedia } = loaders.telegram
+    mockVideo()
+    testTelegram.answers.getMessage = message(3, {
+      content: {
+        '@type': 'messageVideo',
+        'video': {
+          '@type': 'video',
+          'mime_type': 'video/mp4',
+          'video': file(22, 5_000_000)
+        }
+      }
+    })
+    let answer: ((result: TelegramObject) => void)[] = []
+    testTelegram.answers.downloadFile = () => {
+      return new Promise(resolve => {
+        answer.push(resolve)
+      })
+    }
+    function tell(id: number, local?: object): void {
+      sendTelegramUpdate(
+        { '@type': 'updateFile', 'file': { '@type': 'file', id, local } },
+        'name'
+      )
+    }
+    function getRanges(): unknown[] {
+      return testTelegram.requests
+        .filter(i => i['@type'] === 'downloadFile')
+        .map(i => [i.offset, i.limit, i.synchronous])
+    }
+    let player = new AbortController()
+
+    let loaded = false
+    let first = getMedia!('telegram:5/3', player.signal, {
+      end: 9,
+      start: 0
+    })!.then(part => {
+      loaded = true
+      return part.text()
+    })
+    await waitUntil(() => answer.length === 1)
+    deepEqual(getRanges(), [[0, 2097152, true]])
+
+    sendTelegramUpdate({ '@type': 'updateFile' }, 'name')
+    tell(22)
+    tell(22, { download_offset: 0, downloaded_prefix_size: 9 })
+    tell(23, { download_offset: 0, downloaded_prefix_size: 10 })
+    await setTimeout(10)
+    equal(loaded, false)
+
+    tell(22, { download_offset: 0, downloaded_prefix_size: 10 })
+    equal(await first, '0123456789')
+
+    let second = getMedia!('telegram:5/3', player.signal, {
+      end: 14,
+      start: 10
+    })!
+    await waitUntil(() => answer.length === 2)
+    deepEqual(getRanges(), [
+      [0, 2097152, true],
+      [10, 2097152, true]
+    ])
+    answer[0]!(fail('Canceled by another downloadFile request', 200))
+    tell(22, { is_downloading_completed: true })
+    equal(await (await second).text(), '01234')
+  })
+
+  test('holds files out of the screen for the watched video', async () => {
+    let { getMedia } = loaders.telegram
+    mockVideo()
+    function video(post: number, id: number): TelegramObject {
+      return message(post, {
+        content: {
+          '@type': 'messageVideo',
+          'video': {
+            '@type': 'video',
+            'mime_type': 'video/mp4',
+            'video': file(id, 3_000_000)
+          }
+        }
+      })
+    }
+    let posts: Record<number, TelegramObject> = {
+      3: videoPost,
+      4: photoPost,
+      7: video(7, 72),
+      8: video(8, 82),
+      9: message(9, {
+        content: {
+          '@type': 'messagePhoto',
+          'photo': {
+            '@type': 'photo',
+            'sizes': [{ height: 500, photo: file(92, 1000), width: 800 }]
+          }
+        }
+      })
+    }
+    testTelegram.answers.getMessage = ({ message_id: id }) => {
+      return posts[Number(id) / 1048576]!
+    }
+    let finish = new Map<unknown, () => void>()
+    testTelegram.answers.downloadFile = ({ file_id: id }) => {
+      return new Promise(resolve => {
+        finish.set(id, () => {
+          resolve({ '@type': 'file', id, 'size': 5 })
+        })
+      })
+    }
+    testTelegram.files = {
+      12: new Blob(['photo']),
+      22: new Blob(['video']),
+      72: new Blob(['big']),
+      92: new Blob(['shown'])
+    }
+    function getAsked(): unknown[] {
+      return testTelegram.requests
+        .filter(i => i['@type'] === 'downloadFile')
+        .map(i => [i.file_id, i.offset])
+    }
+    function load(
+      post: number,
+      urgency: 'later' | 'now',
+      signal?: AbortSignal
+    ): Promise<Response> {
+      return getMedia!(`telegram:5/${post}`, signal, undefined, urgency)!
+    }
+
+    let big = load(7, 'later')
+    let stopped = new AbortController()
+    let left = load(8, 'later', stopped.signal)
+    await waitUntil(() => getAsked().length === 2)
+
+    let player = new AbortController()
+    let part = getMedia!('telegram:5/3', player.signal, { end: 4, start: 0 })!
+    await waitUntil(() => getAsked().length === 3)
+    let cache = load(4, 'later')
+    let shown = load(9, 'now')
+    await waitUntil(() => getAsked().length === 4)
+    finish.get(72)!()
+    finish.get(82)!()
+    await setTimeout(10)
+    deepEqual(getAsked(), [
+      [72, 0],
+      [82, 0],
+      [22, 0],
+      [92, 0]
+    ])
+
+    stopped.abort()
+    await rejects(left, { name: 'AbortError' })
+    await waitUntil(() => {
+      return testTelegram.requests.some(i => {
+        return i['@type'] === 'deleteFile' && i.file_id === 82
+      })
+    })
+
+    let page = load(7, 'now')
+    await waitUntil(() => getAsked().length === 5)
+    deepEqual(getAsked().at(-1), [72, 1048576])
+
+    finish.get(22)!()
+    equal(await (await part).text(), 'video')
+    await waitUntil(() => getAsked().length === 6)
+    deepEqual(getAsked().at(-1), [12, 0])
+
+    finish.get(12)!()
+    finish.get(92)!()
+    finish.get(72)!()
+    await waitUntil(() => getAsked().length === 7)
+    finish.get(72)!()
+    for (let reader of [big, page]) {
+      equal(await (await reader).text(), 'big')
+    }
+    equal(await (await cache).text(), 'photo')
+    equal(await (await shown).text(), 'shown')
   })
 
   test('looks for the video file again after TDLib restart', async () => {

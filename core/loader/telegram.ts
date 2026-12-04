@@ -124,7 +124,7 @@ interface Download {
    */
   readers: number
   start(): void
-  step: 'loading' | 'moving' | 'waiting'
+  step: 'loading' | 'moving' | 'paused' | 'waiting'
   urgency: Urgency
 }
 
@@ -193,7 +193,13 @@ interface Session {
    */
   streams: Map<
     number,
-    { loading: number; tail: Promise<unknown>; viewers: Set<AbortSignal> }
+    {
+      downloading: number
+      loading: number
+      progress: ((file: Record<string, unknown>) => void) | undefined
+      tail: Promise<unknown>
+      viewers: Set<AbortSignal>
+    }
   >
   waiters: Set<(state: TelegramObject) => void>
   /**
@@ -365,6 +371,12 @@ function getSession(name: string): Session {
       created.connected =
         isObject(update.state) &&
         update.state['@type'] === 'connectionStateReady'
+      return
+    }
+    if (update['@type'] === 'updateFile') {
+      if (isObject(update.file)) {
+        created.streams.get(Number(update.file.id))?.progress?.(update.file)
+      }
       return
     }
     if (update['@type'] !== 'updateAuthorizationState') {
@@ -1740,6 +1752,10 @@ const DOWNLOAD_PRIORITY: Record<Urgency, number> = {
   soon: 8
 }
 
+function isWatching(session: Session): boolean {
+  return [...session.streams.values()].some(stream => stream.downloading > 0)
+}
+
 /**
  * Telegram asks to slow down, when too many parts of files are asked at once.
  * So a file waits, while a window of files with the same or higher urgency
@@ -1747,12 +1763,17 @@ const DOWNLOAD_PRIORITY: Record<Urgency, number> = {
  */
 function startDownloads(session: Session): void {
   let limit = getWindow(session)
+  let watching = isWatching(session)
   let waiting = [...session.downloads.values()]
-    .filter(download => download.step === 'waiting')
+    .filter(
+      download => download.step === 'waiting' || download.step === 'paused'
+    )
     .toSorted((a, b) => {
       return DOWNLOAD_PRIORITY[b.urgency] - DOWNLOAD_PRIORITY[a.urgency]
     })
   for (let next of waiting) {
+    // TDLib priority does not move the video before already asked parts
+    if (watching && next.urgency !== 'now') continue
     let loading = 0
     for (let download of session.downloads.values()) {
       if (
@@ -1779,6 +1800,7 @@ async function moveFileFromTdlib(
   // that Telegram slows down images on the screen
   let piece = getWindow(session) / 2
   let downloaded: TelegramObject
+  let unfinished: boolean
   try {
     do {
       // TDLib wraps a piece after the end of the file to its start
@@ -1795,6 +1817,13 @@ async function moveFileFromTdlib(
         'synchronous': true
       })
       download.offset += download.limit
+      unfinished = download.limit > 0 && download.offset < download.bytes
+      if (unfinished && download.urgency !== 'now' && isWatching(session)) {
+        download.step = 'paused'
+        await new Promise<void>(resolve => {
+          download.start = resolve
+        })
+      }
       // The next piece would cancel the part, which the video player asked
       if (session.streams.has(id)) throw new DOMException('', 'AbortError')
       if (session.downloads.get(id) !== download) {
@@ -1804,7 +1833,7 @@ async function moveFileFromTdlib(
         }).catch(() => {})
         throw new DOMException('', 'AbortError')
       }
-    } while (download.limit > 0 && download.offset < download.bytes)
+    } while (unfinished)
   } catch (e) {
     // TDLib has one download per file and the video player took it
     if (TelegramError.is(e) && e.code === 200) {
@@ -1862,7 +1891,7 @@ async function downloadFile(
     startDownloads(session)
   } else if (DOWNLOAD_PRIORITY[urgency] > DOWNLOAD_PRIORITY[download.urgency]) {
     download.urgency = urgency
-    if (download.step === 'waiting') {
+    if (download.step === 'waiting' || download.step === 'paused') {
       startDownloads(session)
     } else if (download.step === 'loading') {
       // The same request with another priority only moves the running download.
@@ -1887,7 +1916,9 @@ async function downloadFile(
       current.readers -= 1
       if (current.readers === 0) {
         session.downloads.delete(file.id)
-        if (current.step !== 'waiting') {
+        if (current.step === 'paused') {
+          current.start()
+        } else if (current.step !== 'waiting') {
           sendToTelegram(name, {
             '@type': 'cancelDownloadFile',
             'file_id': file.id,
@@ -1905,6 +1936,21 @@ async function downloadFile(
       .then(resolve, reject)
   })
   return new Response(blob, { headers: { 'Content-Type': file.type } })
+}
+
+function hasPart(
+  file: Record<string, unknown>,
+  start: number,
+  count: number
+): boolean {
+  let local = file.local
+  if (!isObject(local)) return false
+  let from = Number(local.download_offset)
+  return (
+    local.is_downloading_completed === true ||
+    (from <= start &&
+      from + Number(local.downloaded_prefix_size) >= start + count)
+  )
 }
 
 function forgetStream(name: string, id: number): void {
@@ -1945,7 +1991,9 @@ async function downloadPart(
     }
   }
   let stream = session.streams.get(file.id) ?? {
+    downloading: 0,
     loading: 0,
+    progress: undefined,
     tail: Promise.resolve(),
     viewers: new Set()
   }
@@ -1972,13 +2020,30 @@ async function downloadPart(
   let part = stream.tail
     .then(async () => {
       signal?.throwIfAborted()
-      await sendToTelegram(name, {
-        '@type': 'downloadFile',
-        'file_id': file.id,
-        'limit': count,
-        'offset': range.start,
-        'priority': 32,
-        'synchronous': true
+      await new Promise<void>((resolve, reject) => {
+        stream.progress = downloaded => {
+          if (hasPart(downloaded, range.start, count)) resolve()
+        }
+        stream.downloading += 1
+        void sendToTelegram(name, {
+          '@type': 'downloadFile',
+          'file_id': file.id,
+          // Player asks for the next part only after this one
+          'limit': Math.min(
+            Math.max(count, getWindow(session)),
+            size - range.start
+          ),
+          'offset': range.start,
+          'priority': 32,
+          'synchronous': true
+        })
+          .then(() => {
+            resolve()
+          }, reject)
+          .finally(() => {
+            stream.downloading -= 1
+            if (stream.downloading === 0) startDownloads(session)
+          })
       })
       return session.client.readFile(file.id, range.start, count)
     })
