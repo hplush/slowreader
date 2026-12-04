@@ -268,10 +268,37 @@ describe('fatal page', () => {
       equal(lastReset.get(), undefined)
     })
 
-    test('forgets the local data without asking the database', () => {
-      forgetLocalData()
+    test('forgets the local data without asking the database', async () => {
+      await forgetLocalData()
       equal(userId.get(), undefined)
       equal(restarts, 1)
+    })
+  })
+
+  describe('not deleted local data', () => {
+    afterEach(async () => {
+      await cleanClient()
+    })
+
+    test('stays on the error instead of the sign-in page', async () => {
+      let restarts = 0
+      startClient({
+        cleanStorage() {
+          return Promise.reject(new Error('Deleting files: Busy'))
+        },
+        restartApp() {
+          restarts += 1
+        }
+      })
+
+      await forgetLocalData()
+
+      equal(restarts, 0)
+      equal(userId.get(), undefined)
+      deepEqual(fatal.get(), {
+        error: 'Error: Deleting files: Busy',
+        type: 'crash'
+      })
     })
   })
 

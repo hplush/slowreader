@@ -6,6 +6,7 @@
 import { wasmWorker } from '@nanostores/sql/wasm-worker'
 import type { SAHPoolUtil, Sqlite3Static } from '@sqlite.org/sqlite-wasm'
 
+import { ignoreMissing, isBusyByClosingTab } from '../lib/opfs.ts'
 import {
   sendUncaughtErrors,
   type UncaughtMessage
@@ -22,13 +23,6 @@ export type FromWorker =
   | { type: 'demoImported' }
   | UncaughtMessage
 
-function isBusyByClosingTab(error: DOMException): boolean {
-  return (
-    error.name === 'NoModificationAllowedError' ||
-    error.name === 'InvalidStateError'
-  )
-}
-
 function isStorageMissing(error: unknown): boolean {
   return (
     (error instanceof DOMException && !isBusyByClosingTab(error)) ||
@@ -38,13 +32,6 @@ function isStorageMissing(error: unknown): boolean {
 
 function send(message: FromWorker): void {
   postMessage(message)
-}
-
-function ignoreMissing(error: unknown): undefined {
-  if (error instanceof DOMException && error.name === 'NotFoundError') {
-    return undefined
-  }
-  throw error
 }
 
 async function importDemo(pool: SAHPoolUtil): Promise<void> {

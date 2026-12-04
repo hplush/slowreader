@@ -303,6 +303,7 @@ export function getTestEnvironment(): Environment {
         delete persistentStore[key]
       }
       savedKey = undefined
+      return Promise.resolve()
     },
     clipboard: {
       read() {

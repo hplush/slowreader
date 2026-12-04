@@ -1,31 +1,77 @@
 import { type Database, openDb } from '@nanostores/sql'
 import { type WasmDriver, wasmDriver } from '@nanostores/sql/wasm'
-import { fatal, showCrash, trackError, userId } from '@slowreader/core'
+import {
+  fatal,
+  getEnvironment,
+  showCrash,
+  trackError,
+  userId
+} from '@slowreader/core'
 
+import { deleteFiles } from '../lib/opfs.ts'
 import { storage, storageError } from './check-storage.ts'
 import type { FromWorker } from './db-worker.ts'
 import { deleteTelegramDatabases } from './telegram.ts'
 
-// The opened database holds its files, so they are deleted on the next start
-if (!storageError && storage['slowreader:wipe']) {
-  // The tab with the database holds this lock, so the files are deleted after
-  // other tabs closed the database and before the next sign-in opens it
-  await navigator.locks.request('slowreader:database', async () => {
-    let root = await navigator.storage.getDirectory()
-    for await (let name of root.keys()) {
-      await root.removeEntry(name, { recursive: true }).catch(() => {})
-    }
-  })
-  await deleteTelegramDatabases()
-  delete storage['slowreader:wipe']
+let worker: undefined | Worker
+let current: undefined | WasmDriver
+
+/**
+ * Sign-out sets `slowreader:wipe` mark, other tabs reload by it to free
+ * the files, and this tab deletes them under the database lock. The mark
+ * is removed last, so a start after a closed tab finishes the work.
+ */
+export async function deleteLocalData(): Promise<void> {
+  worker?.terminate()
+  worker = undefined
+  current = undefined
+  let signal = AbortSignal.timeout(10_000)
+  let step = 'Waiting for another tab'
+  try {
+    await Promise.race([
+      navigator.locks.request('slowreader:database', { signal }, async () => {
+        // Another tab deleted everything, and the new account can be here
+        if (!storage['slowreader:wipe']) return
+        step = 'Deleting files'
+        await deleteFiles(signal)
+        step = 'Deleting Telegram databases'
+        await deleteTelegramDatabases()
+        delete storage['slowreader:wipe']
+      }),
+      new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => {
+          reject(new Error('Time limit', { cause: signal.reason }))
+        })
+      })
+    ])
+  } catch (e) {
+    throw new Error(`${step}: ${String(e)}`, { cause: e })
+  }
 }
+
+if (!storageError && storage['slowreader:wipe']) {
+  try {
+    await deleteLocalData()
+  } catch (e) {
+    fatal.set({ error: String(e), type: 'crash' })
+  }
+}
+
+// The reload closes the database of this tab for the deletion in another one.
+// The tab, which gave up the deletion, reloads after another tab finished it.
+window.addEventListener('storage', event => {
+  if (
+    event.key === 'slowreader:wipe' &&
+    (event.newValue || fatal.get()?.type === 'crash')
+  ) {
+    getEnvironment().restartApp()
+  }
+})
 
 // Old code of a frozen tab or a rolled back deploy reads it to open the pool.
 // Added on 2026-12-04, delete when that code is not used anymore.
 // TODO: Remove when all user will migrate to new sahpool database
 storage['slowreader:vfs'] = 'sahpool'
-
-let current: undefined | WasmDriver
 
 // Without it the browser can delete data on low disk space.
 // Firefox shows a prompt, so we ask only when there is an account.
@@ -34,7 +80,7 @@ userId.subscribe(user => {
 })
 
 export function createDatabase(): Database {
-  let worker = new Worker(new URL('./db-worker.ts', import.meta.url), {
+  worker = new Worker(new URL('./db-worker.ts', import.meta.url), {
     // Signal for the worker to import the file of the demo page
     name: storage['slowreader:importDemo'] ? 'demo' : '',
     type: 'module'

@@ -18,7 +18,7 @@ import { askDeviceSignInAfterDownload, endDeviceSessions } from './account.ts'
 import { busyDuring } from './busy.ts'
 import { client, getClient } from './client.ts'
 import { getEnvironment, onEnvironment } from './environment.ts'
-import { UserFacingError } from './errors.ts'
+import { fatal, UserFacingError } from './errors.ts'
 import { hasSources } from './feed.ts'
 import { checkErrors } from './lib/http.ts'
 import {
@@ -416,7 +416,7 @@ export function onSignOut(callback: () => void): () => void {
 /**
  * Remove user data from the device on signing out fatal page.
  */
-export function forgetLocalData(): void {
+export async function forgetLocalData(): Promise<void> {
   userId.set(undefined)
   hasCloud.set(false)
   passkeyOnly.set(false)
@@ -430,7 +430,12 @@ export function forgetLocalData(): void {
   let env = getEnvironment()
   env.saveSession(undefined)
   void env.saveEncryptionKey(undefined)
-  env.cleanStorage()
+  try {
+    await env.cleanStorage()
+  } catch (e) {
+    fatal.set({ error: String(e), type: 'crash' })
+    return
+  }
   navigate({ params: {}, popups: [], route: 'home' })
   env.restartApp()
 }
@@ -457,7 +462,7 @@ export function signOut(): Promise<void> {
       await endDeviceSessions()
       await client.get()?.clean()
       await getEnvironment().mediaCache.clear()
-      forgetLocalData()
+      await forgetLocalData()
     },
     true
   )

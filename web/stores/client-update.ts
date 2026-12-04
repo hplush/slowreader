@@ -135,7 +135,7 @@ export async function forgetLocalDataAndAppFiles(): Promise<void> {
         .map(i => caches.delete(i))
     )
   } catch {}
-  forgetLocalData()
+  await forgetLocalData()
 }
 
 export async function updateClient(): Promise<void> {

@@ -46,6 +46,7 @@
 
   let { page }: { page: FatalPage } = $props()
   let { reason, resetDatabase } = $derived(page)
+  let deleting = $state(false)
   let hasUpdate = $derived(
     $clientUpdate === 'available' || $clientUpdate === 'updating'
   )
@@ -56,6 +57,12 @@
       void checkClientUpdate()
     }
   })
+
+  async function deleteLocalData(): Promise<void> {
+    deleting = true
+    await forgetLocalDataAndAppFiles()
+    deleting = false
+  }
 </script>
 
 {#snippet updateButton()}
@@ -117,7 +124,8 @@
         <Button
           color={hasUpdate ? 'dangerous' : undefined}
           icon={mdiDeleteAlert}
-          onclick={forgetLocalDataAndAppFiles}
+          loader={deleting}
+          onclick={deleteLocalData}
           size="big"
           variant={hasUpdate ? 'secondary' : 'main'}
         >
@@ -150,7 +158,8 @@
               <Button
                 color="dangerous"
                 icon={mdiDeleteAlert}
-                onclick={forgetLocalDataAndAppFiles}
+                loader={deleting}
+                onclick={deleteLocalData}
                 size="pill"
               >
                 {$t.cleanButton}

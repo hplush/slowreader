@@ -182,10 +182,10 @@ export interface Environment {
   baseRouter: BaseRouter
 
   /**
-   * Clean log and settings store from all data. It will be called on exit
-   * or profile deletion.
+   * Delete all user data from the device on exit or profile deletion.
+   * Rejects when something was not deleted.
    */
-  cleanStorage(): void
+  cleanStorage(): Promise<void>
 
   /**
    * Text from the clipboard to add a link by one click.

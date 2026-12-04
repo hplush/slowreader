@@ -135,6 +135,36 @@ describe('auth', () => {
     equal(cleaned, 1)
   })
 
+  test('restarts only after the device has no user data', async () => {
+    let events: string[] = []
+    let finishDeletion = (): void => {}
+    setupEnvironment({
+      ...environment,
+      cleanStorage() {
+        events.push('deleting')
+        return new Promise(resolve => {
+          finishDeletion = () => {
+            events.push('deleted')
+            resolve()
+          }
+        })
+      },
+      restartApp() {
+        events.push('restart')
+      },
+      server
+    })
+    await startLocalUser(generateCredentials())
+
+    let signingOut = signOut()
+    await waitUntil(() => events.length > 0)
+    deepEqual(events, ['deleting'])
+
+    finishDeletion()
+    await signingOut
+    deepEqual(events, ['deleting', 'deleted', 'restart'])
+  })
+
   test('restores encryption key on start', async () => {
     function restart(): void {
       encryptionKey.set(undefined)

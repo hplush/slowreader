@@ -34,7 +34,7 @@ import { mobileMedia, tabletMedia } from '../stores/media-queries.ts'
 import { restarting } from '../stores/restart.ts'
 import { getURL, openRoute, urlRouter } from '../stores/url-router.ts'
 import { storage } from './check-storage.ts'
-import { createDatabase, dumpDatabase } from './database.ts'
+import { createDatabase, deleteLocalData, dumpDatabase } from './database.ts'
 import { detectExtension, extensionRequest } from './extension.ts'
 import { createTelegram } from './telegram.ts'
 
@@ -96,6 +96,7 @@ setupEnvironment({
     localStorage.clear()
     localStorage.setItem('slowreader:wipe', 'yes')
     void saveEncryptionKey(undefined)
+    return deleteLocalData()
   },
   clipboard: { read: readClipboard, readable: clipboardReadable },
   createPasskey,
