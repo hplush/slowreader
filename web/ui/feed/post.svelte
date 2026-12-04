@@ -394,6 +394,7 @@
 
       @media (--mobile) {
         margin-inline: calc(-1 * var(--page-padding));
+        padding-inline: var(--page-padding);
         border-inline: none;
       }
 
@@ -519,6 +520,10 @@
       /* Actions are aligned by own padding, not by the content gap */
       margin-top: -0.625rem;
       margin-inline: calc(-1 * var(--control-padding));
+
+      @media (--mobile) {
+        margin-inline: calc(-1 * var(--page-padding));
+      }
     }
 
     .feed-post_date {
