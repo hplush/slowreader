@@ -183,14 +183,18 @@ async function createMediaTable(db: Database): Promise<void> {
 async function findNewPostsMedia(): Promise<void> {
   let rows: MediaPostRow[]
   do {
+    // IDs first: SQLite finds them in a small index without reading all rows
     rows = await getCrdt().select<MediaPostRow>`
       SELECT "posts"."id", "posts"."author", "posts"."media",
         "posts"."mediaSizes", "posts"."preview", "posts"."quoted",
         "posts"."replied", "posts"."repostedBy"
       FROM "posts"
-      LEFT JOIN "mediaFiles" ON "mediaFiles"."postId" = "posts"."id"
-      WHERE "mediaFiles"."postId" IS NULL AND "posts"."read" < 2
-      LIMIT 500
+      WHERE "id" IN (
+        SELECT "posts"."id" FROM "posts"
+        LEFT JOIN "mediaFiles" ON "mediaFiles"."postId" = "posts"."id"
+        WHERE "mediaFiles"."postId" IS NULL AND "posts"."read" < 2
+        LIMIT 500
+      )
     `
     let inserts: MediaFileInsert[] = []
     for (let row of rows) {

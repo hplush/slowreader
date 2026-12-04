@@ -321,18 +321,26 @@ export function loadThreadPosts(
   threadId: string
 ): Promise<PostValue[]> {
   if (!sourceId) {
+    // Without INDEXED BY SQLite reads all posts by the publishedAt index
     return getTables().posts.load`
+      INDEXED BY "posts_later_id"
       WHERE "threadId" = ${threadId} AND "later" IS NOT NULL
         AND "author" ->> 'feedId' IS NULL AND "author" ->> 'accountId' IS NULL
       ORDER BY "publishedAt" ASC, "id" ASC
     `
   }
+  // OR of JSON fields makes SQLite read all posts, UNION uses an index per part
   return getTables().posts.load`
-    WHERE "threadId" = ${threadId} AND (
-      "feedId" = ${sourceId} OR "accountId" = ${sourceId} OR (
-        "later" IS NOT NULL
+    WHERE "id" IN (
+      SELECT "id" FROM "posts"
+      WHERE "feedId" = ${sourceId} AND "threadId" = ${threadId}
+      UNION
+      SELECT "id" FROM "posts"
+      WHERE "accountId" = ${sourceId} AND "threadId" = ${threadId}
+      UNION
+      SELECT "id" FROM "posts" INDEXED BY "posts_later_id"
+      WHERE "later" IS NOT NULL AND "threadId" = ${threadId}
         AND ${sourceId} IN ("author" ->> 'feedId', "author" ->> 'accountId')
-      )
     )
     ORDER BY "publishedAt" ASC, "id" ASC
   `

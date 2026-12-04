@@ -1,6 +1,7 @@
 import { openDb } from '@nanostores/sql'
 import { nodeDriver } from '@nanostores/sql/node'
 import type { FakeAuthenticator } from '@slowreader/server/test'
+import { spyOn } from 'nanospy'
 import { cleanStores, type ReadableAtom } from 'nanostores'
 import { fail } from 'node:assert'
 import { deepEqual, equal } from 'node:assert/strict'
@@ -17,6 +18,7 @@ import {
   type NumberPager,
   createDownloadTask,
   downloadedMedia,
+  getDatabase,
   currentPage,
   customPostFont,
   enableTestTime,
@@ -247,6 +249,31 @@ export function startClient(env: Partial<Environment> = {}): void {
   openRoute({ params: {}, route: 'home' })
   mountPage()
   mountPopups()
+}
+
+/**
+ * Steps of SQLite plans, which touch the posts table, in every select
+ * of the callback.
+ */
+export async function explainPosts(
+  cb: () => Promise<unknown>
+): Promise<{ query: string; step: string }[]> {
+  let driver = getDatabase().driver
+  let select = spyOn(driver, 'select')
+  try {
+    await cb()
+  } finally {
+    select.restore()
+  }
+  let steps: { query: string; step: string }[] = []
+  for (let [query, params] of select.calls) {
+    let rows = await driver.select(`EXPLAIN QUERY PLAN ${query}`, params)
+    for (let row of rows) {
+      let { detail } = row as { detail: string }
+      if (/ posts( |$)/.test(detail)) steps.push({ query, step: detail })
+    }
+  }
+  return steps
 }
 
 export async function cleanClient(): Promise<void> {

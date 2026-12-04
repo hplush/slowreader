@@ -1,5 +1,5 @@
 import { restoreAll, spyOn } from 'nanospy'
-import { deepEqual, equal, rejects } from 'node:assert/strict'
+import { deepEqual, equal, ok, rejects } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 
 import {
@@ -23,7 +23,12 @@ import {
 } from '../index.ts'
 import { loadPostsPage, topCursor } from '../readers/common.ts'
 import { addThreadStarts, linkThreads } from '../thread.ts'
-import { cleanClient, expectWarning, startClient } from './utils.ts'
+import {
+  cleanClient,
+  expectWarning,
+  explainPosts,
+  startClient
+} from './utils.ts'
 
 const URL = 'https://mastodon.social/@jane'
 
@@ -466,5 +471,17 @@ describe('threads', () => {
       (await loadPosts()).map(post => post.read),
       [1, 1, 1]
     )
+  })
+
+  test('loads thread parts without reading all posts', async () => {
+    let feed = await prepareFeed()
+    let steps = await explainPosts(async () => {
+      await loadThreadPosts(feed.id, '1')
+      await loadThreadPosts(undefined, '1')
+    })
+    ok(steps.length > 0)
+    for (let { query, step } of steps) {
+      ok(!step.startsWith('SCAN'), `${step} in ${query}`)
+    }
   })
 })

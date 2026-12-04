@@ -1,4 +1,4 @@
-import { deepEqual, equal } from 'node:assert/strict'
+import { deepEqual, equal, ok } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 
@@ -45,6 +45,7 @@ import {
   getTestEnvironment,
   mockRequest,
   setTestNetwork,
+  explainPosts,
   startClient,
   waitUntil
 } from './utils.ts'
@@ -118,6 +119,20 @@ describe('media cache', () => {
     equal(mediaProgress.get(), 1)
     equal(await getEnvironment().mediaCache.size(), 11)
     deepEqual(image.sent().headers, { Accept: 'image/*' })
+  })
+
+  test('finds new posts without reading all posts', async () => {
+    let steps = await explainPosts(() => syncMediaCache())
+    let search = steps.filter(i =>
+      i.query.includes('"mediaFiles"."postId" IS NULL')
+    )
+    ok(search.length > 0)
+    for (let { query, step } of search) {
+      ok(
+        !step.startsWith('SCAN') || step.includes('COVERING INDEX'),
+        `${step} in ${query}`
+      )
+    }
   })
 
   test('downloads videos without playlists', async () => {
@@ -332,13 +347,15 @@ describe('media cache', () => {
     await addPost(
       testPost({
         media: [{ type: 'image', url: 'https://img.com/fast.jpg' }],
-        reading: 'fast'
+        reading: 'fast',
+        sortedAt: 2
       })
     )
     await addPost(
       testPost({
         media: [{ type: 'image', url: 'https://img.com/slow.jpg' }],
-        reading: 'slow'
+        reading: 'slow',
+        sortedAt: 1
       })
     )
     expectRequest('https://feed.com/fast.png').andRespond(200, '1')
