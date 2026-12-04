@@ -343,7 +343,7 @@ export const openTimeline: Experiment = {
     'of a post or another popup: database queries without values, ' +
     'page freezes, slow app code, and slow network loads without addresses. ' +
     'No feeds or texts.',
-  hidden: true,
+  hidden: false,
   name: 'openTimeline',
   onStart: collect,
   sending: false,
