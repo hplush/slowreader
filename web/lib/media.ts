@@ -11,7 +11,7 @@ import {
 } from '@slowreader/core'
 import type { Attachment } from 'svelte/attachments'
 
-import type { MediaPart, MediaPartRequest, StreamPath } from '../main/sw.ts'
+import type { MediaPart, MediaPartRequest, StreamPath } from '../workers/sw.ts'
 
 interface VideoSlot {
   auto: boolean

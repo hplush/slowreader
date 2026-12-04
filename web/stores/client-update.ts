@@ -7,7 +7,7 @@ import {
 } from '@slowreader/core'
 import { atom } from 'nanostores'
 
-import type { MediaCacheName, ToServiceWorker } from '../main/sw.ts'
+import type { MediaCacheName, ToServiceWorker } from '../workers/sw.ts'
 
 // `undefined` when no service worker controls the page
 export const clientUpdate = atom<

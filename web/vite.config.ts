@@ -149,7 +149,7 @@ export default defineConfig(() => ({
       input: {
         'app': join(import.meta.dirname, 'app.html'),
         'copy-demo-db': join(import.meta.dirname, 'demo/index.html'),
-        'sw': join(import.meta.dirname, 'main/sw.ts')
+        'sw': join(import.meta.dirname, 'workers/sw.ts')
       },
       output: {
         // Size limit skips world fonts, browser loads them only for their text

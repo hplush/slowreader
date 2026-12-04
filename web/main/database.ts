@@ -9,8 +9,8 @@ import {
 } from '@slowreader/core'
 
 import { deleteFiles } from '../lib/opfs.ts'
+import type { FromWorker } from '../workers/db-worker.ts'
 import { storage, storageError } from './check-storage.ts'
-import type { FromWorker } from './db-worker.ts'
 import { deleteTelegramDatabases } from './telegram.ts'
 
 let worker: undefined | Worker
@@ -80,7 +80,7 @@ userId.subscribe(user => {
 })
 
 export function createDatabase(): Database {
-  worker = new Worker(new URL('./db-worker.ts', import.meta.url), {
+  worker = new Worker(new URL('../workers/db-worker.ts', import.meta.url), {
     // Signal for the worker to import the file of the demo page
     name: storage['slowreader:importDemo'] ? 'demo' : '',
     type: 'module'

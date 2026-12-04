@@ -12,7 +12,10 @@ import {
   trackError
 } from '@slowreader/core'
 
-import type { FromTelegramWorker, ToTelegramWorker } from './telegram-worker.ts'
+import type {
+  FromTelegramWorker,
+  ToTelegramWorker
+} from '../workers/telegram-worker.ts'
 
 const DATABASE_PREFIX = '/slowreader-telegram-'
 
@@ -37,9 +40,12 @@ function runTdlib(
   onUpdate: (update: TelegramObject) => void,
   onStop: () => void
 ): Promise<Tdlib> {
-  let worker = new Worker(new URL('./telegram-worker.ts', import.meta.url), {
-    type: 'module'
-  })
+  let worker = new Worker(
+    new URL('../workers/telegram-worker.ts', import.meta.url),
+    {
+      type: 'module'
+    }
+  )
   let lastId = 0
   let requests = new Map<number, Waiter<TelegramObject>>()
   let files = new Map<number, Waiter<ArrayBuffer>>()

@@ -24,15 +24,13 @@ We use **Svelte** as the UI framework and **Vite** as the builder.
   - [`reset.css`](./main/reset.css): CSS reset to minimize the difference between browsers.
   - [`index.css`](./main/index.css): global styles.
   - [`index.ts`](./main/index.ts): JS entry point.
-  - [`sw.ts`](./main/sw.ts): service worker, which precaches the app to work offline, serves saved post media, and gives loader’s video to the player by parts.
   - [`environment.ts`](./main/environment.ts): how client core should work with browser environment.
   - [`check-storage.ts`](./main/check-storage.ts): check on the start that the browser gives the storage.
   - [`database.ts`](./main/database.ts): page side of the database: starts the worker and connects core to it.
-  - [`db-worker.ts`](./main/db-worker.ts): worker side: SQLite opens the file and runs queries there, since browsers give OPFS file handles only to workers. See [client storage](#client-storage).
   - [`browser.ts`](./main/browser.ts): connect core stores to global browser settings like `document.title`.
   - [`extension.ts`](./main/extension.ts): make network request through the browser extension.
   - [`telegram.ts`](./main/telegram.ts): start and stop Telegram’s library in its worker and pass requests to it.
-  - [`telegram-worker.ts`](./main/telegram-worker.ts): worker with Telegram’s library. See [Telegram library](#telegram-library).
+- [`workers/`](./workers/): code which runs in workers outside of the page: SQLite, Telegram’s library, and the service worker.
 - [`benchmark/`](./benchmark/): UI performance benchmark, which is loaded only by `?benchmark` in URL on local server, `dev.slowreader.app`, and PR previews. See [benchmark guide](../docs/development/benchmark.md).
 - [`demo/`](./demo/): the page which copies the files of the [demo](#demo-mode) database and the script to build it.
 - [`pages/`](./pages/): Svelte components for pages.
@@ -71,7 +69,7 @@ We use **Svelte** as the UI framework and **Vite** as the builder.
 
 ## Client Storage
 
-Data is in SQLite, which runs in [`main/db-worker.ts`](./main/db-worker.ts) by the [SQLite WASM driver](https://github.com/nanostores/sql#sqlite-wasm) of Nano Stores SQL.
+Data is in SQLite, which runs in [`workers/db-worker.ts`](./workers/db-worker.ts) by the [SQLite WASM driver](https://github.com/nanostores/sql#sqlite-wasm) of Nano Stores SQL.
 
 SQLite keeps files in [OPFS](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system), the browser’s private file system of the site.
 
@@ -182,7 +180,7 @@ Both preview and staging have Storybook at `/ui/` route.
 
 To return app HTML on app’s routes, we [export](./scripts/export-routes.ts) RegExp of all routes to `routes.regexp` and use it in [`nginx.conf`](./nginx.conf) and in Vite.
 
-After the build, we [save](./scripts/generate-manifest.ts) hashes of all JS files and main HTML pages to `dist/manifest.json`, add import map with JS hashes to HTML, and put hashes of app files to the [service worker](./main/sw.ts). Server’s [`entrypoint.ts`](../server/entrypoint.ts) puts JS hashes to Content Security Policy, so browsers run only JS from our build.
+After the build, we [save](./scripts/generate-manifest.ts) hashes of all JS files and main HTML pages to `dist/manifest.json`, add import map with JS hashes to HTML, and put hashes of app files to the [service worker](./workers/sw.ts). Server’s [`entrypoint.ts`](../server/entrypoint.ts) puts JS hashes to Content Security Policy, so browsers run only JS from our build.
 
 [`vite/sbom.ts`](./vite/sbom.ts) writes packages from the bundle to [SBOM](../README.md#self-hosted), since the image scanner can’t see them inside JS, and [`Dockerfile`](../Dockerfile) runs [`merge-sbom.ts`](./scripts/merge-sbom.ts) to add server’s packages, Node.js, and system packages to `dist/.well-known/sbom`.
 

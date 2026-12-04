@@ -4,7 +4,7 @@ import {
   type MediaCache
 } from '@slowreader/core'
 
-import type { MediaCacheName } from '../main/sw.ts'
+import type { MediaCacheName } from '../workers/sw.ts'
 
 const MEDIA_CACHE: MediaCacheName = 'slowreader-media'
 
