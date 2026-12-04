@@ -185,20 +185,21 @@ async function move(filterId: string, diff: -1 | 1): Promise<void> {
   let filter = await loadFilter(filterId)
   if (!filter) return
   let sorted = sortFilters(await loadScopeFilters(getFilterScope(filter)))
-  let last = sorted.length - 1
   let index = sorted.findIndex(i => i.id === filterId)
   let next = index + diff
-  if (next >= 0 && next < sorted.length) {
-    let nextPriority
-    if (next === 0) {
-      nextPriority = sorted[0]!.priority - 100
-    } else if (next === last) {
-      nextPriority = sorted[last]!.priority + 100
-    } else {
-      nextPriority = (sorted[next - 1]!.priority + sorted[next]!.priority) / 2
-    }
-    await changeFilter(filterId, { priority: nextPriority })
+  if (index === -1 || next < 0 || next >= sorted.length) return
+  sorted.splice(index, 1)
+  let before = sorted[next - 1]
+  let after = sorted[next]
+  let priority
+  if (!before) {
+    priority = after!.priority - 100
+  } else if (!after) {
+    priority = before.priority + 100
+  } else {
+    priority = (before.priority + after.priority) / 2
   }
+  await changeFilter(filterId, { priority })
 }
 
 export async function moveFilterUp(filterId: string): Promise<void> {

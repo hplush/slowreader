@@ -170,6 +170,33 @@ describe('filter popup', () => {
     for (let unbind of unbinds) unbind()
   })
 
+  test('moves filter in the list', async t => {
+    let feedId = await addFeed(testFeed({ reading: 'fast' }))
+    let post = await addPost(testPost({ feedId, title: 'Ad' }))
+    let fast = await addFilter({ action: 'fast', feedId, query: '"ad"' })
+    let slow = await addFilter({ action: 'slow', feedId, query: '"ad"' })
+
+    let opened = openTestPopup('filter', slow)
+    await waitLoading(opened.loading)
+    let popup = checkLoadedPopup(opened)
+    t.after(popup.place.listen(() => {}))
+    await waitUntil(() => !!popup.place.get())
+    deepEqual(popup.place.get(), { count: 2, number: 2 })
+    equal((await loadPost(post))?.reading, 'fast')
+
+    await popup.moveUp()
+    await waitUntil(() => popup.place.get()?.number === 1)
+    deepEqual(
+      (await loadFilters()).map(i => i.id),
+      [slow, fast]
+    )
+    equal((await loadPost(post))?.reading, 'slow')
+
+    await popup.moveDown()
+    await waitUntil(() => popup.place.get()?.number === 2)
+    equal((await loadPost(post))?.reading, 'fast')
+  })
+
   test('colors samples by what happens with them', async () => {
     let feedId = await addFeed(testFeed())
     for (let [title, type] of [

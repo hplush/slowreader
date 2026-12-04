@@ -1,6 +1,8 @@
 <script lang="ts">
   import {
     mdiAlertCircleOutline,
+    mdiArrowDown,
+    mdiArrowUp,
     mdiCheckCircleOutline,
     mdiChevronDown,
     mdiContentSave,
@@ -19,6 +21,7 @@
   } from '@slowreader/core'
 
   import { getPopupHash } from '../stores/url-router.ts'
+  import Announce from '../ui/announce.svelte'
   import Button from '../ui/button.svelte'
   import Form from '../ui/form.svelte'
   import Icon from '../ui/icon.svelte'
@@ -35,11 +38,14 @@
     changes,
     check,
     focused,
+    place,
     query,
     queryError,
     reacted,
     saving
   } = $derived(popup)
+
+  let moved = $state(false)
 
   const TONE_ICONS = {
     bad: mdiAlertCircleOutline,
@@ -49,12 +55,42 @@
 </script>
 
 <Popup id={getPopupId(popup.name, popup.param)}>
-  {#snippet header()}
+  {#snippet header(iconsOnly)}
+    {#if $place && $place.count > 1}
+      <Stack gap="none" row width="auto">
+        <Button
+          disabled={$place.number === 1}
+          icon={mdiArrowUp}
+          joined="start"
+          onclick={() => {
+            moved = true
+            popup.moveUp()
+          }}
+          size="icon"
+        >
+          {$t.moveUp($place)}
+        </Button>
+        <Button
+          disabled={$place.number === $place.count}
+          icon={mdiArrowDown}
+          joined="end"
+          onclick={() => {
+            moved = true
+            popup.moveDown()
+          }}
+          size="icon"
+        >
+          {$t.moveDown($place)}
+        </Button>
+      </Stack>
+      <Announce text={moved ? $t.moved($place) : ''} />
+    {/if}
     {#if popup.exists}
       <Button
         color="dangerous"
         icon={mdiTrashCanOutline}
         onclick={popup.remove}
+        size={iconsOnly ? 'icon' : undefined}
       >
         {$t.deleteFilter}
       </Button>

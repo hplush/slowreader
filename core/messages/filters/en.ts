@@ -65,6 +65,9 @@ export const filtersMessages = i18n('filters', {
     many: 'Can’t check {count} liked posts',
     one: 'Can’t check {count} liked post'
   }),
+  moveDown: params('Move down, now {number} of {count}'),
+  moved: params('Now {number} of {count}'),
+  moveUp: params('Move up, now {number} of {count}'),
   openDelete: count({
     many: 'Deletes {count} opened posts',
     one: 'Deletes {count} opened post'

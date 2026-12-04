@@ -13,8 +13,11 @@ import {
   findFilterChanges,
   getFilterScope,
   getFilterScopeColumns,
+  getScopeFilters,
   loadFilter,
   loadScopeFilters,
+  moveFilterDown,
+  moveFilterUp,
   type SampleGroup,
   type SampleOutcome,
   type SamplesCheck
@@ -126,16 +129,6 @@ export const filter = definePopup('filter', async param => {
 
   let $parsed = computed($query, query => parseFilterQuery(query))
 
-  function getCandidate(query: string): FilterValue {
-    return {
-      ...getFilterScopeColumns(filterScope),
-      action: $action.get(),
-      id: existing?.id ?? '',
-      priority: existing?.priority ?? Number.MAX_SAFE_INTEGER,
-      query
-    }
-  }
-
   let check = debounceTask(async () => {
     let parsed = $parsed.get()
     if (!parsed.valid) {
@@ -143,11 +136,17 @@ export const filter = definePopup('filter', async param => {
       $changes.set(undefined)
       return
     }
-    let candidate = getCandidate(printFilterQuery(parsed.tree))
-    let others = (await loadScopeFilters(filterScope)).filter(i => {
-      return i.id !== candidate.id
-    })
-    let list = [...others, candidate]
+    let saved = await loadScopeFilters(filterScope)
+    let id = existing?.id ?? ''
+    let candidate: FilterValue = {
+      ...getFilterScopeColumns(filterScope),
+      action: $action.get(),
+      id,
+      priority:
+        saved.find(i => i.id === id)?.priority ?? Number.MAX_SAFE_INTEGER,
+      query: printFilterQuery(parsed.tree)
+    }
+    let list = [...saved.filter(i => i.id !== id), candidate]
     let [samples, changes] = await Promise.all([
       checkSamples(filterScope, $focused.get() ? [candidate] : list),
       findFilterChanges(filterScope, list)
@@ -274,6 +273,20 @@ export const filter = definePopup('filter', async param => {
     ),
     exists: !!existing,
     focused: $focused,
+    async moveDown(): Promise<void> {
+      await moveFilterDown(existing!.id)
+      check.call()
+    },
+    async moveUp(): Promise<void> {
+      await moveFilterUp(existing!.id)
+      check.call()
+    },
+    place: computed(getScopeFilters(filterScope), filters => {
+      if (filters.status === 'loading' || !existing) return undefined
+      let index = filters.value.findIndex(i => i.id === existing.id)
+      if (index === -1) return undefined
+      return { count: filters.value.length, number: index + 1 }
+    }),
     query: $query,
     async remove(): Promise<void> {
       closeLastPopup()

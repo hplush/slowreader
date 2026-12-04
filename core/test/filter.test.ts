@@ -106,6 +106,13 @@ describe('filter', () => {
     await moveFilterUp(id3)
     deepEqual(await getSorted(), [id3, id1, id2])
 
+    await moveFilterDown(id3)
+    deepEqual(await getSorted(), [id1, id3, id2])
+    deepEqual(await getPriorities(), { [id1]: 100, [id2]: 200, [id3]: 150 })
+
+    await moveFilterUp(id3)
+    deepEqual(await getSorted(), [id3, id1, id2])
+
     await moveFilterDown(id1)
     deepEqual(await getSorted(), [id3, id2, id1])
     deepEqual(await getPriorities(), { [id1]: 300, [id2]: 200, [id3]: 0 })
