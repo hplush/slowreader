@@ -3,10 +3,11 @@ import { persistentJSON } from '@nanostores/persistent'
 import { getEnvironment, onEnvironment } from '../environment.ts'
 import type { Experiment, ExperimentRecords } from './common.ts'
 import { errors } from './errors.ts'
+import { openTimeline } from './open.ts'
 
 export type { Experiment, ExperimentRecords }
 
-export const experiments: Experiment[] = [errors]
+export const experiments: Experiment[] = [errors, openTimeline]
 
 /**
  * User’s choices on this device. Experiment without a choice follows
