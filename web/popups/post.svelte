@@ -126,17 +126,7 @@
     {#if reacted}
       <PostLikes {liked} post={reacted} />
     {/if}
-    {#if $post.later}
-      <Button
-        color="dangerous"
-        icon={mdiTrashCanOutline}
-        loader={$removing}
-        onclick={popup.remove}
-        size="icon"
-      >
-        {$laterMessages.delete}
-      </Button>
-    {:else if popup.read}
+    {#if popup.read && !$post.later}
       <Toggle
         icon={$read ? mdiEyeCheck : mdiEyeCheckOutline}
         label={$read ? $t.unread : $t.read}
@@ -153,7 +143,7 @@
       store={later}
     />
     {#if url}
-      <Stack gap="s" row width="auto">
+      <Stack gap="none" row width="auto">
         <PostShare joined="start" post={reacted} {url} />
         <Button
           href={url}
