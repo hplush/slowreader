@@ -169,6 +169,18 @@ onSignOut(() => {
   sessionStorage.removeItem('benchmark')
 })
 
+// Installed app has no browser UI to reset zoom left by an accidental pinch
+document.addEventListener('visibilitychange', () => {
+  let viewport = document.querySelector('meta[name="viewport"]')
+  let scale = window.visualViewport?.scale ?? 1
+  if (document.hidden || !viewport || scale <= 1) return
+  let original = viewport.getAttribute('content') ?? ''
+  viewport.setAttribute('content', `${original}, maximum-scale=1`)
+  requestAnimationFrame(() => {
+    viewport.setAttribute('content', original)
+  })
+})
+
 startKeyUX(window, [
   pressKeyUX('is-pseudo-active'),
   focusGroupKeyUX(),
