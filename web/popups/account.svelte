@@ -48,6 +48,7 @@
   {/snippet}
   {#if $account.value}
     {@const row = $account.value}
+    {@const canUpdate = !row.expired && !$needsDeviceSignIn}
     <Stack gap="l">
       <Stack align="end" gap="s" row>
         <FeedAvatar avatar={row.avatar} icon={mdiAccount} round size="large" />
@@ -71,13 +72,21 @@
           values={$categories}
         />
       </Stack>
-      <Button
-        href={getURL({ params: { q: popup.feedsQuery }, route: 'allFeeds' })}
-        icon={mdiRss}
-        size="wide"
-      >
-        {$organize.showFeeds}
-      </Button>
+      <Stack gap="s" row>
+        <Button
+          href={getURL({ params: { q: popup.feedsQuery }, route: 'allFeeds' })}
+          icon={mdiRss}
+          joined={canUpdate ? 'start' : undefined}
+          size="wide"
+        >
+          {$organize.showFeeds}
+        </Button>
+        {#if canUpdate}
+          <Button icon={mdiRefresh} joined="end" onclick={popup.updateFollows}>
+            {$t.updateFollows}
+          </Button>
+        {/if}
+      </Stack>
       <Switch label={$t.follow} note={$t.followNote} store={popup.follow} />
       {#if row.expired}
         <Note icon={mdiAccountAlert} variant="warning">
@@ -100,10 +109,6 @@
             {$t.signInOnDevice}
           </Button>
         </Note>
-      {:else}
-        <Button icon={mdiRefresh} onclick={popup.updateFollows}>
-          {$t.updateFollows}
-        </Button>
       {/if}
     </Stack>
   {/if}
