@@ -527,6 +527,8 @@
     }
 
     .feed-post_date {
+      /* Inline-block link with overflow sits on baseline and adds space below */
+      display: flex;
       flex-shrink: 0;
       margin-inline-start: auto;
       font: var(--secondary-font);
