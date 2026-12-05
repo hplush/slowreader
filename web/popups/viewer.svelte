@@ -393,6 +393,7 @@
     edges: { bottom: boolean; top: boolean }
     index: number
     left: number
+    onPhoto: boolean
     startX: number
     startY: number
     time: number
@@ -498,12 +499,14 @@
       })
   }
 
-  function tap(event: PointerEvent, slide: HTMLElement): void {
+  function tap(
+    event: PointerEvent,
+    slide: HTMLElement,
+    onPhoto: boolean
+  ): void {
     let rect = slide.getBoundingClientRect()
     let x = event.clientX - rect.left
     let y = event.clientY - rect.top
-    let onPhoto =
-      event.target instanceof Element && !!event.target.closest('.viewer_photo')
     if (event.pointerType === 'mouse') {
       if (onPhoto) toggleZoom(x, y)
       else close()
@@ -563,6 +566,10 @@
               edges,
               index: visible,
               left: slide.scrollLeft,
+              // Android Chrome sends next events of a tap on video to the slide
+              onPhoto:
+                event.target instanceof Element &&
+                !!event.target.closest('.viewer_photo'),
               startX: event.clientX,
               startY: event.clientY,
               time: Date.now(),
@@ -625,7 +632,7 @@
               Date.now() - gesture.time
             )
           } else if (!gesture.axis) {
-            tap(event, slide)
+            tap(event, slide, gesture.onPhoto)
           }
           gesture = undefined
         }),
