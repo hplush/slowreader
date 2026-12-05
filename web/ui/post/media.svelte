@@ -353,7 +353,6 @@
     controlslist={hiddenControls(item.url, !!protect)}
     disablepictureinpicture={!!protect}
     height={item.size?.height}
-    muted={opensViewer(item)}
     onerror={() => {
       broken.add(item.url)
     }}
