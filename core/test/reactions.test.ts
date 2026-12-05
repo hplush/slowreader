@@ -19,6 +19,7 @@ import {
   getSwipeAngle,
   getSwipeReaction,
   getTables,
+  isReactionSwipe,
   likedPosts,
   loadReactedByUrl,
   loadSamplesForExport,
@@ -166,6 +167,14 @@ describe('reactions', () => {
     deepEqual(getSwipeReaction(-1), { enough: false, type: 'dislike' })
     deepEqual(getSwipeReaction(-79), { enough: false, type: 'dislike' })
     deepEqual(getSwipeReaction(-80), { enough: true, type: 'dislike' })
+  })
+
+  test('starts swipe only by nearly horizontal move', () => {
+    equal(isReactionSwipe(30, 0), true)
+    equal(isReactionSwipe(-30, 9), true)
+    equal(isReactionSwipe(30, -10), false)
+    equal(isReactionSwipe(-20, 15), false)
+    equal(isReactionSwipe(0, 30), false)
   })
 
   test('slows the card turn down after the reaction is chosen', () => {

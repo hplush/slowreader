@@ -371,6 +371,14 @@ export function togglePostReaction(
 const SWIPE_THRESHOLD = 80
 
 /**
+ * Only a nearly horizontal move starts the swipe, because a diagonal one
+ * is usually a careless scroll.
+ */
+export function isReactionSwipe(dx: number, dy: number): boolean {
+  return Math.abs(dx) > 3 * Math.abs(dy)
+}
+
+/**
  * Like and dislike button, which the swipe of a post card presses
  * if the finger is released after `enough`.
  */

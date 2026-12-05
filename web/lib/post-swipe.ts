@@ -2,6 +2,7 @@ import {
   getGestureDirection,
   getSwipeAngle,
   getSwipeReaction,
+  isReactionSwipe,
   type ReactedPost,
   SWIPE_RADIUS,
   togglePostReaction,
@@ -103,12 +104,9 @@ export function swipePostReaction(
         on(card, 'pointermove', event => {
           dx = event.clientX - startX
           if (!box) {
-            let direction = getGestureDirection(
-              dx,
-              event.clientY - down.clientY
-            )
-            if (!direction) return
-            if (direction === 'down' || direction === 'up') {
+            let dy = event.clientY - down.clientY
+            if (!getGestureDirection(dx, dy)) return
+            if (!isReactionSwipe(dx, dy)) {
               forget?.()
               return
             }
