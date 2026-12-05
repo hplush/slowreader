@@ -278,7 +278,7 @@
     showReadFeeds.set(false)
     openWarnings.set(false)
     removeTrackers.set(true)
-    showUsageBalance.set(true)
+    showUsageBalance.set(false)
     remindUseful.set(true)
     trackUsage.set(true)
     fastPostsMaxAge.set(604800)
