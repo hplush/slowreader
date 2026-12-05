@@ -21,6 +21,7 @@ export const pathRouter = createRouter({
   about: '/settings/about',
   accounts: '/settings/accounts/:service?',
   add: '/feeds/add/:url?',
+  allFeeds: '/feeds/all',
   categories: '/feeds/categories',
   cloud: '/settings/cloud',
   coach: '/settings/coach',
@@ -97,11 +98,13 @@ export const urlRouter = computed(pathRouter, path => {
       }),
       route: path.route
     }
-  } else if (path.route === 'categories') {
+  } else if (path.route === 'allFeeds') {
     return {
       hash: path.hash,
-      params: moveFromSearch<Routes['categories']>(path.params, path.search, {
-        open: true
+      params: moveFromSearch<Routes['allFeeds']>(path.params, path.search, {
+        from: true,
+        q: true,
+        sort: true
       }),
       route: path.route
     }
@@ -185,8 +188,8 @@ export function getURL(
     url = moveToSearch(page, { category: true, from: true })
   } else if (page.route === 'fast') {
     url = moveToSearch(page, { from: true })
-  } else if (page.route === 'categories') {
-    url = moveToSearch(page, { open: true })
+  } else if (page.route === 'allFeeds') {
+    url = moveToSearch(page, { from: true, q: true, sort: true })
   } else if (page.route === 'later') {
     url = moveToSearch(page, { add: true })
   } else {

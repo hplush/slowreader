@@ -13,6 +13,7 @@
     mdiInformationOutline,
     mdiPalette,
     mdiPlusCircleOutline,
+    mdiRss,
     mdiRssOff,
     mdiWifi
   } from '@mdi/js'
@@ -33,6 +34,7 @@
     about: mdiInformationOutline,
     accounts: mdiAccountMultiple,
     add: mdiPlusCircleOutline,
+    allFeeds: mdiRss,
     categories: mdiFileTree,
     cloud: mdiCloudSync,
     coach: mdiHeadHeartOutline,

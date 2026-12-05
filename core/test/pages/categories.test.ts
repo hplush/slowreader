@@ -19,7 +19,6 @@ import {
   loadFeed,
   loadPosts,
   loaders,
-  router,
   setLayoutType,
   testAccount,
   testFeed,
@@ -69,24 +68,6 @@ describe('categories page', () => {
 
     page.toggle('a')
     deepEqual([...page.expanded.get()], ['b'])
-  })
-
-  test('expands category from URL and removes it from URL', () => {
-    let page = openPage({ params: { open: 'a' }, route: 'categories' })
-    deepEqual(router.get().params, {})
-    deepEqual([...page.expanded.get()], ['a'])
-    equal(page.scrollTarget.get(), 'a')
-    page.scrolled()
-    equal(page.scrollTarget.get(), undefined)
-
-    openPage({ params: { open: 'b' }, route: 'categories' })
-    deepEqual(router.get().params, {})
-    deepEqual([...page.expanded.get()], ['a', 'b'])
-    equal(page.scrollTarget.get(), 'b')
-
-    page.scrolled()
-    openPage({ params: { open: 'b' }, route: 'categories' })
-    equal(page.scrollTarget.get(), 'b')
   })
 
   test('groups feeds by categories', async t => {
@@ -177,6 +158,8 @@ describe('categories page', () => {
     let category = page.groups.get()[0]![0]
     equal(category.title, 'A')
     equal(page.scrollTarget.get(), category.id)
+    page.scrolled()
+    equal(page.scrollTarget.get(), undefined)
   })
 
   test('moves feeds to general on category deletion', async () => {

@@ -7,6 +7,7 @@ import {
   loadCategory
 } from '../category.ts'
 import { NotFoundError } from '../errors.ts'
+import { setFeedQueryValue } from '../lib/feed-query.ts'
 import { changeReader } from '../reader.ts'
 import type { UsefulReaderName } from '../readers/common.ts'
 import { navigate } from '../router.ts'
@@ -28,6 +29,11 @@ export const category = definePopup('category', async id => {
     destroy() {
       unbindCategory()
     },
+    feedsQuery: setFeedQueryValue(
+      '',
+      'category',
+      id === GENERAL_CATEGORY ? 'general' : id
+    ),
     reader: computed($category, row => row.reader ?? 'feed')
   }
   if (id === GENERAL_CATEGORY) return { ...common, general: true as const }

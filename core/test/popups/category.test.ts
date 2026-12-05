@@ -41,6 +41,7 @@ describe('category popup', () => {
     let unbind = popup.reader.listen(() => {})
     equal(popup.category.get().title, 'Old')
     equal(popup.reader.get(), 'list')
+    equal(popup.feedsQuery, `category:${id}`)
 
     await popup.rename(' New ')
     await popup.rename(' ')
@@ -89,6 +90,7 @@ describe('category popup', () => {
     let popup = checkLoadedPopup(opened)
     equal(popup.general, true)
     equal(popup.category.get().title, 'General')
+    equal(popup.feedsQuery, 'category:general')
     equal(popup.reader.get(), 'feed')
 
     await popup.changeReader('list')

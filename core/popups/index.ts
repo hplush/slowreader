@@ -6,6 +6,7 @@ import { experiment } from './experiment.ts'
 import { experiments } from './experiments.ts'
 import { feedSettings } from './feed-settings.ts'
 import { feed } from './feed.ts'
+import { feeds } from './feeds.ts'
 import { filter } from './filter.ts'
 import { later } from './later.ts'
 import { passkey } from './passkey.ts'
@@ -27,6 +28,7 @@ export {
 export type { ExperimentPopup } from './experiment.ts'
 export type { ExperimentsPopup } from './experiments.ts'
 export type { FeedSettingsPopup } from './feed-settings.ts'
+export type { FeedsPopup } from './feeds.ts'
 export { type FeedPopup, getLinkPopup } from './feed.ts'
 export type { FilterPopup } from './filter.ts'
 export type { LaterPopup } from './later.ts'
@@ -49,6 +51,7 @@ export const popups = {
   experiment,
   experiments,
   feed,
+  feeds,
   feedSettings,
   filter,
   later,

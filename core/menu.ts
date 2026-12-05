@@ -36,9 +36,10 @@ import { showReadFeeds } from './settings.ts'
 
 export const FEED_ROUTES = [
   'add',
+  'allFeeds',
   'categories',
-  'history',
   'deadFeeds',
+  'history',
   'import',
   'export'
 ] as const satisfies RouteName[]

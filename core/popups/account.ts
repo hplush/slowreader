@@ -16,6 +16,7 @@ import { getCategories, getCategoryOptions } from '../category.ts'
 import { deviceSessions } from '../device-sessions.ts'
 import { NotFoundError } from '../errors.ts'
 import { createDownloadTask } from '../lib/download.ts'
+import { setFeedQueryValue } from '../lib/feed-query.ts'
 import { storeFromColumn, waitSql } from '../lib/stores.ts'
 import { loaders } from '../loader/index.ts'
 import { organizeMessages } from '../messages/index.ts'
@@ -46,6 +47,7 @@ export const account = definePopup('account', async id => {
     destroy() {
       task.destroy()
     },
+    feedsQuery: setFeedQueryValue('', 'account', id),
     follow: storeFromColumn($account, 'follow', false, follow =>
       changeAccount(id, { follow })
     ),

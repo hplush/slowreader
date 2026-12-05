@@ -9,7 +9,8 @@ export interface Routes {
   about: {}
   accounts: { service?: AccountService }
   add: { url?: string }
-  categories: { open?: string }
+  allFeeds: { from?: string; q?: string; sort?: string }
+  categories: {}
   cloud: {}
   coach: {}
   deadFeeds: {}
@@ -50,6 +51,7 @@ export const popupNames = {
   experiment: true,
   experiments: true,
   feed: true,
+  feeds: true,
   feedSettings: true,
   filter: true,
   later: true,
@@ -127,6 +129,8 @@ function validParams(
     typeof params.from !== 'undefined'
   ) {
     return /^\d+(:.*)?$/.test(params.from)
+  } else if (route === 'allFeeds' && typeof params.from !== 'undefined') {
+    return /^\d+$/.test(params.from)
   } else {
     return true
   }

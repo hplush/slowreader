@@ -18,7 +18,7 @@
     onchange: (value: Value) => void
     size?: 'icon' | 'wide'
     value: Value
-    values: [Value, string, string?][]
+    values: readonly [Value, string, string?][]
   } = $props()
 
   let id = $props.id()

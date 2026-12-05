@@ -1,16 +1,24 @@
 import { persistentAtom } from '@nanostores/persistent'
 import type { Database, SqlStore } from '@nanostores/sql'
-import { effect } from 'nanostores'
+import { atom, effect } from 'nanostores'
 
 import { onClient } from './client.ts'
 import { isRemoteError } from './errors.ts'
 import { recalcPostsReading } from './filter.ts'
+import { getDay, nowInSeconds } from './lib/date.ts'
 import { createDownloadTask, type TextResponse } from './lib/download.ts'
+import {
+  type FeedQuery,
+  parseFeedSort,
+  removeFeedQueryFilters
+} from './lib/feed-query.ts'
 import {
   type AccountAuth,
   type FeedLoader,
   getOriginKey,
+  isWebFeed,
   type LastRefresh,
+  type LoaderName,
   loaders,
   type MovedFeed,
   tryLoadFeedData
@@ -23,6 +31,7 @@ import {
 } from './post.ts'
 import type { PostsList } from './posts-list.ts'
 import { deleteFeedStats, moveFeedStats } from './reactions.ts'
+import { navigate } from './router.ts'
 import {
   type AccountValue,
   type FeedChanges,
@@ -36,6 +45,7 @@ import {
   type PostValue
 } from './schema.ts'
 import { linkThreads } from './thread.ts'
+import { flushSeen, STATS_DAYS } from './views.ts'
 
 export type { FeedValue, NewFeed }
 
@@ -125,6 +135,216 @@ export async function loadFeedsByUrls(): Promise<Map<string, FeedByUrl>> {
     if (key) feeds.set(key, feed)
   }
   return feeds
+}
+
+export function getFeedsByIds(ids: readonly string[]): SqlStore<FeedValue[]> {
+  return getTables().feeds.select`
+    WHERE "id" IN (SELECT "value" FROM json_each(${JSON.stringify(ids)}))
+  `
+}
+
+const FEEDS_PAGE = 100
+
+/**
+ * Number of found feeds on the All feeds page for its popup,
+ * `undefined` while the page is closed.
+ */
+export const foundFeeds = atom<number | undefined>()
+
+/**
+ * Removes filters and sort of the All feeds page, keeps text words.
+ */
+export function resetFeedsFilters(): void {
+  navigate(route => {
+    if (route.route !== 'allFeeds') return route
+    return {
+      ...route,
+      params: { q: removeFeedQueryFilters(route.params.q ?? '') }
+    }
+  }, true)
+}
+
+function toGlob(text: string): string {
+  let pattern = ''
+  for (let char of text) {
+    if (char === '*' || char === '?' || char === '[' || char === ']') {
+      pattern += `[${char}]`
+      continue
+    }
+    let lower = char.toLowerCase()
+    let upper = char.toUpperCase()
+    let single =
+      Array.from(lower).length === 1 && Array.from(upper).length === 1
+    if (lower !== upper && single) {
+      pattern += `[${Array.from(new Set([lower, upper, char])).join('')}]`
+    } else {
+      pattern += char
+    }
+  }
+  return `*${pattern}*`
+}
+
+function getQueryLoaders(query: FeedQuery): LoaderName[] | undefined {
+  let { format, via } = query.filters
+  if (!format && !via) return undefined
+  return (Object.keys(loaders) as LoaderName[]).filter(name => {
+    let byVia = via === 'rss' ? isWebFeed(name) : !via || name === via
+    let byFormat =
+      !format || name === (format === 'jsonfeed' ? 'jsonFeed' : format)
+    return byVia && byFormat
+  })
+}
+
+export interface FoundFeeds {
+  all: number
+  found: number
+  ids: string[]
+  pages: number
+}
+
+/**
+ * Search of the All feeds page. Statistics are counted only for feeds,
+ * which passed other filters, and only when the query or sort needs them.
+ */
+export async function findFeeds(
+  query: FeedQuery,
+  sort: string | undefined,
+  page: number
+): Promise<FoundFeeds> {
+  let { filters } = query
+  let order = parseFeedSort(sort)
+  let stats =
+    order.by === 'liked' ||
+    order.by === 'disliked' ||
+    order.by === 'seen' ||
+    filters['liked<'] !== undefined ||
+    filters['liked>'] !== undefined ||
+    filters['disliked<'] !== undefined ||
+    filters['disliked>'] !== undefined ||
+    filters['seen<'] !== undefined ||
+    filters['seen>'] !== undefined
+  // Posts read in the last minute are still only in the buffer
+  if (stats) await flushSeen()
+  let crdt = getCrdt()
+  // Queries during the database creation break its transactions
+  await crdt.ready
+  let now = nowInSeconds()
+  let account = filters.account ?? null
+  let category =
+    filters.category === 'general'
+      ? GENERAL_CATEGORY
+      : (filters.category ?? null)
+  let queryLoaders = getQueryLoaders(query)
+  let loaderList = queryLoaders ? JSON.stringify(queryLoaders) : null
+  let reading = filters.reading
+    ? { fun: 'fast', useful: 'slow' }[filters.reading]
+    : null
+  let newer = filters['last<']
+  let lastAfter = newer === undefined ? null : now - newer * 86400
+  let older = filters['last>']
+  let lastBefore = older === undefined ? null : now - older * 86400
+  let day = getDay()
+  let likedBelow = filters['liked<'] ?? null
+  let likedAbove = filters['liked>'] ?? null
+  let dislikedBelow = filters['disliked<'] ?? null
+  let dislikedAbove = filters['disliked>'] ?? null
+  let seenBelow = filters['seen<'] ?? null
+  let seenAbove = filters['seen>'] ?? null
+  let [rows, all] = await Promise.all([
+    crdt.select<{ found: number; id: string }>`
+      WITH "found" AS (
+        SELECT "id", "title", "frequency", "lastPublishedAt" FROM "feeds"
+        WHERE (${account} IS NULL OR "accountId" = ${account})
+          AND (${category} IS NULL OR COALESCE(
+            "categoryId",
+            (SELECT "categoryId" FROM "accounts"
+              WHERE "accounts"."id" = "feeds"."accountId"),
+            ${GENERAL_CATEGORY}
+          ) = ${category})
+          AND (${loaderList} IS NULL OR "loader" IN (
+            SELECT "value" FROM json_each(${loaderList})
+          ))
+          AND (${reading} IS NULL OR COALESCE(
+            "reading",
+            (SELECT "reading" FROM "accounts"
+              WHERE "accounts"."id" = "feeds"."accountId"),
+            'fast'
+          ) = ${reading})
+          AND (${lastAfter} IS NULL OR "lastPublishedAt" > ${lastAfter})
+          AND (${lastBefore} IS NULL OR "lastPublishedAt" < ${lastBefore})
+          AND NOT EXISTS (
+            SELECT 1 FROM json_each(${JSON.stringify(query.text.map(toGlob))}) AS "word"
+            WHERE NOT (
+              "title" GLOB "word"."value"
+              OR IFNULL("originTitle", '') GLOB "word"."value"
+              OR "url" GLOB "word"."value"
+            )
+          )
+      ), "seen" AS (
+        SELECT "views"."feedId" AS "feedId",
+          SUM("item"."value" ->> 'count') AS "count"
+        FROM "views", json_each("views"."days") AS "item"
+        WHERE ${stats ? 1 : 0}
+          AND "views"."feedId" IN (SELECT "id" FROM "found")
+          AND "item"."value" ->> 'day' > ${day - STATS_DAYS}
+        GROUP BY "views"."feedId"
+      ), "reacted" AS (
+        SELECT "feedId", COUNT(*) AS "count",
+          SUM("type" = 'dislike') AS "disliked"
+        FROM "reactions"
+        WHERE ${stats ? 1 : 0} AND "feedId" IN (SELECT "id" FROM "found")
+          AND "at" >= ${(day - STATS_DAYS + 1) * 86400}
+        GROUP BY "feedId"
+      ), "counted" AS (
+        SELECT "found".*,
+          MAX(COALESCE("seen"."count", 0), COALESCE("reacted"."count", 0))
+            AS "total",
+          COALESCE("reacted"."count", 0) - COALESCE("reacted"."disliked", 0)
+            AS "positive",
+          COALESCE("reacted"."disliked", 0) AS "disliked"
+        FROM "found"
+        LEFT JOIN "seen" ON "seen"."feedId" = "found"."id"
+        LEFT JOIN "reacted" ON "reacted"."feedId" = "found"."id"
+      )
+      SELECT "id", COUNT(*) OVER () AS "found" FROM "counted"
+      WHERE (${likedBelow} IS NULL
+          OR ("total" > 0 AND "positive" * 100 / "total" < ${likedBelow}))
+        AND (${likedAbove} IS NULL
+          OR ("total" > 0 AND "positive" * 100 / "total" > ${likedAbove}))
+        AND (${dislikedBelow} IS NULL
+          OR ("total" > 0 AND "disliked" * 100 / "total" < ${dislikedBelow}))
+        AND (${dislikedAbove} IS NULL
+          OR ("total" > 0 AND "disliked" * 100 / "total" > ${dislikedAbove}))
+        AND (${seenBelow} IS NULL OR "total" < ${seenBelow})
+        AND (${seenAbove} IS NULL OR "total" > ${seenAbove})
+      ORDER BY
+        CASE ${order.by}
+          WHEN 'liked' THEN "total" = 0
+          WHEN 'disliked' THEN "total" = 0
+          WHEN 'frequency' THEN "frequency" IS NULL
+          WHEN 'last' THEN "lastPublishedAt" IS NULL
+        END,
+        ${order.reversed ? 1 : -1} * CASE ${order.by}
+          WHEN 'liked' THEN "positive" * 1.0 / "total"
+          WHEN 'disliked' THEN "disliked" * 1.0 / "total"
+          WHEN 'seen' THEN "total"
+          WHEN 'frequency' THEN "frequency"
+          WHEN 'last' THEN "lastPublishedAt"
+        END,
+        CASE WHEN ${order.by} IN ('liked', 'disliked') THEN -"total" END,
+        CASE WHEN ${order.by === 'title' && order.reversed ? 1 : 0} THEN "title" END DESC,
+        "title", "id"
+      LIMIT ${FEEDS_PAGE} OFFSET ${page * FEEDS_PAGE}
+    `,
+    crdt.select<{ count: number }>`SELECT COUNT(*) AS "count" FROM "feeds"`
+  ])
+  let found = rows[0]?.found ?? 0
+  return {
+    all: all[0]?.count ?? 0,
+    found,
+    ids: rows.map(row => row.id),
+    pages: Math.ceil(found / FEEDS_PAGE)
+  }
 }
 
 export function loadFeedsByCategory(categoryId: string): Promise<FeedValue[]> {

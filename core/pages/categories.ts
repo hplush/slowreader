@@ -10,11 +10,10 @@ import {
 import { layoutType } from '../environment.ts'
 import { getFeedReadings, getFeeds } from '../feed.ts'
 import { getFeedStats } from '../reactions.ts'
-import { navigate } from '../router.ts'
 import type { PostValue } from '../schema.ts'
 import { trackUsage } from '../settings.ts'
 import { type UsageCategory, usageCategories } from '../usage.ts'
-import { createPage, routeParam } from './common.ts'
+import { createPage } from './common.ts'
 import { injectFollowsSync } from './mixins/follows-sync.ts'
 import { injectOpenedFeed } from './mixins/opened-feed.ts'
 
@@ -26,7 +25,6 @@ export const categoriesPage = createPage('categories', () => {
   let $feeds = getFeeds()
   let followsSyncMixin = injectFollowsSync()
 
-  let $open = routeParam('categories', 'open')
   let $expanded = atom(new Set<string>())
   let $groups = atom<FeedsByCategory>([])
   let $readings = atom<Record<string, PostValue['reading']>>({})
@@ -53,18 +51,6 @@ export const categoriesPage = createPage('categories', () => {
     }
   )
 
-  function expand(categoryId: string): void {
-    $expanded.set(new Set($expanded.get()).add(categoryId))
-  }
-
-  let unbindOpen = $open.subscribe(categoryId => {
-    if (categoryId) {
-      expand(categoryId)
-      $scrollTarget.set(categoryId)
-      navigate(route => ({ ...route, params: {} }), true)
-    }
-  })
-
   return {
     ...openedFeedMixin,
     async add(title: string) {
@@ -72,13 +58,14 @@ export const categoriesPage = createPage('categories', () => {
     },
     exit() {
       unbind()
-      unbindOpen()
     },
-    expand,
+    expand(categoryId: string) {
+      $expanded.set(new Set($expanded.get()).add(categoryId))
+    },
     expanded: $expanded,
     groups: $groups,
     loading: $loading,
-    params: { open: $open },
+    params: {},
     readings: $readings,
     scrolled() {
       $scrollTarget.set(undefined)

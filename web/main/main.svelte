@@ -16,6 +16,7 @@
   import AboutPage from '../pages/about.svelte'
   import AccountsPage from '../pages/accounts.svelte'
   import AddPage from '../pages/add.svelte'
+  import AllFeedsPage from '../pages/all-feeds.svelte'
   import BusyPage from '../pages/busy.svelte'
   import CategoriesPage from '../pages/categories.svelte'
   import CloudPage from '../pages/cloud.svelte'
@@ -45,6 +46,7 @@
   import ExperimentsPopup from '../popups/experiments.svelte'
   import FeedSettingsPopup from '../popups/feed-settings.svelte'
   import FeedPopup from '../popups/feed.svelte'
+  import FeedsPopup from '../popups/feeds.svelte'
   import FilterPopup from '../popups/filter.svelte'
   import LaterPopup from '../popups/later.svelte'
   import LoadingPopup from '../popups/loading.svelte'
@@ -104,6 +106,8 @@
       <AddPage page={$currentPage} />
     {:else if $currentPage.route === 'categories'}
       <CategoriesPage page={$currentPage} />
+    {:else if $currentPage.route === 'allFeeds'}
+      <AllFeedsPage page={$currentPage} />
     {:else if $currentPage.route === 'later'}
       <LaterPage page={$currentPage} />
     {:else if $currentPage.route === 'history'}
@@ -191,6 +195,8 @@
         <ExperimentPopup {popup} />
       {:else if isPopup(popup, 'usage')}
         <UsagePopup {popup} />
+      {:else if isPopup(popup, 'feeds')}
+        <FeedsPopup {popup} />
       {:else}
         {missedPopup(popup)}
       {/if}

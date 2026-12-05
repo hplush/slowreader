@@ -1,18 +1,30 @@
 import { restoreAll, spyOn } from 'nanospy'
+import { atom, cleanStores } from 'nanostores'
 import { deepEqual, equal } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 
 import {
+  addAccount,
   addCandidate,
+  addCategory,
   addFeed,
   createPostsList,
   deleteFeed,
+  type FeedValue,
+  findFeeds,
+  getFeedStats,
+  getFeedStatsBar,
   getFeedLatestPosts,
+  getTables,
   loadFeed,
   loaders,
   loadPosts,
+  parseFeedQuery,
   saveDataMode,
+  seenBuffer,
+  testAccount,
   testFeed,
+  trackSeen,
   updateFeedData
 } from '../index.ts'
 import {
@@ -22,7 +34,8 @@ import {
   expectWarning,
   mockRequest,
   setupNodeDom,
-  startClient
+  startClient,
+  waitUntil
 } from './utils.ts'
 
 setupNodeDom()
@@ -444,5 +457,282 @@ describe('feed', () => {
     await expectWarning(async () => {
       await updateFeedData(broken)
     }, [new TypeError("Cannot read properties of null (reading '1')")])
+  })
+})
+
+describe('findFeeds()', () => {
+  let titles = new Map<string, string>()
+  let reactions = 0
+
+  beforeEach(() => {
+    startClient()
+  })
+
+  afterEach(async () => {
+    seenBuffer.set(null)
+    titles.clear()
+    await cleanClient()
+  })
+
+  function ago(days: number): number {
+    return Math.round(Date.now() / 1000) - days * 86400
+  }
+
+  async function add(feed: Partial<FeedValue>): Promise<string> {
+    let id = await addFeed(testFeed(feed))
+    titles.set(id, feed.title ?? id)
+    return id
+  }
+
+  async function find(
+    query: string,
+    sort?: string,
+    page = 0
+  ): Promise<string[]> {
+    let result = await findFeeds(parseFeedQuery(query), sort, page)
+    return result.ids.map(id => titles.get(id)!)
+  }
+
+  async function react(
+    feedId: string,
+    types: ('dislike' | 'like' | 'link' | 'open')[],
+    at = ago(0)
+  ): Promise<void> {
+    await getTables().reactions.create(
+      types.map(type => {
+        reactions += 1
+        return { at, feedId, id: `reaction${reactions}`, type }
+      })
+    )
+  }
+
+  async function view(
+    feedId: string,
+    count: number,
+    day = Math.floor(Date.now() / 86_400_000)
+  ): Promise<void> {
+    await getTables().views.create({
+      day,
+      days: [{ count, day }],
+      feedId,
+      id: `${feedId}-${day}`
+    })
+  }
+
+  test('works without statistics on empty database', async () => {
+    deepEqual(await findFeeds(parseFeedQuery(''), undefined, 0), {
+      all: 0,
+      found: 0,
+      ids: [],
+      pages: 0
+    })
+    await add({ title: 'A' })
+    deepEqual(await find('liked:<100 seen:<10'), [])
+    deepEqual(await find('seen:<10', '-seen'), ['A'])
+    deepEqual(await find('', 'liked'), ['A'])
+  })
+
+  test('filters by every field', async () => {
+    let tech = await addCategory({ title: 'Tech' })
+    let account = await addAccount(
+      testAccount({ categoryId: tech, reading: 'slow' })
+    )
+    let other = await addAccount(
+      testAccount({ handle: '@b@mastodon.social', reading: 'fast' })
+    )
+    await add({
+      categoryId: tech,
+      lastPublishedAt: ago(10),
+      loader: 'atom',
+      reading: 'slow',
+      title: 'Atom'
+    })
+    await add({
+      lastPublishedAt: ago(400),
+      loader: 'rss',
+      title: 'RSS',
+      url: 'https://example.com/feed.xml'
+    })
+    await add({
+      accountId: account,
+      categoryId: null,
+      lastPublishedAt: ago(1),
+      loader: 'mastodon',
+      reading: null,
+      title: 'Inherited'
+    })
+    await add({
+      accountId: other,
+      categoryId: null,
+      loader: 'mastodon',
+      reading: 'slow',
+      title: 'Own'
+    })
+
+    deepEqual(await find(''), ['Atom', 'Inherited', 'Own', 'RSS'])
+    deepEqual(await find(`category:${tech}`), ['Atom', 'Inherited'])
+    deepEqual(await find('category:general'), ['Own', 'RSS'])
+    deepEqual(await find(`account:${account}`), ['Inherited'])
+    deepEqual(await find('via:rss'), ['Atom', 'RSS'])
+    deepEqual(await find('format:rss'), ['RSS'])
+    deepEqual(await find('via:mastodon'), ['Inherited', 'Own'])
+    deepEqual(await find('via:rss format:atom'), ['Atom'])
+    deepEqual(await find('via:telegram format:atom'), [])
+    deepEqual(await find('reading:useful'), ['Atom', 'Inherited', 'Own'])
+    deepEqual(await find('reading:fun'), ['RSS'])
+    deepEqual(await find('last:<30'), ['Atom', 'Inherited'])
+    deepEqual(await find('last:>5'), ['Atom', 'RSS'])
+    deepEqual(await find('last:>5 last:<30'), ['Atom'])
+    deepEqual(
+      await find(`category:${tech} reading:useful via:rss last:<30 atom`),
+      ['Atom']
+    )
+  })
+
+  test('searches text in title and URL', async () => {
+    await add({ title: 'Хабрахабр', url: 'https://habr.com/rss' })
+    await add({ title: 'Ölçü', url: 'https://example.com/a' })
+    await add({
+      originTitle: 'Origin',
+      title: 'Renamed',
+      url: 'https://example.com/b'
+    })
+    await add({ title: 'C++ [weekly]?', url: 'https://example.com/c' })
+    await add({ title: 'Star*', url: 'https://example.com/d' })
+    await add({ title: 'Smashing Magazine', url: 'https://example.com/e' })
+
+    deepEqual(await find('ХАБРАХ'), ['Хабрахабр'])
+    deepEqual(await find('habr.COM'), ['Хабрахабр'])
+    deepEqual(await find('öLÇ'), ['Ölçü'])
+    deepEqual(await find('origin'), ['Renamed'])
+    deepEqual(await find('[weekly]?'), ['C++ [weekly]?'])
+    deepEqual(await find('r*'), ['Star*'])
+    deepEqual(await find('a?'), [])
+    deepEqual(await find('https://example.com/e'), ['Smashing Magazine'])
+    deepEqual(await find('"smashing magazine"'), ['Smashing Magazine'])
+    deepEqual(await find('smashing zine'), ['Smashing Magazine'])
+    deepEqual(await find('smashing habr'), [])
+  })
+
+  test('sorts by every column', async () => {
+    let a = await add({ frequency: 1, lastPublishedAt: ago(5), title: 'A' })
+    let b = await add({ frequency: 3, lastPublishedAt: ago(1), title: 'B' })
+    let c = await add({ title: 'C' })
+    let d = await add({ frequency: 2, lastPublishedAt: ago(3), title: 'D' })
+    await view(a, 10)
+    await react(a, ['like', 'like', 'dislike'])
+    await view(b, 4)
+    await react(b, ['like', 'open', 'dislike', 'dislike'])
+    await view(d, 200)
+    await view(c, 0)
+
+    deepEqual(await find('', 'unknown'), ['A', 'B', 'C', 'D'])
+    deepEqual(await find('', 'title'), ['A', 'B', 'C', 'D'])
+    deepEqual(await find('', '-title'), ['D', 'C', 'B', 'A'])
+    deepEqual(await find('', 'liked'), ['B', 'A', 'D', 'C'])
+    deepEqual(await find('', '-liked'), ['D', 'A', 'B', 'C'])
+    deepEqual(await find('', 'disliked'), ['B', 'A', 'D', 'C'])
+    deepEqual(await find('', '-disliked'), ['D', 'A', 'B', 'C'])
+    deepEqual(await find('', 'seen'), ['D', 'A', 'B', 'C'])
+    deepEqual(await find('', '-seen'), ['C', 'B', 'A', 'D'])
+    deepEqual(await find('', 'frequency'), ['B', 'D', 'A', 'C'])
+    deepEqual(await find('', '-frequency'), ['A', 'D', 'B', 'C'])
+    deepEqual(await find('', 'last'), ['B', 'D', 'A', 'C'])
+    deepEqual(await find('', '-last'), ['A', 'D', 'B', 'C'])
+  })
+
+  test('counts shares as feed statistics', async t => {
+    let ids = await Promise.all(
+      ['A', 'B', 'C', 'D', 'E'].map(title => add({ title }))
+    )
+    let [a, b, c, d, e] = ids as [string, string, string, string, string]
+    await view(a, 100)
+    await react(
+      a,
+      Array.from({ length: 29 }, () => 'like' as const)
+    )
+    await react(a, ['dislike', 'dislike', 'dislike'])
+    await view(b, 11)
+    await react(b, ['like'])
+    await react(c, ['like', 'link', 'dislike'])
+    await view(d, 200)
+    await view(e, 1)
+    await react(e, ['dislike'])
+
+    let stats = getFeedStats(atom(ids))
+    t.after(() => {
+      cleanStores(stats)
+    })
+    stats.listen(() => {})
+    await waitUntil(() => stats.get().get(c)?.liked === 1)
+    let shown = Object.fromEntries(
+      ids.map(id => {
+        let bar = getFeedStatsBar(stats.get().get(id)!)
+        return [
+          titles.get(id)!,
+          [
+            bar.total,
+            Math.round(bar.likedOrOpenedShare * 100),
+            Math.round(bar.dislikedShare * 100)
+          ]
+        ]
+      })
+    )
+    deepEqual(shown, {
+      A: [100, 29, 3],
+      B: [11, 9, 0],
+      C: [3, 66, 33],
+      D: [200, 0, 0],
+      E: [1, 0, 100]
+    })
+
+    deepEqual(await find('liked:<10'), ['B', 'D', 'E'])
+    deepEqual(await find('liked:<9'), ['D', 'E'])
+    deepEqual(await find('liked:>28'), ['A', 'C'])
+    deepEqual(await find('liked:>29'), ['C'])
+    deepEqual(await find('liked:<29'), ['B', 'D', 'E'])
+    deepEqual(await find('disliked:>3'), ['C', 'E'])
+    deepEqual(await find('disliked:<3'), ['B', 'D'])
+    deepEqual(await find('seen:>99'), ['A', 'D'])
+    deepEqual(await find('seen:<3'), ['E'])
+    deepEqual(await find('seen:<3 seen:>0'), ['E'])
+    deepEqual(await find('', '-liked'), ['D', 'E', 'B', 'A', 'C'])
+  })
+
+  test('counts only the last 90 days and the seen buffer', async () => {
+    let a = await add({ title: 'A' })
+    let b = await add({ title: 'B' })
+    let today = Math.floor(Date.now() / 86_400_000)
+    await view(a, 50, today - 90)
+    await view(a, 1, today - 89)
+    await react(b, ['like', 'like'], ago(91))
+    deepEqual(await find('seen:>0'), ['A'])
+    deepEqual(await find('seen:>1'), [])
+    deepEqual(await find('liked:>0'), [])
+
+    trackSeen(b, 3)
+    deepEqual(await find('seen:>2'), ['B'])
+  })
+
+  test('returns pages', async () => {
+    await getTables().feeds.create(
+      Array.from({ length: 205 }, (_, i) => {
+        let title = `Feed ${String(i).padStart(3, '0')}`
+        return testFeed({ id: `feed${i}`, title })
+      })
+    )
+    let first = await findFeeds(parseFeedQuery(''), undefined, 0)
+    equal(first.found, 205)
+    equal(first.all, 205)
+    equal(first.pages, 3)
+    equal(first.ids.length, 100)
+    equal(first.ids[0], 'feed0')
+    let last = await findFeeds(parseFeedQuery(''), undefined, 2)
+    deepEqual(last.ids, ['feed200', 'feed201', 'feed202', 'feed203', 'feed204'])
+    let after = await findFeeds(parseFeedQuery(''), undefined, 3)
+    deepEqual(after, { all: 205, found: 0, ids: [], pages: 0 })
+    let filtered = await findFeeds(parseFeedQuery('"Feed 20"'), undefined, 0)
+    equal(filtered.found, 5)
+    equal(filtered.all, 205)
   })
 })

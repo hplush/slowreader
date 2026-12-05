@@ -39,6 +39,7 @@
       },
       destroy() {},
       error: undefined,
+      feedsQuery: 'account:account',
       follow: atom(account.follow ?? false),
       loading: atom(false),
       name: 'account',

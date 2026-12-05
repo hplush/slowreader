@@ -552,7 +552,7 @@ export function getFeedStatsBar(stats: FeedStats): FeedStatsBar {
   let total = getStatsTotal(stats)
   function share(count: number): number {
     // Intl rounds 0.995 to 100%, while some posts are still not liked
-    return total > 0 ? Math.floor((count / total) * 100) / 100 : 0
+    return total > 0 ? Math.floor((count * 100) / total) / 100 : 0
   }
   return {
     dislikedShare: share(stats.disliked),

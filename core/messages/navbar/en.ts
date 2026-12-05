@@ -6,6 +6,7 @@ export const navbarMessages = i18n('navbar', {
   about: 'About the app',
   accounts: 'Accounts',
   add: 'Add feed',
+  allFeeds: 'All feeds',
   back: 'Back',
   balanceBad: 'Too much Fun',
   balanceGood: 'Good balance of Useful and Fun',

@@ -80,6 +80,7 @@ describe('account popup', () => {
       value: await getTables().accounts.get(id)
     })
     equal(popup.follow.get(), true)
+    equal(popup.feedsQuery, `account:${id}`)
     deepEqual(popup.categories.get(), [
       [GENERAL_CATEGORY, 'General'],
       ['new', 'Add category…']

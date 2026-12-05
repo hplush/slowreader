@@ -1,8 +1,8 @@
 <script lang="ts">
   import {
-    mdiFileTree,
     mdiFormatListChecks,
     mdiPageLayoutHeaderFooter,
+    mdiRss,
     mdiTrashCanOutline
   } from '@mdi/js'
   import {
@@ -65,9 +65,8 @@
         ]}
       />
       <Button
-        aria-controls={`${popup.param}-feeds`}
-        href={getURL({ params: { open: popup.param }, route: 'categories' })}
-        icon={mdiFileTree}
+        href={getURL({ params: { q: popup.feedsQuery }, route: 'allFeeds' })}
+        icon={mdiRss}
         size="wide"
       >
         {$t.showFeeds}

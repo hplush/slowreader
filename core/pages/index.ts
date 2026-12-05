@@ -2,6 +2,7 @@ import type { RouteName } from '../router.ts'
 import { aboutPage } from './about.ts'
 import { accountsPage } from './accounts.ts'
 import { addPage } from './add.ts'
+import { allFeedsPage } from './all-feeds.ts'
 import { categoriesPage } from './categories.ts'
 import { cloudPage } from './cloud.ts'
 import { coachPage } from './coach.ts'
@@ -30,6 +31,7 @@ import { welcomePage } from './welcome.ts'
 export type { AboutPage } from './about.ts'
 export type { AccountsPage, AccountsStep } from './accounts.ts'
 export type { AddPage } from './add.ts'
+export type { AllFeedsPage, AllFeedsResult } from './all-feeds.ts'
 export type { CategoriesPage } from './categories.ts'
 export type { CloudPage } from './cloud.ts'
 export type { CoachPage } from './coach.ts'
@@ -55,6 +57,7 @@ export const pages = {
   about: aboutPage,
   accounts: accountsPage,
   add: addPage,
+  allFeeds: allFeedsPage,
   categories: categoriesPage,
   cloud: cloudPage,
   coach: coachPage,

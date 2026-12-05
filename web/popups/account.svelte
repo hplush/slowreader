@@ -5,6 +5,7 @@
     mdiCellphoneLink,
     mdiLogin,
     mdiRefresh,
+    mdiRss,
     mdiTrashCanOutline
   } from '@mdi/js'
   import {
@@ -14,6 +15,7 @@
     accountsMessages as t
   } from '@slowreader/core'
 
+  import { getURL } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import CategorySelect from '../ui/category-select.svelte'
   import Error from '../ui/error.svelte'
@@ -69,6 +71,13 @@
           values={$categories}
         />
       </Stack>
+      <Button
+        href={getURL({ params: { q: popup.feedsQuery }, route: 'allFeeds' })}
+        icon={mdiRss}
+        size="wide"
+      >
+        {$organize.showFeeds}
+      </Button>
       <Switch label={$t.follow} note={$t.followNote} store={popup.follow} />
       {#if row.expired}
         <Note icon={mdiAccountAlert} variant="warning">
