@@ -4,6 +4,5 @@ vite.config.ts.timestamp*
 routes.regexp
 build-storybook.log
 .svelte-check
-public/icon-192.png
 public/demo.sqlite
 public/demo.json

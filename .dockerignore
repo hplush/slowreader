@@ -47,7 +47,6 @@ landings/vite.config.ts.timestamp*
 !web/workers/
 web/public/demo.json
 web/public/demo.sqlite
-web/public/icon-192.png
 
 !server/*.ts
 !server/aaguids/

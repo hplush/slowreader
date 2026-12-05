@@ -37,6 +37,14 @@ function replaceIcon(html: string, icon: string): string {
     )
 }
 
+// Storybook copies public/ before build, so a file generated there is lost
+function resizeIcon(): Promise<Buffer> {
+  return sharp(join(import.meta.dirname, 'public', 'icon-512.png'))
+    .resize(192, 192)
+    .png({ palette: true })
+    .toBuffer()
+}
+
 function loadCSP(): string {
   let nginxPath = join(import.meta.dirname, 'nginx.conf')
   let content = readFileSync(nginxPath, 'utf-8')
@@ -280,12 +288,20 @@ export default defineConfig(() => ({
       name: 'svg-path'
     },
     {
-      async buildStart() {
-        let icons = join(import.meta.dirname, 'public')
-        await sharp(join(icons, 'icon-512.png'))
-          .resize(192, 192)
-          .png({ palette: true })
-          .toFile(join(icons, 'icon-192.png'))
+      configureServer(server) {
+        server.middlewares.use('/icon-192.png', (req, res, next) => {
+          resizeIcon().then(png => {
+            res.setHeader('Content-Type', 'image/png')
+            res.end(png)
+          }, next)
+        })
+      },
+      async generateBundle() {
+        this.emitFile({
+          fileName: 'icon-192.png',
+          source: await resizeIcon(),
+          type: 'asset'
+        })
       },
       name: 'small-icon'
     },
