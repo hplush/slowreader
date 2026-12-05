@@ -56,7 +56,7 @@
 
 {#snippet loading(value: PostsListValue, next: () => void)}
   {#if value.isLoading && value.list.length === 0}
-    <Loader track="feed-popup-posts" />
+    <Loader delayed track="feed-popup-posts" />
   {:else}
     {#if value.error && !value.isLoading}
       <Note icon={mdiAlertCircleOutline} variant="dangerous">

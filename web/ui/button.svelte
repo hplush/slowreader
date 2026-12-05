@@ -96,6 +96,7 @@
   <span class="button_loader">
     {#if loader}
       <Loader
+        delayed
         label={typeof loader === 'string' ? loader : undefined}
         track="button"
         value={typeof loader === 'number' ? loader : undefined}
@@ -142,6 +143,13 @@
 
       &&:active {
         box-shadow: var(--pressed-shadow);
+      }
+
+      &.is-loader {
+        transition:
+          background 0s 100ms,
+          box-shadow 0s 100ms,
+          color 0s 100ms;
       }
 
       &.is-wide {
@@ -386,6 +394,7 @@
 
       .button.is-loader & {
         opacity: 0%;
+        transition: opacity 0s 100ms;
       }
     }
 

@@ -183,7 +183,7 @@
       </Stack>
       {#if $postsLoading || !$posts}
         <Stack height="stretch" justify="center">
-          <Loader track="posts" />
+          <Loader delayed track="posts" />
         </Stack>
       {:else if $feed && ($posts.name === 'empty' || $list?.length === 0)}
         <Stack align="center">

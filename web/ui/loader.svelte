@@ -4,14 +4,23 @@
   // so every loader takes the phase of the first one.
   let phase: number | undefined
 
+  function getBouncing(loader: Element): Animation[] {
+    return loader
+      .getAnimations({ subtree: true })
+      .filter(
+        i =>
+          i instanceof CSSAnimation && i.animationName === '--loader-bouncing'
+      )
+  }
+
   function syncPhase(loader: Element): void {
     if (phase === undefined) {
       let previous = document.querySelector('#loader') ?? loader
-      let start = previous.getAnimations({ subtree: true })[0]?.startTime
+      let start = getBouncing(previous)[0]?.startTime
       if (start === null || start === undefined) return
       phase = Number(start)
     }
-    for (let animation of loader.getAnimations({ subtree: true })) {
+    for (let animation of getBouncing(loader)) {
       animation.startTime = phase
     }
   }
@@ -21,6 +30,7 @@
   import { reportLoader, commonMessages as t } from '@slowreader/core'
 
   let {
+    delayed = false,
     finished = false,
     label = $t.loading,
     size = 'normal',
@@ -28,6 +38,7 @@
     value,
     variant = 'auto'
   }: {
+    delayed?: boolean
     finished?: boolean
     label?: string
     size?: 'normal' | 'wide'
@@ -40,6 +51,7 @@
 <progress
   class="loader"
   class:is-accent={variant === 'accent'}
+  class:is-delayed={delayed}
   class:is-finished={finished}
   class:is-wide={size === 'wide'}
   {@attach syncPhase}
@@ -64,6 +76,17 @@
 
     .loader.is-wide {
       min-width: 100%;
+    }
+
+    /* Fast loading finishes before the loader flashes */
+    .loader.is-delayed {
+      animation: --loader-delayed 100ms step-end;
+    }
+
+    @keyframes --loader-delayed {
+      from {
+        visibility: hidden;
+      }
     }
 
     /* Keeps the space to not move the content after the loading */
