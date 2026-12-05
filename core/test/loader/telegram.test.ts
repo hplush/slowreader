@@ -4296,7 +4296,6 @@ describe('telegram loader', () => {
     equal(telegram.detectFeedInPage(task, page, page.url), false)
     deepEqual(telegram.getMineLinksFromText(page), [])
     deepEqual(telegram.getSuggestedLinksFromText(page), [])
-    equal(await telegram.getPostSource(testFeed(), '1'), undefined)
     equal(account.getTimeline, undefined)
 
     for (let url of [
@@ -4818,6 +4817,13 @@ describe('telegram loader', () => {
     deepEqual(
       requested,
       Array.from({ length: 19 }, (_, i) => (16 - i) * 1048576)
+    )
+    deepEqual(
+      await telegram.getPostSource(
+        testFeed({ loader: 'telegram', url: 'https://t.me/news' }),
+        '7'
+      ),
+      [albumPhoto(8, 'a'), albumPhoto(7, 'a'), albumPhoto(6, 'a')]
     )
 
     // Mention of a user or a link to group’s message looks like channel’s one

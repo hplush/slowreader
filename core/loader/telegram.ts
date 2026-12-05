@@ -2117,6 +2117,34 @@ function loadAvatar(
   })
 }
 
+async function loadAlbum(
+  name: string,
+  chatId: number,
+  messageId: number
+): Promise<TelegramObject[]> {
+  let message = await sendToTelegram(name, {
+    '@type': 'getMessage',
+    'chat_id': chatId,
+    'message_id': messageId
+  })
+  let albumId = getAlbumId(message)
+  if (!albumId) return [message]
+  // Album has up to 10 messages with sequential IDs
+  let around = await sendToTelegram(name, {
+    '@type': 'getMessages',
+    'chat_id': chatId,
+    'message_ids': Array.from(
+      { length: 19 },
+      (_, i) => messageId + (9 - i) * MESSAGE_ID_STEP
+    )
+  })
+  return (
+    (Array.isArray(around.messages) ? around.messages : []).filter(
+      isObject
+    ) as TelegramObject[]
+  ).filter(i => getAlbumId(i) === albumId)
+}
+
 /**
  * Messages of one post from the newest one.
  */
@@ -2533,30 +2561,11 @@ export const telegram: Loader = {
       url: await loadChannelUrl(name, id),
       ...getAvatar('channel', id, chat.photo)
     }
-    let messageId = Number(parseLink(URL.parse(url))!.post) * MESSAGE_ID_STEP
-    let message = await sendToTelegram(name, {
-      '@type': 'getMessage',
-      'chat_id': chatId,
-      'message_id': messageId
-    })
-    let album = [message]
-    let albumId = getAlbumId(message)
-    if (albumId) {
-      // Album has up to 10 messages with sequential IDs
-      let around = await sendToTelegram(name, {
-        '@type': 'getMessages',
-        'chat_id': chatId,
-        'message_ids': Array.from(
-          { length: 19 },
-          (_, i) => messageId + (9 - i) * MESSAGE_ID_STEP
-        )
-      })
-      album = (
-        (Array.isArray(around.messages) ? around.messages : []).filter(
-          isObject
-        ) as TelegramObject[]
-      ).filter(i => getAlbumId(i) === albumId)
-    }
+    let album = await loadAlbum(
+      name,
+      chatId,
+      Number(parseLink(URL.parse(url))!.post) * MESSAGE_ID_STEP
+    )
     let first = album.at(-1)!
     await completeCutText(name, first)
     let post = toPost(channel, chatId, album)
@@ -2595,8 +2604,9 @@ export const telegram: Loader = {
     return `@${link.channel}`
   },
 
-  getPostSource() {
-    return Promise.resolve(undefined)
+  async getPostSource(feed, originId) {
+    let { chat, name } = await findChat(undefined, feed.url, feed.loaderData)
+    return loadAlbum(name, Number(chat.id), Number(originId) * MESSAGE_ID_STEP)
   },
 
   getSuggestedLinksFromText() {
