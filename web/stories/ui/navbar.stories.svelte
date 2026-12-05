@@ -94,6 +94,7 @@
     feeds={FEEDS}
     oninit={() => {
       syncStatus.set('wait')
+      showUsageBalance.set(true)
       addUsage(50, 10)
     }}
     posts={[
@@ -128,7 +129,6 @@
     oninit={() => {
       syncStatus.set('synchronizedAfterWait')
       refreshStatus.set('other')
-      showUsageBalance.set(false)
     }}
     posts={POSTS}
   >
@@ -253,6 +253,7 @@
   <Scene
     oninit={() => {
       syncStatus.set('receiving')
+      showUsageBalance.set(true)
     }}
     route="fast"
   >
@@ -297,6 +298,7 @@
 >
   <Scene
     oninit={() => {
+      showUsageBalance.set(true)
       addUsage(30, 20)
     }}
   >
@@ -310,12 +312,7 @@
   globals={{ viewport: { value: 'tablet' } }}
   parameters={{ layout: 'fullscreen' }}
 >
-  <Scene
-    oninit={() => {
-      showUsageBalance.set(false)
-    }}
-    route="add"
-  >
+  <Scene route="add">
     <Navbar />
   </Scene>
 </Story>

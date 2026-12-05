@@ -5,7 +5,6 @@
     nightLock,
     pages,
     remindUseful,
-    showUsageBalance,
     trackUsage
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
@@ -96,7 +95,6 @@
     categories={CATEGORIES}
     oninit={() => {
       nightLock.set({ enabled: true, from: 22, to: 6 })
-      showUsageBalance.set(false)
       addUsage(new Date(2026, 0, 1, 12))
     }}
     route="coach"
