@@ -1,5 +1,5 @@
 <script context="module" lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import FatalPage from '../../pages/fatal.svelte'
   import { clientUpdate } from '../../stores/client-update.ts'

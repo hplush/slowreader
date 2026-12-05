@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import type { SessionItem, SessionPopup } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
   import { atom } from 'nanostores'
 
   import SessionPopupComponent from '../../popups/session.svelte'

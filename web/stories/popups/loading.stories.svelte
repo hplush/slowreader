@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { popups } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import LoadingPopup from '../../popups/loading.svelte'
   import PopupShadow from '../../ui/popup-shadow.svelte'

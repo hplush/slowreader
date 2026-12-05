@@ -11,7 +11,7 @@
     saveDataMode,
     syncStatus
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import FeedsPage from '../../pages/feeds/index.svelte'
   import Navbar from '../../ui/navbar/index.svelte'

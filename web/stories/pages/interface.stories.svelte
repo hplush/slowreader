@@ -5,7 +5,7 @@
     postLineHeight,
     textSize
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import InterfacePage from '../../pages/interface.svelte'
   import { hasInAppBrowser } from '../../stores/links.ts'

@@ -1,7 +1,7 @@
 <script context="module" lang="ts">
   import { authMessages, pages } from '@slowreader/core'
   import { testCredentials } from '@slowreader/core/test'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import SignupPage from '../../pages/sign-up.svelte'
   import Scene from '../scene.svelte'

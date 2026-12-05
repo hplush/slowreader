@@ -6,7 +6,7 @@
     markWelcomeStep,
     pages
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import WelcomePage from '../../pages/welcome.svelte'
   import { installation, safariBrowser } from '../../stores/install.ts'

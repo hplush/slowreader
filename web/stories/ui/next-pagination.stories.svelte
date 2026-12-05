@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import NextPagination from '../../ui/next-pagination.svelte'
   import Scene from '../scene.svelte'

@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { syncStatus } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import MenuPage from '../../pages/menu.svelte'
   import Navbar from '../../ui/navbar/index.svelte'

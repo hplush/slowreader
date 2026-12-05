@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { fastPostsMaxAge, hasCloud, isDemo, pages } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
   import { atom } from 'nanostores'
 
   import StoragePage from '../../pages/storage.svelte'

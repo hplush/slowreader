@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { pages, type PasskeyItem, type PasskeyPopup } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
   import { atom } from 'nanostores'
 
   import CloudPage from '../../pages/cloud.svelte'

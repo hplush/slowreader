@@ -7,7 +7,7 @@
     requestMethod,
     saveDataMode
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import {
     extensionStore,

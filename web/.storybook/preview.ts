@@ -24,7 +24,6 @@ export default {
   ],
   parameters: {
     viewport: {
-      defaultViewport: 'responsive',
       options: {
         ...INITIAL_VIEWPORTS,
         ...MINIMAL_VIEWPORTS,

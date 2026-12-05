@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { hasTelegram, isDemo, pages } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import AddPage from '../../pages/add.svelte'
   import Scene from '../scene.svelte'

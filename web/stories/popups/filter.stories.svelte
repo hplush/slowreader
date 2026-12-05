@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { type NewFilter, type Popup, popups } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import FilterPopupComponent from '../../popups/filter.svelte'
   import LoadedPopup from '../loaded-popup.svelte'

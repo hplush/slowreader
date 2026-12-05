@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { type Experiment, pages } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
   import { atom } from 'nanostores'
 
   import AboutPage from '../../pages/about.svelte'

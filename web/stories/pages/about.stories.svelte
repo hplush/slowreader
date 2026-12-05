@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { pages, saveDataMode, trackError } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import AboutPage from '../../pages/about.svelte'
   import { clientUpdate } from '../../stores/client-update.ts'

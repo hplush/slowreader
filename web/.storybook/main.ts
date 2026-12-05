@@ -2,11 +2,7 @@ import type { StorybookConfig } from '@storybook/svelte-vite'
 import type { InlineConfig } from 'vite'
 
 export default {
-  addons: [
-    '@storybook/addon-svelte-csf',
-    '@storybook/addon-themes',
-    '@storybook/addon-a11y'
-  ],
+  addons: ['@storybook/addon-themes', '@storybook/addon-a11y'],
   core: {
     // Dev Container exposes Storybook by --host 0.0.0.0
     allowedHosts: true,

@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { mdiCheck } from '@mdi/js'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import Button from '../../ui/button.svelte'
   import Stack from '../../ui/stack.svelte'

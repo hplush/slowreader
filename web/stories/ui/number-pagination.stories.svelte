@@ -4,7 +4,7 @@
     moveToPage,
     type PaginationValue
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import NumberPagination from '../../ui/number-pagination.svelte'
   import Section from '../section.svelte'

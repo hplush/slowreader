@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { busy } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import BusyPage from '../../pages/busy.svelte'
   import Scene from '../scene.svelte'

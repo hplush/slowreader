@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { pages } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import ReloginPage from '../../pages/relogin.svelte'
   import Scene from '../scene.svelte'

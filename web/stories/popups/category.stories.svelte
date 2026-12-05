@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { GENERAL_CATEGORY, type Popup, popups } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import CategoryPopupComponent from '../../popups/category.svelte'
   import LoadedPopup from '../loaded-popup.svelte'

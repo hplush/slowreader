@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { accountsMessages, deviceSessions, pages } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import AccountsPage from '../../pages/accounts.svelte'
   import avatarExample from '../assets/short_width_example.avif'

@@ -7,7 +7,7 @@
     saveDataMode,
     showReadFeeds
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import PostsPage from '../../pages/posts.svelte'
   import Scene from '../scene.svelte'

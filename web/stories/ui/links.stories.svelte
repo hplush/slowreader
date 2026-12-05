@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { mdiAccount, mdiChevronRight } from '@mdi/js'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import Links, { type Link } from '../../ui/links.svelte'
   import Scene from '../scene.svelte'

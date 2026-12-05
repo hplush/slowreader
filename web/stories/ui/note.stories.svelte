@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { mdiFireplace } from '@mdi/js'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import Button from '../../ui/button.svelte'
   import Note from '../../ui/note.svelte'

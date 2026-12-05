@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
   import { atom } from 'nanostores'
 
   import Toggle from '../../ui/toggle.svelte'

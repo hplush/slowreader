@@ -5,7 +5,7 @@
     getTables,
     pages
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import CategoriesPage from '../../pages/categories.svelte'
   import Scene from '../scene.svelte'

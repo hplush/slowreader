@@ -14,7 +14,7 @@
     showUsageBalance,
     syncStatus
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import Navbar from '../../ui/navbar/index.svelte'
   import Scene from '../scene.svelte'

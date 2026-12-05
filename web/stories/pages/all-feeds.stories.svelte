@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { type FeedValue, pages } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import AllFeedsPage from '../../pages/all-feeds.svelte'
   import Scene from '../scene.svelte'

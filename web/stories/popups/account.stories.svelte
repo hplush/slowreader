@@ -5,7 +5,7 @@
     GENERAL_CATEGORY,
     testAccount
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
   import { atom } from 'nanostores'
 
   import AccountPopupComponent from '../../popups/account.svelte'

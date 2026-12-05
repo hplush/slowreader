@@ -4,7 +4,7 @@
     mdiNumeric2BoxOutline,
     mdiNumeric3BoxOutline
   } from '@mdi/js'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import Radio from '../../ui/radio.svelte'
   import Section from '../section.svelte'

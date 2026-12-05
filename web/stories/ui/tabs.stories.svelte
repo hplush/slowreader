@@ -5,7 +5,7 @@
     mdiNumeric3BoxOutline,
     mdiNumeric4BoxOutline
   } from '@mdi/js'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import Tabs from '../../ui/tabs.svelte'
   import Section from '../section.svelte'

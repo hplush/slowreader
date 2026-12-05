@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { commonMessages, popups } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import ErrorPopup from '../../popups/error.svelte'
   import Scene from '../scene.svelte'

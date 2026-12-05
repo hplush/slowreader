@@ -1,6 +1,6 @@
 <script context="module" lang="ts">
   import { pages, type PostValue } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import HistoryPage from '../../pages/history.svelte'
   import Scene from '../scene.svelte'

@@ -11,7 +11,7 @@
     saveDataMode,
     showSensitiveMedia
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import PostPopupComponent from '../../popups/post.svelte'
   import videoExample from '../assets/example.webm'

@@ -6,7 +6,7 @@
     popups,
     trackUsage
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import UsagePopupComponent from '../../popups/usage.svelte'
   import LoadedPopup from '../loaded-popup.svelte'

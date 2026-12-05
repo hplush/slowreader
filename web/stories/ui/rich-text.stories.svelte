@@ -1,5 +1,5 @@
 <script context="module" lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import RichText from '../../ui/rich-text.svelte'
   import Section from '../section.svelte'

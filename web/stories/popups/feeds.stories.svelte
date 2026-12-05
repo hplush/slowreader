@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { pages, type Popup, popups } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import AllFeedsPage from '../../pages/all-feeds.svelte'
   import FeedsPopupComponent from '../../popups/feeds.svelte'

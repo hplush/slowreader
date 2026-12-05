@@ -1,5 +1,5 @@
 <script context="module" lang="ts">
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import FormattedText from '../../ui/formatted-text.svelte'
   import longImage from '../assets/long_width_example.avif'

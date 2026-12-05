@@ -8,7 +8,7 @@
     showUsageBalance,
     trackUsage
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
 
   import CoachPage from '../../pages/coach.svelte'
   import { answerNightTaskWrong, lockAtNight } from '../environment.ts'

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
   import type { Attachment } from 'svelte/attachments'
 
   import Slider from '../../ui/slider.svelte'

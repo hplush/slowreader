@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { type Popup, popups } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
   import type { StoryContext } from 'storybook/internal/types'
 
   import StatsPopupComponent from '../../popups/stats.svelte'

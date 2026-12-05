@@ -10,7 +10,7 @@
     type SessionItem,
     syncStatus
   } from '@slowreader/core'
-  import { defineMeta } from '@storybook/addon-svelte-csf'
+  import { defineMeta } from '@storybook/svelte'
   import { atom } from 'nanostores'
 
   import CloudPageComponent from '../../pages/cloud.svelte'
