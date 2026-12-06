@@ -7,7 +7,8 @@
     mdiThumbDown,
     mdiThumbDownOutline,
     mdiThumbUp,
-    mdiThumbUpOutline
+    mdiThumbUpOutline,
+    mdiTrashCanOutline
   } from '@mdi/js'
   import {
     errorToMessage,
@@ -39,6 +40,7 @@
     likedPosts,
     openedPosts,
     reactions,
+    resetting,
     stats,
     userPostUrl
   } = $derived(popup)
@@ -54,6 +56,19 @@
 </script>
 
 <Popup id={getPopupId(popup.name, popup.param)} {@attach autoplayOnlyInside}>
+  {#snippet header(iconsOnly)}
+    <Button
+      color="dangerous"
+      icon={mdiTrashCanOutline}
+      loader={$resetting}
+      onclick={() => {
+        if (confirm($t.resetStatsConfirm)) popup.reset()
+      }}
+      size={iconsOnly ? 'icon' : undefined}
+    >
+      {$t.resetStats}
+    </Button>
+  {/snippet}
   <Stack gap="l">
     <FeedInfo
       avatar={$feed.avatar}

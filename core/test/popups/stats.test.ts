@@ -118,6 +118,24 @@ describe('stats popup', () => {
 
     await changeFeed(feedId, { title: 'Renamed' })
     await waitUntil(() => loaded.feed.get().title === 'Renamed')
+
+    let resetting = loaded.reset()
+    equal(loaded.resetting.get(), true)
+    await resetting
+    equal(loaded.resetting.get(), false)
+    await waitUntil(() => loaded.stats.get()?.seen === 0)
+    deepEqual(loaded.stats.get(), {
+      disliked: 0,
+      liked: 0,
+      max: 0,
+      opened: 0,
+      seen: 0
+    })
+    equal(loaded.reactions.get().length, 0)
+    deepEqual(
+      (await getTables().reactions.load()).map(reaction => reaction.id),
+      ['e']
+    )
   })
 
   test('loads reacted posts of social feed by URLs', async t => {

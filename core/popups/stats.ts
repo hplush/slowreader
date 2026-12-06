@@ -13,6 +13,7 @@ import {
   type PostsListLoader
 } from '../posts-list.ts'
 import {
+  deleteFeedStats,
   getFeedReactions,
   getFeedStats,
   loadSamples,
@@ -124,6 +125,7 @@ export const stats = definePopup('stats', async feedId => {
   }
 
   let $stats = getFeedStats(atom([feedId]))
+  let $resetting = atom(false)
 
   return {
     destroy() {
@@ -152,6 +154,15 @@ export const stats = definePopup('stats', async feedId => {
         })
       }
     ),
+    async reset(): Promise<void> {
+      $resetting.set(true)
+      try {
+        await deleteFeedStats([feedId])
+      } finally {
+        $resetting.set(false)
+      }
+    },
+    resetting: $resetting,
     stats: computed($stats, map => map.get(feedId)),
     userPostUrl: getUserPostUrls()
   }

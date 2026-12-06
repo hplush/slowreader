@@ -50,6 +50,9 @@ export const organizeMessages = i18n('organize', {
   openedPosts: 'Opened',
   openWebsite: 'Open website',
   postsList: 'Posts list',
+  resetStats: 'Reset stats',
+  resetStatsConfirm:
+    'This will delete the feed’s statistics, likes, and dislikes. Are you sure?',
   sameAsAccount: 'Same as account',
   settings: 'Settings',
   showFeeds: 'Show feeds',
