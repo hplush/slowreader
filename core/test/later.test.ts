@@ -136,7 +136,7 @@ describe('read later', () => {
     await changeFeed(feedId, { reading: 'fast' })
     await changePost(['start', 'part'], { read: 1 })
     moved = []
-    await returnFromLater(start)
+    await returnFromLater(start, false)
     unbind()
     deepEqual(moved.toSorted(), ['part', 'start'])
     start = await load('start')
@@ -170,7 +170,7 @@ describe('read later', () => {
     await moveToLater(await load(`${first}-1`))
     await moveToLater(await load(`${second}-1`))
 
-    await returnFromLater(await load(`${first}-1`))
+    await returnFromLater(await load(`${first}-1`), false)
     equal((await load(`${first}-2`)).feedId, first)
     equal((await load(`${second}-2`)).feedId, null)
 
@@ -220,7 +220,7 @@ describe('read later', () => {
     await moveToLater(await load('authorless'))
     equal((await load('authorless')).author, null)
 
-    await returnFromLater(own)
+    await returnFromLater(own, false)
     own = await load('own')
     equal(own.accountId, accountId)
     equal(own.reading, 'fast')
@@ -239,12 +239,12 @@ describe('read later', () => {
     let link = await load('link')
     equal(canReturnFromLater(link), false)
     await moveToLater(link)
-    await returnFromLater(link)
+    await returnFromLater(link, false)
     equal((await load('link')).later, 1)
 
     await moveToLater(await load('saved'))
     await deleteFeed(feedId)
-    await returnFromLater(await load('saved'))
+    await returnFromLater(await load('saved'), false)
     equal((await load('saved')).feedId, null)
     ok((await load('saved')).later)
 

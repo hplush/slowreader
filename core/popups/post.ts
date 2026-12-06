@@ -264,7 +264,9 @@ export const post = definePopup('post', async loader => {
         let current = $stored.get()
         if ($laterSaving.get() || value === !!current.later) return
         saveLater(() => {
-          return value ? moveToLater(current) : returnFromLater(current)
+          return value
+            ? moveToLater(current)
+            : returnFromLater(current, !!stored.later)
         })
       }
     )

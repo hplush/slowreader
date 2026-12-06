@@ -430,7 +430,7 @@ describe('feeds page', () => {
       ['other']
     )
 
-    await returnFromLater((await loadPost('saved'))!)
+    await returnFromLater((await loadPost('saved'))!, false)
     deepEqual(
       reader.list.get().map(post => [post.id, post.read]),
       order.map(id => [id, 0])

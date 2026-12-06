@@ -17,6 +17,7 @@ import { findPostLoader, loaders } from './loader/index.ts'
 import { laterMessages } from './messages/index.ts'
 import {
   addPost,
+  changeRead,
   deletePost,
   loadPost,
   loadPostByUrl,
@@ -214,7 +215,10 @@ export function canReturnFromLater(post: {
   return !!post.later && !!(post.author?.feedId || post.author?.accountId)
 }
 
-export async function returnFromLater(post: PostValue): Promise<void> {
+export async function returnFromLater(
+  post: PostValue,
+  read: boolean
+): Promise<void> {
   let feedId = post.author?.feedId
   let accountId = post.author?.accountId
   let feed = feedId ? await loadFeed(feedId) : undefined
@@ -244,6 +248,7 @@ export async function returnFromLater(post: PostValue): Promise<void> {
       reading
     }
   )
+  if (read) await changeRead([post.id], true)
   emitMoved(parts.map(part => part.id))
 }
 

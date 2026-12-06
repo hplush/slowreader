@@ -961,6 +961,7 @@ describe('post popup', () => {
     await waitUntil(() => !popup.laterSaving.get())
     equal(popup.later.get(), false)
     equal((await loadPost(id))?.feedId, feed)
+    equal((await loadPost(id))?.read, 0)
 
     await moveToLater((await loadPost(id))!)
     let saved = openTestPopup('post', getPostPopupParam({ feedId: null, id }))
@@ -968,6 +969,12 @@ describe('post popup', () => {
     let loaded = checkLoadedPopup(saved)
     equal(loaded.feed?.get().id, feed)
     equal(loaded.post.get().author, null)
+
+    keepMount(loaded.later)
+    loaded.later.set(false)
+    await waitUntil(() => !loaded.laterSaving.get())
+    equal((await loadPost(id))?.feedId, feed)
+    equal((await loadPost(id))?.read, 1)
   })
 
   test('loads parts of saved thread', async () => {
