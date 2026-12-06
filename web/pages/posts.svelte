@@ -7,6 +7,7 @@
     mdiEyeCheckOutline,
     mdiEyeOutline,
     mdiPlayCircleOutline,
+    mdiPlusCircleOutline,
     mdiShieldCheckOutline,
     mdiSignal,
     mdiWifi
@@ -15,6 +16,7 @@
     autoplayVideos,
     canDetectNetwork,
     markReadOn,
+    newFeedPostsOn,
     openWarnings,
     removeTrackers,
     saveData,
@@ -47,6 +49,11 @@
         ['open', $t.markReadOnOpen, mdiEyeCheckOutline],
         ['none', $t.markReadOnNone, mdiCancel]
       ]}
+    />
+    <Switch
+      icon={mdiPlusCircleOutline}
+      label={$t.newFeedPosts}
+      store={newFeedPostsOn}
     />
     <Switch
       icon={mdiCheckboxMultipleMarkedOutline}

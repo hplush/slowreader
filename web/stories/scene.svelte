@@ -37,6 +37,7 @@
     mediaStatistics,
     type NetworkType,
     type NewCategory,
+    newFeedPosts,
     type NewFilter,
     type NewReaction,
     type NewSample,
@@ -284,6 +285,7 @@
     fastPostsMaxAge.set(604800)
     generalReader.set('feed')
     markReadOn.set('open')
+    newFeedPosts.set(10)
     nightLock.set({ enabled: false, from: 23, to: 4 })
     cacheMediaReading.set('all')
     autoRefresh.set('never')

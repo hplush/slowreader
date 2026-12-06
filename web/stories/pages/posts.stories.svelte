@@ -2,6 +2,7 @@
   import {
     autoplayVideos,
     markReadOn,
+    newFeedPosts,
     openWarnings,
     removeTrackers,
     saveDataMode,
@@ -22,6 +23,7 @@
   <Scene
     oninit={() => {
       markReadOn.set('none')
+      newFeedPosts.set(0)
       openWarnings.set(true)
       removeTrackers.set(false)
       showReadFeeds.set(true)

@@ -6,7 +6,7 @@ import { busyDuring } from './busy.ts'
 import { onClient } from './client.ts'
 import { nowInSeconds } from './lib/date.ts'
 import { followNetworkUse } from './lib/network.ts'
-import { waitLoading } from './lib/stores.ts'
+import { viewOf, waitLoading } from './lib/stores.ts'
 import { createSyncedSetting, syncSettings } from './lib/synced-setting.ts'
 import { commonMessages } from './messages/index.ts'
 import { extensionState } from './request.ts'
@@ -244,6 +244,16 @@ export const generalReader = syncedSetting('generalReader', 'feed')
 
 export const markReadOn = syncedSetting('markReadOn', 'open')
 
+export const newFeedPosts = syncedSetting('newFeedPosts', 10)
+
+export const newFeedPostsOn = viewOf(
+  newFeedPosts,
+  count => count > 0,
+  on => {
+    if (on !== newFeedPosts.get() > 0) newFeedPosts.set(on ? 10 : 0)
+  }
+)
+
 export const nightLock = syncedSetting('nightLock', {
   enabled: false,
   from: 23,
@@ -266,6 +276,7 @@ onClient(() =>
         fastPostsMaxAge,
         generalReader,
         markReadOn,
+        newFeedPosts,
         nightLock,
         openWarnings,
         remindUseful,
@@ -290,6 +301,7 @@ export interface Settings {
   fastPostsMaxAge: StoreValue<typeof fastPostsMaxAge>
   generalReader: StoreValue<typeof generalReader>
   markReadOn: StoreValue<typeof markReadOn>
+  newFeedPosts: StoreValue<typeof newFeedPosts>
   nightLock: NightLock
   openWarnings: StoreValue<typeof openWarnings>
   postFont: PostFont

@@ -41,6 +41,7 @@ import {
   loadPost,
   loadPosts,
   mediaErrors,
+  newFeedPosts,
   type OriginPost,
   refreshErrors,
   refreshPosts,
@@ -134,6 +135,7 @@ describe('telegram loader', () => {
     await cleanClient()
     telegramApp.set(undefined)
     deviceSessions.set({})
+    newFeedPosts.set(10)
     checkAndRemoveRequestMock()
   })
 
@@ -3564,6 +3566,43 @@ describe('telegram loader', () => {
     deepEqual(
       (await loadPosts()).map(post => post.url),
       ['https://t.me/news/2']
+    )
+  })
+
+  test('adds only new posts of never opened channel by the setting', async () => {
+    let accountId = await addAccount(
+      testAccount({
+        credentials: null,
+        followsSyncedAt: Math.round(Date.now() / 1000),
+        service: 'telegram'
+      })
+    )
+    deviceSessions.set({ [accountId]: { device: 'name', service: 'telegram' } })
+    let channel = await addFeed(
+      testFeed({
+        accountId,
+        loader: 'telegram',
+        loaderData: '{"id":"-1001"}',
+        url: 'https://t.me/news'
+      })
+    )
+    newFeedPosts.set(0)
+    mockHistory(0, { 0: [message(3)], 3: [message(2), message(1)] })
+    mockChatList([news(-1001, 0)])
+    await refreshPosts()
+    deepEqual(refreshErrors.get(), [])
+    deepEqual(await loadPosts(), [])
+
+    sendTelegramUpdate({
+      '@type': 'updateChatLastMessage',
+      'chat_id': -1001,
+      'last_message': message(4),
+      'positions': []
+    })
+    await refreshPosts()
+    deepEqual(
+      (await loadPosts()).map(post => [post.feedId, post.originId]),
+      [[channel, '4']]
     )
   })
 

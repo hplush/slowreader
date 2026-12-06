@@ -13,6 +13,7 @@ import {
   requestMethod,
   theme,
   openWarnings,
+  newFeedPosts,
   removeTrackers,
   postFont,
   postLineHeight,
@@ -60,6 +61,10 @@ describe('settings', () => {
 
   test('marks posts as read on open by default', () => {
     equal(markReadOn.get(), 'open')
+  })
+
+  test('adds 10 latest posts of new feed by default', () => {
+    equal(newFeedPosts.get(), 10)
   })
 
   test('has store for fast posts lifetime', () => {

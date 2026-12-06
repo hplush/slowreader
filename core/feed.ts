@@ -44,6 +44,7 @@ import {
   type NewFeed,
   type PostValue
 } from './schema.ts'
+import { newFeedPosts } from './settings.ts'
 import { linkThreads } from './thread.ts'
 import { flushSeen, STATS_DAYS } from './views.ts'
 
@@ -448,7 +449,7 @@ export async function addCandidate(
   fields: Partial<NewFeed> = {},
   task = createDownloadTask(),
   response?: TextResponse,
-  withPosts = true
+  limit = newFeedPosts.get()
 ): Promise<string> {
   let loaderData = await candidate.loader
     .getLoaderData?.(task, candidate.url)
@@ -481,12 +482,12 @@ export async function addCandidate(
         ?.avatar
   }
   let feedId = await addFeed(feed)
-  if (!withPosts) return feedId
+  if (limit === 0) return feedId
   let linked = await linkThreads(
     task,
     { id: feedId, loader: feed.loader, url: feed.url },
     collapseThreads(posts.get().list)
-      .slice(0, 10)
+      .slice(0, limit)
       .flatMap(({ threadParts, ...start }) => [start, ...(threadParts ?? [])])
   )
   let account = feed.accountId

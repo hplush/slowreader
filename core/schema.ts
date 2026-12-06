@@ -387,6 +387,7 @@ export const settingsTable = defineCrdtTable('settings', {
   fastPostsMaxAge: optional(number()),
   generalReader: optional(oneOf(READERS)),
   markReadOn: optional(oneOf(['none', 'open'])),
+  newFeedPosts: optional(number()),
   nightLock: optional(
     json({ enabled: boolean(), from: number(), to: number() })
   ),

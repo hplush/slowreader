@@ -21,6 +21,7 @@ import {
   fastPostsMaxAge,
   generalReader,
   markReadOn,
+  newFeedPosts,
   getTables,
   GENERAL_CATEGORY,
   isDemo,
@@ -131,6 +132,7 @@ describe('import page', () => {
   afterEach(async () => {
     generalReader.set('feed')
     markReadOn.set('open')
+    newFeedPosts.set(10)
     removeTrackers.set(true)
     showReadFeeds.set(false)
     await cleanClient()
@@ -162,6 +164,7 @@ describe('import page', () => {
     trackUsage.set(false)
     generalReader.set('list')
     markReadOn.set('none')
+    newFeedPosts.set(0)
     textSize.set(150)
     postFont.set('custom')
     postLineHeight.set('relaxed')
@@ -196,6 +199,7 @@ describe('import page', () => {
     trackUsage.set(true)
     generalReader.set('feed')
     markReadOn.set('open')
+    newFeedPosts.set(10)
     textSize.set(100)
     postFont.set('default')
     postLineHeight.set('normal')
@@ -232,6 +236,7 @@ describe('import page', () => {
     equal(trackUsage.get(), false)
     equal(generalReader.get(), 'list')
     equal(markReadOn.get(), 'none')
+    equal(newFeedPosts.get(), 0)
     equal(textSize.get(), 150)
     equal(postFont.get(), 'custom')
     equal(postLineHeight.get(), 'relaxed')

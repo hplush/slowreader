@@ -29,6 +29,7 @@ import {
   fastPostsMaxAge,
   generalReader,
   markReadOn,
+  newFeedPosts,
   nightLock,
   openWarnings,
   postFont,
@@ -176,7 +177,7 @@ export const importPage = createPage('import', () => {
           { categoryId, title: title || candidate.title },
           task,
           response,
-          false
+          0
         )
         $lastAdded.set(candidate.url)
         added++
@@ -202,6 +203,9 @@ export const importPage = createPage('import', () => {
     }
     if (settings.generalReader) generalReader.set(settings.generalReader)
     if (settings.markReadOn) markReadOn.set(settings.markReadOn)
+    if (settings.newFeedPosts !== undefined) {
+      newFeedPosts.set(settings.newFeedPosts)
+    }
     if (settings.nightLock) nightLock.set(settings.nightLock)
     if (settings.openWarnings !== undefined) {
       openWarnings.set(settings.openWarnings)

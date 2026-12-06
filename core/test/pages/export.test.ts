@@ -214,6 +214,7 @@ describe('export page', () => {
         fastPostsMaxAge: 604800,
         generalReader: 'feed',
         markReadOn: 'open',
+        newFeedPosts: 10,
         nightLock: { enabled: false, from: 23, to: 4 },
         openWarnings: false,
         postFont: 'default',

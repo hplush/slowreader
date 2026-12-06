@@ -494,9 +494,11 @@ async function finishTarget(state: TargetRefresh): Promise<void> {
           refreshedAt
         })
       })
-    } else if (!target.feed.lastPublishedAt && lastPublishedAt) {
+    } else if (first && lastPublishedAt && !target.feed.lastPublishedAt) {
+      // New feed without old posts needs a marker for the next refresh
       await feeds.update(target.feed.id, {
         frequency,
+        lastOriginId: first.originId,
         lastPublishedAt,
         refreshedAt
       })

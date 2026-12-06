@@ -32,6 +32,7 @@ import {
   type PostsListResult
 } from '../posts-list.ts'
 import { request } from '../request.ts'
+import { newFeedPosts } from '../settings.ts'
 import {
   type AccountAuth,
   type AccountLoader,
@@ -2310,7 +2311,7 @@ function loadChannelPosts(
       // and only its latest posts are news
       if (
         read === 0
-          ? loaded > 10
+          ? loaded > newFeedPosts.get()
           : Number(post.originId) * MESSAGE_ID_STEP <= read
       ) {
         post.old = true

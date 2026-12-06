@@ -19,6 +19,8 @@ import {
   loadFeed,
   loaders,
   loadPosts,
+  newFeedPosts,
+  newFeedPostsOn,
   parseFeedQuery,
   saveDataMode,
   seenBuffer,
@@ -48,6 +50,7 @@ describe('feed', () => {
 
   afterEach(async () => {
     saveDataMode.set('auto')
+    newFeedPosts.set(10)
     await cleanClient()
     restoreAll()
     checkAndRemoveRequestMock()
@@ -133,6 +136,48 @@ describe('feed', () => {
         )
       }
     )
+  })
+
+  test('adds as many latest posts as the setting allows', async () => {
+    spyOn(loaders.rss, 'getPosts', () => {
+      return createPostsList(() => {
+        return Promise.resolve([
+          [3, 2, 1].map(i => ({ originId: `${i}`, publishedAt: i })),
+          undefined
+        ])
+      })
+    })
+    let candidate = {
+      loader: loaders.rss,
+      name: 'rss' as const,
+      title: 'Blog',
+      url: 'https://a.com/rss'
+    }
+    let fields = { avatar: 'https://a.com/icon.png' }
+    newFeedPosts.set(2)
+    equal(newFeedPostsOn.get(), true)
+    newFeedPostsOn.set(true)
+    equal(newFeedPosts.get(), 2)
+    await addCandidate(candidate, fields)
+    deepEqual(
+      (await loadPosts()).map(post => post.originId),
+      ['3', '2']
+    )
+
+    newFeedPostsOn.set(false)
+    equal(newFeedPosts.get(), 0)
+    let feedId = await addCandidate(
+      { ...candidate, url: 'https://b.com/rss' },
+      fields
+    )
+    deepEqual(
+      (await loadPosts()).map(post => post.originId),
+      ['3', '2']
+    )
+    equal((await loadFeed(feedId))!.lastOriginId, '3')
+
+    newFeedPostsOn.set(true)
+    equal(newFeedPosts.get(), 10)
   })
 
   test('saves avatar on adding', async () => {

@@ -9,6 +9,7 @@ export const postsMessages = i18n('posts', {
   markReadOn: 'Mark as read on',
   markReadOnNone: 'None',
   markReadOnOpen: 'Open',
+  newFeedPosts: 'Add latest posts of new feeds',
   openWarnings: 'Open content warnings',
   pageTitle: 'Posts',
   removeTrackers: 'Remove trackers from posts',
