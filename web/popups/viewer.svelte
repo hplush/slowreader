@@ -399,6 +399,7 @@
     time: number
     top: number
     type: 'drag'
+    videoClick: 'browser' | 'none' | 'viewer'
   }
 
   type PinchGesture = {
@@ -418,6 +419,7 @@
   let pointers = new Map<number, { x: number; y: number }>()
   let gesture: Gesture | undefined
   let lastTap: undefined | ViewerTap
+  let lastMoveButtons = 0
   let closing: ReturnType<typeof setTimeout> | undefined
 
   function getDistance(): number {
@@ -499,6 +501,43 @@
       })
   }
 
+  function isPlayerVideo(
+    target: EventTarget | null
+  ): target is HTMLVideoElement {
+    return target instanceof HTMLVideoElement && target.controls
+  }
+
+  function isOnVideoControls(event: PointerEvent): boolean {
+    // Drag on the bottom bar of native controls seeks the video
+    return (
+      isPlayerVideo(event.target) &&
+      event.clientY > event.target.getBoundingClientRect().bottom - 72
+    )
+  }
+
+  function startDrag(
+    event: PointerEvent,
+    slide: HTMLElement,
+    videoClick: DragGesture['videoClick']
+  ): void {
+    gesture = {
+      axis: undefined,
+      edges,
+      index: visible,
+      left: slide.scrollLeft,
+      // Android Chrome sends next events of a tap on video to the slide
+      onPhoto:
+        event.target instanceof Element &&
+        !!event.target.closest('.viewer_photo'),
+      startX: event.clientX,
+      startY: event.clientY,
+      time: Date.now(),
+      top: slide.scrollTop,
+      type: 'drag',
+      videoClick
+    }
+  }
+
   function tap(
     event: PointerEvent,
     slide: HTMLElement,
@@ -543,9 +582,7 @@
           if (!isActive(event)) return
           if (
             event.pointerType === 'mouse' &&
-            (event.button !== 0 ||
-              (event.target instanceof HTMLVideoElement &&
-                event.target.controls))
+            (event.button !== 0 || isOnVideoControls(event))
           ) {
             return
           }
@@ -561,24 +598,35 @@
             }
             pinchView = { scale: 1, x: 0, y: 0 }
           } else if (pointers.size === 1) {
-            gesture = {
-              axis: undefined,
-              edges,
-              index: visible,
-              left: slide.scrollLeft,
-              // Android Chrome sends next events of a tap on video to the slide
-              onPhoto:
-                event.target instanceof Element &&
-                !!event.target.closest('.viewer_photo'),
-              startX: event.clientX,
-              startY: event.clientY,
-              time: Date.now(),
-              top: slide.scrollTop,
-              type: 'drag'
-            }
+            startDrag(
+              event,
+              slide,
+              event.pointerType === 'mouse' && isPlayerVideo(event.target)
+                ? 'browser'
+                : 'none'
+            )
           }
         }),
         on(slide, 'pointermove', event => {
+          let firstPressedMove = event.buttons === 1 && lastMoveButtons === 0
+          lastMoveButtons = event.buttons
+          if (
+            firstPressedMove &&
+            !gesture &&
+            event.pointerType === 'mouse' &&
+            isActive(event) &&
+            isPlayerVideo(event.target) &&
+            !isOnVideoControls(event)
+          ) {
+            // Firefox doesn't send press and release on video to the page
+            pointers.set(event.pointerId, {
+              x: event.clientX,
+              y: event.clientY
+            })
+            startDrag(event, slide, 'viewer')
+            slide.setPointerCapture(event.pointerId)
+            return
+          }
           if (!pointers.has(event.pointerId) || !gesture) return
           pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
           if (gesture.type === 'pinch') {
@@ -598,7 +646,7 @@
               dy
             )
             dragging = gesture.axis === 'close'
-            if (gesture.axis !== 'none') {
+            if (gesture.axis && gesture.axis !== 'none') {
               slide.setPointerCapture(event.pointerId)
             }
           }
@@ -631,7 +679,14 @@
               event.clientX - gesture.startX,
               Date.now() - gesture.time
             )
-          } else if (!gesture.axis) {
+          } else if (!gesture.axis && gesture.videoClick === 'viewer') {
+            let video = slide.querySelector('video')!
+            if (video.paused) {
+              video.play().catch(() => {})
+            } else {
+              video.pause()
+            }
+          } else if (!gesture.axis && gesture.videoClick === 'none') {
             tap(event, slide, gesture.onPhoto)
           }
           gesture = undefined
