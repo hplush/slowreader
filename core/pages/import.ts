@@ -175,7 +175,8 @@ export const importPage = createPage('import', () => {
           candidate,
           { categoryId, title: title || candidate.title },
           task,
-          response
+          response,
+          false
         )
         $lastAdded.set(candidate.url)
         added++

@@ -447,7 +447,8 @@ export async function addCandidate(
   candidate: FeedLoader,
   fields: Partial<NewFeed> = {},
   task = createDownloadTask(),
-  response?: TextResponse
+  response?: TextResponse,
+  withPosts = true
 ): Promise<string> {
   let loaderData = await candidate.loader
     .getLoaderData?.(task, candidate.url)
@@ -480,6 +481,7 @@ export async function addCandidate(
         ?.avatar
   }
   let feedId = await addFeed(feed)
+  if (!withPosts) return feedId
   let linked = await linkThreads(
     task,
     { id: feedId, loader: feed.loader, url: feed.url },

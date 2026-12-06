@@ -778,6 +778,34 @@ describe('import page', () => {
     equal((await loadFeeds()).length, 1)
   })
 
+  test('does not add old posts from OPML feeds', async () => {
+    let page = openPage({
+      params: {},
+      route: 'import'
+    })
+    expectRequest(FEED.url).andRespond(
+      200,
+      '<rss><channel><item><guid>1</guid><title>Old</title></item>' +
+        '</channel></rss>',
+      'application/rss+xml'
+    )
+    page.importFile(
+      file(
+        'opml',
+        '<opml version="2.0"><body>' +
+          `<outline text="F1" type="rss" xmlUrl="${FEED.url}" />` +
+          '</body></opml>'
+      )
+    )
+    await waitLoading(busy)
+    equal(page.done.get(), 1)
+    deepEqual(await loadPosts(), [])
+    deepEqual(
+      (await loadFeeds()).map(i => i.lastOriginId),
+      ['1']
+    )
+  })
+
   test('finds the feed moved by a redirect', async () => {
     let opml =
       '<opml version="2.0"><body>' +
