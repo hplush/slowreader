@@ -475,40 +475,70 @@ describe('telegram loader', () => {
     })
   })
 
-  function mockChats(usernames: Record<number, string[]>): void {
+  function supergroupUpdate(
+    id: number,
+    usernames: string[] = [],
+    fields: object = {}
+  ): TelegramObject {
+    return {
+      '@type': 'updateSupergroup',
+      'supergroup': {
+        '@type': 'supergroup',
+        id,
+        'is_channel': true,
+        'usernames': { '@type': 'usernames', 'active_usernames': usernames },
+        ...fields
+      }
+    }
+  }
+
+  /**
+   * Real TDLib tells about every supergroup and chat by updates
+   * before their IDs come in an answer.
+   */
+  function mockChats(
+    usernames: Record<number, string[]>,
+    fields: object = {}
+  ): void {
     let parts = 2
     testTelegram.answers.loadChats = () => {
       parts -= 1
-      return parts >= 0 ? { '@type': 'ok' } : fail('Not Found', 404)
+      if (parts < 0) return fail('Not Found', 404)
+      if (parts === 0) return { '@type': 'ok' }
+      for (let id of [-1001, -1002, -1003, 4]) {
+        if (id < 0) {
+          sendTelegramUpdate(
+            supergroupUpdate(-1000 - id, usernames[-1000 - id], {
+              is_channel: id !== -1003
+            })
+          )
+        }
+        sendTelegramUpdate({
+          '@type': 'updateNewChat',
+          'chat': {
+            '@type': 'chat',
+            id,
+            'last_message': { '@type': 'message', 'id': 1 },
+            'title': `Chat ${id}`,
+            'type':
+              id === 4
+                ? { '@type': 'chatTypePrivate', 'user_id': 4 }
+                : {
+                    '@type': 'chatTypeSupergroup',
+                    'is_channel': id !== -1003,
+                    'supergroup_id': -1000 - id
+                  },
+            ...fields
+          }
+        })
+      }
+      return { '@type': 'ok' }
     }
     testTelegram.answers.getChats = {
       '@type': 'chats',
       'chat_ids': [-1001, -1002, -1003, 4],
       'total_count': 4
     }
-    testTelegram.answers.getChat = ({ chat_id: id }) => ({
-      '@type': 'chat',
-      id,
-      'last_message': { '@type': 'message', 'id': 1 },
-      'title': `Chat ${String(id)}`,
-      'type':
-        id === 4
-          ? { '@type': 'chatTypePrivate', 'user_id': 4 }
-          : {
-              '@type': 'chatTypeSupergroup',
-              'is_channel': id !== -1003,
-              'supergroup_id': -1000 - Number(id)
-            }
-    })
-    testTelegram.answers.getSupergroup = ({ supergroup_id: id }) => ({
-      '@type': 'supergroup',
-      id,
-      'is_channel': true,
-      'usernames': {
-        '@type': 'usernames',
-        'active_usernames': usernames[Number(id)] ?? []
-      }
-    })
   }
 
   test('loads only channels from the chat list', async () => {
@@ -534,18 +564,7 @@ describe('telegram loader', () => {
     ])
     deepEqual(
       testTelegram.requests.map(i => i['@type']),
-      [
-        'loadChats',
-        'loadChats',
-        'loadChats',
-        'getChats',
-        'getChat',
-        'getChat',
-        'getChat',
-        'getChat',
-        'getSupergroup',
-        'getSupergroup'
-      ]
+      ['loadChats', 'loadChats', 'loadChats', 'getChats']
     )
     equal(loaders.telegram.getOriginId!('{"id":"-1001"}'), '-1001')
 
@@ -582,13 +601,28 @@ describe('telegram loader', () => {
       ])
     )
 
-    mockChats({ 1: ['renamed'] })
+    sendTelegramUpdate(supergroupUpdate(1, ['renamed']))
+    sendTelegramUpdate({
+      '@type': 'updateChatTitle',
+      'chat_id': -1001,
+      'title': 'Renamed'
+    })
+    sendTelegramUpdate({
+      '@type': 'updateChatTitle',
+      'chat_id': 4,
+      'title': 'Private'
+    })
     await syncFollows('telegram')
     let renamed = await loadFeeds()
     equal(renamed.length, 2)
+    let feed = renamed.find(i => i.url === 'https://t.me/renamed')!
+    equal(feed.id, feeds.find(i => i.url === 'https://t.me/news')!.id)
+    equal(feed.title, 'Renamed')
     equal(
-      renamed.find(feed => feed.url === 'https://t.me/renamed')!.id,
-      feeds.find(feed => feed.url === 'https://t.me/news')!.id
+      testTelegram.requests.some(i => {
+        return i['@type'] === 'getChat' || i['@type'] === 'getSupergroup'
+      }),
+      false
     )
   })
 
@@ -4551,26 +4585,30 @@ describe('telegram loader', () => {
     let { telegram } = loaders
     deviceSessions.set({ own: { device: 'name', service: 'telegram' } })
 
-    mockChats({ 1: ['news'] })
-    let loadChat = testTelegram.answers.getChat as (
-      request: TelegramObject
-    ) => TelegramObject
-    testTelegram.answers.getChat = request => ({
-      ...loadChat(request),
-      photo: avatarOf(71, 'a-1')
+    mockChats({ 1: ['news'] }, { photo: avatarOf(71, 'a-1') })
+    async function loadFollowedAvatars(): Promise<unknown[]> {
+      let follows = await account.getFollows({
+        account: testAccount({ credentials: null, service: 'telegram' }),
+        device: 'name',
+        expire: () => Promise.resolve(),
+        reload: () => Promise.resolve(undefined),
+        save: () => Promise.resolve()
+      })
+      return follows.map(author => author.avatar)
+    }
+    deepEqual(await loadFollowedAvatars(), [
+      'telegram:1/avatar/a-1',
+      'telegram:2/avatar/a-1'
+    ])
+    sendTelegramUpdate({
+      '@type': 'updateChatPhoto',
+      'chat_id': -1001,
+      'photo': avatarOf(73, 'a-2')
     })
-    deepEqual(
-      (
-        await account.getFollows({
-          account: testAccount({ credentials: null, service: 'telegram' }),
-          device: 'name',
-          expire: () => Promise.resolve(),
-          reload: () => Promise.resolve(undefined),
-          save: () => Promise.resolve()
-        })
-      ).map(author => author.avatar),
-      ['telegram:1/avatar/a-1', 'telegram:2/avatar/a-1']
-    )
+    deepEqual(await loadFollowedAvatars(), [
+      'telegram:1/avatar/a-2',
+      'telegram:2/avatar/a-1'
+    ])
 
     function forward(origin: object): object {
       return { forward_info: { '@type': 'messageForwardInfo', origin } }

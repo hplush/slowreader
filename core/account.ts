@@ -500,6 +500,7 @@ async function loadFollows(service: AccountService): Promise<void> {
     if (key) byKey.set(key, feed)
   }
   let feedKeys = new Map<string, string>()
+  let changed: [string, FeedChanges][] = []
   for (let [key, author] of authors) {
     let feed = byKey.get(key) ?? byKey.get(author.url)
     if (!feed) continue
@@ -516,10 +517,11 @@ async function loadFollows(service: AccountService): Promise<void> {
     if ((author.lastPublishedAt ?? 0) > (feed.lastPublishedAt ?? 0)) {
       changes.lastPublishedAt = author.lastPublishedAt
     }
-    if (Object.keys(changes).length > 0) {
-      await tables.feeds.update(feed.id, changes)
-    }
+    if (Object.keys(changes).length > 0) changed.push([feed.id, changes])
   }
+  await getCrdt().batch(() => {
+    for (let [id, changes] of changed) void tables.feeds.update(id, changes)
+  })
 
   // Mastodon makes followers follow the new account of the moved author
   let keyByUrl = new Map([...authors].map(([key, i]) => [i.url, key]))

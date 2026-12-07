@@ -1,5 +1,5 @@
 import { restoreAll, type Spy, spyOn } from 'nanospy'
-import { deepEqual, equal, notEqual } from 'node:assert/strict'
+import { deepEqual, equal, notEqual, ok } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 
@@ -15,6 +15,7 @@ import {
   deviceSessions,
   downloadingCloudData,
   getAccountAuth,
+  getDatabase,
   getServicesWithoutAccount,
   getUserPostUrl,
   getUserPostUrls,
@@ -486,6 +487,35 @@ describe('account', () => {
       'https://bsky.app/profile/carol',
       'https://bsky.app/profile/carol'
     ])
+  })
+
+  test('saves changes of all followed authors by one write', async () => {
+    let accountId = await addAccount(testAccount())
+    let names = ['ann', 'bob', 'carol', 'dave', 'eve']
+    await addFeed(
+      names.map(name => {
+        return testFeed({
+          accountId,
+          lastPublishedAt: 50,
+          loader: 'mastodon',
+          url: profile(name)
+        })
+      })
+    )
+    spyFollows({
+      [accountId]: names.map(name => ({
+        ...author(name),
+        lastPublishedAt: 100
+      }))
+    })
+    let transaction = spyOn(getDatabase().driver, 'transaction')
+
+    await syncFollows('mastodon')
+    ok(transaction.callCount < names.length, `${transaction.callCount} writes`)
+    deepEqual(
+      (await loadFeeds()).map(i => i.lastPublishedAt),
+      [100, 100, 100, 100, 100]
+    )
   })
 
   test('keeps feed of moved author', async () => {

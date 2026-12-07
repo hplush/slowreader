@@ -202,6 +202,11 @@ interface Session {
       viewers: Set<AbortSignal>
     }
   >
+  /**
+   * Channels by supergroup ID. TDLib sends the channel with its usernames
+   * before the first chat of it and again after every change.
+   */
+  supergroups: Map<number, TelegramObject>
   waiters: Set<(state: TelegramObject) => void>
   waiting: Record<Urgency, (() => void)[]>
 }
@@ -323,6 +328,19 @@ function trackChat(
     trackPositions(session, Number(update.chat_id), [update.position])
   } else if (update['@type'] === 'updateChatReadInbox' && channel) {
     channel.last_read_inbox_message_id = update.last_read_inbox_message_id
+  } else if (update['@type'] === 'updateChatTitle' && channel) {
+    channel.title = update.title
+  } else if (update['@type'] === 'updateChatPhoto' && channel) {
+    channel.photo = update.photo
+  } else if (
+    update['@type'] === 'updateSupergroup' &&
+    isObject(update.supergroup) &&
+    update.supergroup.is_channel
+  ) {
+    session.supergroups.set(Number(update.supergroup.id), {
+      ...update.supergroup,
+      '@type': 'supergroup'
+    })
   } else if (
     update['@type'] === 'updateNewMessage' &&
     isObject(update.message) &&
@@ -357,6 +375,7 @@ function getSession(name: string): Session {
     sponsored: new Map(),
     state: undefined,
     streams: new Map(),
+    supergroups: new Map(),
     waiters: new Set(),
     waiting: { later: [], now: [], soon: [] }
   }
@@ -390,6 +409,7 @@ function getSession(name: string): Session {
       created.followed.clear()
       created.files.clear()
       created.streams.clear()
+      created.supergroups.clear()
       created.connected = false
       created.depth = Infinity
     }
@@ -742,37 +762,36 @@ async function loadChannelUrl(
 ): Promise<string> {
   return toChannelUrl(
     supergroupId,
-    await sendToTelegram(
-      name,
-      { '@type': 'getSupergroup', 'supergroup_id': supergroupId },
-      urgency
-    )
+    getSession(name).supergroups.get(Number(supergroupId)) ??
+      (await sendToTelegram(
+        name,
+        { '@type': 'getSupergroup', 'supergroup_id': supergroupId },
+        urgency
+      ))
+  )
+}
+
+function toFollows(
+  name: string,
+  channels: TelegramObject[]
+): Promise<LoadedAuthor[]> {
+  return Promise.all(
+    channels.map(async channel => {
+      let id = getChannelId(channel)
+      return {
+        ...getAvatar('channel', id, channel.photo),
+        loaderData: toLoaderData(channel.id),
+        title: String(channel.title),
+        url: await loadChannelUrl(name, id)
+      }
+    })
   )
 }
 
 /**
  * Chat list has private chats and groups too. They are dropped here,
- * so they never reach the database.
+ * since only channels are kept in memory.
  */
-async function toFollows(
-  name: string,
-  chats: TelegramObject[]
-): Promise<LoadedAuthor[]> {
-  let channels = await Promise.all(
-    chats.map(async chat => {
-      let id = getChannelId(chat)
-      if (id === undefined) return undefined
-      return {
-        ...getAvatar('channel', id, chat.photo),
-        loaderData: toLoaderData(chat.id),
-        title: String(chat.title),
-        url: await loadChannelUrl(name, id)
-      }
-    })
-  )
-  return channels.filter(channel => !!channel)
-}
-
 async function loadChannels(name: string): Promise<LoadedAuthor[]> {
   await loadChatsSince(name, 0)
   let loaded = await sendToTelegram(name, {
@@ -780,14 +799,10 @@ async function loadChannels(name: string): Promise<LoadedAuthor[]> {
     'chat_list': { '@type': 'chatListMain' },
     'limit': 100_000
   })
-  return toFollows(
-    name,
-    await Promise.all(
-      (Array.isArray(loaded.chat_ids) ? loaded.chat_ids : []).map(id =>
-        sendToTelegram(name, { '@type': 'getChat', 'chat_id': id })
-      )
-    )
-  )
+  let channels = (Array.isArray(loaded.chat_ids) ? loaded.chat_ids : [])
+    .map(id => getSession(name).channels.get(Number(id)))
+    .filter(chat => !!chat)
+  return toFollows(name, channels)
 }
 
 /**
