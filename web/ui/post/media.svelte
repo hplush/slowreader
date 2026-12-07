@@ -532,7 +532,7 @@
   <video
     class="post-media_item"
     {@attach focusClicked(item.url)}
-    {@attach mediaSrc(item.url, { published, web: false })}
+    {@attach mediaSrc(item.url, { published, stream: true, web: false })}
     {@attach mediaSrc(item.poster, { attribute: 'poster' })}
     aria-label={item.alt}
     autoplay

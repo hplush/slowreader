@@ -851,6 +851,7 @@
       class="viewer_media"
       {@attach mediaSrc(entry.url, {
         published: album.published,
+        stream: true,
         web: false
       })}
       {@attach mediaSrc(entry.poster, { attribute: 'poster' })}
