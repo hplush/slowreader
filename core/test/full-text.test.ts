@@ -144,16 +144,38 @@ describe('full text', () => {
     ok(full.includes(TEXT))
   })
 
-  test('uses base of the page', async () => {
+  test('uses base of the page even when browser ignores <base>', async t => {
+    // Like Chrome with app’s CSP `base-uri 'none'`
+    let { Node } = window
+    let descriptor = Object.getOwnPropertyDescriptor(Node.prototype, 'baseURI')!
+    Object.defineProperty(Node.prototype, 'baseURI', {
+      configurable: true,
+      get(this: Document | Node) {
+        return 'documentURI' in this
+          ? this.documentURI
+          : this.ownerDocument?.documentURI
+      }
+    })
+    t.after(() => {
+      Object.defineProperty(Node.prototype, 'baseURI', descriptor)
+    })
     expectRequest('https://a.com/blog/1').andRespond(
       200,
       article('<p><a href="2">Next</a></p>', '<base href="/other/">')
     )
-    let full = await downloadFullText(
-      createDownloadTask(),
-      'https://a.com/blog/1'
+    expectRequest('https://a.com/blog/2').andRespond(
+      200,
+      article('<p><img src="/img/1.jpg"><a href="#top">Top</a></p>')
     )
-    ok(full?.includes('href="https://a.com/other/2"'))
+    let task = createDownloadTask()
+    ok(
+      (await downloadFullText(task, 'https://a.com/blog/1')).includes(
+        'href="https://a.com/other/2"'
+      )
+    )
+    let second = await downloadFullText(task, 'https://a.com/blog/2')
+    ok(second.includes('src="https://a.com/img/1.jpg"'))
+    ok(second.includes('href="https://a.com/blog/2#top"'))
   })
 
   test('throws on pages without article', async () => {

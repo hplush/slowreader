@@ -145,13 +145,14 @@ export async function downloadArticle(
   if (!isProbablyReaderable(document)) {
     return { content: undefined, siteName, title }
   }
-  let base =
-    document.querySelector('base') ??
-    document.head.appendChild(document.createElement('base'))
-  base.setAttribute(
-    'href',
-    new URL(base.getAttribute('href') ?? '', response.url).href
-  )
+  // Chrome applies app’s CSP `base-uri 'none'` to the parsed page and ignores
+  // its <base>, so Readability would resolve links against the app’s URL
+  Object.defineProperty(document, 'baseURI', {
+    value: new URL(
+      document.querySelector('base[href]')?.getAttribute('href') ?? '',
+      response.url
+    ).href
+  })
   avoidInnerHtml(document)
   let article = new Readability(document).parse()
   return {
