@@ -422,6 +422,7 @@ describe('mastodon loader', () => {
     equal(await getMovedTo('https://mastodon.social/@ann'), undefined)
 
     equal(await getMovedTo(NEWS.url), undefined)
+    equal(await getMovedTo('https://pixelfed.social/ann'), undefined)
   })
 
   test('finds profile from post', () => {

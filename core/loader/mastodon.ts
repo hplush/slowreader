@@ -1096,7 +1096,8 @@ export const mastodon: Loader = {
   },
 
   async getMovedTo(url) {
-    if (getTagName(url)) return undefined
+    // Followed authors from Pixelfed, Lemmy, PeerTube have no Mastodon API
+    if (!PROFILE.test(new URL(url).pathname)) return undefined
     let task = createDownloadTask()
     let account = await loadAccount(task, url)
     if (!account.moved) return undefined
