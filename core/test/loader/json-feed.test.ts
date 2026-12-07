@@ -626,6 +626,32 @@ describe('json feed loader', () => {
     )
   })
 
+  test('resolves media URLs by the feed URL', async () => {
+    let posts = loaders.jsonFeed.getPosts(
+      createDownloadTask(),
+      'https://example.com/feed.json',
+      exampleJson({
+        items: [
+          {
+            attachments: [{ mime_type: 'audio/mpeg', url: '/a.mp3' }],
+            banner_image: 'img/b.jpg',
+            id: '1',
+            image: '/c.jpg',
+            url: 'https://other.com/posts/1'
+          }
+        ],
+        title: 'Feed',
+        version: 'https://jsonfeed.org/version/1.1'
+      })
+    )
+    await posts.loading
+    deepEqual(posts.get().list[0]!.media, [
+      { type: 'image', url: 'https://example.com/c.jpg' },
+      { type: 'image', url: 'https://example.com/img/b.jpg' },
+      { type: 'audio/mpeg', url: 'https://example.com/a.mp3' }
+    ])
+  })
+
   test('parses media', async () => {
     expectRequest('https://example.com/').andRespond(
       200,

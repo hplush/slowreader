@@ -848,6 +848,37 @@ describe('rss loader', () => {
     )
   })
 
+  test('resolves media URLs by the feed URL', async () => {
+    let posts = loaders.rss.getPosts(
+      createDownloadTask(),
+      'https://example.com/feed',
+      exampleRss(
+        `<?xml version="1.0"?>
+        <rss
+          xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+          xmlns:media="http://search.yahoo.com/mrss/"
+          version="2.0"
+        >
+          <channel>
+            <item>
+              <link>https://other.com/posts/1</link>
+              <enclosure url="/a.mp3" type="audio/mpeg" />
+              <enclosure url="http://[broken" type="image/png" />
+              <media:thumbnail url="img/b.jpg" />
+              <itunes:image href="/c.jpg" />
+            </item>
+          </channel>
+        </rss>`
+      )
+    )
+    await posts.loading
+    deepEqual(posts.get().list[0]!.media, [
+      { type: 'audio/mpeg', url: 'https://example.com/a.mp3' },
+      { type: 'image', url: 'https://example.com/img/b.jpg' },
+      { type: 'image', url: 'https://example.com/c.jpg' }
+    ])
+  })
+
   test('removes scripts before resolving links', async () => {
     let posts = loaders.rss.getPosts(
       createDownloadTask(),

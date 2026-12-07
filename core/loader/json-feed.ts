@@ -18,7 +18,7 @@ import {
   getUpdatedAt,
   isObject,
   type Loader,
-  toAvatarUrl,
+  toAbsoluteUrl,
   toLang,
   toTime
 } from './common.ts'
@@ -130,18 +130,14 @@ function parsePosts(
 
       let textMedia = findMediaInText(html)
       let postMedia: PostMedia[] = []
-      if (item.image) {
-        postMedia.push({ type: 'image', url: item.image })
-      }
-      if (item.banner_image) {
-        postMedia.push({ type: 'image', url: item.banner_image })
+      for (let image of [item.image, item.banner_image]) {
+        let url = toAbsoluteUrl(image, text.url)
+        if (url) postMedia.push({ type: 'image', url })
       }
       for (let attachment of item.attachments ?? []) {
-        if (attachment.url && attachment.mime_type) {
-          let media: PostMedia = {
-            type: attachment.mime_type,
-            url: attachment.url
-          }
+        let url = toAbsoluteUrl(attachment.url, text.url)
+        if (url && attachment.mime_type) {
+          let media: PostMedia = { type: attachment.mime_type, url }
           if (attachment.title) media.name = attachment.title
           postMedia.push(media)
         }
@@ -218,7 +214,7 @@ export const jsonFeed: Loader = {
       avatar: await findFeedIcon(
         task,
         url,
-        toAvatarUrl(feed.icon ?? feed.favicon, text.url)
+        toAbsoluteUrl(feed.icon ?? feed.favicon, text.url)
       ),
       title: feed.title,
       url

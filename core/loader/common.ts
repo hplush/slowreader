@@ -831,9 +831,9 @@ export async function fetchIfModified(
 }
 
 /**
- * Feeds and sites put relative and broken URLs to their icons.
+ * Feeds and sites put relative and broken URLs to their icons and media.
  */
-export function toAvatarUrl(
+export function toAbsoluteUrl(
   link: null | string | undefined,
   base: string
 ): string | undefined {
@@ -924,7 +924,7 @@ export async function findSiteIcon(
         }
       }
       for (let link of sortIcons(icons)) {
-        let icon = toAvatarUrl(link.getAttribute('href'), response.url)
+        let icon = toAbsoluteUrl(link.getAttribute('href'), response.url)
         if (icon) candidates.push(icon)
       }
     }

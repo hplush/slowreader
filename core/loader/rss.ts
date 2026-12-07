@@ -19,7 +19,7 @@ import {
   findXmlBase,
   type Loader,
   MIN_ICON_SIZE,
-  toAvatarUrl,
+  toAbsoluteUrl,
   toLang,
   toTime
 } from './common.ts'
@@ -65,16 +65,20 @@ function parsePosts(
 
       let textMedia = findMediaInText(full)
       let postMedia: PostMedia[] = []
+      let base = findXmlBase(item, text.url) ?? text.url
       let enclosures = item.querySelectorAll('enclosure')
       for (let enclosure of enclosures) {
-        let enclosureUrl = enclosure.getAttribute('url')
+        let enclosureUrl = toAbsoluteUrl(enclosure.getAttribute('url'), base)
         let type = enclosure.getAttribute('type')
         if (enclosureUrl && type) {
           postMedia.push({ type, url: enclosureUrl })
         }
       }
-      postMedia = postMedia.concat(findMRSS(item))
-      let cover = findOwnChild(item, 'image', ITUNES)?.getAttribute('href')
+      postMedia = postMedia.concat(findMRSS(item, base))
+      let cover = toAbsoluteUrl(
+        findOwnChild(item, 'image', ITUNES)?.getAttribute('href'),
+        base
+      )
       if (cover) postMedia.push({ type: 'image', url: cover })
 
       return {
@@ -155,7 +159,7 @@ export const rss: Loader = {
         url,
         small
           ? undefined
-          : toAvatarUrl(image?.querySelector('url')?.textContent, text.url)
+          : toAbsoluteUrl(image?.querySelector('url')?.textContent, text.url)
       ),
       title: channel?.querySelector(':scope > title')?.textContent ?? '',
       url

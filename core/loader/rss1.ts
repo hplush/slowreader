@@ -18,7 +18,7 @@ import {
   findOwnChild,
   findXmlBase,
   type Loader,
-  toAvatarUrl,
+  toAbsoluteUrl,
   toLang,
   toTime
 } from './common.ts'
@@ -77,7 +77,10 @@ function parsePosts(
       return {
         full,
         ...(lang && { lang }),
-        media: uniqueMedia([...findMRSS(item), ...findMediaInText(full)]),
+        media: uniqueMedia([
+          ...findMRSS(item, findXmlBase(item, text.url) ?? text.url),
+          ...findMediaInText(full)
+        ]),
         originId: getOriginId(item)!,
         publishedAt: toTime(date?.textContent),
         title: findOwnChild(item, 'title')?.textContent ?? undefined,
@@ -140,7 +143,7 @@ export const rss1: Loader = {
       avatar: await findFeedIcon(
         task,
         url,
-        toAvatarUrl(image?.textContent, text.url)
+        toAbsoluteUrl(image?.textContent, text.url)
       ),
       title:
         findOwnChild(findOwnChild(root, 'channel', RSS), 'title')

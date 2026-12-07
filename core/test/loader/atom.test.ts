@@ -720,6 +720,39 @@ describe('atom loader', () => {
       ]
     )
   })
+  test('resolves media URLs by xml:base', async () => {
+    let posts = loaders.atom.getPosts(
+      createDownloadTask(),
+      'https://example.com/feed',
+      exampleAtom(
+        `<?xml version="1.0"?>
+        <feed
+          xmlns="http://www.w3.org/2005/Atom"
+          xmlns:media="http://search.yahoo.com/mrss/"
+        >
+          <entry xml:base="https://cdn.example.com/posts/">
+            <id>1</id>
+            <link href="https://example.com/1" />
+            <link rel="enclosure" type="audio/mpeg" href="a.mp3" />
+            <media:group>
+              <media:content type="video/mp4" url="/b.mp4" />
+              <media:thumbnail url="b.png" />
+            </media:group>
+          </entry>
+        </feed>`
+      )
+    )
+    await posts.loading
+    deepEqual(posts.get().list[0]!.media, [
+      { type: 'audio/mpeg', url: 'https://cdn.example.com/posts/a.mp3' },
+      {
+        poster: 'https://cdn.example.com/posts/b.png',
+        type: 'video/mp4',
+        url: 'https://cdn.example.com/b.mp4'
+      }
+    ])
+  })
+
   test('finds resolved images in media', async () => {
     let posts = loaders.atom.getPosts(
       createDownloadTask(),

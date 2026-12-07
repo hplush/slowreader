@@ -20,13 +20,13 @@ import {
   findXmlLang,
   getUpdatedAt,
   type Loader,
-  toAvatarUrl,
+  toAbsoluteUrl,
   toTime
 } from './common.ts'
 
 const MRSS = 'http://search.yahoo.com/mrss/'
 
-export function findMRSS(element: Element): PostMedia[] {
+export function findMRSS(element: Element, base: string): PostMedia[] {
   let result: PostMedia[] = []
   let mrss = element.getElementsByTagNameNS(MRSS, 'content')
   for (let content of mrss) {
@@ -35,11 +35,14 @@ export function findMRSS(element: Element): PostMedia[] {
       content.parentElement?.localName === 'group'
         ? [...content.parentElement.children]
         : []
-    let poster = (
-      content.querySelector('thumbnail') ??
-      group.find(i => i.localName === 'thumbnail')
-    )?.getAttribute('url')
-    let url = content.getAttribute('url') ?? poster
+    let poster = toAbsoluteUrl(
+      (
+        content.querySelector('thumbnail') ??
+        group.find(i => i.localName === 'thumbnail')
+      )?.getAttribute('url'),
+      base
+    )
+    let url = toAbsoluteUrl(content.getAttribute('url'), base) ?? poster
     if (url && type) {
       let media: PostMedia = { type, url }
       let alt = content.querySelector('description')?.textContent.trim()
@@ -53,7 +56,7 @@ export function findMRSS(element: Element): PostMedia[] {
   if (result.length === 0) {
     let thumbnails = element.getElementsByTagNameNS(MRSS, 'thumbnail')
     for (let thumbnail of thumbnails) {
-      let url = thumbnail.getAttribute('url')
+      let url = toAbsoluteUrl(thumbnail.getAttribute('url'), base)
       if (url) result.push({ type: 'image', url })
     }
   }
@@ -118,9 +121,10 @@ function parsePosts(
 
       let textMedia = findMediaInText(full)
       let postMedia: PostMedia[] = []
+      let base = findXmlBase(entry, text.url) ?? text.url
       let enclosures = entry.querySelectorAll('link[rel=enclosure]')
       for (let enclosure of enclosures) {
-        let enclosureUrl = enclosure.getAttribute('href')
+        let enclosureUrl = toAbsoluteUrl(enclosure.getAttribute('href'), base)
         let type = enclosure.getAttribute('type')
         if (enclosureUrl && type) {
           let media: PostMedia = { type, url: enclosureUrl }
@@ -129,7 +133,7 @@ function parsePosts(
           postMedia.push(media)
         }
       }
-      postMedia = postMedia.concat(findMRSS(entry))
+      postMedia = postMedia.concat(findMRSS(entry, base))
 
       let lang = findXmlLang(entry)
       let updatedAt = toTime(entry.querySelector('updated')?.textContent)
@@ -233,7 +237,10 @@ export const atom: Loader = {
       avatar: await findFeedIcon(
         task,
         url,
-        toAvatarUrl(icon?.textContent, findXmlBase(icon, text.url) ?? text.url)
+        toAbsoluteUrl(
+          icon?.textContent,
+          findXmlBase(icon, text.url) ?? text.url
+        )
       ),
       title: document.querySelector(':root > title')?.textContent ?? '',
       url
