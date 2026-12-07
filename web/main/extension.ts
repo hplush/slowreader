@@ -73,18 +73,16 @@ export const extensionRequest: RequestMethod = (
     let id = ++lastId
     let timeout = setTimeout(() => {
       answers.delete(id)
-      reject(new Error('Slow Reader extension is not responding'))
+      reject(new Error(`Slow Reader extension is not responding ${url}`))
     }, 35000)
     answers.set(id, answer => {
       answers.delete(id)
       clearTimeout(timeout)
       if (answer.type === 'restricted') {
         extensionState.set('restricted')
-        reject(
-          new Error('Slow Reader extension has no permission for the site')
-        )
+        reject(new Error(`Slow Reader extension has no permission for ${url}`))
       } else if (answer.type === 'error') {
-        reject(new Error(answer.error))
+        reject(new Error(`${answer.error} ${url}`))
       } else {
         // Feeds answer 304 on `if-none-match`, and these statuses forbid a body
         let response = new Response(
