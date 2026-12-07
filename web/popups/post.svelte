@@ -86,6 +86,7 @@
   let dateInByline = $derived(
     !!$post.repostedBy || (!!$post.later && !!$post.author)
   )
+  let deletable = $derived(!!$post.later && $laterLocked)
   let liked = $derived(
     { dislike: false, like: true, none: undefined, open: undefined }[$reaction]
   )
@@ -286,7 +287,7 @@
             <Announce text={extractAnnounce} />
           </Stack>
         {/if}
-        {#if reacted || !$post.later}
+        {#if reacted || !deletable}
           <Stack>
             {#if reacted}
               <Radio
@@ -304,14 +305,7 @@
                 ]}
               />
             {/if}
-            {#if !$post.later}
-              {#if popup.read}
-                <Switch
-                  icon={mdiEyeCheckOutline}
-                  label={$t.readCheckbox}
-                  store={popup.read}
-                />
-              {/if}
+            {#if !deletable}
               <Switch
                 disabled={$laterLocked}
                 icon={mdiBookmarkPlusOutline}
@@ -319,9 +313,16 @@
                 store={later}
               />
             {/if}
+            {#if popup.read && !$post.later}
+              <Switch
+                icon={mdiEyeCheckOutline}
+                label={$t.readCheckbox}
+                store={popup.read}
+              />
+            {/if}
           </Stack>
         {/if}
-        {#if $post.later}
+        {#if deletable}
           <Stack align="center">
             <Button
               color="dangerous"

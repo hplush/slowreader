@@ -28,10 +28,12 @@
     type UserPostUrl
   } from '@slowreader/core'
   import type { Snippet } from 'svelte'
+  import { slide, type TransitionConfig } from 'svelte/transition'
 
   import { trackPostLinks } from '../../lib/post-links.ts'
   import { type PostSwipe, swipePostReaction } from '../../lib/post-swipe.ts'
   import { openViewerFrom } from '../../lib/viewer.ts'
+  import { isMotionReduced } from '../../stores/media-queries.ts'
   import { getPopupHash } from '../../stores/url-router.ts'
   import Button from '../button.svelte'
   import FeedLink from '../feed-link.svelte'
@@ -51,8 +53,10 @@
     author,
     autoread,
     feedUrl,
+    focus,
     highlight,
     likes,
+    onmove,
     onswipe,
     post,
     userPostUrl
@@ -60,8 +64,10 @@
     author: FeedAuthor | undefined
     autoread: boolean
     feedUrl: string | undefined
+    focus: () => boolean
     highlight: boolean
     likes: ReadonlyMap<string, boolean> | undefined
+    onmove: () => void
     onswipe: (swipe: PostSwipe | undefined) => void
     post: PreviewPost | ReaderPost
     userPostUrl: UserPostUrl
@@ -87,10 +93,22 @@
 
   async function moveToLater(): Promise<void> {
     moving = true
+    onmove()
     try {
       await moveToLaterById(post.id)
     } finally {
       moving = false
+    }
+  }
+  function collapseToBottom(card: HTMLElement): TransitionConfig {
+    let config = slide(card, { duration: isMotionReduced() ? 0 : 300 })
+    return {
+      ...config,
+      // Footer with the pressed button stays visible
+      css: (progress, rest) => {
+        return `${config.css!(progress, rest)}; display: flex;
+          flex-direction: column; justify-content: flex-end;`
+      }
     }
   }
   let liked = $derived.by(() => {
@@ -166,6 +184,7 @@
   oncopy={event => {
     if (post.protected) event.preventDefault()
   }}
+  transition:collapseToBottom
 >
   {#if !dynamic}
     <a
@@ -300,6 +319,9 @@
         {#if movable}
           <div class="feed-post_action">
             <Button
+              {@attach (button: HTMLElement) => {
+                if (focus()) button.focus()
+              }}
               icon={mdiBookmarkPlusOutline}
               loader={moving}
               onclick={moveToLater}

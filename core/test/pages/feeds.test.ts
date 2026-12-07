@@ -1,4 +1,5 @@
-import { deepEqual, equal } from 'node:assert/strict'
+import { keepMount } from 'nanostores'
+import { deepEqual, equal, notEqual } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 
@@ -423,18 +424,27 @@ describe('feeds page', () => {
     equal(reader.list.get().length, 2)
 
     let order = reader.list.get().map(post => post.id)
+    keepMount(reader.moved)
     await changeRead(['saved'], true)
+    await setTimeout(10)
     await moveToLater((await loadPost('saved'))!)
     deepEqual(
       reader.list.get().map(post => post.id),
-      ['other']
+      order
     )
+    deepEqual([...reader.moved.get()], ['saved'])
+    await setTimeout(10)
+    let card = reader.list.get().find(post => post.id === 'saved')
+    deepEqual([card?.feedId, card?.read], [feed, 1])
 
     await returnFromLater((await loadPost('saved'))!, false)
-    deepEqual(
-      reader.list.get().map(post => [post.id, post.read]),
-      order.map(id => [id, 0])
-    )
+    deepEqual([...reader.moved.get()], [])
+
+    await moveToLater((await loadPost('saved'))!)
+    await reader.readPage()
+    await setTimeout(10)
+    equal((await loadPost('saved'))?.read, 0)
+    notEqual((await loadPost('other'))?.read, 0)
   })
 
   test('shows Useful menu on phone even when all is read', async () => {

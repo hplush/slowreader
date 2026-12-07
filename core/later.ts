@@ -89,20 +89,22 @@ export function loadLaterPosts(): ReadableAtom<ReaderPost[] | undefined> {
   })
 }
 
-let movedListeners = new Set<(ids: string[]) => void>()
+type MovedListener = (ids: string[], later: boolean) => void
+
+let movedListeners = new Set<MovedListener>()
 
 /**
- * Readers remove the moved posts from the page at once.
+ * Readers mark the moved posts on the page at once.
  */
-export function onPostsMoved(listener: (ids: string[]) => void): () => void {
+export function onPostsMoved(listener: MovedListener): () => void {
   movedListeners.add(listener)
   return () => {
     movedListeners.delete(listener)
   }
 }
 
-function emitMoved(ids: string[]): void {
-  for (let listener of movedListeners) listener(ids)
+function emitMoved(ids: string[], later: boolean): void {
+  for (let listener of movedListeners) listener(ids, later)
 }
 
 type LaterSource = { accountId: string } | { feedId: string }
@@ -165,6 +167,10 @@ export async function moveToLater(post: PostValue): Promise<void> {
   let parts = post.threadId
     ? await loadThreadPosts(sourceId, post.threadId)
     : [post]
+  emitMoved(
+    parts.map(part => part.id),
+    true
+  )
   await updateParts(parts, part => toAuthor(part, feed, source), {
     accountId: null,
     feedId: null,
@@ -173,7 +179,6 @@ export async function moveToLater(post: PostValue): Promise<void> {
     reading: 'slow'
   })
   if (post.feedId) trackInterest(post, 'open')
-  emitMoved(parts.map(part => part.id))
 }
 
 /**
@@ -249,7 +254,18 @@ export async function returnFromLater(
     }
   )
   if (read) await changeRead([post.id], true)
-  emitMoved(parts.map(part => part.id))
+  emitMoved(
+    parts.map(part => part.id),
+    false
+  )
+}
+
+export async function returnFromLaterById(
+  id: string,
+  read: boolean
+): Promise<void> {
+  let post = await loadPost(id)
+  if (post) await returnFromLater(post, read)
 }
 
 export async function deleteFromLater(post: PostValue): Promise<void> {

@@ -1,5 +1,5 @@
 import { fromMediaQuery } from '@nanostores/media-query'
-import { theme } from '@slowreader/core'
+import { theme, useReducedMotion } from '@slowreader/core'
 import { computed } from 'nanostores'
 
 let systemTheme = fromMediaQuery(
@@ -21,6 +21,10 @@ export const tabletMedia = fromMediaQuery(`(max-width: ${TABLET_WIDTH}px)`)
 export const systemReducedMotion = fromMediaQuery(
   '(prefers-reduced-motion:reduce)'
 )
+
+export function isMotionReduced(): boolean {
+  return useReducedMotion.get() || systemReducedMotion.get()
+}
 
 export const onlyTouch = fromMediaQuery(
   '(any-hover: none) and (any-pointer: coarse)'

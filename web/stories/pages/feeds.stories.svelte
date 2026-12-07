@@ -5,6 +5,7 @@
     type FeedsPage as FeedsPageStore,
     GENERAL_CATEGORY,
     loaders,
+    moveToLaterById,
     navigate,
     pages,
     type PostValue,
@@ -487,6 +488,19 @@
     })
   }
 
+  function moveAfterLoading(page: FeedsPageStore, id: string): void {
+    let moved = false
+    page.posts.subscribe(reader => {
+      if (reader?.name !== 'feed' && reader?.name !== 'list') return
+      reader.list.subscribe(list => {
+        if (!moved && list.some(post => post.id === id)) {
+          moved = true
+          void moveToLaterById(id)
+        }
+      })
+    })
+  }
+
   function openNextPage(page: FeedsPageStore): void {
     let unbind = page.postsLoading.listen(loading => {
       let reader = page.posts.get()
@@ -635,7 +649,10 @@
     feeds={[
       { id: 'feed', reader: 'list', reading: 'slow', title: 'The Mozilla Blog' }
     ]}
-    oninit={() => readAfterLoading(pages.slow(), ['post-2', 'post-3'])}
+    oninit={() => {
+      readAfterLoading(pages.slow(), ['post-2', 'post-3'])
+      moveAfterLoading(pages.slow(), 'post-5')
+    }}
     posts={POSTS}
     route={{ params: { feed: 'feed' }, route: 'slow' }}
   >
@@ -702,6 +719,7 @@
         title: 'The Mozilla Blog'
       }
     ]}
+    oninit={() => moveAfterLoading(pages.fast(), 'post-3')}
     posts={POSTS.map(i => ({ ...i, reading: 'fast' }))}
     reactions={[
       { at: 1600000000, feedId: 'feed', id: 'post-1', type: 'like' },

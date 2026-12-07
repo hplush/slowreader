@@ -95,6 +95,7 @@
           mark: mdiChevronRight,
           variant: 'read'
         },
+        { id: 'Note', item: { title: 'Note between links' }, note: true },
         {
           avatar: { icon: mdiAccount, url: null },
           hint: '@user@mastodon.social',
@@ -142,6 +143,7 @@
           variant: 'dangerous'
         }
       ]}
+      note={title}
     />
   </Section>
   <Section stack width={300}>

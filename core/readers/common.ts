@@ -509,9 +509,13 @@ export function loadReadPostIds(filter: PostFilter): Promise<string[]> {
   return rows.then(list => list.map(row => row.id))
 }
 
+/**
+ * Card of the post moved to Read later keeps its look during hiding animation.
+ */
 export function trackReadPosts(
   filter: PostFilter,
-  list: WritableAtom<ReaderPost[]>
+  list: WritableAtom<ReaderPost[]>,
+  moved: ReadableAtom<ReadonlySet<string>>
 ): () => void {
   // The table’s store is used instead of a query for IDs, since a query
   // for the indexed columns only will read the index and not the table,
@@ -537,6 +541,7 @@ export function trackReadPosts(
     let read = new Set(rows.value.map(row => row.id))
     let prev = list.get()
     let next = prev.map(post => {
+      if (moved.get().has(post.id)) return post
       let value: 0 | 1 = read.has(post.id) ? 1 : 0
       return post.read === value ? post : { ...post, read: value }
     })
@@ -546,7 +551,8 @@ export function trackReadPosts(
 
 /**
  * Card shows changes of its post, like the article’s photos after Full.
- * New and deleted posts do not change the list of cards.
+ * New and deleted posts do not change the list of cards. Card of the post
+ * moved to Read later keeps its look during hiding animation.
  */
 export function trackChangedPosts(
   list: WritableAtom<ReaderPost[]>
@@ -593,6 +599,7 @@ export function trackChangedPosts(
       LEFT JOIN "accounts"
         ON "accounts"."id" = COALESCE("posts"."accountId", "feeds"."accountId")
       WHERE "posts"."id" IN (SELECT "value" FROM json_each(${ids}))
+        AND "posts"."later" IS NULL
     `.subscribe(rows => {
       if (rows.status === 'loading') return
       let changed = new Map<string, ReaderPost>()

@@ -6,13 +6,12 @@
     isRefreshing,
     openRefresh,
     refreshOrOpenPopup,
-    refreshTotalProgress,
-    useReducedMotion
+    refreshTotalProgress
   } from '@slowreader/core'
   import { flushSync, onMount } from 'svelte'
   import { on } from 'svelte/events'
 
-  import { systemReducedMotion } from '../stores/media-queries.ts'
+  import { isMotionReduced } from '../stores/media-queries.ts'
   import Icon from './icon.svelte'
   import NavbarProgress from './navbar/progress.svelte'
 
@@ -89,7 +88,7 @@
           forget = undefined
           for (let i of unbinds) i()
           if (!indicator) return
-          if (useReducedMotion.get() || systemReducedMotion.get()) {
+          if (isMotionReduced()) {
             hide()
           } else {
             indicator

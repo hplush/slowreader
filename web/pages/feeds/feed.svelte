@@ -10,13 +10,14 @@
     feedUrl?: string
     reader: FeedReader
   } = $props()
-  let { authors, list, userPostUrl } = $derived(reader)
+  let { authors, list, moved, userPostUrl } = $derived(reader)
 </script>
 
 <Feed
   authors={$authors}
   autoread
   {feedUrl}
+  moved={$moved}
   posts={$list}
   userPostUrl={$userPostUrl}
 />

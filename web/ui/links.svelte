@@ -11,11 +11,19 @@
     reading?: 'fast' | 'slow'
     variant?: 'dangerous' | 'normal' | 'read'
   }
+
+  export interface LinkNote<ItemValue> {
+    id: string
+    item: ItemValue
+    note: true
+  }
 </script>
 
 <script generics="Value extends object" lang="ts">
   import type { Snippet } from 'svelte'
+  import { fade } from 'svelte/transition'
 
+  import { isMotionReduced } from '../stores/media-queries.ts'
   import Clickable from './clickable.svelte'
   import FeedAvatar from './feed-avatar.svelte'
   import Icon from './icon.svelte'
@@ -25,13 +33,15 @@
     current,
     id,
     item,
-    links
+    links,
+    note
   }: {
     anchor: string
     current?: string
     id?: string
     item: Snippet<[Value]>
-    links: Link<Value>[]
+    links: (Link<Value> | LinkNote<Value>)[]
+    note?: Snippet<[Value]>
   } = $props()
 
   // Svelte crashes the whole app on equal keys, and some IDs are from
@@ -49,45 +59,55 @@
 <ul {id} class="links" aria-hidden="true" role="menu">
   {#each links as i, index (keys[index])}
     <li>
-      <Clickable
-        class={{
-          'is-comfort-mode': i.reading === 'slow' && i.variant !== 'dangerous',
-          'is-dangerous': i.variant === 'dangerous',
-          'is-non-comfort-mode':
-            i.reading === 'fast' && i.variant !== 'dangerous',
-          'is-read': i.variant === 'read',
-          'links_item': true
-        }}
-        aria-controls={i.controls ?? null}
-        aria-current={current === i.id ? 'page' : null}
-        aria-haspopup={i.controls ? 'dialog' : null}
-        data-anchor={anchor}
-        href={i.href}
-        role="menuitem"
-        tabindex={-1}
-      >
-        <span class="links_text">
-          <span class="links_main">
-            {#if i.avatar}
-              <FeedAvatar
-                avatar={i.avatar.url}
-                icon={i.avatar.icon}
-                round={i.avatar.round}
-              />
+      {#if 'note' in i}
+        <div
+          class="links_note"
+          in:fade={{ duration: isMotionReduced() ? 0 : 300 }}
+        >
+          {@render note?.(i.item)}
+        </div>
+      {:else}
+        <Clickable
+          class={{
+            'is-comfort-mode':
+              i.reading === 'slow' && i.variant !== 'dangerous',
+            'is-dangerous': i.variant === 'dangerous',
+            'is-non-comfort-mode':
+              i.reading === 'fast' && i.variant !== 'dangerous',
+            'is-read': i.variant === 'read',
+            'links_item': true
+          }}
+          aria-controls={i.controls ?? null}
+          aria-current={current === i.id ? 'page' : null}
+          aria-haspopup={i.controls ? 'dialog' : null}
+          data-anchor={anchor}
+          href={i.href}
+          role="menuitem"
+          tabindex={-1}
+        >
+          <span class="links_text">
+            <span class="links_main">
+              {#if i.avatar}
+                <FeedAvatar
+                  avatar={i.avatar.url}
+                  icon={i.avatar.icon}
+                  round={i.avatar.round}
+                />
+              {/if}
+              {@render item(i.item)}
+            </span>
+            {#if i.hint}
+              <span class="links_hint">{i.hint}</span>
             {/if}
-            {@render item(i.item)}
           </span>
-          {#if i.hint}
-            <span class="links_hint">{i.hint}</span>
+          {@const icon = i.mark}
+          {#if icon}
+            <div class="links_mark" title={i.markTitle}>
+              <Icon path={icon} />
+            </div>
           {/if}
-        </span>
-        {@const icon = i.mark}
-        {#if icon}
-          <div class="links_mark" title={i.markTitle}>
-            <Icon path={icon} />
-          </div>
-        {/if}
-      </Clickable>
+        </Clickable>
+      {/if}
     </li>
   {/each}
 </ul>
@@ -193,6 +213,24 @@
         background: --tune-background(--current);
         border-color: transparent;
         box-shadow: var(--current-shadow);
+      }
+    }
+
+    .links_note {
+      padding: 0.25rem var(--control-padding);
+      border-block: calc(var(--min-size) / 2) solid var(--flat-border-color);
+
+      li:first-child & {
+        border-top: none;
+      }
+
+      li:last-child & {
+        border-bottom: none;
+      }
+
+      @media (--mobile) {
+        margin-inline: calc(-1 * var(--page-padding));
+        padding-inline: var(--page-padding);
       }
     }
 

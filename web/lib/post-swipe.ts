@@ -5,13 +5,12 @@ import {
   isReactionSwipe,
   type ReactedPost,
   SWIPE_RADIUS,
-  togglePostReaction,
-  useReducedMotion
+  togglePostReaction
 } from '@slowreader/core'
 import type { Attachment } from 'svelte/attachments'
 import { on } from 'svelte/events'
 
-import { systemReducedMotion } from '../stores/media-queries.ts'
+import { isMotionReduced } from '../stores/media-queries.ts'
 
 export type PostSwipe = {
   height: number
@@ -88,7 +87,7 @@ export function swipePostReaction(
               : { ...shown, thumb: 'gone' }
           )
         }
-        if (useReducedMotion.get() || systemReducedMotion.get()) {
+        if (isMotionReduced()) {
           reset()
         } else {
           let back = card.animate(

@@ -25,40 +25,38 @@ import {
 } from './common.ts'
 
 /**
- * Post moved to Read later leaves the page at once and comes back
- * on the undo. Both moves make the post unread.
+ * Post moved to Read later stays on the page as a mark, so the user sees
+ * where it was, and comes back on the undo.
  */
-function trackMoved(list: WritableAtom<ReaderPost[]>): () => void {
-  let removed = new Map<string, [index: number, post: ReaderPost]>()
-  return onPostsMoved(ids => {
-    let current = list.get()
-    let leaving = current.filter(post => ids.includes(post.id))
-    if (leaving.length > 0) {
-      for (let post of leaving) {
-        removed.set(post.id, [current.indexOf(post), post])
+function trackMoved(
+  list: ReadableAtom<ReaderPost[]>,
+  moved: WritableAtom<ReadonlySet<string>>
+): () => void {
+  return onPostsMoved((ids, later) => {
+    let next = new Set(moved.get())
+    for (let id of ids) {
+      if (!later) {
+        next.delete(id)
+      } else if (list.get().some(post => post.id === id)) {
+        next.add(id)
       }
-      list.set(current.filter(post => !ids.includes(post.id)))
-    } else {
-      let next = [...current]
-      let back = ids
-        .flatMap(id => {
-          let saved = removed.get(id)
-          return saved ? [saved] : []
-        })
-        .toSorted((a, b) => a[0] - b[0])
-      for (let [index, post] of back) {
-        next.splice(index, 0, { ...post, read: 0 })
-        removed.delete(post.id)
-      }
-      if (back.length > 0) list.set(next)
     }
+    moved.set(next)
   })
+}
+
+function withoutMoved(
+  list: ReadableAtom<ReaderPost[]>,
+  moved: ReadableAtom<ReadonlySet<string>>
+): ReaderPost[] {
+  return list.get().filter(post => !moved.get().has(post.id))
 }
 
 type Pager<Pagination> = {
   exit(): void
   list: ReadableAtom<ReaderPost[]>
   loading: WritableAtom<boolean>
+  moved: ReadableAtom<ReadonlySet<string>>
   pagination: Pagination
   readingPage: ReadableAtom<boolean>
   readPage(): Promise<void>
@@ -90,6 +88,7 @@ export function nextPager(
   let $loading = atom(true)
   let $readingPage = atom(false)
   let $list = atom<ReaderPost[]>([])
+  let $moved = atom<ReadonlySet<string>>(new Set())
   let $hasNext = atom(false)
   let $nextFrom = atom<string | undefined>()
   let $prevFrom = atom<string | undefined>()
@@ -147,8 +146,8 @@ export function nextPager(
     $loading.set(true)
     void loadPage(value)
   })
-  let unbindRead = trackReadPosts(filter, $list)
-  let unbindMoved = trackMoved($list)
+  let unbindRead = trackReadPosts(filter, $list, $moved)
+  let unbindMoved = trackMoved($list, $moved)
   let unbindChanged = trackChangedPosts($list)
 
   return {
@@ -161,6 +160,7 @@ export function nextPager(
     },
     list: $list,
     loading: $loading,
+    moved: $moved,
     pagination: {
       hasNext: $hasNext,
       nextFrom: $nextFrom,
@@ -172,7 +172,13 @@ export function nextPager(
     readPage(): Promise<void> {
       let next = $hasNext.get() ? $nextFrom.get() : undefined
       keepPrevFrom = !!next
-      return readAndMove(filter, params, $list.get(), next, $readingPage)
+      return readAndMove(
+        filter,
+        params,
+        withoutMoved($list, $moved),
+        next,
+        $readingPage
+      )
     }
   }
 }
@@ -189,6 +195,7 @@ export function numberPager(
   let $loading = atom(true)
   let $readingPage = atom(false)
   let $list = atom<ReaderPost[]>([])
+  let $moved = atom<ReadonlySet<string>>(new Set())
   let $pages = createPagination(1)
 
   let cursors: PostCursor[] = []
@@ -207,8 +214,8 @@ export function numberPager(
   }
 
   let unbindFrom = (): void => {}
-  let unbindRead = trackReadPosts(filter, $list)
-  let unbindMoved = trackMoved($list)
+  let unbindRead = trackReadPosts(filter, $list, $moved)
+  let unbindMoved = trackMoved($list, $moved)
   let unbindChanged = trackChangedPosts($list)
   async function start(): Promise<void> {
     cursors = await loadPageCursors(filter, size)
@@ -231,6 +238,7 @@ export function numberPager(
     },
     list: $list,
     loading: $loading,
+    moved: $moved,
     pagination: {
       pages: $pages,
       type: 'number'
@@ -240,7 +248,7 @@ export function numberPager(
       return readAndMove(
         filter,
         params,
-        $list.get(),
+        withoutMoved($list, $moved),
         $pages.get().hasNext ? `${$pages.get().page + 1}` : undefined,
         $readingPage
       )

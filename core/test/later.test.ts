@@ -26,6 +26,7 @@ import {
   onPostsMoved,
   type PostValue,
   returnFromLater,
+  returnFromLaterById,
   saveOriginForLater,
   testAccount,
   testFeed,
@@ -182,7 +183,7 @@ describe('read later', () => {
     ])
   })
 
-  test('moves post to Read later by ID', async () => {
+  test('moves post to Read later and back by ID', async () => {
     let feedId = await addFeed(testFeed({ title: 'Blog' }))
     await addPost(testPost({ feedId, id: 'post' }))
     await moveToLaterById('post')
@@ -191,7 +192,14 @@ describe('read later', () => {
     ok(post.later)
     equal(post.author?.feedId, feedId)
 
+    await returnFromLaterById('post', true)
+    let back = await load('post')
+    equal(back.feedId, feedId)
+    equal(back.later, null)
+    equal(back.read, 1)
+
     await moveToLaterById('unknown')
+    await returnFromLaterById('unknown', false)
   })
 
   test('moves account’s post back to the account', async () => {
