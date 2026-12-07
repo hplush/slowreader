@@ -1464,6 +1464,10 @@ export const bluesky: Loader = {
     return actor && `@${decodeURIComponent(actor)}`
   },
 
+  getUrlsFromHandle(handle) {
+    return handle.startsWith('@') ? [`${APP}/profile/${handle.slice(1)}`] : []
+  },
+
   isPostUrl(url) {
     return url.hostname === 'bsky.app' && POST.test(url.pathname)
   },

@@ -2620,6 +2620,10 @@ export const telegram: Loader = {
     return `@${link.channel}`
   },
 
+  getUrlsFromHandle(handle) {
+    return handle.startsWith('@') ? [`https://t.me/${handle.slice(1)}`] : []
+  },
+
   async getPostSource(feed, originId) {
     let { chat, name } = await findChat(undefined, feed.url, feed.loaderData)
     return loadAlbum(name, Number(chat.id), Number(originId) * MESSAGE_ID_STEP)

@@ -251,6 +251,13 @@ export async function findFeeds(
   let dislikedAbove = filters['disliked>'] ?? null
   let seenBelow = filters['seen<'] ?? null
   let seenAbove = filters['seen>'] ?? null
+  let names = Object.keys(loaders) as LoaderName[]
+  let words = query.text.map(word => {
+    let urls = names.flatMap(name => {
+      return loaders[name].getUrlsFromHandle?.(word) ?? []
+    })
+    return [word, ...urls].map(toGlob)
+  })
   let [rows, all] = await Promise.all([
     crdt.select<{ found: number; id: string }>`
       WITH "found" AS (
@@ -274,11 +281,12 @@ export async function findFeeds(
           AND (${lastAfter} IS NULL OR "lastPublishedAt" > ${lastAfter})
           AND (${lastBefore} IS NULL OR "lastPublishedAt" < ${lastBefore})
           AND NOT EXISTS (
-            SELECT 1 FROM json_each(${JSON.stringify(query.text.map(toGlob))}) AS "word"
-            WHERE NOT (
-              "title" GLOB "word"."value"
-              OR IFNULL("originTitle", '') GLOB "word"."value"
-              OR "url" GLOB "word"."value"
+            SELECT 1 FROM json_each(${JSON.stringify(words)}) AS "word"
+            WHERE NOT EXISTS (
+              SELECT 1 FROM json_each("word"."value") AS "glob"
+              WHERE "title" GLOB "glob"."value"
+                OR IFNULL("originTitle", '') GLOB "glob"."value"
+                OR "url" GLOB "glob"."value"
             )
           )
       ), "seen" AS (

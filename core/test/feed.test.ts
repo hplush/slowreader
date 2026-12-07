@@ -645,6 +645,13 @@ describe('findFeeds()', () => {
     await add({ title: 'C++ [weekly]?', url: 'https://example.com/c' })
     await add({ title: 'Star*', url: 'https://example.com/d' })
     await add({ title: 'Smashing Magazine', url: 'https://example.com/e' })
+    await add({
+      title: 'Bluesky',
+      url: 'https://bsky.app/profile/elcansky.bsky.social'
+    })
+    await add({ title: 'Mastodon', url: 'https://mastodon.social/@user' })
+    await add({ title: 'Pleroma', url: 'https://pleroma.site/users/user' })
+    await add({ title: 'Telegram', url: 'https://t.me/durov' })
 
     deepEqual(await find('ХАБРАХ'), ['Хабрахабр'])
     deepEqual(await find('habr.COM'), ['Хабрахабр'])
@@ -657,6 +664,12 @@ describe('findFeeds()', () => {
     deepEqual(await find('"smashing magazine"'), ['Smashing Magazine'])
     deepEqual(await find('smashing zine'), ['Smashing Magazine'])
     deepEqual(await find('smashing habr'), [])
+    deepEqual(await find('@elcansky.bsky.social'), ['Bluesky'])
+    deepEqual(await find('@elcan'), ['Bluesky'])
+    deepEqual(await find('@user@mastodon.social'), ['Mastodon'])
+    deepEqual(await find('@user@pleroma.site'), ['Pleroma'])
+    deepEqual(await find('@user'), ['Mastodon'])
+    deepEqual(await find('@durov'), ['Telegram'])
   })
 
   test('sorts by every column', async () => {

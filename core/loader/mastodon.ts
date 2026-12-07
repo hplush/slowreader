@@ -1289,6 +1289,13 @@ export const mastodon: Loader = {
     return `@${decodeURIComponent(profile[1]!)}@${url.hostname}`
   },
 
+  getUrlsFromHandle(handle) {
+    let match = handle.match(HANDLE)
+    if (!match) return []
+    let [, user, host] = match
+    return [`https://${host}/@${user}`, `https://${host}/users/${user}`]
+  },
+
   isMineUrl(task, url) {
     let profile = url.pathname.match(PROFILE)
     if (!profile && !url.pathname.startsWith('/@')) return false

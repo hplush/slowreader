@@ -374,6 +374,12 @@ export type Loader = {
   getHandleFromUrl?(url: URL): string | undefined
 
   /**
+   * Profile URLs of the `@handle` to find followed feeds by it.
+   * Search calls it on every typed letter, so no network.
+   */
+  getUrlsFromHandle?(handle: string): string[]
+
+  /**
    * Profile URLs for the `@handle` from the Add page. Empty, if it is
    * a handle of another loader.
    */
