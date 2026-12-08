@@ -13,9 +13,9 @@ FROM --platform=$BUILDPLATFORM cgr.dev/chainguard/wolfi-base@sha256:cc7d4006ee76
 ENV NODE_VERSION=26.14.0 \
   NODE_CHECKSUM_X64=9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1 \
   NODE_CHECKSUM_ARM64=99064162db575e6a4cf77a6c34ea278b41d535808078766ec6ebd833915e872b \
-  PNPM_VERSION=12.27.0 \
-  PNPM_CHECKSUM_X64=6b0aafd6ce9018203dc8121818f011f74a822dbc55c172f96061f67f9e0d2e0a \
-  PNPM_CHECKSUM_ARM64=793a9f711e7fad7d13e2feacf2c561a18c86804d86e2cebc35a0d6f036733f8a
+  PNPM_VERSION=12.28.0 \
+  PNPM_CHECKSUM_X64=1ff4db79e0b3d029189e7c1ae8e23e7de1ea0136f180e7e87fcbb283af1e0ee4 \
+  PNPM_CHECKSUM_ARM64=ba1f5acb84b931e38fc5271251f8e0664081e2fa2ca4de36dd64063e155d4491
 
 # Docker downloads them and checks the hash, so we need no curl
 ADD --checksum=sha256:${NODE_CHECKSUM_X64} \
@@ -136,7 +136,7 @@ COPY proxy/ proxy/
 COPY server/ server/
 
 # cgr.dev/chainguard/nginx:latest
-FROM cgr.dev/chainguard/nginx@sha256:4d55e189f7a719394e102b83d5037f95461d13b90eddb46a7a9e16653d10b4dc AS base
+FROM cgr.dev/chainguard/nginx@sha256:5a05746d8547d16191123477acd43757f85c7b31b8bdd081a333502f2f87c839 AS base
 
 FROM ${HEALTHCHECK} AS healthcheck
 

@@ -40,8 +40,8 @@
     "@logux/stylelint-config": "3.0.1",
     "@playwright/mcp": "0.0.86",
     "@stylistic/stylelint-config": "6.1.0",
-    "@stylistic/stylelint-plugin": "6.0.1",
-    "@types/chrome": "0.3.9",
+    "@stylistic/stylelint-plugin": "6.0.2",
+    "@types/chrome": "0.3.10",
     "@types/node": "26.6.11",
     "@types/ws": "8.18.2",
     "@typescript/native": "npm:typescript@7.0.2",
@@ -74,5 +74,5 @@
     "svgo": "4.1.0",
     "typescript": "6.0.3"
   },
-  "packageManager": "pnpm@12.27.0"
+  "packageManager": "pnpm@12.28.0"
 }
