@@ -39,7 +39,7 @@ pnpm start
 ```
 
 Open `http://127.0.0.1:2553/app?benchmark`. On the first opening benchmark
-creates the database and reloads the page.
+signs out the current user, creates the database, and reloads the page.
 
 Then in browser console:
 

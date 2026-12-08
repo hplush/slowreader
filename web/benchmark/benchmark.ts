@@ -2,7 +2,8 @@ import {
   benchmarkStatistics,
   busy,
   menuLoading,
-  signOut
+  signOut,
+  userId
 } from '@slowreader/core'
 import {
   BENCHMARK_GIVE_UP,
@@ -147,7 +148,10 @@ setBenchmarkDebug(sessionStorage.getItem('benchmark') === 'debug')
 let startTime = waitStart()
 
 async function fillOnFirstOpen(): Promise<void> {
-  if (!benchmarkStatistics.get()) {
+  if (benchmarkStatistics.get()) return
+  if (userId.get()) {
+    await clean()
+  } else {
     await fill()
     location.reload()
   }
