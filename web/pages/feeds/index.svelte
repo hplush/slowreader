@@ -60,6 +60,7 @@
     $posts?.name === 'feed' || $posts?.name === 'list' ? $posts : undefined
   )
   let list = $derived(reader?.list)
+  let moved = $derived(reader?.moved)
   let dynamic = $derived(reader?.dynamic)
   let userPostUrl = $derived(reader?.userPostUrl)
   let readingPage = $derived(reader?.readingPage)
@@ -223,7 +224,7 @@
           useful={$openableMenu.slow && $needUsefulReminder}
         />
       {:else if reader && $pages}
-        {#if $readingPage || $list?.some(post => !post.read)}
+        {#if $readingPage || $list?.some(post => !post.read && !$moved?.has(post.id))}
           <Button
             anchor="read-page"
             icon={mdiCheckboxMultipleMarkedOutline}

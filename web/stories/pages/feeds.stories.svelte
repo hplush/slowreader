@@ -636,7 +636,10 @@
     feeds={[
       { id: 'feed', reader: 'list', reading: 'slow', title: 'The Mozilla Blog' }
     ]}
-    oninit={() => readAfterLoading(pages.slow(), ['post-1', 'post-2'])}
+    oninit={() => {
+      readAfterLoading(pages.slow(), ['post-1'])
+      moveAfterLoading(pages.slow(), 'post-2')
+    }}
     posts={POSTS.slice(0, 2)}
     route={{ params: { feed: 'feed' }, route: 'slow' }}
   >
