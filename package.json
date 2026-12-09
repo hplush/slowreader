@@ -11,7 +11,7 @@
     "format": "pnpm run --parallel -F '*' /^format:/",
     "clean": "pnpm run --parallel -F '*' /^clean:/",
     "build": "pnpm run -r build",
-    "size": "pnpm -F landings build && pnpm -F web build:web && pnpm -F web size",
+    "size": "pnpm -F landings build --bypass-lock && pnpm -F web build:web && pnpm -F web size",
     "unused-messages": "node scripts/check-unused-messages.ts",
     "update-browsers": "node web/scripts/update-browsers.ts",
     "update-tools": "node ./scripts/update-tools.ts",
