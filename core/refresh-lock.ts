@@ -8,6 +8,7 @@ import { atom } from 'nanostores'
 
 import { client, isOffline, onClient } from './client.ts'
 import { getEnvironment } from './environment.ts'
+import { currentTime } from './lib/date.ts'
 import { hasCloud, lastRefresh } from './settings.ts'
 
 export type RefreshLockState = 'free' | 'mine' | 'other' | 'waiting'
@@ -127,7 +128,7 @@ onClient(logux => {
     } else if (refreshLock.get() === 'other') {
       refreshLock.set('free')
       // Auto refresh should not start right after another device
-      lastRefresh.set(Date.now())
+      lastRefresh.set(currentTime())
     }
   })
   // Unlock could be missed offline. Server sends the lock again on reconnect.

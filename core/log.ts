@@ -16,6 +16,7 @@ import { RETENTION } from '@slowreader/api'
 import debounce from 'just-debounce-it'
 
 import { warn } from './errors.ts'
+import { currentTime } from './lib/date.ts'
 import { deletePost } from './post.ts'
 
 interface Applied {
@@ -223,7 +224,7 @@ export function trackLog(
    */
   async function expireTombstones(): Promise<void> {
     let expired: string[] = []
-    let oldest = Date.now() - RETENTION
+    let oldest = currentTime() - RETENTION
     await logux.log.each({ index: 'tombstone' }, (action, meta) => {
       if (meta.time < oldest) expired.push(meta.id)
     })

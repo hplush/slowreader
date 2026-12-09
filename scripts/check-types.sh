@@ -13,8 +13,8 @@ get_projects_from_files() {
   for file in "$@"; do
     project=$(echo "$file" | sed 's|^\./||' | cut -d'/' -f1)
 
-    # Root files belong to scripts project
-    if [ "$project" = "$file" ] || [ -z "$project" ]; then
+    # Root files and lint rules belong to scripts project
+    if [ "$project" = "$file" ] || [ -z "$project" ] || [ "$project" = "lint" ]; then
       project="scripts"
     fi
 

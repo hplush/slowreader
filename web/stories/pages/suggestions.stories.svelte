@@ -1,5 +1,10 @@
 <script lang="ts" module>
-  import { pages, type ReactionType, trackUsage } from '@slowreader/core'
+  import {
+    currentTime,
+    pages,
+    type ReactionType,
+    trackUsage
+  } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import SuggestionsPage from '../../pages/suggestions.svelte'
@@ -10,7 +15,7 @@
     title: 'Pages/Suggestions'
   })
 
-  const NOW = Math.round(Date.now() / 1000)
+  const NOW = Math.round(currentTime() / 1000)
 
   type Feed = [
     id: string,

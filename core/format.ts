@@ -2,6 +2,7 @@ import { formatter, type Formatter } from '@nanostores/i18n'
 import type { StoreValue } from 'nanostores'
 
 import { $locale } from './i18n.ts'
+import { currentTime } from './lib/date.ts'
 import { type Loader, type LoaderName, loaders } from './loader/index.ts'
 import type { commonMessages, organizeMessages } from './messages/index.ts'
 import { isTooFrequent, type PostsActivity } from './posts-list.ts'
@@ -36,11 +37,13 @@ function getDayStart(date: Date): number {
 }
 
 function getDaysFromToday(date: Date): number {
-  return Math.round((getDayStart(date) - getDayStart(new Date())) / DAY)
+  return Math.round(
+    (getDayStart(date) - getDayStart(new Date(currentTime()))) / DAY
+  )
 }
 
 function formatToday(format: Formatter, date: Date): string {
-  let diff = date.getTime() - Date.now()
+  let diff = date.getTime() - currentTime()
   if (Math.abs(diff) < HOUR) {
     return format.relativeTime(Math.round(diff / MINUTE), 'minute')
   }
@@ -48,7 +51,7 @@ function formatToday(format: Formatter, date: Date): string {
 }
 
 function getDayOptions(date: Date): Intl.DateTimeFormatOptions {
-  if (date.getFullYear() === new Date().getFullYear()) {
+  if (date.getFullYear() === new Date(currentTime()).getFullYear()) {
     return { day: 'numeric', month: 'short' }
   }
   return { day: 'numeric', month: 'short', year: 'numeric' }
@@ -81,7 +84,7 @@ export function formatPublishedAt(
 }
 
 export function formatRelativeTime(format: Formatter, time: number): string {
-  let diff = time * 1000 - Date.now()
+  let diff = time * 1000 - currentTime()
   let distance = Math.abs(diff)
   if (distance < HOUR) {
     return format.relativeTime(Math.round(diff / MINUTE), 'minute')
@@ -114,7 +117,7 @@ export function formatDuration(format: Formatter, seconds: number): string {
 }
 
 export function formatTimeShort(format: Formatter, date: Date): string {
-  if (date.toDateString() === new Date().toDateString()) {
+  if (date.toDateString() === new Date(currentTime()).toDateString()) {
     return format.time(date, { timeStyle: 'short' })
   }
   return format.time(date, { dateStyle: 'medium' })
@@ -197,7 +200,7 @@ function formatFileDate(date: Date): string {
  * Time for file names: sortable and the same in every locale.
  */
 export function formatCurrentTime(): string {
-  let now = new Date()
+  let now = new Date(currentTime())
   return (
     `${formatFileDate(now)}-` +
     `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`

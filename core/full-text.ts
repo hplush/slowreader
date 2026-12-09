@@ -1,6 +1,7 @@
 import { persistentJSON } from '@nanostores/persistent'
 
 import { HTTPStatusError, UserFacingError } from './errors.ts'
+import { currentTime } from './lib/date.ts'
 import type { DownloadTask } from './lib/download.ts'
 import { getImageUrls, parseDocument } from './lib/html.ts'
 import {
@@ -36,7 +37,7 @@ async function loadRobots(
   origin: string
 ): Promise<RobotsRule[]> {
   let saved = robotsRecords.get()[origin]
-  let now = Date.now()
+  let now = currentTime()
   if (saved && now - saved.checkedAt < 7 * 24 * 60 * 60_000) {
     return saved.rules
   }

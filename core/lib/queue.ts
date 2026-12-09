@@ -1,6 +1,7 @@
 import { delay } from 'nanodelay'
 
 import { HTTPStatusError, NetworkError, warn } from '../errors.ts'
+import { currentTime } from './date.ts'
 import { createDownloadTask, type DownloadTask } from './download.ts'
 
 const MAX_ATTEMPTS = 3
@@ -45,7 +46,7 @@ function runAfter(attempt: number, error: Error): number | undefined {
   if (!HTTPStatusError.is(error, [429, 503])) {
     return undefined
   }
-  let now = Date.now()
+  let now = currentTime()
   let fromHeader =
     error.headers.get('Retry-After') ??
     error.headers.get('RateLimit-Reset') ??
@@ -63,7 +64,7 @@ function runAfter(attempt: number, error: Error): number | undefined {
 function findNext<Data>(
   tasks: QueueTask<Data>[]
 ): [QueueTask<Data>, undefined] | [undefined, number] | [undefined, undefined] {
-  let now = Date.now()
+  let now = currentTime()
   let minAfter: number | undefined
 
   for (let i = 0; i < tasks.length; i++) {

@@ -115,6 +115,7 @@ Slow Reader is a local-first app. Clients do most of the work, and the server ju
 - [`infra/`](./infra/): production servers config.
 - [`unreleased-changes/`](./unreleased-changes/): changes for the next release, which `scripts/release.sh` moves to [`CHANGELOG.md`](./CHANGELOG.md).
 - [`verifier/`](./verifier/): scripts to check that releases are reproducible and `slowreader.app` runs a verified release.
+- [`lint/`](./lint/): oxlint plugins with project rules.
 - [`scripts/`](./scripts/): scripts to test project and configure Google Cloud. Check the script’s descriptions for further details.
 - [`test/`](./test/): end-to-end tests of the deployed app.
 - [`loader-tests/`](./loader-tests/): integration tests for each social network or news format.
@@ -131,7 +132,7 @@ Global development tools:
 
 - [Dev Container](https://containers.dev) to use the same environment for all developers and isolate project from developer’s machine.
 - [oxfmt](./oxfmt.config.ts) to use the same code style formatting.
-- [oxlint](./oxlint.config.ts) to check for popular mistakes in JavaScript.
+- [oxlint](./oxlint.config.ts) to check for popular mistakes in JavaScript, with [project rules](./lint/).
 - [Stylelint](./.stylelintrc.json) to check CSS of [web client](./web/) and [landings](./landings/).
 - [TypeScript](./tsconfig.json) for strict type checking.
 - [remark](./.remarkrc) to find mistakes in `.md` files.

@@ -2,6 +2,7 @@
   import {
     cloudMessages,
     type CloudPage,
+    currentTime,
     hasCloud,
     isDemo,
     pages,
@@ -78,7 +79,7 @@
       { type: 'password' },
       false,
       false,
-      new Date(new Date().setHours(10, 0, 0, 0))
+      new Date(new Date(currentTime()).setHours(10, 0, 0, 0))
     ),
     session('|', { type: 'deleted' }, false)
   ]

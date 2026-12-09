@@ -36,7 +36,7 @@ import {
   type FilterLoader
 } from './filter.ts'
 import { addFullTexts } from './full-text.ts'
-import { clock, dayDiff, nowInSeconds } from './lib/date.ts'
+import { clock, currentTime, dayDiff, nowInSeconds } from './lib/date.ts'
 import { debounceTask } from './lib/debounce.ts'
 import { createDownloadTask, type DownloadTask } from './lib/download.ts'
 import { canUseNetwork } from './lib/network.ts'
@@ -662,7 +662,7 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
   if (isRefreshing.get()) return
   if (auto) {
     if (!canUseNetwork(autoRefresh.get())) return
-    if (Date.now() - lastRefresh.get() < 5 * 60_000) return
+    if (currentTime() - lastRefresh.get() < 5 * 60_000) return
   }
   if (doneTimeout) {
     clearTimeout(doneTimeout)
@@ -679,7 +679,7 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
   mediaStatistics.set({ ...DEFAULT_MEDIA_STATISTICS })
   mediaErrors.set([])
   let previousRefresh = lastRefresh.get()
-  lastRefresh.set(Date.now())
+  lastRefresh.set(currentTime())
 
   // Other device could already load these posts and move feed markers
   await waitSyncOrOffline()
@@ -857,7 +857,7 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
   }
   if (run !== currentRun) return
 
-  lastRefresh.set(Date.now())
+  lastRefresh.set(currentTime())
   if (refreshStatus.get() === 'refreshingError') {
     refreshStatus.set('error')
   } else {

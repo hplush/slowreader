@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { pages, type PostValue } from '@slowreader/core'
+  import { currentTime, pages, type PostValue } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import HistoryPage from '../../pages/history.svelte'
@@ -10,7 +10,7 @@
     title: 'Pages/History'
   })
 
-  const NOW = Math.round(Date.now() / 1000)
+  const NOW = Math.round(currentTime() / 1000)
 
   const READ: Partial<PostValue>[] = [
     {

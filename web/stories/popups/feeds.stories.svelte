@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { pages, type Popup, popups } from '@slowreader/core'
+  import { currentTime, pages, type Popup, popups } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import AllFeedsPage from '../../pages/all-feeds.svelte'
@@ -13,7 +13,7 @@
     title: 'Popups/Feeds'
   })
 
-  const OLD = Math.round(Date.now() / 1000) - 100 * 86400
+  const OLD = Math.round(currentTime() / 1000) - 100 * 86400
 
   const ROUTE = {
     hash: 'feeds=1',

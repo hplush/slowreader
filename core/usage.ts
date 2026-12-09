@@ -5,7 +5,7 @@ import { computed, effect } from 'nanostores'
 import { onClient } from './client.ts'
 import { getEnvironment } from './environment.ts'
 import { i18nFormat } from './format.ts'
-import { clock } from './lib/date.ts'
+import { clock, currentTime } from './lib/date.ts'
 import { warnIfOpened } from './lib/sign-out.ts'
 import { openedCategoryId } from './menu.ts'
 import { coachMessages, commonMessages } from './messages/index.ts'
@@ -147,7 +147,7 @@ function stop(now: number): void {
 export function trackLinkReading(): void {
   let last = lastUsage.get()
   if (last && last.id === current) {
-    lastUsage.set({ ...last, linkOpenedAt: Date.now() })
+    lastUsage.set({ ...last, linkOpenedAt: currentTime() })
   }
 }
 
@@ -159,7 +159,7 @@ onClient(() => {
   let awake = 0
 
   function update(): void {
-    let now = Date.now()
+    let now = currentTime()
     // Asleep device does not hide the page, only stops the minute clock
     if (reading && now - awake > 2 * 60_000) {
       stop(awake)
@@ -207,7 +207,7 @@ onClient(() => {
     update()
   })
   let unbindExit = env.onExit(() => {
-    stop(Date.now())
+    stop(currentTime())
     reading = undefined
   })
   let unbindDatabase = effect(openedDatabase, db => {
@@ -216,7 +216,7 @@ onClient(() => {
     if (lastUsage.get()?.id === closed) saveLastUsage()
     getCrdt()
       .ready.then(() => {
-        return getTables().usages.deleteWhere`"to" < ${Date.now() - WEEK}`
+        return getTables().usages.deleteWhere`"to" < ${currentTime() - WEEK}`
       })
       .catch(warnIfOpened)
   })

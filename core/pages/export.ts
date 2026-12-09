@@ -7,6 +7,7 @@ import { getEnvironment } from '../environment.ts'
 import { type FeedValue, loadFeeds, loadFeedsByCategory } from '../feed.ts'
 import { type FilterValue, loadFilters } from '../filter.ts'
 import { formatCurrentTime } from '../format.ts'
+import { currentTime } from '../lib/date.ts'
 import { escapeXml } from '../lib/html.ts'
 import { loadPostsForExport, type PostValue } from '../post.ts'
 import {
@@ -154,7 +155,7 @@ export const exportPage = createPage('export', () => {
         '<opml version="2.0">\n' +
         '  <head>\n' +
         '    <title>SlowReader Feeds</title>\n' +
-        `    <dateCreated>${new Date().toISOString()}</dateCreated>\n` +
+        `    <dateCreated>${new Date(currentTime()).toISOString()}</dateCreated>\n` +
         '  </head>\n' +
         '  <body>\n'
     )

@@ -1,11 +1,11 @@
 <script lang="ts" module>
-  import { type FeedValue, pages } from '@slowreader/core'
+  import { currentTime, type FeedValue, pages } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import AllFeedsPage from '../../pages/all-feeds.svelte'
   import Scene from '../scene.svelte'
 
-  const NOW = Math.round(Date.now() / 1000)
+  const NOW = Math.round(currentTime() / 1000)
 
   let { Story } = defineMeta({
     component: AllFeedsPage,

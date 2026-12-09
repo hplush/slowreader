@@ -4,7 +4,7 @@ import {
   ParseError,
   UserFacingError
 } from '../errors.ts'
-import { nowInSeconds } from '../lib/date.ts'
+import { currentTime, nowInSeconds } from '../lib/date.ts'
 import {
   createDownloadTask,
   type DownloadTask,
@@ -849,7 +849,7 @@ async function createDpopProof(
     ath: accessToken && (await sha256(accessToken)),
     htm: method,
     htu: url.split('?')[0],
-    iat: Math.floor(Date.now() / 1000),
+    iat: Math.floor(currentTime() / 1000),
     jti: randomToken(),
     nonce
   })
@@ -1181,7 +1181,7 @@ let blueskyAccount: AccountLoader<BlueskySignIn> = {
       collection: 'app.bsky.graph.follow',
       record: {
         $type: 'app.bsky.graph.follow',
-        createdAt: new Date().toISOString(),
+        createdAt: new Date(currentTime()).toISOString(),
         subject: profile.did
       },
       repo: getActor(auth.account.url)

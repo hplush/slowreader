@@ -1,5 +1,6 @@
 <script lang="ts" module>
   import {
+    currentTime,
     type FeedValue,
     GENERAL_CATEGORY,
     getTables,
@@ -10,7 +11,7 @@
   import CategoriesPage from '../../pages/categories.svelte'
   import Scene from '../scene.svelte'
 
-  const NOW = Math.round(Date.now() / 1000)
+  const NOW = Math.round(currentTime() / 1000)
 
   let { Story } = defineMeta({
     component: CategoriesPage,

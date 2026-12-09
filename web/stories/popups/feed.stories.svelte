@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { popups, suggested } from '@slowreader/core'
+  import { currentTime, popups, suggested } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import FeedPopupComponent from '../../popups/feed.svelte'
@@ -11,7 +11,7 @@
     title: 'Popups/Feed'
   })
 
-  const NOW = Math.round(Date.now() / 1000)
+  const NOW = Math.round(currentTime() / 1000)
 
   const ICON =
     'data:image/svg+xml,' +
@@ -49,7 +49,7 @@
       <title>Example Hourly</title>
       <id>https://example.com/hourly.atom</id>
       ${Array.from({ length: 12 }, (_, i) => {
-        let date = new Date(Date.now() - i * 2 * 3600 * 1000).toISOString()
+        let date = new Date(currentTime() - i * 2 * 3600 * 1000).toISOString()
         return `<entry>
           <title>Hourly news ${i + 1}</title>
           <link href="https://example.com/hourly/${i + 1}" />
@@ -64,7 +64,7 @@
   const QUIET_ATOM = {
     body: ATOM.body.replaceAll(
       '2021-01-01T00:00:00Z',
-      new Date(Date.now() - 240 * 86400 * 1000).toISOString()
+      new Date(currentTime() - 240 * 86400 * 1000).toISOString()
     ),
     contentType: 'application/atom+xml'
   }
@@ -72,7 +72,7 @@
   const ABANDONED_ATOM = {
     body: ATOM.body.replaceAll(
       '2021-01-01T00:00:00Z',
-      new Date(Date.now() - 400 * 86400 * 1000).toISOString()
+      new Date(currentTime() - 400 * 86400 * 1000).toISOString()
     ),
     contentType: 'application/atom+xml'
   }
@@ -90,7 +90,7 @@
     },
     card: null,
     content: `<p>Post number ${id}</p>`,
-    created_at: new Date(Date.now() - id * 86400 * 1000).toISOString(),
+    created_at: new Date(currentTime() - id * 86400 * 1000).toISOString(),
     edited_at: null,
     id: `${id}`,
     in_reply_to_account_id: null,

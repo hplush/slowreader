@@ -1,6 +1,7 @@
 import { persistentJSON } from '@nanostores/persistent'
 
 import { type FeedValue, moveFeed } from './feed.ts'
+import { currentTime } from './lib/date.ts'
 import type { DownloadTask } from './lib/download.ts'
 import { isWebFeed } from './loader/index.ts'
 
@@ -39,8 +40,8 @@ export async function trackFeedRedirect(
   if (!redirect?.permanent) {
     if (record) setRecord(feed.id, undefined)
   } else if (record?.[0] !== redirect.url) {
-    setRecord(feed.id, [redirect.url, Date.now()])
-  } else if (Date.now() - record[1] > 3 * 24 * 60 * 60_000) {
+    setRecord(feed.id, [redirect.url, currentTime()])
+  } else if (currentTime() - record[1] > 3 * 24 * 60 * 60_000) {
     setRecord(feed.id, undefined)
     await moveFeed(feed, {
       avatar: feed.avatar ?? undefined,

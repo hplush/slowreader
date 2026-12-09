@@ -1,11 +1,24 @@
 import { atom, computed, onMount } from 'nanostores'
 
-export const clock = atom(new Date())
+let shift = 0
+
+/**
+ * Use it instead of `Date.now()`, so stories can move the app’s time.
+ */
+export function currentTime(): number {
+  return Date.now() + shift
+}
+
+export function setCurrentTime(time: number): void {
+  shift = time - Date.now()
+}
+
+export const clock = atom(new Date(currentTime()))
 
 onMount(clock, () => {
-  clock.set(new Date())
+  clock.set(new Date(currentTime()))
   let interval = setInterval(() => {
-    clock.set(new Date())
+    clock.set(new Date(currentTime()))
   }, 60_000)
   return () => {
     clearInterval(interval)
@@ -15,7 +28,7 @@ onMount(clock, () => {
 /**
  * Number of the UTC day since 1970.
  */
-export function getDay(time = Date.now()): number {
+export function getDay(time = currentTime()): number {
   return Math.floor(time / 86_400_000)
 }
 
@@ -32,12 +45,12 @@ export function dayDiff(time: number): number {
  * Unix time in seconds, as times are kept in the database.
  */
 export function nowInSeconds(): number {
-  return Math.round(Date.now() / 1000)
+  return Math.round(currentTime() / 1000)
 }
 
 /**
  * UTC date like `2026-01-31` to compare days in a string storage.
  */
 export function getToday(): string {
-  return new Date().toISOString().slice(0, 10)
+  return new Date(currentTime()).toISOString().slice(0, 10)
 }

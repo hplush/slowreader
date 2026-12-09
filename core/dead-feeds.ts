@@ -1,7 +1,7 @@
 import { atom } from 'nanostores'
 
 import type { FeedValue } from './feed.ts'
-import { nowInSeconds } from './lib/date.ts'
+import { currentTime, nowInSeconds } from './lib/date.ts'
 import { waitLoading } from './lib/stores.ts'
 import { getMissingSince } from './missing-feeds.ts'
 import { deadFeedsSeenAt, syncedSettingsLoading } from './settings.ts'
@@ -39,7 +39,7 @@ export async function markDeadFeedsSeen(): Promise<void> {
 }
 
 export function checkDeadFeeds(feeds: FeedValue[]): void {
-  let now = Date.now() / 1000
+  let now = currentTime() / 1000
   let seenAt = deadFeedsSeenAt.get()
   let missing = 0
   let silent = 0

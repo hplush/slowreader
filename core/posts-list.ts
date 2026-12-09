@@ -1,6 +1,7 @@
 import { nanoid } from 'nanoid'
 import { map, type ReadableAtom, type StoreValue } from 'nanostores'
 
+import { currentTime } from './lib/date.ts'
 import type { OriginPost, ParsedPost } from './post.ts'
 
 export interface PostsListValue {
@@ -124,7 +125,7 @@ function getPostDates(posts: PostsList): number[] {
 }
 
 function countPostsPerDay(dates: number[]): number {
-  let now = Date.now() / 1000
+  let now = currentTime() / 1000
   let recent = dates.filter(date => now - date < 365 * 86400)
   // A single post an hour ago does not mean 24 posts per day
   let days = Math.min(365, Math.max(1, (now - Math.min(...dates)) / 86400))
@@ -154,7 +155,7 @@ export function getPostsActivity(posts: PostsList): PostsActivity | undefined {
   let dates = getPostDates(posts)
   if (dates.length === 0) return undefined
   let lastPostAt = Math.max(...dates)
-  let days = (Date.now() / 1000 - lastPostAt) / 86400
+  let days = (currentTime() / 1000 - lastPostAt) / 86400
   if (days > 730) return { lastPostAt, dead: true, silence: 'twoYears' }
   if (days > 365) return { lastPostAt, dead: true, silence: 'year' }
   if (days > 182) return { lastPostAt, dead: true, silence: 'halfYear' }

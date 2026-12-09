@@ -1,6 +1,7 @@
 <script lang="ts" module>
   import {
     changePost,
+    currentTime,
     deviceSessions,
     type FeedsPage as FeedsPageStore,
     GENERAL_CATEGORY,
@@ -23,7 +24,7 @@
   import { answerNightTaskWrong, lockAtNight } from '../environment.ts'
   import Scene from '../scene.svelte'
 
-  const NOW = Math.round(Date.now() / 1000)
+  const NOW = Math.round(currentTime() / 1000)
 
   const POSTS = [
     {

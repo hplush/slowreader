@@ -1,6 +1,7 @@
 import { atom, type ReadableAtom, type WritableAtom } from 'nanostores'
 
 import { onPostsMoved } from '../later.ts'
+import { currentTime } from '../lib/date.ts'
 import {
   createPagination,
   moveToPage,
@@ -94,7 +95,7 @@ export function nextPager(
   let $prevFrom = atom<string | undefined>()
   let $page = atom(0)
 
-  let openAt = Date.now()
+  let openAt = currentTime()
   let request = 0
 
   /**

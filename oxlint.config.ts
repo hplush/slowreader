@@ -3,6 +3,7 @@ import { defineConfig } from 'oxlint'
 
 export default defineConfig({
   extends: [loguxOxlintConfig],
+  jsPlugins: ['./lint/current-time.ts'],
   rules: {
     'unicorn/consistent-function-scoping': 'off'
   },
@@ -35,6 +36,18 @@ export default defineConfig({
       files: ['core/router.ts'],
       rules: {
         'typescript/no-empty-object-type': 'off'
+      }
+    },
+    {
+      files: ['core/**/*.ts', 'web/stories/**/*.ts', 'web/stories/**/*.svelte'],
+      rules: {
+        'current-time/current-time': 'error'
+      }
+    },
+    {
+      files: ['core/test/**/*.ts', 'core/lib/date.ts'],
+      rules: {
+        'current-time/current-time': 'off'
       }
     },
     {

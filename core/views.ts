@@ -4,7 +4,7 @@ import { atom, computed, effect, onMount, type ReadableAtom } from 'nanostores'
 
 import { onClient } from './client.ts'
 import { getEnvironment } from './environment.ts'
-import { currentDay, getDay } from './lib/date.ts'
+import { currentDay, currentTime, getDay } from './lib/date.ts'
 import { warnIfOpened } from './lib/sign-out.ts'
 import {
   getCrdt,
@@ -145,7 +145,7 @@ export function addView(views: NewView[]): Promise<string[]> {
  * Negative count is for posts, which user marked as unread again.
  */
 export function trackSeen(feedId: string, count: number): void {
-  let hour = Math.floor(Date.now() / 3_600_000)
+  let hour = Math.floor(currentTime() / 3_600_000)
   let seen = seenBuffer.get()
   if (seen?.hour !== hour) {
     saveSeen()

@@ -33,7 +33,7 @@ import {
   type NewFeed
 } from './feed.ts'
 import { recalcPostsReading } from './filter.ts'
-import { nowInSeconds } from './lib/date.ts'
+import { currentTime, nowInSeconds } from './lib/date.ts'
 import type { DownloadTask } from './lib/download.ts'
 import { createQueue } from './lib/queue.ts'
 import { getStableId } from './lib/stable-id.ts'
@@ -767,7 +767,7 @@ export function openAccountSignInPage(
   env.persistentStore['slowreader:accountSignIn'] = JSON.stringify({
     data: step.data,
     service,
-    startedAt: Date.now(),
+    startedAt: currentTime(),
     state: step.state
   } satisfies PendingSignIn)
   return env.openOAuthPage(step.url)
@@ -783,7 +783,7 @@ function takePendingSignIn(): PendingSignIn | undefined {
   delete store['slowreader:accountSignIn']
   if (!json) return undefined
   let pending = JSON.parse(json) as PendingSignIn
-  if (Date.now() - pending.startedAt > 10 * 60_000) return undefined
+  if (currentTime() - pending.startedAt > 10 * 60_000) return undefined
   return pending
 }
 

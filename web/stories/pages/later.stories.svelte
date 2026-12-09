@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { pages } from '@slowreader/core'
+  import { currentTime, pages } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import LaterPage from '../../pages/later.svelte'
@@ -10,7 +10,7 @@
     title: 'Pages/Later'
   })
 
-  const NOW = Math.round(Date.now() / 1000)
+  const NOW = Math.round(currentTime() / 1000)
 </script>
 
 <script lang="ts">

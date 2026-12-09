@@ -6,6 +6,7 @@ import { onClient } from '../client.ts'
 import { layoutType } from '../environment.ts'
 import { isRemoteError, warn } from '../errors.ts'
 import { loadFeed } from '../feed.ts'
+import { currentTime } from '../lib/date.ts'
 import { isSaveData } from '../lib/network.ts'
 import { nextValue } from '../lib/stores.ts'
 import { loaders } from '../loader/index.ts'
@@ -668,8 +669,8 @@ export function loadDynamicFor(
     let { feedId } = filter
     if (filter.reading !== 'slow' || !feedId || isSaveData()) return
     let cached = dynamicCache.get(feedId)
-    if (!cached || cached.loadedAt < Date.now() - 300_000) {
-      cached = { loadedAt: Date.now(), posts: loadDynamicPosts(feedId) }
+    if (!cached || cached.loadedAt < currentTime() - 300_000) {
+      cached = { loadedAt: currentTime(), posts: loadDynamicPosts(feedId) }
       dynamicCache.set(feedId, cached)
     }
     void cached.posts.then(posts => {

@@ -26,6 +26,7 @@ import { atom, computed, effect, onMount } from 'nanostores'
 import { busyDuring } from './busy.ts'
 import { getEnvironment, onEnvironment } from './environment.ts'
 import { fatal, summarizeLastErrors, warn } from './errors.ts'
+import { currentTime } from './lib/date.ts'
 import { commonMessages } from './messages/index.ts'
 import { migrations } from './migrations.ts'
 import {
@@ -115,7 +116,7 @@ export async function resetDatabase(
   if (fatal.get()?.type === 'noDb') return
 
   let failure: DatabaseFailure = {
-    at: new Date(),
+    at: new Date(currentTime()),
     error: error instanceof Error ? error.message : undefined,
     reason
   }

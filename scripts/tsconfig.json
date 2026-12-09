@@ -3,6 +3,6 @@
   "compilerOptions": {
     "composite": true
   },
-  "include": ["*.ts", "../*.ts", "../api/events.ts"],
+  "include": ["*.ts", "../*.ts", "../api/events.ts", "../lint/*.ts"],
   "references": []
 }

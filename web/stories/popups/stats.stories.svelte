@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { type Popup, popups } from '@slowreader/core'
+  import { currentTime, type Popup, popups } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
   import type { StoryContext } from 'storybook/internal/types'
 
@@ -12,7 +12,7 @@
     title: 'Popups/Stats'
   })
 
-  const NOW = Math.round(Date.now() / 1000)
+  const NOW = Math.round(currentTime() / 1000)
 
   const ICON =
     'data:image/svg+xml,' +
@@ -32,7 +32,7 @@
     },
     card: null,
     content: `<p>Post number ${id}</p>`,
-    created_at: new Date(Date.now() - id * 86400 * 1000).toISOString(),
+    created_at: new Date(currentTime() - id * 86400 * 1000).toISOString(),
     edited_at: null,
     id: `${id}`,
     in_reply_to_account_id: null,
