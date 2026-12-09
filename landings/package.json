@@ -11,13 +11,13 @@
   },
   "dependencies": {
     "@fontsource-variable/catamaran": "5.3.1",
-    "marked": "18.4.0",
+    "marked": "18.4.1",
     "playwright": "1.65.2",
     "postcss": "8.5.34",
     "postcss-smooth-corners": "0.2.0",
     "postcss-smooth-shadow": "0.3.2",
     "sharp": "0.35.6",
     "typograf": "7.9.1",
-    "vite": "8.4.1"
+    "vite": "8.4.2"
   }
 }

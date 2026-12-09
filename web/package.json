@@ -75,7 +75,7 @@
     "@fontsource/inika": "5.3.1",
     "@fontsource/opendyslexic": "5.3.1",
     "@fontsource/playpen-sans": "5.3.1",
-    "@hplush/tdlib": "1.8.71",
+    "@hplush/tdlib": "1.8.72",
     "@logux/client": "0.31.1",
     "@logux/core": "0.12.2",
     "@mdi/js": "7.4.47",
@@ -88,10 +88,10 @@
     "@slowreader/core": "workspace:*",
     "@slowreader/extension": "workspace:*",
     "@sqlite.org/sqlite-wasm": "3.54.1-build1",
-    "@storybook/addon-a11y": "11.0.2",
-    "@storybook/addon-themes": "11.0.2",
-    "@storybook/svelte": "11.0.2",
-    "@storybook/svelte-vite": "11.0.2",
+    "@storybook/addon-a11y": "11.0.3",
+    "@storybook/addon-themes": "11.0.3",
+    "@storybook/svelte": "11.0.3",
+    "@storybook/svelte-vite": "11.0.3",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "autoprefixer": "10.7.1",
     "keyux": "0.11.6",
@@ -105,9 +105,9 @@
     "qr": "0.7.2",
     "rollup": "4.70.0",
     "sharp": "0.35.6",
-    "storybook": "11.0.2",
+    "storybook": "11.0.3",
     "svelte": "5.60.2",
-    "vite": "8.4.1"
+    "vite": "8.4.2"
   },
   "devDependencies": {
     "@size-limit/file": "14.3.0",
@@ -123,6 +123,6 @@
     "uiverify": "1.12.0"
   },
   "engines": {
-    "node": "^26.14.0"
+    "node": "^26.15.0"
   }
 }
