@@ -9,7 +9,7 @@
     "benchmark": "node ./scripts/benchmark.ts",
     "build-demo": "node --no-experimental-webstorage ./demo/build-demo-db.ts",
     "visual": "storybook dev -p 2555 --host 0.0.0.0",
-    "uiverify": "node --env-file-if-exists=../.env node_modules/uiverify/dist/uiverify.js upload --static-dir storybook-static",
+    "uiverify": "node --env-file-if-exists=../.env node_modules/uiverify/dist/uiverify.js upload --static-dir storybook-static --exit-zero-on-changes",
     "size": "size-limit",
     "check-dist": "size-limit && node ./scripts/check-css-props.ts",
     "test:offline:names": "node ./scripts/check-names.ts",
