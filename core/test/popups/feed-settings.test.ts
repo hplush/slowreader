@@ -76,20 +76,19 @@ describe('feed settings popup', () => {
     await waitUntil(() => popup.feed.get().title === 'Origin')
   })
 
-  test('changes reader of the feed', async () => {
+  test('changes reader of the feed', async t => {
     let feedId = await addFeed(
       testFeed({ reader: 'list', url: 'https://a.com/atom' })
     )
     let opened = openTestPopup('feedSettings', feedId)
     await waitLoading(opened.loading)
     let popup = checkLoadedPopup(opened)
-    let unbind = popup.reader.listen(() => {})
+    t.after(popup.reader.listen(() => {}))
     equal(popup.reader.get(), 'list')
 
     await popup.changeReader('feed')
     await waitUntil(() => popup.reader.get() === 'feed')
     equal((await loadFeed(feedId))?.reader, 'feed')
-    unbind()
   })
 
   test('downloads full posts only with site’s permission', async t => {

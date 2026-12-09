@@ -170,7 +170,7 @@ describe('signup page', () => {
     equal(hasCloud.get(), true)
   })
 
-  test('hides busy until the second step is closed', async () => {
+  test('hides busy until the second step is closed', async t => {
     setupEnvironment({
       ...getTestEnvironment(),
       databaseCreator: persistentDatabase(),
@@ -193,11 +193,9 @@ describe('signup page', () => {
       let task = busy.get()
       if (task && !currentPage.get().hideBusy.get()) shown.push(task.label)
     }
-    let unbinds = [
-      busy.listen(check),
-      page.hideBusy.listen(check),
-      currentPage.listen(check)
-    ]
+    t.after(busy.listen(check))
+    t.after(page.hideBusy.listen(check))
+    t.after(currentPage.listen(check))
 
     await page.submit()
     equal(page.step.get().type, 'password')
@@ -208,7 +206,6 @@ describe('signup page', () => {
 
     page.finish()
     equal(currentPage.get().hideBusy.get(), false)
-    for (let unbind of unbinds) unbind()
   })
 
   test('reports about bad connection', async () => {

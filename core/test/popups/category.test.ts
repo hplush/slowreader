@@ -32,13 +32,13 @@ describe('category popup', () => {
     await cleanClient()
   })
 
-  test('renames category and changes its reader', async () => {
+  test('renames category and changes its reader', async t => {
     let id = await addCategory({ reader: 'list', title: 'Old' })
     let opened = openTestPopup('category', id)
     await waitLoading(opened.loading)
     let popup = checkLoadedPopup(opened)
     if (popup.general) throw new Error('General category was not expected')
-    let unbind = popup.reader.listen(() => {})
+    t.after(popup.reader.listen(() => {}))
     equal(popup.category.get().title, 'Old')
     equal(popup.reader.get(), 'list')
     equal(popup.feedsQuery, `category:${id}`)
@@ -51,7 +51,6 @@ describe('category popup', () => {
     await waitUntil(() => popup.reader.get() === 'feed')
     let saved = await loadCategory(id)
     equal(saved?.reader, 'feed')
-    unbind()
   })
 
   test('deletes category', async () => {

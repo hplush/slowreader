@@ -3,7 +3,7 @@ import { defineConfig } from 'oxlint'
 
 export default defineConfig({
   extends: [loguxOxlintConfig],
-  jsPlugins: ['./lint/current-time.ts'],
+  jsPlugins: ['./lint/current-time.ts', './lint/test-cleanup.ts'],
   rules: {
     'id-denylist': [
       'error',
@@ -88,6 +88,12 @@ export default defineConfig({
       files: ['core/test/**/*.ts', 'core/lib/date.ts'],
       rules: {
         'current-time/current-time': 'off'
+      }
+    },
+    {
+      files: ['*/test/**/*.ts'],
+      rules: {
+        'test-cleanup/test-cleanup': 'error'
       }
     },
     {
