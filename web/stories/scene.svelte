@@ -133,6 +133,8 @@
     user?: boolean
   } = $props()
 
+  let filled = $state(false)
+
   async function fillScene(): Promise<void> {
     baseRouter.set({ hash: '', params: {}, route: 'about' })
     lastUsage.set(undefined)
@@ -193,6 +195,7 @@
           : { hash: '', params: {}, route: 'slow' }
       )
     }
+    filled = true
   }
 
   let unbindSyncStatus = syncStatus.listen(() => {})
@@ -301,6 +304,6 @@
   })
 </script>
 
-{#if !user || $client}
+{#if filled && (!user || $client)}
   {@render children()}
 {/if}

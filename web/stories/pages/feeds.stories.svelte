@@ -775,6 +775,7 @@
     ]}
     oninit={() => {
       deviceSessions.set({ account: { device: 'name', service: 'telegram' } })
+      loaders.telegram.loadFeedData = () => Promise.resolve(undefined)
       loaders.telegram.getDynamicPosts = () => {
         return Promise.resolve([
           {

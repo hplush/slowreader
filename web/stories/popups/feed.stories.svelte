@@ -175,6 +175,7 @@
         avatar: ICON,
         categoryId: 'long',
         id: 'news',
+        loader: 'atom',
         url: 'https://example.com/news.atom'
       },
       { id: 'popular', url: 'https://example.com/popular.atom' }
@@ -201,7 +202,10 @@
       { at: NOW, feedId: 'news', id: 'opened2', type: 'link' },
       { at: NOW, feedId: 'news', id: 'opened3', type: 'share' }
     ]}
-    responses={[['https://example.com/news.atom', QUIET_ATOM]]}
+    responses={[
+      ['https://example.com/news.atom', QUIET_ATOM],
+      [ICON, { contentType: 'image/svg+xml' }]
+    ]}
     seen={{ news: 24, popular: 40 }}
   >
     <LoadedPopup popup={popups.feed('https://example.com/news.atom')}>
@@ -214,7 +218,7 @@
 
 <Story name="Added Loading" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
-    feeds={[{ url: 'https://example.com/news.atom' }]}
+    feeds={[{ loader: 'atom', url: 'https://example.com/news.atom' }]}
     responses={[['https://example.com/news.atom', { loading: true }]]}
   >
     <LoadedPopup popup={popups.feed('https://example.com/news.atom')}>
@@ -287,6 +291,7 @@
     feeds={[
       {
         id: 'hourly',
+        loader: 'atom',
         reading: 'fast',
         title: 'Very long feed name of the hourly news to check how it wraps',
         url: 'https://example.com/news/hourly/feeds/very-long-path/atom.xml'
