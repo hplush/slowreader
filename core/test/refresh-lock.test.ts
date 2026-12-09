@@ -457,8 +457,6 @@ describe('refresh lock', () => {
       }),
       [refreshUnlocked({})]
     )
-    releaseRefreshLock()
-    exitTestApp()
   })
 
   test('refreshes without lock offline', async () => {

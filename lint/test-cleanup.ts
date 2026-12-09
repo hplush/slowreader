@@ -5,6 +5,9 @@ import type { ESLint, Rule } from 'eslint'
 
 type Block = Extract<Rule.Node, { type: 'BlockStatement' }>
 
+const CLEANUP_CALLS = /^(?:close|exit|release|set|unbind)/
+const CLEANUP_METHODS = new Set(['close', 'destroy', 'exit', 'set', 'stop'])
+
 function isFunction(node: Rule.Node): boolean {
   return (
     node.type === 'FunctionDeclaration' ||
@@ -26,10 +29,12 @@ function isCleanup(statement: Block['body'][number]): boolean {
     } else if (expression.type === 'CallExpression') {
       let callee = expression.callee
       return (
-        (callee.type === 'Identifier' && callee.name.startsWith('unbind')) ||
+        (callee.type === 'Identifier' &&
+          CLEANUP_CALLS.test(callee.name) &&
+          callee.name !== 'setTimeout') ||
         (callee.type === 'MemberExpression' &&
           callee.property.type === 'Identifier' &&
-          ['exit', 'set', 'stop'].includes(callee.property.name))
+          CLEANUP_METHODS.has(callee.property.name))
       )
     }
   }

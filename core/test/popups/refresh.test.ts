@@ -10,6 +10,7 @@ describe('refresh popup', () => {
   })
 
   afterEach(async () => {
+    closeAllPopups()
     await cleanClient()
   })
 
@@ -29,7 +30,5 @@ describe('refresh popup', () => {
     refreshStatus.set('done')
     equal(refreshStatus.get(), 'done')
     equal(openRefresh.get(), false)
-
-    closeAllPopups()
   })
 })

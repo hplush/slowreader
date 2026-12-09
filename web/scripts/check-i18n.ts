@@ -9,6 +9,8 @@ import { parse } from 'svelte/compiler'
 const ROOT = join(import.meta.dirname, '..')
 const ATTRIBUTES = new Set(['alt', 'aria-label', 'placeholder', 'title'])
 const LETTERS = /\p{L}/u
+const PROP_TEXT = /^\p{Lu}| /u
+const NOT_TEXT_PROPS = new Set(['autocomplete', 'class'])
 
 let errors: string[] = []
 
@@ -26,38 +28,76 @@ function report(
   )
 }
 
-function walk(node: unknown, file: string, source: string): void {
+type Node = { [key: string]: unknown; start: number; type: string }
+
+function isNode(value: unknown): value is Node {
+  return typeof value === 'object' && value !== null && 'type' in value
+}
+
+function checkAttribute(
+  attribute: Node,
+  component: boolean,
+  file: string,
+  source: string
+): void {
+  let name = String(attribute.name)
+  let parts = Array.isArray(attribute.value)
+    ? attribute.value
+    : [attribute.value]
+  for (let part of parts) {
+    if (!isNode(part)) continue
+    if (part.type === 'Text') {
+      let text = String(part.data)
+      if (
+        ATTRIBUTES.has(name)
+          ? LETTERS.test(text)
+          : component && !NOT_TEXT_PROPS.has(name) && PROP_TEXT.test(text)
+      ) {
+        report(file, source, part.start, text)
+      }
+    } else {
+      // Strings in attribute expressions are often IDs or query examples
+      walk(part.expression ?? part, file, source)
+    }
+  }
+}
+
+function walk(
+  node: unknown,
+  file: string,
+  source: string,
+  strings = false
+): void {
   if (Array.isArray(node)) {
-    for (let child of node) walk(child, file, source)
+    for (let child of node) walk(child, file, source, strings)
     return
   }
-  if (typeof node !== 'object' || node === null) return
-  if ('type' in node && node.type === 'StyleDirective') return
-  if ('type' in node && node.type === 'Attribute') {
-    if (
-      'name' in node &&
-      ATTRIBUTES.has(String(node.name)) &&
-      'value' in node &&
-      Array.isArray(node.value)
-    ) {
-      for (let part of node.value as { data?: string; start: number }[]) {
-        if (part.data && LETTERS.test(part.data)) {
-          report(file, source, part.start, part.data)
+  if (!isNode(node) || node.type === 'StyleDirective') return
+  if (node.type === 'Text' && LETTERS.test(String(node.data))) {
+    report(file, source, node.start, String(node.data))
+  } else if (
+    strings &&
+    node.type === 'Literal' &&
+    typeof node.value === 'string' &&
+    node.value.includes(' ') &&
+    LETTERS.test(node.value)
+  ) {
+    report(file, source, node.start, node.value)
+  }
+  let component = node.type === 'Component'
+  for (let [key, value] of Object.entries(node)) {
+    if (key === 'attributes' && Array.isArray(value)) {
+      for (let attribute of value) {
+        if (isNode(attribute) && attribute.type === 'Attribute') {
+          checkAttribute(attribute, component, file, source)
+        } else {
+          walk(attribute, file, source)
         }
       }
+    } else {
+      walk(value, file, source, strings || node.type === 'ExpressionTag')
     }
-    return
   }
-  if (
-    'type' in node &&
-    node.type === 'Text' &&
-    'data' in node &&
-    'start' in node &&
-    LETTERS.test(String(node.data))
-  ) {
-    report(file, source, Number(node.start), String(node.data))
-  }
-  for (let value of Object.values(node)) walk(value, file, source)
 }
 
 for (let file of globSync('**/*.svelte', {
