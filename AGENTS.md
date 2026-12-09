@@ -30,10 +30,6 @@ In all interactions, plans, and commit messages, be extremely concise and sacrif
 - Write for users, not developers. Skip CI, docs, refactoring, tests, and dependency updates, unless it improves security.
 - Update existing file in `unreleased-changes/` instead of adding a new one, if the change improves an unreleased feature.
 
-## LLMS
-
-- Import and run `.ts` directly by Node.js without `tsx`.
-
 ## Testing
 
 - At the end of the file changing run `pnpm quick`. Fix issues only in files changed by you.
