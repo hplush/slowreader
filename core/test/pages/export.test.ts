@@ -85,7 +85,9 @@ describe('export page', () => {
     let category = await addCategory({ title: 'A' })
     let account = testAccount({ categoryId: category })
     await addAccount(account)
-    let feed = await addFeed(testFeed({ categoryId: category, title: '1' }))
+    let feed = await addFeed(
+      testFeed({ categoryId: category, createdAt: 1000, title: '1' })
+    )
     let filter = await addFilter({
       action: 'slow',
       feedId: feed,
@@ -119,6 +121,7 @@ describe('export page', () => {
     json.reactions.sort((a: { id: string }, b: { id: string }) => {
       return a.id.localeCompare(b.id)
     })
+    equal(typeof json.filters[0].changedAt, 'number')
     deepEqual(json, {
       accounts: [account],
       categories: [
@@ -133,9 +136,11 @@ describe('export page', () => {
           accountId: null,
           avatar: null,
           categoryId: category,
+          createdAt: 1000,
           extract: null,
           frequency: null,
           id: feed,
+          keptAt: null,
           lastOriginId: null,
           lastPublishedAt: null,
           loader: 'rss',
@@ -152,6 +157,7 @@ describe('export page', () => {
       filters: [
         {
           action: 'slow',
+          changedAt: json.filters[0].changedAt,
           feedId: feed,
           id: filter,
           priority: 100,

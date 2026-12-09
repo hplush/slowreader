@@ -7,7 +7,6 @@ import { addCategory, loadCategories } from '../category.ts'
 import { deleteDemo } from '../demo.ts'
 import {
   addCandidate,
-  addFeed,
   loadFeedByUrl,
   loadFeeds,
   loadFeedUrls
@@ -23,7 +22,7 @@ import { type FeedLoader, findFeed } from '../loader/index.ts'
 import { importMessages } from '../messages/index.ts'
 import { addPost } from '../post.ts'
 import { addReaction, addSample } from '../reactions.ts'
-import { GENERAL_CATEGORY } from '../schema.ts'
+import { GENERAL_CATEGORY, getTables } from '../schema.ts'
 import {
   customPostFont,
   fastPostsMaxAge,
@@ -260,7 +259,7 @@ export const importPage = createPage('import', () => {
       urls.add(feed.url)
       return true
     })
-    await addFeed(
+    await getTables().feeds.create(
       feeds.map(feed => ({ ...feed, accountId: toAccountId(feed.accountId) }))
     )
     added += feeds.length

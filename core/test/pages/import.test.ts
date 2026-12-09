@@ -83,6 +83,7 @@ describe('import page', () => {
   let CATEGORY = { id: 'c1', title: 'A' } satisfies NewCategory
   let FEED = {
     categoryId: CATEGORY.id,
+    createdAt: 1000,
     id: 'f1',
     loader: 'atom',
     reading: 'slow',
@@ -179,6 +180,7 @@ describe('import page', () => {
     if (!exportedBlob) {
       throw new Error('Failed to export state')
     }
+    let changedAt = (await loadFilters())[0]!.changedAt
     await deletePost(POST.id)
     await deleteFilter(FILTER.id)
     await deleteFeed(FEED.id)
@@ -249,6 +251,7 @@ describe('import page', () => {
         avatar: null,
         extract: null,
         frequency: null,
+        keptAt: null,
         lastOriginId: null,
         lastPublishedAt: null,
         loaderData: null,
@@ -258,7 +261,7 @@ describe('import page', () => {
         reader: null
       }
     ])
-    deepEqual(await loadFilters(), [FILTER])
+    deepEqual(await loadFilters(), [{ ...FILTER, changedAt }])
     deepEqual(await loadPosts(), [
       {
         ...POST,
@@ -662,6 +665,25 @@ describe('import page', () => {
     equal(page.fileError.get(), 'newBackup')
     equal(page.done.get(), false)
     deepEqual(await loadFeeds(), [])
+  })
+
+  test('imports old feeds from backups without creation time', async () => {
+    let page = openPage({ params: {}, route: 'import' })
+    let backup = {
+      accounts: [],
+      categories: [],
+      feeds: [{ ...FEED, createdAt: undefined }],
+      filters: [],
+      posts: [],
+      settings: {},
+      subprotocol: SUBPROTOCOL
+    }
+    page.importFile(file('json', JSON.stringify(backup)))
+    await waitLoading(busy)
+    deepEqual(
+      (await loadFeeds()).map(i => i.createdAt),
+      [null]
+    )
   })
 
   test('prevents importing duplicate feeds from OPML', async () => {
