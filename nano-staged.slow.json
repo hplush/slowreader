@@ -1,0 +1,4 @@
+{
+  "web/**/*.svelte": "eslint --fix --concurrency auto",
+  "{api,core,web}/**/*.{ts,svelte}": "sh ./web/scripts/check-types.sh"
+}
