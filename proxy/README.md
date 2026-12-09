@@ -10,7 +10,7 @@ _See the [full architecture guide](../README.md) first._
 
 ## Scripts
 
-- `pnpm -F proxy test`: run all proxy tests.
+- `pnpm -F proxy test`: run all proxy tests from [`test/`](./test/).
 - `pnpm -F proxy start`: run proxy server.
 
 ## Abuse Protection

@@ -34,6 +34,7 @@ We use **Svelte** as the UI framework and **Vite** as the builder.
 - [`benchmark/`](./benchmark/): UI performance benchmark, which is loaded only by `?benchmark` in URL on local server, `dev.slowreader.app`, and PR previews. See [benchmark guide](../docs/development/benchmark.md).
 - [`demo/`](./demo/): the page which copies the files of the [demo](#demo-mode) database and the script to build it.
 - [`pages/`](./pages/): Svelte components for pages.
+- [`popups/`](./popups/): Svelte components for side popups.
 - [`ui/`](./ui/): shared components between different pages. Some people call it “UI kit”.
   - [`icons/`](./ui/icons/): own SVG icons, when `@mdi/js` has no or outdated one.
 - [`public/`](./public/): static files like favicon and manifests.
@@ -60,10 +61,14 @@ We use **Svelte** as the UI framework and **Vite** as the builder.
 
 ## Scripts
 
+- `pnpm -F web start`: run development server.
 - `pnpm -F web test`: run all web client tests.
 - `pnpm -F web visual`: run visual test server.
+- `pnpm -F web build-storybook`: build visual tests to `storybook-static/` for `uiverify`.
 - `pnpm -F web uiverify`: publish visual tests and generate diffs for changed stories.
 - `pnpm -F web build`: build production files in `web/dist/`.
+- `pnpm -F web size`: check [size budget](./.size-limit.jsonc) of the build.
+- `pnpm -F web check-dist`: check size budget and that the build uses all design tokens.
 - `pnpm -F web benchmark`: run [UI performance benchmark](../docs/development/benchmark.md).
 - `pnpm -F web build-demo`: load the feeds from [`web/demo/demo-feeds.opml`](./demo/demo-feeds.opml) & [`web/demo/demo-sources.json`](./demo/demo-sources.json) and write demo DB dump.
 

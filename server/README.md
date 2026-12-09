@@ -17,6 +17,7 @@ and uses end-to-end encryption not to know what users read and like.
 
 ## Scripts
 
+- `pnpm -F server test`: run server unit tests and check coverage.
 - `pnpm -F server start`: start server in development mode.
 - `pnpm -F server migration`: generate migration based on DB schema changes.
 - `pnpm -F server database`: see database content.

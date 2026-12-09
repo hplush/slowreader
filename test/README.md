@@ -6,7 +6,7 @@ CI repeats checks and reproducible build every Wednesday. Reproducible build als
 
 ## Checks
 
-Check DNS, HTTP, and search engines settings of the deploy:
+Check DNS, HTTP, and search engines settings of the deploy by [`checks/`](./checks/):
 
 ```sh
 pnpm -F test checks

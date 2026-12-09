@@ -8,6 +8,7 @@
     "stylelint --fix"
   ],
   "**/*.svg": "svgo",
+  "**/*": "node ./scripts/check-readme.ts",
   ".devcontainer/Dockerfile": "node ./scripts/check-versions.ts",
   ".node-version": "node ./scripts/check-versions.ts",
   "package.json": "node ./scripts/check-versions.ts",
