@@ -1,3 +1,7 @@
 #!/usr/bin/env sh
 
-./node_modules/.bin/nano-staged --config ./nano-staged.json
+./node_modules/.bin/nano-staged --config ./nano-staged.json || exit 1
+
+if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+  rm -rf .mex
+fi
