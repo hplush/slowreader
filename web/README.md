@@ -62,7 +62,7 @@ We use **Svelte** as the UI framework and **Vite** as the builder.
 
 - `pnpm -F web test`: run all web client tests.
 - `pnpm -F web visual`: run visual test server.
-- `pnpm -F web chromatic`: publish visual tests and generate diffs for changed stories.
+- `pnpm -F web uiverify`: publish visual tests and generate diffs for changed stories.
 - `pnpm -F web build`: build production files in `web/dist/`.
 - `pnpm -F web benchmark`: run [UI performance benchmark](../docs/development/benchmark.md).
 - `pnpm -F web build-demo`: load the feeds from [`web/demo/demo-feeds.opml`](./demo/demo-feeds.opml) & [`web/demo/demo-sources.json`](./demo/demo-sources.json) and write demo DB dump.
@@ -158,9 +158,7 @@ document.querySelectorAll('[data-anchor="post"]')
 
 Since clients don’t have much logic (we moved logic to the client core), we don’t need to use unit tests.
 
-We can use only visual tests to test web clients UI. We are using **[Storybook](https://storybook.js.org/)** with **[Chromatic snapshots](https://www.chromatic.com/builds?appId=65678843aa11589739e8fbee)** and **[UI Verify](https://uiverify.ai)**.
-
-Since we use a free plan, we run Chromatic on CI only weekly (or on pull request with `run-visual` label) and UI Verify daily.
+We can use only visual tests to test web clients UI. We are using **[Storybook](https://storybook.js.org/)** and **[UI Verify](https://uiverify.ai)** snapshots on every push.
 
 We deploy the latest Storybook of `main` branch to staging: [dev.slowreader.app/ui/](https://dev.slowreader.app/ui/)
 

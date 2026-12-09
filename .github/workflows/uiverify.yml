@@ -1,12 +1,5 @@
 name: UI Verify
-on:
-  schedule:
-    - cron: '00 11 * * *' # Every day at 11:00 UTC
-  push:
-    branches:
-      - main
-    paths:
-      - '.github/workflows/uiverify.yml'
+on: push
 permissions:
   contents: read
 jobs:
@@ -25,7 +18,6 @@ jobs:
             release-assets.githubusercontent.com:443
             objects.githubusercontent.com:443
             registry.npmjs.org:443
-            storybook.js.org:443
             tuf-repo-cdn.sigstore.dev:443
             uiverify.ai:443
             vt-prod-20260618222119856300000003.s3.us-west-2.amazonaws.com:443

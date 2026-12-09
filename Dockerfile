@@ -116,7 +116,7 @@ RUN --network=none OG_IMAGE=/og.jpg pnpm -F landings build && \
   pnpm -F web build:web
 
 FROM client AS storybook
-# Storybook writes build time to project.json, which only Chromatic needs
+# Storybook writes build time to project.json, which no one needs
 RUN --network=none pnpm -F web build:visual && \
   rm web/storybook-static/project.json
 
