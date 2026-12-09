@@ -16,12 +16,6 @@
   function storagePage(): ReturnType<typeof pages.storage> {
     return { ...pages.storage(), size: atom<number | undefined>(1_234_567) }
   }
-
-  // Page asks for the size before the scene calls `oninit`
-  function withMedia(): ReturnType<typeof pages.storage> {
-    setMediaCacheSize(345_678_901)
-    return storagePage()
-  }
 </script>
 
 <Story name="Base" asChild parameters={{ layout: 'fullscreen' }}>
@@ -35,10 +29,11 @@
     oninit={() => {
       hasCloud.set(false)
       fastPostsMaxAge.set(0)
+      setMediaCacheSize(345_678_901)
     }}
     route="storage"
   >
-    <StoragePage page={withMedia()} />
+    <StoragePage page={storagePage()} />
   </Scene>
 </Story>
 

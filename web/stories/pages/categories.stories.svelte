@@ -151,11 +151,10 @@
 
 <Story name="Syncing Follows" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
+    accounts={[{ id: 'mastodon', service: 'mastodon' }]}
     categories={[{ id: 'code', title: 'Code' }]}
     feeds={FEEDS}
-    oninit={() => {
-      pages.categories().sync.set('syncing')
-    }}
+    responses={[['*', { loading: true }]]}
   >
     <CategoriesPage page={pages.categories()} />
   </Scene>
