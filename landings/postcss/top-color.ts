@@ -20,7 +20,7 @@ async function topLine(file: string): Promise<string> {
   return `rgb(${red} ${green} ${blue})`
 }
 
-export default {
+export const topColor = {
   async Declaration(decl) {
     if (!decl.value.includes('--top-color(')) return
     let dir = dirname(decl.source!.input.file!)

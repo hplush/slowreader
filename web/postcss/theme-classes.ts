@@ -55,7 +55,7 @@ function cloneToRule(atrule: AtRule, selector: string, helpers: Helpers): void {
   lastMedia.after(new helpers.Rule({ nodes: copy, selector }))
 }
 
-export default {
+export const themeClasses = {
   AtRuleExit: {
     media(atrule, helpers) {
       if (atrule.params.includes('color')) {

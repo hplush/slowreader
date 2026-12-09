@@ -5,8 +5,6 @@ In all interactions, plans, and commit messages, be extremely concise and sacrif
 ## Code Style
 
 - Prefer short one-word variable names. Avoid abbreviations: use `current` instead of `cur`.
-- Import only specific functions. Don’t import everything.
-- Don’t use `export default`, use name exports instead.
 - Use discriminant union in types: `{ missing: true } | { missing: false, content: string }` instead of `{ missing: boolean, content?: string }`.
 - Do not create variable which you will use in single place.
 - Do not create constants used only once. Inline the value even when it looks magic or needs an explanation.

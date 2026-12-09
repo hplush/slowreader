@@ -3,7 +3,7 @@
 
 import type { Plugin } from 'postcss'
 
-export default {
+export const quietCursor = {
   postcssPlugin: 'quietCursor',
   Rule(rule) {
     if (!rule.selector.includes(':')) return

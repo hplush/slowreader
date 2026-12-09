@@ -5,6 +5,8 @@ export default defineConfig({
   extends: [loguxOxlintConfig],
   jsPlugins: ['./lint/current-time.ts'],
   rules: {
+    'import/no-default-export': 'error',
+    'import/no-namespace': 'error',
     'unicorn/consistent-function-scoping': 'off'
   },
   overrides: [
@@ -70,6 +72,23 @@ export default defineConfig({
       files: ['web/postcss/*.ts'],
       rules: {
         'prefer-let/prefer-let': 'off'
+      }
+    },
+    {
+      files: [
+        '**/*.config.ts',
+        'web/.storybook/*.ts',
+        'server/modules/*.ts',
+        'lint/*.ts'
+      ],
+      rules: {
+        'import/no-default-export': 'off'
+      }
+    },
+    {
+      files: ['server/db/index.ts', 'server/test.ts', 'web/main/devtools.ts'],
+      rules: {
+        'import/no-namespace': 'off'
       }
     }
   ]
