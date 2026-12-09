@@ -35,11 +35,6 @@ In all interactions, plans, and commit messages, be extremely concise and sacrif
 
 - Import and run `.ts` directly by Node.js without `tsx`.
 
-## Debugging
-
-- Explain the bug as a step-by-step story, not as a report: what the value is for, what the code was supposed to do, then numbered steps of what really happened, then the fix.
-- Explain why every broken step was broken, including why the app could not recover by itself.
-
 ## Testing
 
 - At the end of the file changing run `pnpm quick`. Fix issues only in files changed by you.
