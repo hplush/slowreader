@@ -29,6 +29,27 @@ window.addEventListener('beforeunload', event => {
   event.stopImmediatePropagation()
 })
 
+// A story is the only tab. With Web Locks, a reducer re-created after
+// `cleanDatabase()` still sees the old reducer’s leader lock, leaves next
+// actions to it as to another tab’s leader, and the menu can stay empty.
+Object.defineProperty(navigator, 'locks', { value: undefined })
+
+// Dates like “yesterday” or “Apr 13” must not depend on the day and hour
+// of the screenshot, so the time starts at the scene’s clock and ticks
+let RealDate = Date
+let timeShift = new RealDate(2026, 0, 1, 12).getTime() - RealDate.now()
+class StoryDate extends RealDate {
+  static override now(): number {
+    return RealDate.now() + timeShift
+  }
+
+  constructor(...args: unknown[]) {
+    // @ts-expect-error Date has too many constructor signatures
+    super(...(args.length > 0 ? args : [StoryDate.now()]))
+  }
+}
+globalThis.Date = StoryDate as DateConstructor
+
 if (!('share' in navigator)) {
   Object.defineProperty(navigator, 'share', { value: async () => {} })
 }
@@ -95,6 +116,59 @@ effect([mobileMedia, tabletMedia], (mobile, tablet) => {
   }
 })
 
+let dbWaiting = new Set<string>()
+let dbLastMessage = 0
+
+type DbMessage = {
+  id?: number
+  rows?: [number, unknown][]
+  sub?: number
+  type?: string
+}
+
+function trackDatabase(port: MessagePort): void {
+  let post = port.postMessage.bind(port)
+  port.postMessage = (message: DbMessage) => {
+    dbLastMessage = performance.now()
+    if (message.id !== undefined) dbWaiting.add(`id${message.id}`)
+    if (message.type === 'sql:subscribe') dbWaiting.add(`sub${message.sub}`)
+    post(message)
+  }
+  port.addEventListener('message', ({ data }: MessageEvent<DbMessage>) => {
+    dbLastMessage = performance.now()
+    if (data.id !== undefined) dbWaiting.delete(`id${data.id}`)
+    if (data.sub !== undefined) dbWaiting.delete(`sub${data.sub}`)
+    if (data.type === 'sql:updated') {
+      for (let [sub] of data.rows ?? []) dbWaiting.delete(`sub${sub}`)
+    }
+  })
+}
+
+/**
+ * Resolves when the database answered every query and stores stopped
+ * sending new ones, so the screenshot will not catch half-loaded data.
+ */
+export async function databaseIdle(): Promise<void> {
+  while (dbWaiting.size > 0 || performance.now() - dbLastMessage < 30) {
+    await new Promise(resolve => setTimeout(resolve, 10))
+  }
+}
+
+let scene: Promise<void> | undefined
+
+export function startScene(filling: Promise<void>): void {
+  scene = filling
+}
+
+export function resetScene(): void {
+  scene = undefined
+}
+
+export async function sceneReady(): Promise<void> {
+  if (scene) await scene
+  await databaseIdle()
+}
+
 let testEnvironment = getTestEnvironment()
 
 setupEnvironment({
@@ -104,6 +178,7 @@ setupEnvironment({
     // SQLite deletes the config after the start
     Object.assign(globalThis, { sqlite3ApiConfig: { warn() {} } })
     let { port1, port2 } = new MessageChannel()
+    trackDatabase(port1)
     void wasmWorker(sqlite3 => new sqlite3.oo1.DB(':memory:'), { port: port2 })
     return openDb(wasmDriver(port1))
   },

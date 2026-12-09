@@ -90,11 +90,13 @@
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import {
     baseRouter,
+    databaseIdle,
     type PreparedResponse,
     prepareResponses,
     setMediaCacheSize,
     setNetworkType,
-    setPasskeySupport
+    setPasskeySupport,
+    startScene
   } from './environment.ts'
 
   let {
@@ -183,6 +185,10 @@
     for (let [feedId, count] of Object.entries(seen)) trackSeen(feedId, count)
     if (user) await updateMaxSeen()
 
+    // The menu and counters must see all rows before the page opens,
+    // or the page redirects or picks the empty state by the half-filled menu
+    await databaseIdle()
+
     trackedErrors.set([])
     oninit()
 
@@ -195,6 +201,7 @@
           : { hash: '', params: {}, route: 'slow' }
       )
     }
+    await databaseIdle()
     filled = true
   }
 
@@ -262,7 +269,7 @@
       htmlObserver.disconnect()
     })
 
-    fillScene()
+    startScene(fillScene())
   })
 
   onDestroy(() => {
