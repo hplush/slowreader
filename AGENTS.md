@@ -43,8 +43,6 @@ In all interactions, plans, and commit messages, be extremely concise and sacrif
 ## Debugging
 
 - Explain the bug as a step-by-step story, not as a report: what the value is for, what the code was supposed to do, then numbered steps of what really happened, then the fix.
-- Use the real values from the user’s data (`localStorage` keys, IDs, counts) in every step.
-- Define every term before using it. No jargon, no abbreviations, no `t0`/`t1` timelines, no pseudo-code where a sentence works.
 - Explain why every broken step was broken, including why the app could not recover by itself.
 
 ## Testing
