@@ -34,7 +34,6 @@ In all interactions, plans, and commit messages, be extremely concise and sacrif
 
 ## LLMS
 
-- Always merge type and regular import.
 - Import and run `.ts` directly by Node.js without `tsx`.
 - Kill every server you started, like `pnpm start`, before finishing the work. Kill it by PID: `pkill -f` matches your own shell too and kills it instead.
 

@@ -28,6 +28,7 @@ export default defineConfig({
       'ret'
     ],
     'import/no-default-export': 'error',
+    'import/no-duplicates': ['error', { preferInline: true }],
     'import/no-namespace': 'error',
     'unicorn/consistent-function-scoping': 'off'
   },

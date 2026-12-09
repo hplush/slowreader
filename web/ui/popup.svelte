@@ -7,8 +7,7 @@
     commonMessages as t,
     themeMode
   } from '@slowreader/core'
-  import type { Snippet } from 'svelte'
-  import { flushSync, onMount } from 'svelte'
+  import { flushSync, onMount, type Snippet } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
