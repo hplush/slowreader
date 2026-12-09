@@ -126,9 +126,10 @@ export const feedsTable = defineCrdtTable(
     accountId: optional(string()),
     avatar: optional(string()),
     categoryId: optional(string()),
+    createdAt: optional(bigint()),
     extract: optional(boolean()),
-    // Posts per day on the last refresh
     frequency: optional(number()),
+    keptAt: optional(bigint()),
     lastOriginId: optional(string()),
     lastPublishedAt: optional(bigint()),
     loader: string<LoaderName>(),
@@ -154,6 +155,7 @@ export const filtersTable = defineCrdtTable(
   'filters',
   {
     action: oneOf(['delete', 'fast', 'slow']),
+    changedAt: optional(bigint()),
     feedId: optional(string()),
     priority: number(),
     query: string()

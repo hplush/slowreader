@@ -47,6 +47,7 @@ export const pathRouter = createRouter({
   slow: '/slow/:feed?',
   start: '/start',
   storage: '/settings/storage',
+  suggestions: '/feeds/suggestions',
   welcome: '/welcome'
 })
 
@@ -105,6 +106,14 @@ export const urlRouter = computed(pathRouter, path => {
         from: true,
         q: true,
         sort: true
+      }),
+      route: path.route
+    }
+  } else if (path.route === 'suggestions') {
+    return {
+      hash: path.hash,
+      params: moveFromSearch<Routes['suggestions']>(path.params, path.search, {
+        category: true
       }),
       route: path.route
     }
@@ -192,6 +201,8 @@ export function getURL(
     url = moveToSearch(page, { from: true, q: true, sort: true })
   } else if (page.route === 'later') {
     url = moveToSearch(page, { add: true })
+  } else if (page.route === 'suggestions') {
+    url = moveToSearch(page, { category: true })
   } else {
     url = getPagePath(pathRouter, page)
   }

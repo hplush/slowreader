@@ -38,6 +38,7 @@
   import SignupPage from '../pages/sign-up.svelte'
   import StartPage from '../pages/start.svelte'
   import StoragePage from '../pages/storage.svelte'
+  import SuggestionsPage from '../pages/suggestions.svelte'
   import WelcomePage from '../pages/welcome.svelte'
   import AccountPopup from '../popups/account.svelte'
   import CategoryPopup from '../popups/category.svelte'
@@ -114,6 +115,8 @@
       <HistoryPage page={$currentPage} />
     {:else if $currentPage.route === 'deadFeeds'}
       <DeadFeedsPage page={$currentPage} />
+    {:else if $currentPage.route === 'suggestions'}
+      <SuggestionsPage page={$currentPage} />
     {:else if $currentPage.route === 'about'}
       <AboutPage page={$currentPage} />
     {:else if $currentPage.route === 'accounts'}

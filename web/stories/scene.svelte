@@ -63,6 +63,7 @@
     signOut,
     startLocalUser,
     stopRefreshing,
+    suggested,
     syncedSettingsLoading,
     syncStatus,
     testAccount,
@@ -227,6 +228,7 @@
     refreshStatus.set('no')
     refreshErrors.set([])
     manyDeadFeeds.set(false)
+    suggested.set({})
     syncStatus.set('synchronized')
     refreshStatistics.set(DEFAULT_REFRESH_STATISTICS)
     mediaStatistics.set(DEFAULT_MEDIA_STATISTICS)

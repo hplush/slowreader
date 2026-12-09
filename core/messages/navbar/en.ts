@@ -39,6 +39,7 @@ export const navbarMessages = i18n('navbar', {
   settings: 'Settings',
   slow: 'Useful',
   storage: 'Storage',
+  suggestions: 'Suggestions',
   synchronizedAfterWaitStatus: 'Synchronized',
   wrongCredentialsStatus: 'Auth failed'
 })

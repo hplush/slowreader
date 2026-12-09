@@ -42,6 +42,7 @@ export interface Routes {
   }
   start: {}
   storage: {}
+  suggestions: { category?: string }
   welcome: {}
 }
 

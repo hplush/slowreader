@@ -26,6 +26,7 @@ import { reloginPage } from './relogin.ts'
 import { signUpPage } from './sign-up.ts'
 import { startPage } from './start.ts'
 import { storagePage } from './storage.ts'
+import { suggestionsPage } from './suggestions.ts'
 import { welcomePage } from './welcome.ts'
 
 export type { AboutPage } from './about.ts'
@@ -51,6 +52,7 @@ export type { ReloginPage } from './relogin.ts'
 export type { SignUpPage } from './sign-up.ts'
 export type { StartPage } from './start.ts'
 export type { StoragePage } from './storage.ts'
+export type { SuggestionGroups, SuggestionsPage } from './suggestions.ts'
 export type { WelcomePage } from './welcome.ts'
 
 export const pages = {
@@ -83,6 +85,7 @@ export const pages = {
   slow: slowPage,
   start: startPage,
   storage: storagePage,
+  suggestions: suggestionsPage,
   welcome: welcomePage
 } satisfies {
   [Name in RouteName]: Name extends 'fast' | 'slow'

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { popups } from '@slowreader/core'
+  import { popups, suggested } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import FeedPopupComponent from '../../popups/feed.svelte'
@@ -180,6 +180,9 @@
       },
       { id: 'popular', url: 'https://example.com/popular.atom' }
     ]}
+    oninit={() => {
+      suggested.set({ news: 'toUseful' })
+    }}
     reactions={[
       {
         at: 1600000000,

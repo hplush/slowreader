@@ -11,6 +11,7 @@
     mdiHistory,
     mdiImport,
     mdiInformationOutline,
+    mdiLightbulbOnOutline,
     mdiPalette,
     mdiPlusCircleOutline,
     mdiRss,
@@ -46,7 +47,8 @@
     interface: mdiPalette,
     network: mdiWifi,
     posts: mdiCardTextOutline,
-    storage: mdiDatabaseOutline
+    storage: mdiDatabaseOutline,
+    suggestions: mdiLightbulbOnOutline
   } satisfies Record<OtherName, string>
 </script>
 

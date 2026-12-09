@@ -4,6 +4,7 @@ import { computed, type ReadableAtom } from 'nanostores'
 import { getGeneralCategory, loadCategories } from './category.ts'
 import { getFeedCategory, getFeedReading } from './feed.ts'
 import { isFullTextDownloaded } from './full-text.ts'
+import { nowInSeconds } from './lib/date.ts'
 import {
   type FilterFeed,
   type FilterPost,
@@ -136,7 +137,11 @@ export async function addFilter(
 ): Promise<string> {
   let scope = getFilterScope(fields)
   let priority = maxPriority(await loadScopeFilters(scope)) + 100
-  let id = await getTables().filters.create({ priority, ...fields })
+  let id = await getTables().filters.create({
+    priority,
+    ...fields,
+    changedAt: nowInSeconds()
+  })
   await recalcPostsReading(scope)
   return id
 }
@@ -161,9 +166,18 @@ export async function changeFilter(
   filterId: string,
   changes: FilterChanges
 ): Promise<void> {
-  await getTables().filters.update(filterId, changes)
   let filter = await loadFilter(filterId)
-  if (filter) await recalcPostsReading(getFilterScope(filter))
+  let changed =
+    filter &&
+    ((changes.query !== undefined && changes.query !== filter.query) ||
+      (changes.action !== undefined && changes.action !== filter.action))
+  await getTables().filters.update(
+    filterId,
+    changed ? { ...changes, changedAt: nowInSeconds() } : changes
+  )
+  if (filter) {
+    await recalcPostsReading(getFilterScope({ ...filter, ...changes }))
+  }
 }
 
 export function sortFilters(filters: FilterValue[]): FilterValue[] {

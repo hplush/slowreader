@@ -141,6 +141,7 @@ export const filter = definePopup('filter', async param => {
     let candidate: FilterValue = {
       ...getFilterScopeColumns(filterScope),
       action: $action.get(),
+      changedAt: null,
       id,
       priority:
         saved.find(i => i.id === id)?.priority ?? Number.MAX_SAFE_INTEGER,

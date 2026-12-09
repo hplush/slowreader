@@ -383,7 +383,17 @@ export function addFeed(fields: NewFeed): Promise<string>
 export function addFeed(
   fields: NewFeed | NewFeed[]
 ): Promise<string[] | string> {
-  return getTables().feeds.create(fields)
+  let now = nowInSeconds()
+  if (Array.isArray(fields)) {
+    return getTables().feeds.create(
+      fields.map(i => ({ ...i, createdAt: i.createdAt ?? now }))
+    )
+  } else {
+    return getTables().feeds.create({
+      ...fields,
+      createdAt: fields.createdAt ?? now
+    })
+  }
 }
 
 export async function deleteFeed(feedId: string): Promise<void> {
@@ -597,9 +607,11 @@ export function testFeed(feed: Partial<FeedValue> = {}): FeedValue {
     accountId: null,
     avatar: null,
     categoryId: GENERAL_CATEGORY,
+    createdAt: null,
     extract: null,
     frequency: null,
     id: `feed-${testFeedId}`,
+    keptAt: null,
     lastOriginId: null,
     lastPublishedAt: null,
     loader: 'rss',

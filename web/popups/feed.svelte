@@ -2,9 +2,12 @@
   import {
     mdiAccount,
     mdiAlertCircleOutline,
+    mdiCheck,
     mdiChevronDown,
+    mdiFilterPlusOutline,
     mdiFire,
     mdiFood,
+    mdiLightbulbOnOutline,
     mdiOpenInNew,
     mdiPlusCircleOutline,
     mdiSleep,
@@ -14,9 +17,11 @@
   import {
     errorToMessage,
     type FeedPopup,
+    filtersMessages,
     getPopupId,
     type PostsListValue,
     router,
+    suggestionsMessages,
     organizeMessages as t
   } from '@slowreader/core'
 
@@ -39,6 +44,7 @@
   let {
     accountError,
     activity,
+    advice,
     avatar,
     categories,
     deleting,
@@ -52,6 +58,16 @@
     stats,
     userPostUrl
   } = $derived(popup)
+
+  function unfollow(): void {
+    if (
+      confirm(
+        popup.finalUnfollow && $owner ? $t.deleteFinalConform : $t.deleteConform
+      )
+    ) {
+      void popup.remove()
+    }
+  }
 </script>
 
 {#snippet loading(value: PostsListValue, next: () => void)}
@@ -112,17 +128,7 @@
         color="dangerous"
         icon={mdiTrashCanOutline}
         loader={$deleting}
-        onclick={() => {
-          if (
-            confirm(
-              popup.finalUnfollow && $owner
-                ? $t.deleteFinalConform
-                : $t.deleteConform
-            )
-          ) {
-            popup.remove()
-          }
-        }}
+        onclick={unfollow}
       >
         {$t.unfollow}
       </Button>
@@ -165,6 +171,42 @@
     {#if $accountError}
       <Note icon={mdiAlertCircleOutline} variant="dangerous">
         {$accountError}
+      </Note>
+    {/if}
+    {#if $advice && $feed}
+      <Note icon={mdiLightbulbOnOutline} variant="warning">
+        {$suggestionsMessages[`${$advice}Note`]}
+        <Stack gap="s" row wrap>
+          {#if $advice === 'unfollow'}
+            <Button
+              color="dangerous"
+              icon={mdiTrashCanOutline}
+              loader={$deleting}
+              onclick={unfollow}
+            >
+              {$t.unfollow}
+            </Button>
+          {:else if $advice === 'filter'}
+            <Button
+              aria-controls={getPopupId('filter', `new:feed:${$feed.id}`)}
+              aria-haspopup="dialog"
+              href={getPopupHash($router, 'filter', `new:feed:${$feed.id}`)}
+              icon={mdiFilterPlusOutline}
+            >
+              {$filtersMessages.add}
+            </Button>
+          {:else}
+            <Button
+              icon={$advice === 'toUseful' ? mdiFire : mdiFood}
+              onclick={popup.move}
+            >
+              {$suggestionsMessages.move}
+            </Button>
+          {/if}
+          <Button icon={mdiCheck} onclick={popup.keep}>
+            {$suggestionsMessages.keep}
+          </Button>
+        </Stack>
       </Note>
     {/if}
     {#if $feed}

@@ -38,6 +38,7 @@ export const FEED_ROUTES = [
   'add',
   'allFeeds',
   'categories',
+  'suggestions',
   'deadFeeds',
   'history',
   'import',

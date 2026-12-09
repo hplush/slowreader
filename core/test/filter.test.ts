@@ -51,6 +51,7 @@ describe('filter', () => {
   function filter(fields: Partial<FilterValue>): FilterValue {
     return {
       action: 'fast',
+      changedAt: null,
       feedId: '10',
       id: '1',
       priority: 100,
@@ -121,6 +122,33 @@ describe('filter', () => {
     deepEqual(await getSorted(), [id3, id2, id1])
 
     await moveFilterUp('missing')
+  })
+
+  test('saves time of query and action change', async () => {
+    async function getChangedAt(): Promise<number> {
+      return (await loadScopeFilters({ feedId: '10' }))[0]?.changedAt ?? 0
+    }
+    async function resetChangedAt(): Promise<void> {
+      await getTables().filters.update(id, { changedAt: 1 })
+    }
+
+    let now = Math.round(Date.now() / 1000)
+    let id = await addFilter({ action: 'fast', feedId: '10', query: '"a"' })
+    equal((await getChangedAt()) >= now, true)
+
+    await resetChangedAt()
+    await changeFilter(id, { action: 'fast', query: '"a"' })
+    equal(await getChangedAt(), 1)
+    await moveFilterUp(id)
+    await changeFilter(id, { priority: 50 })
+    equal(await getChangedAt(), 1)
+
+    await changeFilter(id, { query: '"b"' })
+    equal((await getChangedAt()) >= now, true)
+
+    await resetChangedAt()
+    await changeFilter(id, { action: 'slow', query: '"b"' })
+    equal((await getChangedAt()) >= now, true)
   })
 
   test('loads filters of feed and all feeds', async () => {

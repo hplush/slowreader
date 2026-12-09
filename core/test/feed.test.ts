@@ -97,6 +97,18 @@ describe('feed', () => {
     equal(broken!.loaderData, null)
   })
 
+  test('saves feed creation time', async () => {
+    let now = Math.round(Date.now() / 1000)
+    let one = await addFeed(testFeed())
+    let [two, restored] = await addFeed([
+      testFeed(),
+      testFeed({ createdAt: 1 })
+    ])
+    equal(((await loadFeed(one))?.createdAt ?? 0) >= now, true)
+    equal(((await loadFeed(two!))?.createdAt ?? 0) >= now, true)
+    equal((await loadFeed(restored!))?.createdAt, 1)
+  })
+
   test('counts thread as one post of new feed', async () => {
     spyOn(loaders.rss, 'getPosts', () => {
       return createPostsList(() => {

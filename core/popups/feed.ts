@@ -46,6 +46,7 @@ import {
 } from '../posts-list.ts'
 import { getFeedLikes, getFeedStats, toUnsavedReacted } from '../reactions.ts'
 import type { FeedChanges } from '../schema.ts'
+import { forgetSuggestion, keepFeed, suggested } from '../suggestions.ts'
 import { addThreadStarts } from '../thread.ts'
 import { type CreatedLoadedPopup, definePopup } from './common.ts'
 
@@ -311,6 +312,9 @@ export const feed = definePopup('feed', async url => {
   return {
     accountError: $accountError,
     add,
+    advice: computed([$feedId, suggested], (feedId, all) => {
+      return feedId ? all[feedId] : undefined
+    }),
     avatar: $avatar,
     categories: getCategoryOptions(categoriesStore),
     change,
@@ -328,6 +332,17 @@ export const feed = definePopup('feed', async url => {
         return value && formatActivity(t, format, value)
       }
     ),
+    async keep() {
+      let feedId = $feedId.get()
+      if (feedId) await keepFeed(feedId)
+    },
+    async move() {
+      let feedId = $feedId.get()
+      if (!feedId) return
+      let toUseful = suggested.get()[feedId] === 'toUseful'
+      forgetSuggestion(feedId)
+      await change({ reading: toUseful ? 'slow' : 'fast' })
+    },
     owner: $owner,
     loader: service,
     posts,

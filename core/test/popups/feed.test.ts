@@ -28,6 +28,7 @@ import {
   openedPopups,
   organizeMessages,
   setPostReaction,
+  suggested,
   testAccount,
   testFeed,
   testPost,
@@ -238,6 +239,41 @@ describe('feed popup', () => {
 
     await loaded.remove()
     equal(loaded.stats.get(), undefined)
+  })
+
+  test('shows suggestion for the feed', async t => {
+    let feedId = await addFeed(
+      testFeed({ loader: 'mastodon', url: 'https://mastodon.social/@jane' })
+    )
+    spyOn(loaders.mastodon, 'getPosts', () => {
+      return createPostsList(() => Promise.resolve([[], undefined]))
+    })
+    t.after(restoreAll)
+    suggested.set({ [feedId]: 'toUseful' })
+    t.after(() => {
+      suggested.set({})
+    })
+
+    let popup = openTestPopup('feed', 'https://mastodon.social/@jane')
+    await waitLoading(popup.loading)
+    let loaded = checkLoadedPopup(popup)
+    equal(loaded.advice.get(), 'toUseful')
+
+    await loaded.keep()
+    equal(
+      ((await loadFeed(feedId))?.keptAt ?? 0) > Date.now() / 1000 - 60,
+      true
+    )
+    equal(loaded.advice.get(), undefined)
+
+    suggested.set({ [feedId]: 'toUseful' })
+    await loaded.move()
+    equal(loaded.advice.get(), undefined)
+    equal((await loadFeed(feedId))?.reading, 'slow')
+
+    suggested.set({ [feedId]: 'toFun' })
+    await loaded.move()
+    equal((await loadFeed(feedId))?.reading, 'fast')
   })
 
   test('reacts to previews of followed feed', async t => {

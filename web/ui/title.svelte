@@ -1,15 +1,28 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
+  import Icon from './icon.svelte'
+
   let {
     action,
     center = false,
-    children
-  }: { action?: Snippet; center?: boolean; children: Snippet } = $props()
+    children,
+    icon
+  }: {
+    action?: Snippet
+    center?: boolean
+    children: Snippet
+    icon?: string
+  } = $props()
 </script>
 
 <div class="title" class:is-center={center}>
-  <h1 class="title_text">{@render children()}</h1>
+  <h1 class="title_text" class:is-icon={!!icon}>
+    {#if icon}
+      <Icon path={icon} />
+    {/if}
+    {@render children()}
+  </h1>
   {@render action?.()}
 </div>
 
@@ -33,6 +46,14 @@
       flex-shrink: 1;
       font: var(--app-title-font);
       overflow-wrap: anywhere;
+
+      &.is-icon {
+        --icon-size: 1.5rem;
+
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
     }
   }
 </style>
