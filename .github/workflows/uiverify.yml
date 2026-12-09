@@ -29,7 +29,7 @@ jobs:
       - name: Initialize Node.js
         uses: $/.github/actions/init-node
       - name: Build Storybook
-        run: pnpm -F web build:visual
+        run: pnpm -F web build:visual --stats-json
       - name: Upload to UI Verify
         run: pnpm -F web uiverify
         env:
