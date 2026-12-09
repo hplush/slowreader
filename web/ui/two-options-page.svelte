@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import type { Attachment } from 'svelte/attachments'
 
   import { trackKeyboard } from '../lib/keyboard.ts'
   import Page from './page.svelte'
@@ -15,6 +16,22 @@
     title: string | string[]
     two: Snippet
   } = $props()
+
+  let fixHeightAfterLayout: Attachment<HTMLElement> = center => {
+    let first = center.children[0]
+    if (!(first instanceof HTMLElement)) return
+    let observer = new ResizeObserver(() => {
+      center.style.setProperty(
+        '--two-options-page-height',
+        `${first.offsetHeight}px`
+      )
+      observer.disconnect()
+    })
+    observer.observe(first)
+    return () => {
+      observer.disconnect()
+    }
+  }
 </script>
 
 <Page
@@ -27,15 +44,7 @@
   <div
     class="two-options-page_center"
     {@attach trackKeyboard}
-    {@attach center => {
-      let first = center.children[0]
-      if (first instanceof HTMLElement) {
-        center.style.setProperty(
-          '--two-options-page-height',
-          `${first.offsetHeight}px`
-        )
-      }
-    }}
+    {@attach fixHeightAfterLayout}
   >
     <div class="two-options-page_option">
       {@render one()}

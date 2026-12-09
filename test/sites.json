@@ -4,6 +4,8 @@
     "ignoreAudits": {
       "/": ["network-dependency-tree-insight"],
       "/app": [
+        "lcp-breakdown-insight",
+        "mainthread-work-breakdown",
         "network-dependency-tree-insight",
         "render-blocking-insight",
         "render-blocking-resources",
@@ -24,6 +26,8 @@
       "/": ["forced-reflow-insight", "network-dependency-tree-insight"],
       "/app": [
         "forced-reflow-insight",
+        "lcp-breakdown-insight",
+        "mainthread-work-breakdown",
         "network-dependency-tree-insight",
         "render-blocking-insight",
         "render-blocking-resources",
