@@ -16,6 +16,22 @@ export default defineConfig({
       }
     },
     {
+      files: ['**/*.ts', '**/*.svelte'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                message: 'Use .ts extension',
+                regex: String.raw`^\.{1,2}/.*\.js$`
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       files: [
         'web/stories/*.ts',
         'core/devtools.ts',
