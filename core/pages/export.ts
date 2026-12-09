@@ -76,12 +76,6 @@ export function isStateExportFile(state: unknown): state is StateExport {
   )
 }
 
-/**
- * Move the text to `Blob` storage, which browsers can put on disk, by every
- * this number of characters. It keeps the whole file out of JS memory.
- */
-const CHUNK_SIZE = 65536
-
 const ROWS_PER_PAGE = 100
 
 interface FileWriter {
@@ -101,7 +95,8 @@ function createFileWriter(type: string): FileWriter {
     write(text) {
       buffer.push(text)
       size += text.length
-      if (size > CHUNK_SIZE) {
+      // Wrap chunks to `Blob` storage to avoid out of JS memory error.
+      if (size > 65536) {
         parts.push(new Blob(buffer))
         buffer = []
         size = 0

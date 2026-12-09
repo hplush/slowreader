@@ -69,7 +69,7 @@ export function definePopup<Name extends PopupName, Rest extends Extra>(
   name: Name,
   builder: (param: string, setParam: (next: string) => void) => Promise<Rest>
 ): PopupCreator<Name, Rest> {
-  let creator: PopupCreator<Name, Rest> = param => {
+  return param => {
     let destroyed = false
     let rest: Rest | undefined
     let loading = atom(true)
@@ -124,7 +124,6 @@ export function definePopup<Name extends PopupName, Rest extends Extra>(
       })
     return popup as ReturnType<PopupCreator<Name, Rest>>
   }
-  return creator
 }
 
 /**

@@ -18,10 +18,6 @@ function nextFeedUrl(): string {
   return `https://example.com/new-feed-${count}.xml`
 }
 
-const WAIT_TIMEOUT = 30000
-
-const FREEZE_TEST = 200
-
 function byAnchor(anchor: string): string {
   return `[data-anchor="${anchor}"]`
 }
@@ -29,7 +25,7 @@ function byAnchor(anchor: string): string {
 async function waitFor<Element extends HTMLElement>(
   selector: string
 ): Promise<Element> {
-  let finish = performance.now() + WAIT_TIMEOUT
+  let finish = performance.now() + 30000
   let element = document.querySelector<Element>(selector)
   while (!element) {
     if (performance.now() > finish) {
@@ -213,7 +209,7 @@ export function createScenarios(
         await open(getURL('about'))
       },
       run() {
-        let finish = Date.now() + FREEZE_TEST
+        let finish = Date.now() + 200
         while (Date.now() < finish) {
           document.body.getBoundingClientRect()
         }

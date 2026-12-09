@@ -21,16 +21,7 @@ export interface Measurement {
   memory: number
 }
 
-const FREEZE = 50
-
-const IDLE_TIMEOUT = 60000
-
 export const START_TIMEOUT = 600000
-
-const CALM = 30
-
-// Counting all elements is slow, so we do it only on every 10th frame
-const DOM_SAMPLE = 10
 
 export function nextFrame(): Promise<number> {
   return new Promise(resolve => {
@@ -77,11 +68,12 @@ function trackFrames(): () => FramesReport {
     let gap = time - prev
     prev = time
     if (gap > longest) longest = gap
-    if (gap > FREEZE) freezes += 1
+    if (gap > 50) freezes += 1
     let used = performance.memory?.usedJSHeapSize ?? 0
     if (used > memory) memory = used
     counter += 1
-    if (counter % DOM_SAMPLE === 0) nodes = Math.max(nodes, domSize())
+    // Counting all elements is slow, so we do it only on every 10th frame
+    if (counter % 10 === 0) nodes = Math.max(nodes, domSize())
     requestAnimationFrame(frame)
   }
   requestAnimationFrame(frame)
@@ -137,11 +129,11 @@ export function isBusy(): boolean {
 
 let lastIdle = 0
 
-export async function waitIdle(timeout = IDLE_TIMEOUT): Promise<number> {
+export async function waitIdle(timeout = 60000): Promise<number> {
   let finish = performance.now() + timeout
   let ended = performance.now()
   let calm = 0
-  while (calm < CALM) {
+  while (calm < 30) {
     await nextFrame()
     if (!isBusy()) {
       if (calm === 0) ended = performance.now()
@@ -175,7 +167,7 @@ export async function measure(
   try {
     await action()
     // Steps like `open()` wait for idle by themselves, and that wait ends
-    // `CALM` frames after the work, so its calm moment is the real end
+    // 30 frames after the work, so its calm moment is the real end
     let nested = lastIdle
     let idle = await waitIdle()
     loaders = stopLoaders()

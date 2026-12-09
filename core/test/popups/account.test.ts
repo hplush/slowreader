@@ -31,14 +31,10 @@ import {
   waitUntil
 } from '../utils.ts'
 
-const PROFILE = 'https://mastodon.social/api/v1/accounts/verify_credentials'
-
 function respondProfile(profile: Record<string, string>, status = 200): void {
-  expectRequest(PROFILE).andRespond(
-    status,
-    JSON.stringify(profile),
-    'application/json'
-  )
+  expectRequest(
+    'https://mastodon.social/api/v1/accounts/verify_credentials'
+  ).andRespond(status, JSON.stringify(profile), 'application/json')
 }
 
 async function openAccount(id: string): Promise<void> {

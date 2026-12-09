@@ -10,15 +10,13 @@ function badRequest(res: ServerResponse, msg: string, status = 400): true {
   return true
 }
 
-const MAX_BODY = 64 * 1024
-
 function collectBody(req: IncomingMessage): Promise<false | string> {
   return new Promise(resolve => {
     let data = ''
     let size = 0
     req.on('data', (chunk: Buffer) => {
       size += chunk.length
-      if (size > MAX_BODY) {
+      if (size > 64 * 1024) {
         req.removeAllListeners('data')
         req.resume()
         resolve(false)

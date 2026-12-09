@@ -30,12 +30,6 @@ const SYNC_PORT = 2554
 
 const SYNC_DB = join(tmpdir(), 'slowreader-benchmark-server')
 
-const FILL_ATTEMPTS = 900
-
-const PEAK_INTERVAL = 500
-
-const CLOSE_TIMEOUT = 5000
-
 interface FillStatistics {
   debug: boolean
   duration: number
@@ -387,7 +381,7 @@ class Chromium {
     this.session = ''
     function timeout(): Promise<void> {
       return new Promise(resolve => {
-        setTimeout(resolve, CLOSE_TIMEOUT)
+        setTimeout(resolve, 5000)
       })
     }
     await Promise.race([this.send('Browser.close', {}), timeout()])
@@ -442,7 +436,7 @@ class Chromium {
   }
 
   async waitFilled(): Promise<void> {
-    for (let i = 0; i < FILL_ATTEMPTS; i++) {
+    for (let i = 0; i < 900; i++) {
       await new Promise(resolve => setTimeout(resolve, 2000))
       try {
         if (await this.evaluate<boolean>('!!window.benchmark?.data')) return
@@ -525,7 +519,7 @@ function trackPeaks(browser: Chromium): () => Promise<Peaks> {
     sampling = sample().finally(() => {
       busy = false
     })
-  }, PEAK_INTERVAL)
+  }, 500)
 
   return async () => {
     clearInterval(timer)

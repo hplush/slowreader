@@ -9,6 +9,7 @@ import { addCategory } from './category.ts'
 import { client } from './client.ts'
 import { addFeed } from './feed.ts'
 import { nowInSeconds } from './lib/date.ts'
+import { HOUR, MINUTE, YEAR } from './lib/time.ts'
 import { setLoaderReporter } from './loader.ts'
 import { benchmarkMessages, commonMessages } from './messages/index.ts'
 import { addPost, type NewPost, type PostValue, uniqueMedia } from './post.ts'
@@ -87,12 +88,6 @@ export function getBenchmarkRuns(): number {
 export const BENCHMARK_GIVE_UP = 2
 
 const SEED = 1
-
-const MINUTE = 60
-
-const HOUR = 60 * 60
-
-const YEAR = 365 * 24 * 60 * 60
 
 let newest = nowInSeconds()
 
@@ -206,9 +201,6 @@ function getAnchors(): [PostValue['reading'], number][] {
 // Feed reader is set here, so benchmark will not switch reader before scenario
 const READER_FEED_INDEX = 1
 const READER_FEED = `feed-${READER_FEED_INDEX}`
-
-// Unread posts to keep in the reader’s feed for the `read-page` scenario
-const READER_FEED_POSTS = 120
 
 const POSTS_BATCH = 100
 
@@ -344,7 +336,8 @@ export async function fillReaderFeed(): Promise<void> {
       WHERE "feedId" = ${READER_FEED} AND "read" = 0
     `
   ])
-  let missing = READER_FEED_POSTS - unread[0]!.total
+  // Unread posts to keep in the reader’s feed for the `read-page` scenario
+  let missing = 120 - unread[0]!.total
   if (missing <= 0) return
 
   // Deleted posts free their index, so new posts continue from the last one

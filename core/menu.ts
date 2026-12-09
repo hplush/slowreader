@@ -151,12 +151,6 @@ const EMPTY: MenuState = {
 const REDUCER = 'slowreader:menu'
 
 /**
- * Increase it on any change in the reducer’s logic or in `MenuState`
- * to rebuild the menu from the log.
- */
-const VERSION = 6
-
-/**
  * The server re-sends the actions, which the client did not confirm as
  * received, and their bodies are not in the log anymore to be ignored
  * as duplicates, so creation must be idempotent.
@@ -212,7 +206,9 @@ function createMenuReducer(logux: CrossTabClient): StorageReducer<MenuState> {
   let reducer = createStorageReducer<MenuState>(
     logux,
     REDUCER,
-    VERSION,
+    // Increase it on any change in the reducer’s logic or in `MenuState`
+    // to rebuild the menu from the log
+    6,
     EMPTY,
     {
       decode(str) {

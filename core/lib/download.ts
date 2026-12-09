@@ -193,8 +193,6 @@ export function createTextResponse(
   }
 }
 
-const RETRY_DELAY = 500
-
 async function retryTemporaryError<Result>(
   tries: number,
   cb: () => Promise<Result>,
@@ -208,7 +206,7 @@ async function retryTemporaryError<Result>(
       if (attempt === tries || signal.aborted || !temporary) {
         throw e
       }
-      await delay(RETRY_DELAY * attempt)
+      await delay(500 * attempt)
     }
   }
 }
