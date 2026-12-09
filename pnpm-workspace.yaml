@@ -47,8 +47,8 @@ trustPolicy: no-downgrade
 
 trustPolicyIgnoreAfter: 10080
 
-auditConfig:
-  ignoreGhsas:
+audit:
+  ignore:
     # Is coming from Vite which we do not run on the server with user data
     - GHSA-fc5q-39xc-vjpf
 
