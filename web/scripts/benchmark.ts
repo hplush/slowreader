@@ -135,6 +135,10 @@ function fail(message: string): never {
   process.exit(1)
 }
 
+if (process.env.AI_AGENT || process.env.CLAUDECODE) {
+  fail('AI agent must ask user to run `pnpm -F web benchmark` and wait')
+}
+
 for (let i = 0; i < args.length; i++) {
   let arg = args[i]!
   if (OPTIONS.includes(arg)) {

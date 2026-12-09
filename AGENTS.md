@@ -55,7 +55,6 @@ In all interactions, plans, and commit messages, be extremely concise and sacrif
 - Add story to `web/stories/` for every new UI state.
 - New variant of a `web/ui/` component belongs to that component’s story too if it is exists, not only to the page which asked for it.
 - Try to combine cases in stories to reduce number of stories.
-- Do not run benchmark by your own. Ask user to run it.
 
 ## Browser
 
