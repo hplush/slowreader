@@ -344,7 +344,13 @@
   <Scene
     feeds={[FEED]}
     oninit={open()}
-    posts={[{ ...POST, media: [{ type: 'image', url: imgExample }] }]}
+    posts={[
+      {
+        ...POST,
+        media: [{ type: 'image', url: imgExample }],
+        mediaSizes: [{ height: 441, width: 700 }]
+      }
+    ]}
     responses={[['https://example.com/news/1', { loading: true }]]}
   >
     {#if popup}
