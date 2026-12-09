@@ -5,8 +5,7 @@
   "web/**/*.svelte": [
     "node ./web/scripts/check-names.ts",
     "stylelint --fix",
-    "eslint --fix --concurrency auto",
-    "sh ./web/scripts/check-types.sh"
+    "eslint --fix --concurrency auto"
   ],
   "**/*.svg": "svgo",
   ".devcontainer/Dockerfile": "node ./scripts/check-versions.ts",

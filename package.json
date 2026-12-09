@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "FORCE_COLOR=1 pnpm run --parallel -F '*' '/^(test|own):/'",
-    "quick": "nano-staged --unstaged --quiet --bail",
+    "quick": "nano-staged --unstaged --quiet --bail && sh ./web/scripts/check-types.sh",
     "offline": "FORCE_COLOR=1 pnpm run --parallel -F '*' '/:offline:/'",
     "start": "FORCE_COLOR=1 pnpm run --parallel -F server -F web -F landings start",
     "format": "pnpm run --parallel -F '*' /^format:/",
