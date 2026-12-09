@@ -158,9 +158,9 @@ document.querySelectorAll('[data-anchor="post"]')
 
 Since clients don’t have much logic (we moved logic to the client core), we don’t need to use unit tests.
 
-We can use only visual tests to test web clients UI. We are using **[Storybook](https://storybook.js.org/)** and **[Chromatic snapshots](https://www.chromatic.com/builds?appId=65678843aa11589739e8fbee)**.
+We can use only visual tests to test web clients UI. We are using **[Storybook](https://storybook.js.org/)** with **[Chromatic snapshots](https://www.chromatic.com/builds?appId=65678843aa11589739e8fbee)** and **[UI Verify](https://uiverify.ai)**.
 
-Since we use a free plan, we run Chromatic on CI only weekly (or on pull request with `run-visual` label).
+Since we use a free plan, we run Chromatic on CI only weekly (or on pull request with `run-visual` label) and UI Verify daily.
 
 We deploy the latest Storybook of `main` branch to staging: [dev.slowreader.app/ui/](https://dev.slowreader.app/ui/)
 

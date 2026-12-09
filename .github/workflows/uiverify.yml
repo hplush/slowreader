@@ -1,0 +1,43 @@
+name: UI Verify
+on:
+  schedule:
+    - cron: '00 11 * * *' # Every day at 11:00 UTC
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/uiverify.yml'
+permissions:
+  contents: read
+jobs:
+  uiverify:
+    name: UI Verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443
+            github.com:443
+            nodejs.org:443
+            release-assets.githubusercontent.com:443
+            objects.githubusercontent.com:443
+            registry.npmjs.org:443
+            storybook.js.org:443
+            tuf-repo-cdn.sigstore.dev:443
+            uiverify.ai:443
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Initialize Node.js
+        uses: $/.github/actions/init-node
+      - name: Build Storybook
+        run: pnpm -F web build:visual
+      - name: Upload to UI Verify
+        run: pnpm -F web uiverify
+        env:
+          UIVERIFY_API_KEY: ${{ secrets.UIVERIFY_API_KEY }}

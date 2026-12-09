@@ -10,6 +10,7 @@
     "build-demo": "node --no-experimental-webstorage ./demo/build-demo-db.ts",
     "visual": "storybook dev -p 2555 --host 0.0.0.0",
     "chromatic": "node --env-file-if-exists=../.env node_modules/chromatic/dist/bin.cjs --exit-zero-on-changes --skip-update-check --exit-once-uploaded --only-changed --externals '**/pnpm-lock.yaml' --externals 'web/public/**'",
+    "uiverify": "node --env-file-if-exists=../.env node_modules/uiverify/dist/uiverify.js upload --static-dir storybook-static",
     "size": "size-limit",
     "check-dist": "size-limit && node ./scripts/check-css-props.ts",
     "test:offline:names": "node ./scripts/check-names.ts",
@@ -118,7 +119,8 @@
     "postcss-nesting": "14.0.3",
     "postcss-selector-parser": "7.2.1",
     "size-limit": "14.3.0",
-    "svelte-check": "4.7.9"
+    "svelte-check": "4.7.9",
+    "uiverify": "1.12.0"
   },
   "engines": {
     "node": "^26.14.0"

@@ -786,6 +786,9 @@ importers:
       svelte-check:
         specifier: 4.7.9
         version: 4.7.9(picomatch@4.0.7)(svelte@5.60.2)(typescript@6.0.3)
+      uiverify:
+        specifier: 1.12.0
+        version: 1.12.0
 
 packages:
 
@@ -5187,6 +5190,11 @@ packages:
     resolution: {integrity: sha512-t+3Ktbq0Ies2vaSezfOaWiolH4OigQIO1dk+1xDpOydB1COVPocVYOrEV5rqZ0kFY9XYG1v9LutCyMgYBpABcw==}
     hasBin: true
 
+  uiverify@1.12.0:
+    resolution: {integrity: sha512-ZFEaryL8AjzAj62EEkOAH80tHs7iEYUYNYyNZ6zFTAEg2I2LFpP8MZE8+QSsCvrZRioBd7ZqeYzMD+ojXfLcJQ==}
+    engines: {node: '>=22.12'}
+    hasBin: true
+
   undici-types@8.14.1:
     resolution: {integrity: sha512-yzyRonQ9qjBl2nyeY0t5/7K6j54Liqfi7zPRCn+GH1a+sIAUG+PMatjpIeKyZKgphmKmvtl5nX7xa3J6RJMqgQ==}
 
@@ -9392,6 +9400,8 @@ snapshots:
       detect-europe-js: 0.1.2
       is-standalone-pwa: 0.1.1
       ua-is-frozen: 0.1.2
+
+  uiverify@1.12.0: {}
 
   undici-types@8.14.1: {}
 
