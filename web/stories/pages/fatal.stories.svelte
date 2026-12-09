@@ -1,4 +1,4 @@
-<script context="module" lang="ts">
+<script lang="ts" module>
   import { defineMeta } from '@storybook/svelte'
 
   import FatalPage from '../../pages/fatal.svelte'

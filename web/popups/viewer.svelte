@@ -48,7 +48,7 @@
     type ViewerTap,
     viewerThumbnails
   } from '@slowreader/core'
-  import { flushSync, onMount, tick } from 'svelte'
+  import { flushSync, onMount, tick, untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
   import { SvelteMap, SvelteSet } from 'svelte/reactivity'
@@ -74,7 +74,7 @@
    * Counter shows the target photo at once, while the strip still scrolls
    * to it. The URL is changed only after the scroll.
    */
-  let visible = $state(popup.current.get())
+  let visible = $state(untrack(() => popup.current.get()))
   let visibleItem = $derived(items[visible]!)
   let scrollingTo = false
 

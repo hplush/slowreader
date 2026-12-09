@@ -1,4 +1,4 @@
-<script context="module" lang="ts">
+<script lang="ts" module>
   import { authMessages, pages } from '@slowreader/core'
   import { testCredentials } from '@slowreader/core/test'
   import { defineMeta } from '@storybook/svelte'

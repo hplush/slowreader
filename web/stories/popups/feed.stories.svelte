@@ -1,4 +1,4 @@
-<script context="module" lang="ts">
+<script lang="ts" module>
   import { popups } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 

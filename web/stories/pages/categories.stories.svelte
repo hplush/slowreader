@@ -1,4 +1,4 @@
-<script context="module" lang="ts">
+<script lang="ts" module>
   import {
     type FeedValue,
     GENERAL_CATEGORY,

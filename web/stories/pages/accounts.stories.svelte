@@ -1,4 +1,4 @@
-<script context="module" lang="ts">
+<script lang="ts" module>
   import { accountsMessages, deviceSessions, pages } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 

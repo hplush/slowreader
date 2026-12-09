@@ -1,4 +1,4 @@
-<script context="module" lang="ts">
+<script lang="ts" module>
   import { pages, type PasskeyItem, type PasskeyPopup } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
   import { atom } from 'nanostores'
