@@ -2,7 +2,11 @@
   "**/*.{html,md,json,css,js,ts,svelte}": "oxfmt",
   "**/*.{js,ts}": "oxlint",
   "**/*.css": "stylelint --fix",
-  "web/**/*.svelte": ["node ./web/scripts/check-names.ts", "stylelint --fix"],
+  "web/**/*.svelte": [
+    "node ./web/scripts/check-names.ts",
+    "node ./web/scripts/check-i18n.ts",
+    "stylelint --fix"
+  ],
   "**/*.svg": "svgo",
   ".devcontainer/Dockerfile": "node ./scripts/check-versions.ts",
   ".node-version": "node ./scripts/check-versions.ts",

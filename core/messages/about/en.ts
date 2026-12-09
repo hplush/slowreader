@@ -3,6 +3,7 @@ import { count } from '@nanostores/i18n'
 import { i18n } from '../../i18n.ts'
 
 export const aboutMessages = i18n('about', {
+  appName: 'Slow Reader',
   checkUpdates: 'Check updates',
   copyErrors: 'Copy errors',
   debugInfo: 'Debug info',

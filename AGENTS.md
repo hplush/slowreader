@@ -8,7 +8,6 @@ In all interactions, plans, and commit messages, be extremely concise and sacrif
 - Use discriminant union in types: `{ missing: true } | { missing: false, content: string }` instead of `{ missing: boolean, content?: string }`.
 - Do not create variable which you will use in single place.
 - Do not create constants used only once. Inline the value even when it looks magic or needs an explanation.
-- Always use I18n, don’t put English messages in UI hardcoded.
 - Think about a11y aspect on any new component in `web/ui/`. Check every new UI element with screen reader, keyboard and touch. Think about a11y not as a rules, but about real UX.
 
 ## Cleaner Code Instead of Comments
