@@ -39,8 +39,6 @@ In all interactions, plans, and commit messages, be extremely concise and sacrif
 
 ## LLMS
 
-- Never change `eslint.config.ts`. Always change code to fix found issues.
-- Never use `as any`. If the type is unknown, use `unknown` and narrow with runtime checks.
 - Always merge type and regular import.
 - Import and run `.ts` directly by Node.js without `tsx`.
 - Kill every server you started, like `pnpm start`, before finishing the work. Kill it by PID: `pkill -f` matches your own shell too and kills it instead.
