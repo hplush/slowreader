@@ -68,7 +68,7 @@ describe('log of the app update', () => {
     return entries
   }
 
-  test('keeps actions of the newer app until the update', async () => {
+  test('keeps actions of the newer app until the update', async t => {
     let old = await startApp(false)
     await client.log.add({
       fields: { text: 'Note' },
@@ -115,6 +115,7 @@ describe('log of the app update', () => {
     await old.stop()
 
     let updated = await startApp(true)
+    t.after(() => updated.stop())
     await updated.tracker.finish()
 
     deepEqual(
@@ -143,10 +144,9 @@ describe('log of the app update', () => {
       ['feeds/f', 'feeds/f/extra', 'feeds/f/title'],
       ['feeds/g/extra']
     ])
-    await updated.stop()
   })
 
-  test('forgets deleted rows with columns of the newer app', async () => {
+  test('forgets deleted rows with columns of the newer app', async t => {
     let old = await startApp(false)
     // Real time: tombstones expire by `meta.time`
     let time = Date.now()
@@ -179,9 +179,9 @@ describe('log of the app update', () => {
     await old.stop()
 
     let updated = await startApp(true)
+    t.after(() => updated.stop())
     await updated.tracker.finish()
     deepEqual(await updated.crdt.select`SELECT * FROM "notes"`, [])
     deepEqual(await updated.crdt.select`SELECT * FROM "feeds"`, [])
-    await updated.stop()
   })
 })

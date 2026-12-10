@@ -35,6 +35,5 @@ describe('modes', () => {
     // The error can break the app on any page
     fatal.set({ type: 'outdated' })
     equal(themeMode.get(), 'error')
-    fatal.set(undefined)
   })
 })

@@ -58,7 +58,7 @@
   <Stack gap="xl">
     <Stack align="center" gap="s">
       <AppIcon />
-      <Title center>Slow Reader</Title>
+      <Title center>{$t.appName}</Title>
     </Stack>
     <Stack gap="s">
       <Output label={$t.version} value={page.appVersion}>

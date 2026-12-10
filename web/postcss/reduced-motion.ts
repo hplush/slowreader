@@ -5,7 +5,7 @@ import type { Plugin } from 'postcss'
 
 const IS_REDUCED_MOTION = /^\(prefers-reduced-motion:\s*reduce\)$/
 
-export default {
+export const reducedMotion = {
   AtRule: {
     media(atrule, helpers) {
       if (IS_REDUCED_MOTION.test(atrule.params) && atrule.nodes) {

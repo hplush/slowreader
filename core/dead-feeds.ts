@@ -3,10 +3,9 @@ import { atom } from 'nanostores'
 import type { FeedValue } from './feed.ts'
 import { currentTime, nowInSeconds } from './lib/date.ts'
 import { waitLoading } from './lib/stores.ts'
+import { YEAR } from './lib/time.ts'
 import { getMissingSince } from './missing-feeds.ts'
 import { deadFeedsSeenAt, syncedSettingsLoading } from './settings.ts'
-
-const YEAR = 365 * 86400
 
 export type DeadFeed =
   | { lastPost: number; since: number; type: 'twoYears' | 'year' }

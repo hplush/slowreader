@@ -240,7 +240,7 @@ describe('next pager', () => {
     equal(shown.size, 50)
   })
 
-  test('reads posts of the feed', async () => {
+  test('reads posts of the feed', async t => {
     let feedId = await addFeed(testFeed({ reading: 'fast' }))
     for (let i = 1; i <= 25; i++) {
       await addPost(
@@ -250,6 +250,9 @@ describe('next pager', () => {
 
     let params = createParams()
     let pager = nextPager({ feedId, reading: 'fast' }, params, 20)
+    t.after(() => {
+      pager.exit()
+    })
     await waitLoading(pager.loading)
     equal(titles(pager)[0], '25')
     let { nextFrom, prevFrom } = pager.pagination
@@ -259,7 +262,6 @@ describe('next pager', () => {
     params.from.set(prevFrom.get())
     await waitLoading(pager.loading)
     equal(titles(pager)[0], '25')
-    pager.exit()
   })
 })
 
@@ -475,7 +477,7 @@ describe('number pager', () => {
     )
   })
 
-  test('hides posts of the history', async () => {
+  test('hides posts of the history', async t => {
     let categoryId = await addCategory({ title: 'A' })
     let feedId = await addFeed(testFeed({ categoryId, reader: 'list' }))
     for (let i = 1; i <= 3; i++) {
@@ -497,9 +499,11 @@ describe('number pager', () => {
     ofFeed.exit()
 
     let ofCategory = numberPager({ categoryId, reading: 'slow' }, params, 50)
+    t.after(() => {
+      ofCategory.exit()
+    })
     await waitLoading(ofCategory.loading)
     deepEqual(titles(ofCategory), ['3', '1'])
-    ofCategory.exit()
   })
 
   test('splits posts of the same time between pages', async () => {
@@ -519,7 +523,7 @@ describe('number pager', () => {
     equal(shown.size, 250)
   })
 
-  test('reads posts of the category', async () => {
+  test('reads posts of the category', async t => {
     let categoryId = await addCategory({ title: 'A' })
     let feedId = await addFeed(testFeed({ categoryId }))
     for (let i = 1; i <= 75; i++) {
@@ -530,12 +534,14 @@ describe('number pager', () => {
 
     let params = createParams()
     let pager = numberPager({ categoryId, reading: 'slow' }, params, 50)
+    t.after(() => {
+      pager.exit()
+    })
     await waitLoading(pager.loading)
     equal(titles(pager)[0], '75')
     equal(pager.pagination.pages.get().count, 2)
     params.from.set('1')
     await waitLoading(pager.loading)
     equal(titles(pager).length, 25)
-    pager.exit()
   })
 })

@@ -3,7 +3,7 @@
 
 import type { Plugin } from 'postcss'
 
-export default {
+export const tuneColor = {
   Declaration(decl) {
     if (decl.value.includes('--tune-color(')) {
       decl.value = decl.value

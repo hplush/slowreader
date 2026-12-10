@@ -204,9 +204,9 @@ async function expectCrash(hash: string, error: Error): Promise<void> {
     await waitFor(fatal, value => !!value)
   }, [error])
   let reason = fatal.get()
+  fatal.set(undefined)
   ok(reason?.type === 'crash')
   equal(reason.error.split('\n')[0], String(error))
-  fatal.set(undefined)
 }
 
 async function returnFromMastodon(

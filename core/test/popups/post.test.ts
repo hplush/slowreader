@@ -371,7 +371,7 @@ describe('post popup', () => {
     equal(checkLoadedPopup(deleted).whole, true)
   })
 
-  test('builds link of long preview in idle time', async () => {
+  test('builds link of long preview in idle time', async t => {
     let long = 'a'.repeat(2001)
     equal(
       getPostPopupParamStore({ feedId: 'f', id: '1' }, true).get(),
@@ -397,11 +397,10 @@ describe('post popup', () => {
     }
     let $param = getPostPopupParamStore(preview)
     equal($param.get(), undefined)
-    let unbind = $param.listen(() => {})
+    t.after($param.listen(() => {}))
     equal($param.get(), undefined)
     await setTimeout(10)
     equal($param.get(), getPostPopupParam(preview))
-    unbind()
   })
 
   test('opens candidate post', async () => {

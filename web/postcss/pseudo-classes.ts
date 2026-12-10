@@ -6,7 +6,7 @@ import type { Plugin } from 'postcss'
 
 const PSEUDO = [':focus', ':hover', ':active', ':focus-visible']
 
-export default {
+export const pseudoClasses = {
   postcssPlugin: 'pseudo-classes',
   Rule(rule) {
     if (!rule.selector.includes(':')) return

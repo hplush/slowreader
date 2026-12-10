@@ -24,7 +24,7 @@ export interface CustomMediaOptions {
   file?: string
 }
 
-const plugin: PluginCreator<CustomMediaOptions> = (opts = {}) => {
+export const customMedia: PluginCreator<CustomMediaOptions> = (opts = {}) => {
   let customMedias = parseCustomMedia(opts.file)
 
   return {
@@ -50,6 +50,4 @@ const plugin: PluginCreator<CustomMediaOptions> = (opts = {}) => {
     postcssPlugin: 'custom-media-resolver'
   }
 }
-plugin.postcss = true
-
-export default plugin
+customMedia.postcss = true

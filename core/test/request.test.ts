@@ -86,15 +86,17 @@ describe('proxy', () => {
     equal(await response.text(), 'hello')
   })
 
-  test('sends debug headers when proxyDebug is set', async () => {
+  test('sends debug headers when proxyDebug is set', async t => {
     setProxyAsRequestMethod(proxyUrl + '/')
     let captured: Headers
     proxyDebug.set(headers => {
       captured = headers
     })
+    t.after(() => {
+      proxyDebug.set(false)
+    })
     let response = await request(targetUrl, { headers: origin })
     equal(response.status, 200)
     deepEqual(captured!.get('content-type'), 'text/plain')
-    proxyDebug.set(false)
   })
 })

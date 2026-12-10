@@ -61,7 +61,7 @@ describe('filter popup', () => {
     await cleanClient()
   })
 
-  test('creates filter after the check', async () => {
+  test('creates filter after the check', async t => {
     let feedId = await addFeed(testFeed({ reading: 'fast' }))
     let ad = await addPost(testPost({ feedId, title: 'Ad' }))
     let other = await addPost(testPost({ feedId, title: 'Other' }))
@@ -71,12 +71,14 @@ describe('filter popup', () => {
     let opened = openTestPopup('filter', getNewFilterParam({ feedId }))
     await waitLoading(opened.loading)
     let popup = checkLoadedPopup(opened)
-    let unbinds = [
+    for (let store of [
       popup.canSave,
       popup.changes,
       popup.check,
       popup.queryError
-    ].map(store => store.listen(() => {}))
+    ]) {
+      t.after(store.listen(() => {}))
+    }
 
     equal(popup.exists, false)
     equal(popup.canSave.get(), false)
@@ -134,10 +136,9 @@ describe('filter popup', () => {
     equal((await loadPost(ad))!.reading, 'slow')
     equal((await loadPost(other))!.reading, 'fast')
     equal(openedPopups.get().length, 0)
-    for (let unbind of unbinds) unbind()
   })
 
-  test('changes and deletes filter', async () => {
+  test('changes and deletes filter', async t => {
     let feedId = await addFeed(testFeed({ reading: 'fast' }))
     let post = await addPost(testPost({ feedId, title: 'Ad' }))
     let id = await addFilter({ action: 'slow', feedId, query: '"ad"' })
@@ -145,9 +146,8 @@ describe('filter popup', () => {
     let opened = openTestPopup('filter', id)
     await waitLoading(opened.loading)
     let popup = checkLoadedPopup(opened)
-    let unbinds = [popup.changes, popup.check].map(store => {
-      return store.listen(() => {})
-    })
+    t.after(popup.changes.listen(() => {}))
+    t.after(popup.check.listen(() => {}))
     equal(popup.exists, true)
     equal(popup.query.get(), '"ad"')
     equal(popup.action.get(), 'slow')
@@ -167,7 +167,6 @@ describe('filter popup', () => {
     await checkLoadedPopup(reopened).remove()
     deepEqual(await loadFilters(), [])
     equal(openedPopups.get().length, 0)
-    for (let unbind of unbinds) unbind()
   })
 
   test('moves filter in the list', async t => {
@@ -197,7 +196,7 @@ describe('filter popup', () => {
     equal((await loadPost(post))?.reading, 'fast')
   })
 
-  test('colors samples by what happens with them', async () => {
+  test('colors samples by what happens with them', async t => {
     let feedId = await addFeed(testFeed())
     for (let [title, type] of [
       ['Ad', 'like'],
@@ -213,7 +212,7 @@ describe('filter popup', () => {
     let opened = openTestPopup('filter', getNewFilterParam({ global: true }))
     await waitLoading(opened.loading)
     let popup = checkLoadedPopup(opened)
-    let unbind = popup.check.listen(() => {})
+    t.after(popup.check.listen(() => {}))
     popup.query.set('"ad" or is:thread')
     popup.action.set('fast')
     await waitUntil(() => popup.check.get().length > 0)
@@ -236,7 +235,7 @@ describe('filter popup', () => {
       ['unknown', 'Can’t check 2 opened posts'],
       ['good', 'Deletes 1 disliked post']
     ])
-    let unbindReacted = popup.reacted.listen(() => {})
+    t.after(popup.reacted.listen(() => {}))
     let reacted = popup.reacted.get()
     deepEqual(
       reacted.posts.map(i => [i.tone, plain(i.hint), i.title]),
@@ -250,11 +249,9 @@ describe('filter popup', () => {
     equal(reacted.hasMore, false)
     popup.showMoreReacted()
     equal(popup.reacted.get().posts.length, 4)
-    unbindReacted()
-    unbind()
   })
 
-  test('shows affected unread posts by pages', async () => {
+  test('shows affected unread posts by pages', async t => {
     let feedId = await addFeed(testFeed({ reading: 'slow' }))
     await addPost(
       Array.from({ length: 12 }, (_, i) => ({
@@ -265,9 +262,7 @@ describe('filter popup', () => {
     let opened = openTestPopup('filter', getNewFilterParam({ feedId }))
     await waitLoading(opened.loading)
     let popup = checkLoadedPopup(opened)
-    let unbinds = [popup.changes].map(store => {
-      return store.listen(() => {})
-    })
+    t.after(popup.changes.listen(() => {}))
     popup.query.set('"x"')
     popup.action.set('fast')
     await waitUntil(() => popup.changes.get()[0]?.posts.length === 10)
@@ -280,7 +275,6 @@ describe('filter popup', () => {
     popup.showMore('fast')
     await waitUntil(() => popup.changes.get()[0]?.posts.length === 12)
     equal(popup.changes.get()[0]?.hasMore, false)
-    for (let unbind of unbinds) unbind()
   })
 
   test('opens popups of every scope', async () => {
@@ -299,13 +293,13 @@ describe('filter popup', () => {
     }
   })
 
-  test('shows global filters on the page', async () => {
+  test('shows global filters on the page', async t => {
     await addFilter({ action: 'delete', query: '"ad"' })
     await addFilter({ action: 'fast', query: 'include(a)' })
     await addFilter({ action: 'slow', feedId: 'f', query: '"b"' })
     let page = openPage({ params: {}, route: 'filters' })
     equal(page.newFilter, 'new:global')
-    let unbind = page.filters.listen(() => {})
+    t.after(page.filters.listen(() => {}))
     await waitUntil(() => page.filters.get().status === 'ready')
     let list = page.filters.get()
     deepEqual(
@@ -316,7 +310,6 @@ describe('filter popup', () => {
         ['include(a)', 'Broken', true]
       ]
     )
-    unbind()
   })
 
   test('shows feeds with own filters on the page', async t => {

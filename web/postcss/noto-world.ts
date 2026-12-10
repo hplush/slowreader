@@ -106,7 +106,7 @@ function addLocalFonts(
   })
 }
 
-export default {
+export const notoWorld = {
   postcssPlugin: 'notoWorld',
   Once(root) {
     let claimed: Range[] = []

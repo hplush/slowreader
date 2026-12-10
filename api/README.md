@@ -14,7 +14,7 @@ Server can ask user to update client app if version is too old. Or we can add di
 
 ## Logux Actions
 
-We define [Logux actions](https://logux.org/guide/concepts/action/) types and action creators here to be sure, that client and server have the same types.
+We define [Logux actions](https://logux.org/guide/concepts/action/) types and action creators in [`logux/`](./logux/) to be sure, that client and server have the same types.
 
 ## HTTP API
 

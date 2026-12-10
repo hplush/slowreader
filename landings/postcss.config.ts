@@ -2,8 +2,8 @@ import { join } from 'node:path'
 import corners from 'postcss-smooth-corners'
 import shadows from 'postcss-smooth-shadow'
 
-import customMedia from '../web/postcss/custom-media.ts'
-import topColor from './postcss/top-color.ts'
+import { customMedia } from '../web/postcss/custom-media.ts'
+import { topColor } from './postcss/top-color.ts'
 
 export default {
   plugins: [

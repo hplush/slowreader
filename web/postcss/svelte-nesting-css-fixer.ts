@@ -3,7 +3,7 @@
 
 import type { Plugin } from 'postcss'
 
-export default {
+export const svelteNestingCssFixer = {
   postcssPlugin: 'svelte-nesting-css-fixer',
   Rule(rule) {
     delete rule.raws.ownSemicolon

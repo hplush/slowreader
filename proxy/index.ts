@@ -92,8 +92,6 @@ interface CachedResponse {
 
 const REDIRECTS = new Set([301, 302, 303, 307, 308])
 
-const MAX_REDIRECTS = 10
-
 const SENT_HEADERS = [
   'accept',
   'accept-encoding',
@@ -440,7 +438,7 @@ export function createProxy(
           REDIRECTS.has(targetResponse.statusCode!) &&
           targetResponse.headers.location
         ) {
-          if (redirects === MAX_REDIRECTS) {
+          if (redirects === 10) {
             throw new BadRequestError('Too many redirects')
           }
           redirects += 1

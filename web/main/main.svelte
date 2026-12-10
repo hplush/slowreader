@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    authMessages,
     busy,
     currentPage,
     layoutType,
@@ -152,7 +153,7 @@
     {:else}
       <ThinPage title={$currentPage.route}>
         {$currentPage.route}
-        <Button onclick={signOut}>Exit</Button>
+        <Button onclick={signOut}>{$authMessages.exit}</Button>
       </ThinPage>
     {/if}
 

@@ -24,9 +24,6 @@ import {
   toTime
 } from './common.ts'
 
-const CONTENT = 'http://purl.org/rss/1.0/modules/content/'
-const ITUNES = 'http://www.itunes.com/dtds/podcast-1.0.dtd'
-
 function parsePostSources(text: TextResponse): Element[] {
   let document = text.parseXml()
   return [...document.querySelectorAll('item')].filter(
@@ -57,7 +54,11 @@ function parsePosts(
         )
       }
       let description = await resolveText(findOwnChild(item, 'description'))
-      let encoded = findOwnChild(item, 'encoded', CONTENT)
+      let encoded = findOwnChild(
+        item,
+        'encoded',
+        'http://purl.org/rss/1.0/modules/content/'
+      )
       let full = encoded?.textContent.trim()
         ? await resolveText(encoded)
         : description
@@ -76,7 +77,11 @@ function parsePosts(
       }
       postMedia = postMedia.concat(findMRSS(item, base))
       let cover = toAbsoluteUrl(
-        findOwnChild(item, 'image', ITUNES)?.getAttribute('href'),
+        findOwnChild(
+          item,
+          'image',
+          'http://www.itunes.com/dtds/podcast-1.0.dtd'
+        )?.getAttribute('href'),
         base
       )
       if (cover) postMedia.push({ type: 'image', url: cover })

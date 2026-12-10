@@ -3,8 +3,38 @@ import { defineConfig } from 'oxlint'
 
 export default defineConfig({
   extends: [loguxOxlintConfig],
-  jsPlugins: ['./lint/current-time.ts'],
+  jsPlugins: [
+    './lint/current-time.ts',
+    './lint/single-use.ts',
+    './lint/test-cleanup.ts'
+  ],
   rules: {
+    'id-denylist': [
+      'error',
+      'cur',
+      'idx',
+      'elem',
+      'btn',
+      'evt',
+      'tmp',
+      'arr',
+      'acc',
+      'len',
+      'dest',
+      'attrs',
+      'cfg',
+      'vals',
+      'buf',
+      'pos',
+      'cnt',
+      'sel',
+      'col',
+      'ret'
+    ],
+    'import/no-default-export': 'error',
+    'import/no-duplicates': ['error', { preferInline: true }],
+    'import/no-namespace': 'error',
+    'single-use/variable': 'error',
     'unicorn/consistent-function-scoping': 'off'
   },
   overrides: [
@@ -13,6 +43,22 @@ export default defineConfig({
       rules: {
         'typescript/no-unsafe-type-assertion': 'off',
         'typescript/consistent-return': 'off'
+      }
+    },
+    {
+      files: ['**/*.ts', '**/*.svelte'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                message: 'Use .ts extension',
+                regex: String.raw`^\.{1,2}/.*\.js$`
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -51,9 +97,38 @@ export default defineConfig({
       }
     },
     {
+      files: ['**/*.ts'],
+      rules: {
+        'single-use/constant': 'error'
+      }
+    },
+    {
+      files: ['*/test/**/*.ts'],
+      rules: {
+        'test-cleanup/test-cleanup': 'error'
+      }
+    },
+    {
       files: ['web/postcss/*.ts'],
       rules: {
         'prefer-let/prefer-let': 'off'
+      }
+    },
+    {
+      files: [
+        '**/*.config.ts',
+        'web/.storybook/*.ts',
+        'server/modules/*.ts',
+        'lint/*.ts'
+      ],
+      rules: {
+        'import/no-default-export': 'off'
+      }
+    },
+    {
+      files: ['server/db/index.ts', 'server/test.ts', 'web/main/devtools.ts'],
+      rules: {
+        'import/no-namespace': 'off'
       }
     }
   ]

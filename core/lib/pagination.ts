@@ -15,11 +15,6 @@ export type PaginationValue = {
  */
 const MAX_BLOCKS = 250
 
-/**
- * Page number needs around 30 px to be readable.
- */
-const MAX_TITLES = 16
-
 function calcPages(count: number): number[] {
   if (count <= MAX_BLOCKS) {
     return Array.from({ length: count }, (_, i) => i)
@@ -54,7 +49,8 @@ export function setPagination(
     page: 0,
     pages: calcPages(count),
     show: count > 1,
-    titles: count <= MAX_TITLES
+    // Page number needs around 30 px to be readable
+    titles: count <= 16
   })
   return pagination
 }

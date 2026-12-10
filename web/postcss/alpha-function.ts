@@ -3,7 +3,7 @@
 
 import type { Plugin } from 'postcss'
 
-export default {
+export const alphaFunction = {
   Declaration(decl) {
     if (decl.value.includes('alpha(')) {
       decl.value = decl.value.replaceAll(

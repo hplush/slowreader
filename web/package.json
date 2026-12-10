@@ -13,6 +13,7 @@
     "size": "size-limit",
     "check-dist": "size-limit && node ./scripts/check-css-props.ts",
     "test:offline:names": "node ./scripts/check-names.ts",
+    "test:offline:i18n": "node ./scripts/check-i18n.ts",
     "test:offline:svelte-types": "svelte-check --tsgo --output human --color",
     "build:routes": "node ./scripts/export-routes.ts",
     "build:visual": "NODE_ENV=test storybook build --loglevel error",

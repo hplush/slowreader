@@ -398,12 +398,14 @@ describe('cloud page', () => {
     equal(localSession.notFound, true)
   })
 
-  test('warns about staging server', () => {
+  test('warns about staging server', t => {
     equal(openPage({ params: {}, route: 'cloud' }).stagingServer, false)
     openRoute({ params: {}, route: 'fatal' })
     let original = getEnvironment().server
+    t.after(() => {
+      getEnvironment().server = original
+    })
     getEnvironment().server = 'dev.slowreader.app'
     equal(openPage({ params: {}, route: 'cloud' }).stagingServer, true)
-    getEnvironment().server = original
   })
 })

@@ -4,7 +4,7 @@
 
 import type { Plugin, Root } from 'postcss'
 
-export default {
+export const htmlKeeper = {
   postcssPlugin: 'html-keeper',
   prepare(result) {
     if (result.opts.from?.includes('.html')) {

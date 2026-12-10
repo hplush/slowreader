@@ -156,7 +156,7 @@ describe('post', () => {
     deepEqual(getMediaOutsideText([a, b], text, false), [b])
   })
 
-  test('preloads images by the setting', () => {
+  test('preloads images by the setting', t => {
     let post = {
       full: null,
       intro: '<img src="https://example.com/a.jpg">',
@@ -169,6 +169,9 @@ describe('post', () => {
       getPostIntro(post)[0].querySelector('img')!.getAttribute('loading')
     equal(loading(), 'eager')
 
+    t.after(() => {
+      cacheImages.set('always')
+    })
     cacheImages.set('never')
     equal(loading(), 'lazy')
 
@@ -180,7 +183,6 @@ describe('post', () => {
     equal(loading(), 'eager')
     setTestNetwork({ saveData: true, type: 'free' })
     equal(loading(), 'lazy')
-    cacheImages.set('always')
   })
 
   test('takes the post ID from the feed', () => {

@@ -8,7 +8,7 @@ describe('loader', () => {
     reportLoader('test')()
   })
 
-  test('reports loaders to the reporter', () => {
+  test('reports loaders to the reporter', t => {
     let calls: string[] = []
     setLoaderReporter(name => {
       calls.push(`show ${name}`)
@@ -16,14 +16,15 @@ describe('loader', () => {
         calls.push(`hide ${name}`)
       }
     })
+    t.after(() => {
+      setLoaderReporter(() => {
+        return () => {}
+      })
+    })
 
     let hide = reportLoader('posts')
     deepStrictEqual(calls, ['show posts'])
     hide()
     deepStrictEqual(calls, ['show posts', 'hide posts'])
-
-    setLoaderReporter(() => {
-      return () => {}
-    })
   })
 })

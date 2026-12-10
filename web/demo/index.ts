@@ -6,9 +6,6 @@ type Manifest = {
   storage: Record<string, string>
 }
 
-// The app’s leader tab holds this lock while it is open
-const APP_LOCK = 'logux_leader'
-
 // CSP requires Trusted Types for the worker URL and allows only these
 // policy names
 if (window.trustedTypes && !window.trustedTypes.defaultPolicy) {
@@ -39,7 +36,8 @@ function message(text: string): void {
 async function appIsOpen(): Promise<boolean> {
   if (!navigator.locks) return false
   let { held = [], pending = [] } = await navigator.locks.query()
-  return [...held, ...pending].some(lock => lock.name === APP_LOCK)
+  // The app’s leader tab holds this lock while it is open
+  return [...held, ...pending].some(lock => lock.name === 'logux_leader')
 }
 
 async function load(path: string): Promise<Response> {
