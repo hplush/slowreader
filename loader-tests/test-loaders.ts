@@ -25,6 +25,7 @@ const FEEDS = join(import.meta.dirname, 'feeds.yml')
 
 interface YamlFeed extends LoaderTestFeed {
   checkFeedData?: boolean
+  couldFailOnCi?: boolean
   findFromHome?: boolean
 }
 
@@ -33,14 +34,25 @@ async function parseFeedsFromFile(path: string): Promise<YamlFeed[]> {
   return data.feeds
 }
 
+function getMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err)
+}
+
 // Websites and network are flaky, so on CI a feed fails only on second try
-function postpone(enabled: boolean, retry: () => void): Report {
+function postpone(
+  feed: YamlFeed,
+  enabled: boolean,
+  failed: YamlFeed[]
+): Report {
+  if (feed.couldFailOnCi && process.env.CI) {
+    return err => {
+      warning(`${feed.title} failed on CI: ${getMessage(err)}`)
+    }
+  }
   if (!enabled) return error
   return err => {
-    warning(
-      `Retrying in a minute: ${err instanceof Error ? err.message : String(err)}`
-    )
-    retry()
+    warning(`Retrying in a minute: ${getMessage(err)}`)
+    failed.push(feed)
   }
 }
 
@@ -78,18 +90,14 @@ await cli.run(async args => {
       return fetchAndParsePosts(
         feed.url,
         false,
-        postpone(retry, () => failedPosts.push(feed)),
+        postpone(feed, retry, failedPosts),
         feed.checkFeedData
       )
     })
   )
   for (let feed of feeds) {
     if (feed.findFromHome !== false) {
-      await findRSSFromHome(
-        feed,
-        3,
-        postpone(retry, () => failedHomes.push(feed))
-      )
+      await findRSSFromHome(feed, 3, postpone(feed, retry, failedHomes))
     }
   }
   if (failedPosts.length + failedHomes.length > 0) {
