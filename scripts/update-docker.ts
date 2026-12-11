@@ -29,12 +29,30 @@ function print(message: string): void {
   process.stdout.write(message + '\n')
 }
 
-let printedFile: string | undefined
+interface Found {
+  line: number
+  text: string
+}
 
-function printPosition(file: string, line: number): void {
-  if (printedFile && printedFile !== file) print('')
-  printedFile = file
-  print(`${file}:${line + 1}`)
+interface Group {
+  found: Found[]
+  update(found: Found[]): Promise<string | undefined>
+}
+
+function printChanges(
+  found: Found[],
+  updated: string,
+  same: string,
+  show: (text: string) => string = text => text
+): void {
+  let old = new Set(found.map(i => i.text).filter(i => i !== updated))
+  if (old.size === 0) print(styleText('gray', `  ${same}`))
+  for (let text of old) {
+    print(
+      `  ${styleText(['red', 'bold'], show(text))} → ` +
+        styleText(['green', 'bold'], show(updated))
+    )
+  }
 }
 
 function splitName(name: string): [string, string] {
@@ -111,56 +129,31 @@ async function getLatestVersion(name: string): Promise<string | undefined> {
 function getTag(previous: string | undefined, name: string): string {
   let comment = previous?.match(/^\s*#\s*(\S+):([^@\s]+)\s*$/)
   if (comment && comment[1] === name) {
-    print(styleText('gray', `  Using tag from comment: ${comment[2]}`))
     return comment[2]!
   }
   return 'latest'
 }
 
-async function updateReference(
-  file: string,
-  line: number,
-  lines: string[],
-  reference: string
-): Promise<string | undefined> {
-  if (!reference.includes('/')) return undefined
-
-  printPosition(file, line)
-
-  let origin = reference.split('@')[0]!
-  let colon = origin.lastIndexOf(':')
-  let name = origin
-  let tag: string
-  if (colon > origin.lastIndexOf('/')) {
-    name = origin.slice(0, colon)
-    tag = origin.slice(colon + 1)
-    if (VERSION.test(tag)) {
+function imageGroup(
+  name: string,
+  tag: string,
+  tagged: boolean
+): Group['update'] {
+  return async found => {
+    let origin = tagged ? `${name}:${tag}` : name
+    if (tagged && VERSION.test(tag)) {
       tag = (await getLatestVersion(name)) ?? tag
       origin = `${name}:${tag}`
     }
-  } else {
-    tag = getTag(lines[line - 1], origin)
+    let digest = await getDigest(name, tag)
+    if (!digest) {
+      print(styleText(['red', 'bold'], `  Could not get digest for ${tag}`))
+      return undefined
+    }
+    let updated = `${origin}@${digest}`
+    printChanges(found, updated, 'Already pinned to latest manifest digest')
+    return updated
   }
-
-  let digest = await getDigest(name, tag)
-  if (!digest) {
-    print(
-      styleText(['red', 'bold'], `  Could not get digest for ${name}:${tag}`)
-    )
-    return undefined
-  }
-
-  let updated = `${origin}@${digest}`
-  if (updated === reference) {
-    print(styleText('gray', '  Already pinned to latest manifest digest'))
-    return undefined
-  }
-
-  print(
-    `  ${styleText(['red', 'bold'], reference)} → ` +
-      styleText(['green', 'bold'], updated)
-  )
-  return updated
 }
 
 let wolfi: Map<string, string> | undefined
@@ -189,29 +182,22 @@ async function loadWolfi(): Promise<Map<string, string>> {
   return wolfi
 }
 
-function updatePackages(
-  file: string,
-  line: number,
-  text: string,
-  latest: Map<string, string>
-): string {
-  printPosition(file, line)
-  return text.replace(PACKAGE, (pinned, name: string) => {
-    let updated = `${name}=${latest.get(name)}`
-    if (!latest.has(name)) {
-      print(styleText(['red', 'bold'], `  Could not find ${name} in Wolfi`))
-      return pinned
-    } else if (updated === pinned) {
-      print(styleText('gray', `  ${pinned} is already the latest version`))
-      return pinned
-    } else {
-      print(
-        `  ${styleText(['red', 'bold'], pinned)} → ` +
-          styleText(['green', 'bold'], updated)
-      )
-      return updated
+function packageGroup(name: string): Group['update'] {
+  return async found => {
+    let version = (await loadWolfi()).get(name)
+    if (!version) {
+      print(styleText(['red', 'bold'], '  Could not find package in Wolfi'))
+      return undefined
     }
-  })
+    let updated = `${name}=${version}`
+    printChanges(
+      found,
+      updated,
+      `Already the latest version ${version}`,
+      text => text.slice(name.length + 1)
+    )
+    return updated
+  }
 }
 
 let files = globSync(
@@ -222,27 +208,58 @@ let files = globSync(
   }
 )
 
+let printedGroup = false
+
 for (let file of files) {
   let path = join(ROOT, file)
   let lines = readFileSync(path, 'utf-8').split('\n')
-  let changed = false
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i]!.includes('apk add')) {
-      let packages = updatePackages(file, i, lines[i]!, await loadWolfi())
-      if (packages !== lines[i]) {
-        lines[i] = packages
-        changed = true
+  let groups = new Map<string, Group>()
+
+  function add(title: string, found: Found, update: Group['update']): void {
+    let group = groups.get(title)
+    if (group) {
+      group.found.push(found)
+    } else {
+      groups.set(title, { found: [found], update })
+    }
+  }
+
+  for (let [i, text] of lines.entries()) {
+    if (text.includes('apk add')) {
+      for (let [pinned, name] of text.matchAll(PACKAGE)) {
+        add(name!, { line: i, text: pinned }, packageGroup(name!))
       }
     }
     let reference =
-      lines[i]!.match(FROM)?.[1] ??
-      lines[i]!.match(COPY)?.[1] ??
-      lines[i]!.match(PINNED)?.[1]
-    if (!reference) continue
-    let updated = await updateReference(file, i, lines, reference)
-    if (updated) {
-      lines[i] = lines[i]!.replace(reference, updated)
-      changed = true
+      text.match(FROM)?.[1] ?? text.match(COPY)?.[1] ?? text.match(PINNED)?.[1]
+    if (!reference?.includes('/')) continue
+    let origin = reference.split('@')[0]!
+    let colon = origin.lastIndexOf(':')
+    let tagged = colon > origin.lastIndexOf('/')
+    let name = tagged ? origin.slice(0, colon) : origin
+    let tag = tagged ? origin.slice(colon + 1) : getTag(lines[i - 1], origin)
+    add(
+      `${splitName(name)[1]}:${tag}`,
+      { line: i, text: reference },
+      imageGroup(name, tag, tagged)
+    )
+  }
+
+  let changed = false
+  for (let [title, group] of groups) {
+    if (printedGroup) print('')
+    printedGroup = true
+    print(styleText('bold', title))
+    for (let { line } of group.found) print(`${file}:${line + 1}`)
+    let updated = await group.update(group.found)
+    if (!updated) continue
+    for (let { line, text } of group.found) {
+      if (text !== updated) {
+        let escaped = text.replaceAll(/[$()*+.?[\\\]^{|}]/g, '\\$&')
+        let token = new RegExp(`(?<![^\\s=])${escaped}(?!\\S)`)
+        lines[line] = lines[line]!.replace(token, updated)
+        changed = true
+      }
     }
   }
   if (changed) writeFileSync(path, lines.join('\n'))
