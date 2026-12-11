@@ -11,6 +11,7 @@ import {
   GENERAL_CATEGORY,
   keepFeed,
   openPopup,
+  setPopups,
   type SuggestionGroups,
   suggested,
   waitLoading
@@ -129,6 +130,28 @@ describe('suggestions page', () => {
     await waitUntil(() => page.groups.get().length === 1)
     deepEqual(ids(page.groups.get()), [
       ['toFun', ['weak2', 'weak3', 'weak4', 'weak5']]
+    ])
+  })
+
+  test('updates suggestions after opening another feed in popup', async () => {
+    await fillSuggestions(DISLIKING, { fast: 1, slow: 40 })
+    let page = openPage({ params: {}, route: 'suggestions' })
+    await waitLoading(page.loading)
+    deepEqual(ids(page.groups.get()), [
+      ['unfollow', ['hated']],
+      ['filter', ['mixed', 'weak-mixed']]
+    ])
+
+    openPopup('feedSettings', 'weak-mixed')
+    await keepFeed('weak-mixed')
+    await setTimeout(50)
+    equal(page.groups.get()[1]![1].length, 2)
+
+    setPopups([['feedSettings', 'mixed']])
+    await waitUntil(() => page.groups.get()[1]![1].length === 1)
+    deepEqual(ids(page.groups.get()), [
+      ['unfollow', ['hated']],
+      ['filter', ['mixed']]
     ])
   })
 })

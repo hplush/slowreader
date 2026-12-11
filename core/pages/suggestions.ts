@@ -6,7 +6,7 @@ import { type FeedValue, getFeedReadings, getFeedsByIds } from '../feed.ts'
 import { warnIfOpened } from '../lib/sign-out.ts'
 import { suggestionsMessages } from '../messages/index.ts'
 import { getFeedStats } from '../reactions.ts'
-import { navigate, router } from '../router.ts'
+import { navigate, router, stringifyPopups } from '../router.ts'
 import { openedDatabase } from '../schema.ts'
 import {
   findSuggestions,
@@ -43,9 +43,11 @@ export const suggestionsPage = createPage('suggestions', () => {
   })
 
   // Changes are made in popups and the page does not watch them
-  let $popups = computed(router, route => route.popups.length)
-  let unbindClose = $popups.listen(count => {
-    if (count === 0 && openedDatabase.get()) find()
+  let $popups = computed(router, route => stringifyPopups(route.popups))
+  let prevPopups = $popups.get()
+  let unbindPopups = $popups.listen(popups => {
+    if (prevPopups !== '' && openedDatabase.get()) find()
+    prevPopups = popups
   })
 
   let unbindFeeds = effect($ids, ids => {
@@ -67,7 +69,7 @@ export const suggestionsPage = createPage('suggestions', () => {
     ),
     exit() {
       unbindFind()
-      unbindClose()
+      unbindPopups()
       unbindFeeds()
       suggested.set({})
     },
