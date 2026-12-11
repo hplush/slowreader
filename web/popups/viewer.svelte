@@ -1369,6 +1369,7 @@
     .viewer_photo {
       position: absolute;
       display: grid;
+      grid-template: 100% / 100%;
       overflow: hidden;
       background-position: center;
       background-size: cover;
