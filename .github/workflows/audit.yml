@@ -20,6 +20,7 @@ on:
       - pnpm-lock.yaml
   schedule:
     - cron: '00 23 * * *' # Every day at 23:00 UTC
+  workflow_dispatch:
 jobs:
   audit:
     name: Audit
