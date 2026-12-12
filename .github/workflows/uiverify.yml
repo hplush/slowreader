@@ -1,12 +1,15 @@
 name: UI Verify
 on:
   push:
+    branches:
+      - '**'
     paths:
       - '.github/workflows/uiverify.yml'
       - 'api/**'
       - 'core/**'
       - 'pnpm-lock.yaml'
       - 'web/**'
+      - '!api/index.ts'
       - '!core/test/**'
       - '!**/*.md'
 permissions:
