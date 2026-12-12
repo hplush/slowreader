@@ -256,7 +256,7 @@
       z-index: 2;
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.5rem 0.125rem;
       margin-inline-start: auto;
     }
 
