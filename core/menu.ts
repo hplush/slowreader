@@ -643,7 +643,7 @@ export function nextUnreadRoute(
   reading: 'fast' | 'slow',
   current: { categoryId?: string; feedId?: string }
 ):
-  | { params: { category: string }; route: 'fast' }
+  | { params: { category: string }; route: 'fast' | 'slow' }
   | { params: { feed: string }; route: 'slow' }
   | { params: Routes['later']; route: 'later' }
   | undefined {
@@ -669,7 +669,13 @@ export function nextUnreadRoute(
       ...feeds.slice(0, position + 1),
       ...tree.slow.slice(index + 1).flatMap(i => i[1])
     ].find(i => unread.includes(i.id))
-    if (next) return { params: { feed: next.id }, route: 'slow' }
+    if (next) {
+      let category = tree.slow.find(([, list]) => list.includes(next))?.[0]
+      if (category && closedCategories.get().has(category.id)) {
+        return { params: { category: category.id }, route: 'slow' }
+      }
+      return { params: { feed: next.id }, route: 'slow' }
+    }
     if (laterCount.get()) return { params: {}, route: 'later' }
     return undefined
   }

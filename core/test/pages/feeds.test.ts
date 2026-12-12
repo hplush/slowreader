@@ -13,6 +13,7 @@ import {
   changeRead,
   changeReader,
   clock,
+  closedCategories,
   encryptionKey,
   generalReader,
   nightLock,
@@ -296,6 +297,32 @@ describe('feeds page', () => {
       equal(page.params.feed.get(), next)
       equal(page.posts.get()!.name, 'list')
     }
+  })
+
+  test('opens closed category instead of its next feed', async t => {
+    busyUntilMenuLoader()
+    await waitLoading(busy)
+    let open = await addCategory({ title: 'A' })
+    let closed = await addCategory({ title: 'B' })
+    let feed1 = await addFeed(
+      testFeed({ categoryId: open, reader: 'list', title: 'F1' })
+    )
+    let feed2 = await addFeed(testFeed({ categoryId: closed, title: 'F2' }))
+    for (let feedId of [feed1, feed2]) {
+      await addPost(testPost({ feedId, reading: 'slow' }))
+    }
+    closedCategories.set(new Set([closed]))
+    t.after(() => {
+      closedCategories.set(new Set())
+    })
+    await setTimeout(10)
+
+    let page = openPage({ params: { feed: feed1 }, route: 'slow' })
+    await waitLoading(page.loading)
+    await ensureReader(page.posts, 'list').readPage()
+    await setTimeout(10)
+    equal(page.params.feed.get(), undefined)
+    equal(page.params.category.get(), closed)
   })
 
   test('opens all posts of the slow category', async () => {
