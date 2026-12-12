@@ -1,5 +1,87 @@
 # Change Log
 
+## 0.20261212.0
+
+_2026-12-12 · +11070 −2279_
+
+### All Feeds
+
+New **All feeds** page in the Feeds menu. Type a part of a feed’s title, URL, or `@handle` to find it fast.
+
+**Sort & Filter** helps to clean up your feeds: find noisy or silent ones by category, source, account, how many posts you liked, opened, disliked or saw for the last 90 days, and when the feed posted last. The **Show feeds** button of a category or an account opens this page with only their feeds.
+
+### Coach Feed
+
+Once a month Slow Reader tells you which feeds need your decision: broken or silent feeds, and feeds to unfollow, move, or filter. The message comes to the new **Slow Reader Coach** feed in Useful, and you act right in it with **Unfollow**, **Keep**, **Move**, or **Add filter**.
+
+Turn off each kind of message in the feed’s popup.
+
+### Touch Gestures
+
+Swipe a post card to the right to like the post or to the left to dislike it. The same swipe again takes the reaction back.
+
+Pull the feed or the feeds menu down to check for new posts.
+
+### Suggestions
+
+New **Suggestions** page in the Feeds menu. It looks at how often you like, open, or dislike posts of every feed for the last 90 days and how much time you read, and suggests to unfollow a feed, add a filter to it, or move it between Useful and Fun.
+
+Open a feed from the list to follow the suggestion, or press **Keep as is** to hide the feed from suggestions for 6 months.
+
+### Closed Categories in Useful Menu
+
+Closed category in Useful menu shows how many unread posts it has. After reading a feed, Slow Reader opens the next closed category as a whole instead of a feed inside it.
+
+### Filter Order
+
+We added arrows to the filter window to move the filter up or down. The first filter that matches a post decides what happens to it, so the order chooses which filter wins.
+
+### Setting for latest posts of new feeds
+
+New “Add latest posts of new feeds” switch in Posts settings. Turn it off to see only new posts of web feeds and Telegram channels after following them.
+
+### OPML import without old posts
+
+Feeds imported from OPML file start empty and show only new posts, instead of the last 10 posts of every feed.
+
+### Read Later from the Feed
+
+Press the bookmark button on a post card to move the post to Read later. The card turns into a “Moved to Read later” mark with Undo, so you see where the post was and can take it back.
+
+Saving and unsaving a post now use one Read later switch in the post window, so the same action looks the same everywhere.
+
+### Reset Feed Stats
+
+We added a button to the feed statistics window to reset the feed’s statistics, likes, and dislikes and start counting from zero.
+
+### System Text Size
+
+Slow Reader and the website follow the text size from your phone or OS settings in browsers that support it, instead of zooming the whole page.
+
+### Security & Privacy
+
+- Sign-out deletes the local database before the sign-in page and tells when another tab blocked it.
+- Updated `nginx-mainline` to 1.31.11-r0 to fix CVE-2026-137663, CVE-2026-141128, CVE-2026-141132, CVE-2026-141133, CVE-2026-141135, CVE-2026-141138.
+- Updated Node.js to 26.15.0 to fix CVE-2026-123873, CVE-2026-143884, CVE-2026-143936, CVE-2026-143937, CVE-2026-143938, CVE-2026-143940, CVE-2026-143941, CVE-2026-143942, CVE-2026-143943, CVE-2026-143946, CVE-2026-143947, CVE-2026-143948, CVE-2026-143949, CVE-2026-144275, CVE-2026-144276, CVE-2026-144277, CVE-2026-144283.
+
+### Fixes
+
+- Fixed photo viewer freezing for a second after a touchpad swipe past the first or last photo in Firefox.
+- Faster daily loading of your follows from Telegram and Mastodon.
+- Fixed broken images and links in full text of posts in Chrome.
+- Fast opening of a feed, page, or popup and fast button actions like marking posts as read no longer flash the loader.
+- Fixed refresh error when Mastodon account follows authors from Pixelfed, Lemmy, and other non-Mastodon servers.
+- Categories page on phones no longer shows reading time of categories and stats of feeds, the Stats button and feed popup still show them.
+- Fixed two devices loading the same new posts after the phone app was in background during a refresh.
+- Fixed broken images, podcast covers, and videos from feeds with relative media URLs.
+- Fixed Telegram round video sometimes playing with sound before the click.
+- Fixed broken Telegram GIF in the viewer and post after it played in the feed.
+- Telegram video is downloaded ahead of the player and before media for offline reading, so it stops less often during playback.
+- Fixed loader position and extra empty space in the viewer while a photo loads.
+- Fixed swiping a video in the photo viewer with a mouse.
+- Fixed closing photo viewer by tap on video on Android.
+- Fixed accidental zoom staying in the installed app after returning to it.
+
 ## 0.20261203.0
 
 _2026-12-03 · +15249 −3270_
