@@ -2016,4 +2016,30 @@ describe('auto refresh', () => {
     equal(isRefreshing.get(), false)
     equal(load.callCount, 1)
   })
+
+  test('stops refresh after long freeze', async () => {
+    await addFeed(testFeed({ loader: 'rss', url: 'https://one.com/' }))
+    let loading = createPromise<PostsListResult>()
+    let load = spyOn(loaders.rss, 'getPosts', () => {
+      return createPostsList(() => loading.promise())
+    })
+    let now = Date.now()
+    spyOn(Date, 'now', () => now)
+    function passMinutes(minutes: number): void {
+      now += minutes * 60_000
+      clock.set(new Date(now))
+    }
+
+    let refreshing = refreshPosts()
+    await waitUntil(() => load.callCount === 1)
+    passMinutes(1)
+    passMinutes(2)
+    equal(refreshStatus.get(), 'refreshing')
+
+    passMinutes(6)
+    equal(refreshStatus.get(), 'no')
+    loading.resolve([[], undefined])
+    await refreshing
+    equal(refreshStatus.get(), 'no')
+  })
 })

@@ -53,7 +53,11 @@ export function requestRefreshLock(onLostLock: () => void): Promise<boolean> {
       onLost = onLostLock
       resolve(true)
     }
-    let asked = logux.state === 'synchronized'
+
+    let isConnected = (): boolean => {
+      return logux.state === 'sending' || logux.state === 'synchronized'
+    }
+    let asked = isConnected()
     unwatch = logux.on('state', () => {
       if (logux.state === 'disconnected') {
         if (isOffline()) {
@@ -64,11 +68,10 @@ export function requestRefreshLock(onLostLock: () => void): Promise<boolean> {
         // in the background, so it must not stop the refresh.
         if (!answer) refreshLock.set('free')
       } else if (logux.state === 'connecting') {
+        // New leader tab connects without `disconnected`
         asked = false
-      } else if (!asked && logux.state === 'synchronized') {
-        // Request is not saved to the log, so it is lost with the connection
-        // or if the leader tab was closed before the answer. New leader
-        // connects without `disconnected` state.
+      } else if (!asked && isConnected()) {
+        // Lock request is not kept in the log, so new connection repeats it
         asked = true
         ask()
       }

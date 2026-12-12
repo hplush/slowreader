@@ -389,6 +389,39 @@ describe('refresh lock', () => {
     await refreshing
   })
 
+  test('asks for lock after reconnect before sending posts', async () => {
+    let credentials = await signUp()
+    await addFeed(testFeed({ loader: 'rss', url: 'https://one.com/' }))
+    let other = await connectOther(credentials)
+    let loading = createPromise<PostsListResult>()
+    let load = spyOn(loaders.rss, 'getPosts', () =>
+      createPostsList(() => loading.promise())
+    )
+    let refreshing = refreshPosts()
+    await waitUntil(() => load.callCount === 1)
+    await disconnect()
+    equal(refreshLock.get(), 'free')
+
+    // Refresh writes posts all the time and phone sends them for long
+    spyOn(
+      getClient().node as unknown as { syncedMessage(): void },
+      'syncedMessage',
+      () => {}
+    )
+    await getClient().log.add({ type: 'test' }, { sync: true })
+    deepEqual(
+      await collect(other, async () => {
+        void getClient().node.connection.connect()
+        await waitUntil(() => refreshLock.get() === 'mine')
+      }),
+      [refreshLocked({ nodeId: getClient().nodeId })]
+    )
+    equal(getClient().state, 'sending')
+    equal(refreshStatus.get(), 'refreshing')
+    loading.resolve([[], undefined])
+    await refreshing
+  })
+
   test('forgets lock of another device on connection loss', async () => {
     let credentials = await signUp()
     let other = await connectOther(credentials)

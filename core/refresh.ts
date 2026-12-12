@@ -962,7 +962,11 @@ onClient(logux =>
       isRefreshing.listen(refreshing => {
         if (!refreshing && news.size > 0) loadingNews.call()
       }),
-      clock.listen(now => {
+      clock.listen((now, prev) => {
+        // Long gap between ticks means the app was frozen and lost the lock
+        if (prev && now.getTime() - prev.getTime() > 5 * 60_000) {
+          stopRefreshing()
+        }
         if (now.getTime() - lastRefresh.get() >= 15 * 60_000) {
           void refreshPosts({ auto: true })
         }
