@@ -40,7 +40,10 @@ async function openFeed(page: Page): Promise<void> {
 
 async function openPost(page: Page): Promise<void> {
   await openFeed(page)
-  await page.locator('a[data-anchor="post"]').first().click()
+  await page
+    .locator('a[data-anchor="post"]')
+    .first()
+    .click({ position: { x: 8, y: 8 } })
 }
 
 const LIST: Record<string, Screenshot> = {
