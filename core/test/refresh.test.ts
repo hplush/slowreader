@@ -12,6 +12,8 @@ import {
   addPost,
   clock,
   changeFeed,
+  COACH_FEED,
+  GENERAL_CATEGORY,
   changePost,
   autoRefresh,
   createPostsList,
@@ -29,6 +31,7 @@ import {
   getClient,
   loadAccount,
   loadFeed,
+  loadPostsByFeed,
   loadFeeds,
   loadPosts,
   moveToLater,
@@ -40,6 +43,7 @@ import {
   loaders,
   NetworkError,
   organizeMessages,
+  parseCoachMessage,
   type FeedValue,
   type ParsedPost,
   type PostsListResult,
@@ -64,6 +68,7 @@ import {
   trackSeen,
   waitLoading
 } from '../index.ts'
+import { createCoachFeed } from '../loader/coach.ts'
 import type { AccountLoader } from '../loader/common.ts'
 import {
   checkAndRemoveRequestMock,
@@ -138,6 +143,24 @@ describe('refresh', () => {
     await refreshPosts()
     equal((await getTables().reactions.load()).length, 1)
     deepEqual(seenFeeds(), ['missing'])
+  })
+
+  test('saves coach messages as posts of a normal feed', async () => {
+    let year = 365 * 86400
+    await createCoachFeed(GENERAL_CATEGORY)
+    await addFeed(
+      testFeed({ lastPublishedAt: Math.round(Date.now() / 1000) - 2 * year })
+    )
+    spyOn(loaders.rss, 'getPosts', () => {
+      return createPostsList(() => [[], undefined])
+    })
+    await refreshPosts()
+    let [post] = await loadPostsByFeed(COACH_FEED)
+    equal(parseCoachMessage(post?.loaderData)?.type, 'deadFeeds')
+    equal(refreshStatistics.get().totalFeeds, 2)
+
+    await refreshPosts()
+    equal((await loadPostsByFeed(COACH_FEED)).length, 1)
   })
 
   function fakeSyncState(state: CrossTabClient['state']): typeof fakeState {

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, test } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 
 import {
+  COACH_FEED,
   addFeed,
   addPost,
   closeLastPopup,
@@ -162,6 +163,16 @@ describe('post popup', () => {
     equal(checkLoadedPopup(ownPopup).reacted, undefined)
     equal(checkLoadedPopup(ownPopup).reaction.get(), 'none')
     equal((await getTables().reactions.load()).length, 1)
+  })
+
+  test('does not track reaction to coach message', async () => {
+    await addFeed(testFeed({ id: COACH_FEED, loader: 'coach' }))
+    let id = await addPost(testPost({ feedId: COACH_FEED }))
+    let popup = openTestPopup('post', `id:${id}`)
+    await waitLoading(popup.loading)
+    equal(checkLoadedPopup(popup).reacted, undefined)
+    equal(checkLoadedPopup(popup).loader, 'coach')
+    equal((await getTables().reactions.load()).length, 0)
   })
 
   test('shows reaction to deleted post opened by URL', async () => {

@@ -12,6 +12,7 @@ import {
   parseFeedSort,
   removeFeedQueryFilters
 } from './lib/feed-query.ts'
+import { COACH_FEED } from './loader/coach.ts'
 import {
   type AccountAuth,
   type FeedLoader,
@@ -58,7 +59,7 @@ export function getFeedReading(
 }
 
 export function getFeedReadings(
-  feeds: FeedValue[],
+  feeds: Pick<FeedValue, 'accountId' | 'reading' | 'url'>[],
   accounts: AccountValue[]
 ): Record<string, PostValue['reading']> {
   return Object.fromEntries(
@@ -643,7 +644,8 @@ export const hasSources = persistentAtom<boolean | undefined>(
 
 function hasAnySource(db: Database): Promise<boolean> {
   return db.select<{ id: string }>`
-    SELECT "id" FROM "feeds" WHERE "url" != ${RELEASES_FEED}
+    SELECT "id" FROM "feeds"
+    WHERE "url" != ${RELEASES_FEED} AND "id" != ${COACH_FEED}
     UNION ALL SELECT "id" FROM "accounts" LIMIT 1
   `.then(rows => rows.length > 0)
 }

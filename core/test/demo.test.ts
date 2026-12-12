@@ -7,6 +7,7 @@ import {
   addPost,
   addView,
   busy,
+  COACH_FEED,
   deleteDemoWithBusy,
   hasSources,
   isDemo,
@@ -14,8 +15,10 @@ import {
   loadCategories,
   loadFeeds,
   loadPosts,
+  loadFeed,
   loadReactions,
   loadViews,
+  parseCoachData,
   RELEASES_FEED,
   setPostReaction,
   testFeed,
@@ -109,6 +112,40 @@ describe('demo', () => {
     deepStrictEqual(
       (await loadViews()).map(i => i.id),
       ['b']
+    )
+    equal(hasSources.get(), false)
+  })
+  test('keeps coach feed without messages on dropping the demo', async () => {
+    let categoryId = await addCategory({ title: 'Slow Reader' })
+    await addFeed(
+      testFeed({
+        categoryId,
+        id: COACH_FEED,
+        lastOriginId: 'deadFeeds 1',
+        lastPublishedAt: 100,
+        loader: 'coach',
+        loaderData: JSON.stringify({ muted: ['deadFeeds'] }),
+        url: 'slowreader:coach'
+      })
+    )
+    await addPost(testPost({ feedId: COACH_FEED }))
+    isDemo.set(true)
+
+    await deleteDemoWithBusy()
+
+    deepStrictEqual(await loadPosts(), [])
+    deepStrictEqual(
+      (await loadCategories()).map(i => i.id),
+      [categoryId]
+    )
+    let coach = await loadFeed(COACH_FEED)
+    deepStrictEqual(
+      {
+        lastOriginId: coach?.lastOriginId,
+        lastPublishedAt: coach?.lastPublishedAt,
+        muted: parseCoachData(coach?.loaderData).muted
+      },
+      { lastOriginId: null, lastPublishedAt: null, muted: ['deadFeeds'] }
     )
     equal(hasSources.get(), false)
   })

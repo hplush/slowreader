@@ -10,7 +10,8 @@ import {
   SIGN_IN_ERRORS,
   signIn as signInApi,
   signOut as signOutApi,
-  signUp as signUpApi
+  signUp as signUpApi,
+  SUBPROTOCOL
 } from '@slowreader/api'
 import { customAlphabet } from 'nanoid'
 
@@ -19,7 +20,7 @@ import { busyDuring } from './busy.ts'
 import { client, getClient } from './client.ts'
 import { getEnvironment, onEnvironment } from './environment.ts'
 import { fatal, UserFacingError } from './errors.ts'
-import { hasSources } from './feed.ts'
+import { addFeed, hasSources, RELEASES_FEED } from './feed.ts'
 import { checkErrors } from './lib/http.ts'
 import {
   generateDataKey,
@@ -33,6 +34,7 @@ import {
   unlockDataKey,
   WrongPasswordError
 } from './lib/keys.ts'
+import { waitLoading } from './lib/stores.ts'
 import {
   createWithPrf,
   filterAssertion,
@@ -41,15 +43,23 @@ import {
   isBackedUp,
   PasskeyNoPrfError
 } from './lib/webauthn.ts'
+import { createCoachFeed } from './loader/coach.ts'
 import { commonMessages } from './messages/index.ts'
 import { navigate } from './router.ts'
-import { markDatabaseDownloading, startUpload } from './schema.ts'
+import {
+  getTables,
+  markDatabaseDownloading,
+  SLOW_READER_CATEGORY,
+  startUpload
+} from './schema.ts'
 import {
   benchmarkStatistics,
   encryptionKey,
   encryptionKeyLost,
   hasCloud,
   passkeyOnly,
+  stateMigratedTo,
+  syncedSettingsLoading,
   userId
 } from './settings.ts'
 import { getServerUrl, syncServer } from './sync-server.ts'
@@ -110,6 +120,28 @@ export async function startLocalUser(
   await getEnvironment().saveEncryptionKey(key)
   encryptionKey.set(key)
   userId.set(credentials.userId)
+}
+
+/**
+ * New local user with the app’s own category and feeds. Sync of the next
+ * sign-up uploads them like any other data.
+ */
+export async function createLocalUser(): Promise<void> {
+  await startLocalUser(generateCredentials())
+  await waitLoading(syncedSettingsLoading)
+  stateMigratedTo.set(SUBPROTOCOL)
+  await getTables().categories.create({
+    id: SLOW_READER_CATEGORY,
+    title: 'Slow Reader'
+  })
+  await addFeed({
+    categoryId: SLOW_READER_CATEGORY,
+    loader: 'atom',
+    reading: 'slow',
+    title: 'Slow Reader releases',
+    url: RELEASES_FEED
+  })
+  await createCoachFeed(SLOW_READER_CATEGORY)
 }
 
 /**

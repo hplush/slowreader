@@ -1,6 +1,8 @@
 <script lang="ts" module>
   import {
     changePost,
+    COACH_FEED,
+    type CoachMessage,
     currentTime,
     deviceSessions,
     type FeedsPage as FeedsPageStore,
@@ -25,6 +27,33 @@
   import Scene from '../scene.svelte'
 
   const NOW = Math.round(currentTime() / 1000)
+
+  const COACH_SUGGESTIONS: CoachMessage = {
+    feeds: [
+      { action: 'unfollow', id: 'noisy', title: 'Noisy News' },
+      { action: 'unfollow', id: 'gone', title: 'Unfollowed Blog' },
+      {
+        action: 'filter',
+        id: 'mixed',
+        title:
+          'Linux Patches Improve Intel Nested VM Memory Performance Weekly Digest'
+      },
+      { action: 'toFun', id: 'long', title: 'Long Reads' },
+      { action: 'toUseful', id: 'gem', title: 'Rare Gem' },
+      { action: 'toUseful', id: 'kept', title: 'Kept Feed' }
+    ],
+    type: 'suggestions'
+  }
+
+  const COACH_DEAD: CoachMessage = {
+    feeds: [
+      { id: 'broken', reason: 'missing', title: 'Broken Feed' },
+      { id: 'silent', reason: 'twoYears', title: 'Silent Blog' },
+      { id: 'quiet', reason: 'year', title: 'Quiet Blog' }
+    ],
+    more: 7,
+    type: 'deadFeeds'
+  }
 
   const POSTS = [
     {
@@ -1134,5 +1163,60 @@
     route={{ params: { category: GENERAL_CATEGORY }, route: 'fast' }}
   >
     <FeedsPage page={pages.fast()} />
+  </Scene>
+</Story>
+
+<Story name="Coach" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene
+    categories={[{ id: 'slowreader', title: 'Slow Reader' }]}
+    feeds={[
+      {
+        categoryId: 'slowreader',
+        id: COACH_FEED,
+        loader: 'coach',
+        reading: 'slow',
+        title: 'Slow Reader Coach',
+        url: 'slowreader:coach'
+      },
+      { id: 'noisy', reading: 'fast', title: 'Noisy News' },
+      {
+        id: 'mixed',
+        reading: 'slow',
+        title:
+          'Linux Patches Improve Intel Nested VM Memory Performance Weekly Digest'
+      },
+      { id: 'long', reading: 'fast', title: 'Long Reads' },
+      { id: 'gem', reading: 'fast', title: 'Rare Gem' },
+      { id: 'kept', keptAt: NOW, reading: 'fast', title: 'Kept Feed' },
+      { id: 'broken', reading: 'fast', title: 'Broken Feed' },
+      { id: 'silent', keptAt: NOW, reading: 'fast', title: 'Silent Blog' },
+      { id: 'quiet', reading: 'fast', title: 'Quiet Blog' }
+    ]}
+    posts={[
+      {
+        feedId: COACH_FEED,
+        loaderData: JSON.stringify(COACH_SUGGESTIONS),
+        publishedAt: NOW - 60,
+        reading: 'slow',
+        title: 'Suggested changes to your feeds on December 10, 2026'
+      },
+      {
+        feedId: COACH_FEED,
+        loaderData: JSON.stringify(COACH_DEAD),
+        publishedAt: NOW - 60,
+        reading: 'slow',
+        title: 'Broken and silent feeds on December 10, 2026'
+      },
+      {
+        feedId: COACH_FEED,
+        loaderData: JSON.stringify({ type: 'news' }),
+        publishedAt: NOW - 60,
+        reading: 'slow',
+        title: 'From newer app'
+      }
+    ]}
+    route={{ params: { category: 'slowreader' }, route: 'slow' }}
+  >
+    <FeedsPage page={pages.slow()} />
   </Scene>
 </Story>

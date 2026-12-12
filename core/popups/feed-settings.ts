@@ -16,6 +16,7 @@ import {
   ignoreAbortError
 } from '../lib/download.ts'
 import { viewOf } from '../lib/stores.ts'
+import { COACH_FEED } from '../loader/coach.ts'
 import { isWebFeed, loaders } from '../loader/index.ts'
 import { loadPostsByFeed } from '../post.ts'
 import { changeReader } from '../reader.ts'
@@ -96,6 +97,7 @@ export const feedSettings = definePopup('feedSettings', async feedId => {
     accountError: $accountError,
     accounts,
     canExtract: isWebFeed(loader),
+    canFilter: feedId !== COACH_FEED,
     changeAccount,
     changeReader(reader: UsefulReaderName): Promise<void> {
       return changeReader({ feedId }, reader)

@@ -37,6 +37,7 @@
   import Error from '../ui/error.svelte'
   import FeedLink from '../ui/feed-link.svelte'
   import Popup from '../ui/popup.svelte'
+  import PostCoach from '../ui/post/coach.svelte'
   import Post from '../ui/post/index.svelte'
   import PostLikes from '../ui/post/likes.svelte'
   import PostShare from '../ui/post/share.svelte'
@@ -87,6 +88,9 @@
     !!$post.repostedBy || (!!$post.later && !!$post.author)
   )
   let deletable = $derived(!!$post.later && $laterLocked)
+  let coach = $derived(
+    popup.loader === 'coach' && 'reading' in $post ? $post : undefined
+  )
   let liked = $derived(
     { dislike: false, like: true, none: undefined, open: undefined }[$reaction]
   )
@@ -135,14 +139,16 @@
         store={popup.read}
       />
     {/if}
-    <Toggle
-      disabled={$laterLocked}
-      icon={$later ? mdiBookmarkCheck : mdiBookmarkPlusOutline}
-      label={$later ? $laterMessages.saved : $laterMessages.save}
-      loader={$laterSaving}
-      size="icon"
-      store={later}
-    />
+    {#if !coach}
+      <Toggle
+        disabled={$laterLocked}
+        icon={$later ? mdiBookmarkCheck : mdiBookmarkPlusOutline}
+        label={$later ? $laterMessages.saved : $laterMessages.save}
+        loader={$laterSaving}
+        size="icon"
+        store={later}
+      />
+    {/if}
     {#if url}
       <Stack gap="none" row width="auto">
         <PostShare joined="start" post={reacted} {url} />
@@ -167,7 +173,7 @@
             avatarRound={hasPersonAvatar($feed!.loader)}
             avatarSize="medium"
             feedId={$feed!.id}
-            handle={humanizeUrl($feed!.url, $feed!.loader)}
+            handle={coach ? undefined : humanizeUrl($feed!.url, $feed!.loader)}
             href={getPopupHash($router, 'feed', $feed!.url)}
             title={$feed!.title}
             variant="secondary"
@@ -189,17 +195,21 @@
     {/if}
     <Stack gap="xxl">
       <Stack gap="s">
-        <Post
-          aside={dateInByline ? date : undefined}
-          loader={popup.loader}
-          post={$post}
-          protect={(feed && $feed!.protected) ||
-            ('protected' in $post && $post.protected)}
-          {reacted}
-          repostHref={feed && getPopupHash($router, 'feed', $feed!.url)}
-          userPostUrl={$userPostUrl}
-          viewerSource={$viewerSource}
-        />
+        {#if coach}
+          <PostCoach post={coach} title={coach.title ?? undefined} />
+        {:else}
+          <Post
+            aside={dateInByline ? date : undefined}
+            loader={popup.loader}
+            post={$post}
+            protect={(feed && $feed!.protected) ||
+              ('protected' in $post && $post.protected)}
+            {reacted}
+            repostHref={feed && getPopupHash($router, 'feed', $feed!.url)}
+            userPostUrl={$userPostUrl}
+            viewerSource={$viewerSource}
+          />
+        {/if}
         {#each $thread as part (part.id)}
           <PostThreadPart
             afterFirst={part.afterFirstText}
@@ -305,7 +315,7 @@
                 ]}
               />
             {/if}
-            {#if !deletable}
+            {#if !deletable && !coach}
               <Switch
                 disabled={$laterLocked}
                 icon={mdiBookmarkPlusOutline}

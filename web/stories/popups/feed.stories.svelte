@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { currentTime, popups, suggested } from '@slowreader/core'
+  import { COACH_FEED, currentTime, popups, suggested } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import FeedPopupComponent from '../../popups/feed.svelte'
@@ -263,7 +263,9 @@
     <LoadedPopup popup={popups.feed('https://mastodon.social/@jane')}>
       {#snippet loaded(popup)}
         <FeedPopupComponent {popup} />
-        {#await popup.posts.loading.then(popup.posts.next)}{/await}
+        {#if !popup.coach}
+          {#await popup.posts.loading.then(popup.posts.next)}{/await}
+        {/if}
       {/snippet}
     </LoadedPopup>
   </Scene>
@@ -359,6 +361,30 @@
     ]}
   >
     <LoadedPopup popup={popups.feed('https://mastodon.social/@jane')}>
+      {#snippet loaded(popup)}
+        <FeedPopupComponent {popup} />
+      {/snippet}
+    </LoadedPopup>
+  </Scene>
+</Story>
+
+<Story name="Coach" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene
+    categories={[{ id: 'slowreader', title: 'Slow Reader' }]}
+    feeds={[
+      {
+        categoryId: 'slowreader',
+        id: COACH_FEED,
+        loader: 'coach',
+        loaderData: JSON.stringify({ muted: ['deadFeeds'], sentAt: NOW }),
+        originTitle: 'Slow Reader Coach',
+        reading: 'slow',
+        title: 'Slow Reader Coach',
+        url: 'slowreader:coach'
+      }
+    ]}
+  >
+    <LoadedPopup popup={popups.feed('slowreader:coach')}>
       {#snippet loaded(popup)}
         <FeedPopupComponent {popup} />
       {/snippet}

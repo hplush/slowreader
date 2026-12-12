@@ -1,7 +1,13 @@
-<script lang="ts">
-  import { mdiRss } from '@mdi/js'
-  import { updateFeedData } from '@slowreader/core'
+<script lang="ts" module>
+  import { mdiHeadHeartOutline, mdiRss } from '@mdi/js'
+  import { COACH_FEED, updateFeedData } from '@slowreader/core'
 
+  const APP_FEED_ICONS: Record<string, string> = {
+    [COACH_FEED]: mdiHeadHeartOutline
+  }
+</script>
+
+<script lang="ts">
   import { waitImageDecoded } from '../lib/image.ts'
   import { mediaSrc } from '../lib/media.ts'
   import Icon from './icon.svelte'
@@ -24,11 +30,21 @@
   let loaded = $state<string>()
 
   $effect(() => {
-    if (!avatar && feedId) void updateFeedData(feedId)
+    if (!avatar && feedId && !APP_FEED_ICONS[feedId]) {
+      void updateFeedData(feedId)
+    }
   })
 </script>
 
-{#if avatar && broken !== avatar}
+{#if feedId && APP_FEED_ICONS[feedId]}
+  <span
+    class="feed-avatar"
+    class:is-large={size === 'large'}
+    class:is-medium={size === 'medium'}
+  >
+    <Icon path={APP_FEED_ICONS[feedId]} />
+  </span>
+{:else if avatar && broken !== avatar}
   <img
     class="feed-avatar"
     class:is-large={size === 'large'}

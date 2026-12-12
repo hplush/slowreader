@@ -271,6 +271,7 @@ describe('import page', () => {
         intro: null,
         lang: null,
         later: null,
+        loaderData: null,
         media: null,
         mediaSizes: null,
         merged: false,

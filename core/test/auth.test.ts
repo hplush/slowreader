@@ -1,5 +1,5 @@
 import type { TestServer } from '@logux/server'
-import { IS_PASSWORD } from '@slowreader/api'
+import { IS_PASSWORD, SUBPROTOCOL } from '@slowreader/api'
 import {
   buildTestServer,
   cleanAllTables,
@@ -15,7 +15,9 @@ import {
   authMessages,
   benchmarkStatistics,
   client,
+  COACH_FEED,
   commonMessages,
+  createLocalUser,
   deviceSessions,
   enableTestTime,
   encryptionKey,
@@ -24,16 +26,21 @@ import {
   generateCredentials,
   getEnvironment,
   hasCloud,
+  loadCategories,
   loaders,
+  loadFeeds,
   NetworkError,
   onSignOut,
   passkeyOnly,
+  RELEASES_FEED,
   router,
   type SavedPassword,
   setupEnvironment,
   signInByPassword,
   signOut,
   signUpByPassword,
+  SLOW_READER_CATEGORY,
+  stateMigratedTo,
   syncServer,
   startLocalUser,
   UserFacingError,
@@ -206,6 +213,23 @@ describe('auth', () => {
     userId.set(credentials.userId)
     await waitUntil(() => !!encryptionKey.get())
     equal(encryptionKey.get(), key)
+  })
+
+  test('creates app category and feeds for new local user', async () => {
+    await createLocalUser()
+    deepEqual(
+      (await loadCategories()).map(i => [i.id, i.title]),
+      [[SLOW_READER_CATEGORY, 'Slow Reader']]
+    )
+    deepEqual(
+      (await loadFeeds()).map(i => [i.url, i.categoryId, i.reading]),
+      [
+        ['slowreader:coach', SLOW_READER_CATEGORY, 'slow'],
+        [RELEASES_FEED, SLOW_READER_CATEGORY, 'slow']
+      ]
+    )
+    equal((await loadFeeds())[0]!.id, COACH_FEED)
+    equal(stateMigratedTo.get(), SUBPROTOCOL)
   })
 
   test('allows create user', async () => {

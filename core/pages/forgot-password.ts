@@ -1,10 +1,6 @@
 import { atom } from 'nanostores'
 
-import {
-  generateCredentials,
-  RECOVERY_SUBJECT,
-  startLocalUser
-} from '../auth.ts'
+import { createLocalUser, RECOVERY_SUBJECT } from '../auth.ts'
 import { navigate, toRoute } from '../router.ts'
 import { createPage } from './common.ts'
 
@@ -15,7 +11,7 @@ export const forgotPasswordPage = createPage('forgotPassword', () => {
     params: {},
     recoverySubject: RECOVERY_SUBJECT,
     async startLocal() {
-      await startLocalUser(generateCredentials())
+      await createLocalUser()
       navigate(toRoute('home'))
     }
   }

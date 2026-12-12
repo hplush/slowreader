@@ -11,6 +11,7 @@ import {
   changeAccount,
   changeFeed,
   closeLastPopup,
+  COACH_FEED,
   commonMessages,
   createPostsList,
   type FeedPopup,
@@ -27,6 +28,7 @@ import {
   NetworkError,
   openedPopups,
   organizeMessages,
+  parseCoachData,
   setPostReaction,
   suggested,
   testAccount,
@@ -37,6 +39,7 @@ import {
 } from '../../index.ts'
 import {
   checkAndRemoveRequestMock,
+  checkFeedPopup,
   checkLoadedPopup,
   cleanClient,
   startClient,
@@ -131,17 +134,17 @@ describe('feed popup', () => {
       equal(popup.loading.get(), true)
       await waitLoading(popup.loading)
       equal(popup.notFound, false)
-      equal(checkLoadedPopup(popup).feed.get()?.id, feedId)
-      deepEqual(checkLoadedPopup(popup).posts.get().isLoading, true)
-      await checkLoadedPopup(popup).posts.loading
-      deepEqual(checkLoadedPopup(popup).posts.get().isLoading, false)
-      deepEqual(checkLoadedPopup(popup).posts.get().list.length, 0)
+      equal(checkFeedPopup(popup).feed.get()?.id, feedId)
+      deepEqual(checkFeedPopup(popup).posts.get().isLoading, true)
+      await checkFeedPopup(popup).posts.loading
+      deepEqual(checkFeedPopup(popup).posts.get().isLoading, false)
+      deepEqual(checkFeedPopup(popup).posts.get().list.length, 0)
       equal(
-        HTTPStatusError.is(checkLoadedPopup(popup).posts.get().error, [404]),
+        HTTPStatusError.is(checkFeedPopup(popup).posts.get().error, [404]),
         true
       )
-      equal(checkLoadedPopup(popup).posts.get().hasNext, false)
-      equal(checkLoadedPopup(popup).site.get(), 'http://a.com')
+      equal(checkFeedPopup(popup).posts.get().hasNext, false)
+      equal(checkFeedPopup(popup).site.get(), 'http://a.com')
     }, [])
   })
 
@@ -155,10 +158,10 @@ describe('feed popup', () => {
     let popup = openTestPopup('feed', 'https://a.com/feed')
     await waitLoading(popup.loading)
     equal(popup.notFound, false)
-    await checkLoadedPopup(popup).posts.loading
-    deepEqual(checkLoadedPopup(popup).posts.get().list, [])
+    await checkFeedPopup(popup).posts.loading
+    deepEqual(checkFeedPopup(popup).posts.get().list, [])
     equal(
-      String(checkLoadedPopup(popup).posts.get().error),
+      String(checkFeedPopup(popup).posts.get().error),
       'ParseError: No feed at https://a.com/feed'
     )
   })
@@ -181,18 +184,18 @@ describe('feed popup', () => {
     )
     let popup = openTestPopup('feed', 'https://a.com/atom')
     await waitLoading(popup.loading)
-    equal(checkLoadedPopup(popup).feed.get()?.id, feedId)
-    equal(checkLoadedPopup(popup).posts.get().isLoading, true)
+    equal(checkFeedPopup(popup).feed.get()?.id, feedId)
+    equal(checkFeedPopup(popup).posts.get().isLoading, true)
 
-    await checkLoadedPopup(popup).posts.loading
-    equal(checkLoadedPopup(popup).posts.get().isLoading, false)
-    equal(checkLoadedPopup(popup).posts.get().hasNext, true)
-    deepEqual(checkLoadedPopup(popup).posts.get().list[0]?.originId, '2')
+    await checkFeedPopup(popup).posts.loading
+    equal(checkFeedPopup(popup).posts.get().isLoading, false)
+    equal(checkFeedPopup(popup).posts.get().hasNext, true)
+    deepEqual(checkFeedPopup(popup).posts.get().list[0]?.originId, '2')
     equal(
-      checkLoadedPopup(popup).activity.get()?.warning,
+      checkFeedPopup(popup).activity.get()?.warning,
       organizeMessages.get().abandoned
     )
-    let [preview] = checkLoadedPopup(popup).previews.get()
+    let [preview] = checkFeedPopup(popup).previews.get()
     equal(preview?.originId, '2')
     equal(preview.loader, 'rss')
 
@@ -203,20 +206,20 @@ describe('feed popup', () => {
         '</feed>',
       'text/xml'
     )
-    await checkLoadedPopup(popup).posts.next()
-    equal(checkLoadedPopup(popup).posts.get().hasNext, false)
+    await checkFeedPopup(popup).posts.next()
+    equal(checkFeedPopup(popup).posts.get().hasNext, false)
     deepEqual(
-      checkLoadedPopup(popup)
+      checkFeedPopup(popup)
         .posts.get()
         .list.map(post => post.originId),
       ['2', '1']
     )
 
-    await checkLoadedPopup(popup).remove()
-    equal(checkLoadedPopup(popup).feed.get(), undefined)
-    equal(checkLoadedPopup(popup).title, 'Atom')
-    let addedId = await checkLoadedPopup(popup).add()
-    equal(checkLoadedPopup(popup).feed.get()?.id, addedId)
+    await checkFeedPopup(popup).remove()
+    equal(checkFeedPopup(popup).feed.get(), undefined)
+    equal(checkFeedPopup(popup).title, 'Atom')
+    let addedId = await checkFeedPopup(popup).add()
+    equal(checkFeedPopup(popup).feed.get()?.id, addedId)
   })
 
   test('shows statistics of the feed', async t => {
@@ -232,7 +235,7 @@ describe('feed popup', () => {
 
     let popup = openTestPopup('feed', 'https://mastodon.social/@jane')
     await waitLoading(popup.loading)
-    let loaded = checkLoadedPopup(popup)
+    let loaded = checkFeedPopup(popup)
     t.after(loaded.stats.listen(() => {}))
     await waitUntil(() => loaded.stats.get()?.liked === 1)
     equal(loaded.stats.get()?.seen, 5)
@@ -256,7 +259,7 @@ describe('feed popup', () => {
 
     let popup = openTestPopup('feed', 'https://mastodon.social/@jane')
     await waitLoading(popup.loading)
-    let loaded = checkLoadedPopup(popup)
+    let loaded = checkFeedPopup(popup)
     equal(loaded.advice.get(), 'toUseful')
 
     await loaded.keep()
@@ -297,7 +300,7 @@ describe('feed popup', () => {
 
     let popup = openTestPopup('feed', 'https://mastodon.social/@jane')
     await waitLoading(popup.loading)
-    let loaded = checkLoadedPopup(popup)
+    let loaded = checkFeedPopup(popup)
     t.after(loaded.likes.listen(() => {}))
     await waitUntil(() => loaded.likes.get().get(url) === true)
     let [preview, noUrl] = loaded.previews.get()
@@ -322,9 +325,9 @@ describe('feed popup', () => {
     )
     let popup = openTestPopup('feed', 'https://a.com/atom')
     await waitLoading(popup.loading)
-    await checkLoadedPopup(popup).remove()
-    equal(checkLoadedPopup(popup).feed.get(), undefined)
-    equal(checkLoadedPopup(popup).title, 'Mine')
+    await checkFeedPopup(popup).remove()
+    equal(checkFeedPopup(popup).feed.get(), undefined)
+    equal(checkFeedPopup(popup).title, 'Mine')
   })
 
   test('loads feeds by URL popup', async () => {
@@ -341,36 +344,36 @@ describe('feed popup', () => {
     equal(popup.loading.get(), true)
 
     await waitLoading(popup.loading)
-    equal(checkLoadedPopup(popup).feed.get(), undefined)
-    equal(checkLoadedPopup(popup).title, 'Atom')
-    equal(checkLoadedPopup(popup).loader, 'atom')
-    deepEqual(checkLoadedPopup(popup).posts.get().isLoading, false)
-    deepEqual(checkLoadedPopup(popup).posts.get().list.length, 2)
-    deepEqual(checkLoadedPopup(popup).posts.get().list[0]?.originId, '2')
+    equal(checkFeedPopup(popup).feed.get(), undefined)
+    equal(checkFeedPopup(popup).title, 'Atom')
+    equal(checkFeedPopup(popup).loader, 'atom')
+    deepEqual(checkFeedPopup(popup).posts.get().isLoading, false)
+    deepEqual(checkFeedPopup(popup).posts.get().list.length, 2)
+    deepEqual(checkFeedPopup(popup).posts.get().list[0]?.originId, '2')
 
-    deepEqual(checkLoadedPopup(popup).categories.get(), [
+    deepEqual(checkFeedPopup(popup).categories.get(), [
       [GENERAL_CATEGORY, 'General'],
       ['new', 'Add category…']
     ])
 
     let id = await addCategory({ title: 'Test' })
-    deepEqual(checkLoadedPopup(popup).categories.get(), [
+    deepEqual(checkFeedPopup(popup).categories.get(), [
       [GENERAL_CATEGORY, 'General'],
       [id, 'Test'],
       ['new', 'Add category…']
     ])
 
-    let addedId = await checkLoadedPopup(popup).add()
-    let feedId = checkLoadedPopup(popup).feed.get()!.id
+    let addedId = await checkFeedPopup(popup).add()
+    let feedId = checkFeedPopup(popup).feed.get()!.id
     equal(addedId, feedId)
-    equal(checkLoadedPopup(popup).feed.get()!.url, 'https://a.com/atom')
-    equal(checkLoadedPopup(popup).feed.get()!.title, 'Atom')
+    equal(checkFeedPopup(popup).feed.get()!.url, 'https://a.com/atom')
+    equal(checkFeedPopup(popup).feed.get()!.title, 'Atom')
     equal((await loadFeed(feedId))!.title, 'Atom')
     equal((await loadFeed(feedId))!.lastOriginId, '2')
     equal((await loadFeed(feedId))!.lastPublishedAt, 1688169600)
 
     await changeFeed(feedId, { title: 'Test Atom' })
-    equal(checkLoadedPopup(popup).feed.get()!.title, 'Test Atom')
+    equal(checkFeedPopup(popup).feed.get()!.title, 'Test Atom')
     equal((await loadFeed(feedId))!.originTitle, 'Atom')
 
     let posts = await loadPostsByFeed(feedId)
@@ -382,8 +385,8 @@ describe('feed popup', () => {
       ]
     )
 
-    await checkLoadedPopup(popup).remove()
-    equal(checkLoadedPopup(popup).feed.get(), undefined)
+    await checkFeedPopup(popup).remove()
+    equal(checkFeedPopup(popup).feed.get(), undefined)
     deepEqual(await loadPostsByFeed(feedId), [])
   })
 
@@ -396,7 +399,7 @@ describe('feed popup', () => {
     )
     let popup = openTestPopup('feed', 'https://a.com/rss')
     await waitLoading(popup.loading)
-    equal(checkLoadedPopup(popup).site.get(), 'https://b.com/blog/')
+    equal(checkFeedPopup(popup).site.get(), 'https://b.com/blog/')
   })
 
   test('opens website of feed without link', async () => {
@@ -407,7 +410,7 @@ describe('feed popup', () => {
     )
     let popup = openTestPopup('feed', 'https://a.com/rss')
     await waitLoading(popup.loading)
-    equal(checkLoadedPopup(popup).site.get(), 'https://a.com')
+    equal(checkFeedPopup(popup).site.get(), 'https://a.com')
   })
 
   test('finds avatar of unsubscribed feed', async () => {
@@ -425,11 +428,11 @@ describe('feed popup', () => {
       'IMAGE',
       'image/png'
     )
-    keepMount(checkLoadedPopup(popup).avatar)
-    await waitUntil(() => !!checkLoadedPopup(popup).avatar.get())
-    equal(checkLoadedPopup(popup).avatar.get(), 'https://a.com/logo.png')
+    keepMount(checkFeedPopup(popup).avatar)
+    await waitUntil(() => !!checkFeedPopup(popup).avatar.get())
+    equal(checkFeedPopup(popup).avatar.get(), 'https://a.com/logo.png')
 
-    let feedId = await checkLoadedPopup(popup).add()
+    let feedId = await checkFeedPopup(popup).add()
     equal((await loadFeed(feedId!))!.avatar, 'https://a.com/logo.png')
   })
 
@@ -447,11 +450,11 @@ describe('feed popup', () => {
     await waitLoading(popup.loading)
 
     expectRequest('https://a.com/new.png').andRespond(200, 'IMAGE', 'image/png')
-    keepMount(checkLoadedPopup(popup).avatar)
+    keepMount(checkFeedPopup(popup).avatar)
     await waitUntil(
       async () => (await loadFeed(feedId))?.avatar === 'https://a.com/new.png'
     )
-    equal(checkLoadedPopup(popup).avatar.get(), 'https://a.com/new.png')
+    equal(checkFeedPopup(popup).avatar.get(), 'https://a.com/new.png')
   })
 
   test('does not download profile of unknown author', async () => {
@@ -486,7 +489,7 @@ describe('feed popup', () => {
     )
     let popup = openTestPopup('feed', 'https://mastodon.social/@Jane/')
     await waitLoading(popup.loading)
-    equal(checkLoadedPopup(popup).feed.get()?.id, feedId)
+    equal(checkFeedPopup(popup).feed.get()?.id, feedId)
   })
 
   test('adds only 10 latest posts with a feed', async () => {
@@ -505,7 +508,7 @@ describe('feed popup', () => {
     let popup = openTestPopup('feed', 'https://a.com/atom')
     await waitLoading(popup.loading)
 
-    let feedId = await checkLoadedPopup(popup).add()
+    let feedId = await checkFeedPopup(popup).add()
     let posts = await loadPostsByFeed(feedId!)
     deepEqual(
       posts.map(post => post.originId),
@@ -540,20 +543,20 @@ describe('feed popup', () => {
     let popup1 = getPopup('feed', 0)
     let popup2 = getPopup('feed', 1)
     await waitLoading(popup1.loading)
-    equal(checkLoadedPopup(popup1).feed.get(), undefined)
-    equal(checkLoadedPopup(popup2).feed.get(), undefined)
+    equal(checkFeedPopup(popup1).feed.get(), undefined)
+    equal(checkFeedPopup(popup2).feed.get(), undefined)
 
     let feedId = await addFeed(testFeed({ url: 'https://a.com/atom' }))
-    equal(checkLoadedPopup(popup1).feed.get()!.url, 'https://a.com/atom')
-    equal(checkLoadedPopup(popup1).feed.get()?.id, feedId)
-    equal(checkLoadedPopup(popup2).feed.get()?.id, feedId)
+    equal(checkFeedPopup(popup1).feed.get()!.url, 'https://a.com/atom')
+    equal(checkFeedPopup(popup1).feed.get()?.id, feedId)
+    equal(checkFeedPopup(popup2).feed.get()?.id, feedId)
 
     closeLastPopup()
     deepEqual(openedPopups.get(), [popup1])
 
-    await checkLoadedPopup(popup1).remove()
-    equal(checkLoadedPopup(popup1).feed.get(), undefined)
-    equal(checkLoadedPopup(popup2).feed.get()?.id, feedId)
+    await checkFeedPopup(popup1).remove()
+    equal(checkFeedPopup(popup1).feed.get(), undefined)
+    equal(checkFeedPopup(popup2).feed.get()?.id, feedId)
   })
 
   test('has helpers to generate popup ID', () => {
@@ -580,8 +583,8 @@ describe('feed popup', () => {
     let popup = openTestPopup('feed', 'http://a.com/atom')
     await waitLoading(popup.loading)
 
-    let addedId = await checkLoadedPopup(popup).add()
-    let feedId = checkLoadedPopup(popup).feed.get()!.id
+    let addedId = await checkFeedPopup(popup).add()
+    let feedId = checkFeedPopup(popup).feed.get()!.id
     equal(addedId, feedId)
     equal((await loadFeed(feedId))!.url, 'http://a.com/atom')
 
@@ -595,7 +598,7 @@ describe('feed popup', () => {
     )
     let popup2 = openTestPopup('feed', 'https://a.com/atom')
     await waitLoading(popup2.loading)
-    equal(checkLoadedPopup(popup2).feed.get()!.url, 'http://a.com/atom')
+    equal(checkFeedPopup(popup2).feed.get()!.url, 'http://a.com/atom')
   })
 })
 
@@ -633,7 +636,7 @@ describe('feed popup with accounts', () => {
   async function openSavedAuthor(): Promise<FeedPopup> {
     let popup = openTestPopup('feed', AUTHOR)
     await waitLoading(popup.loading)
-    return checkLoadedPopup(popup)
+    return checkFeedPopup(popup)
   }
 
   function openAuthor(): Promise<FeedPopup> {
@@ -827,6 +830,45 @@ describe('feed popup with accounts', () => {
     equal(await popup.add(), undefined)
     equal(popup.accountError.get(), commonMessages.get().networkError)
     equal((await loadFeeds()).length, 0)
+  })
+
+  test('shows only settings of coach feed', async () => {
+    let categoryId = await addCategory({ title: 'Slow Reader' })
+    await addFeed(
+      testFeed({
+        categoryId,
+        id: COACH_FEED,
+        loader: 'coach',
+        originTitle: 'Coach',
+        reading: 'slow',
+        title: 'Coach',
+        url: 'slowreader:coach'
+      })
+    )
+    let popup = openTestPopup('feed', 'slowreader:coach')
+    await waitLoading(popup.loading)
+    let coach = checkLoadedPopup(popup)
+    if (!coach.coach) throw new Error('Feed popup')
+    equal(coach.reading.get(), 'slow')
+    equal(coach.suggestions.get(), true)
+
+    let unbind = coach.suggestions.listen(() => {})
+    coach.suggestions.set(false)
+    await waitUntil(() => !coach.suggestions.get())
+    equal(coach.deadFeeds.get(), true)
+    deepEqual(parseCoachData((await loadFeed(COACH_FEED))!.loaderData).muted, [
+      'suggestions'
+    ])
+    coach.suggestions.set(true)
+    await waitUntil(() => coach.suggestions.get())
+    unbind()
+
+    await coach.change({ reading: 'fast' })
+    equal(coach.reading.get(), 'fast')
+    await coach.rename('  ')
+    equal((await loadFeed(COACH_FEED))!.title, 'Coach')
+    await coach.rename('My coach')
+    equal((await loadFeed(COACH_FEED))!.title, 'My coach')
   })
 
   test('keeps feed on unfollow error', async () => {

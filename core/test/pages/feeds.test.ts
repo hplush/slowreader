@@ -9,6 +9,7 @@ import {
   addPost,
   busy,
   busyUntilMenuLoader,
+  COACH_FEED,
   changeRead,
   changeReader,
   clock,
@@ -184,6 +185,28 @@ describe('feeds page', () => {
     await waitUntil(() => page.feedStats.get()?.seen === 2)
     equal(page.feedStats.get()!.max, 2)
     equal(page.posts.get()!.name, 'feed')
+  })
+
+  test('has no stats for coach feed', async () => {
+    busyUntilMenuLoader()
+    await waitLoading(busy)
+    let categoryId = await addCategory({ title: 'Slow Reader' })
+    await addFeed(
+      testFeed({
+        categoryId,
+        id: COACH_FEED,
+        loader: 'coach',
+        reading: 'slow',
+        url: 'slowreader:coach'
+      })
+    )
+    await addPost(testPost({ feedId: COACH_FEED, reading: 'slow' }))
+    let page = openPage({ params: { feed: COACH_FEED }, route: 'slow' })
+    await waitLoading(page.loading)
+    equal(page.feed.get()?.id, COACH_FEED)
+    trackSeen(COACH_FEED, 2)
+    await setTimeout(50)
+    equal(page.feedStats.get(), undefined)
   })
 
   test('shows the menu instead of the redirect outside of the desktop', async () => {

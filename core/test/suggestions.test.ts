@@ -3,7 +3,7 @@ import { nodeDriver } from '@nanostores/sql/node'
 import { deepEqual, ok } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 
-import { findSuggestions, getDatabase } from '../index.ts'
+import { COACH_FEED, findSuggestions, getDatabase } from '../index.ts'
 import {
   BLOGS,
   DISLIKING,
@@ -147,7 +147,7 @@ describe('suggestions', () => {
     ])
   })
 
-  test('hides just followed and kept feeds', async () => {
+  test('hides just followed, kept and coach feeds', async () => {
     await fillSuggestions(
       [
         ...many(4, i => [`read${i}`, 'slow', 0.5, 45, 20, 3, 0]),
@@ -172,6 +172,7 @@ describe('suggestions', () => {
           { createdDaysAgo: 2, waiting: 10 }
         ],
         ['kept', 'slow', 1, 0, 0, 0, 0, { keptDaysAgo: 30, waiting: 80 }],
+        [COACH_FEED, 'slow', 1, 0, 0, 0, 0, { waiting: 80 }],
         [
           'kept-long-ago',
           'slow',

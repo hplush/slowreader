@@ -7,6 +7,7 @@ import {
   addAccount,
   addCategory,
   addFeed,
+  COACH_FEED,
   addFilter,
   addPost,
   GENERAL_CATEGORY,
@@ -45,6 +46,9 @@ describe('export page', () => {
     await addFeed(testFeed({ categoryId: idA, title: '2' }))
     await addFeed(testFeed({ categoryId: idB, title: '3' }))
     await addFeed(testFeed({ categoryId: GENERAL_CATEGORY, title: '4' }))
+    await addFeed(
+      testFeed({ categoryId: idA, id: COACH_FEED, loader: 'coach', title: '0' })
+    )
 
     let page = openPage({
       params: {},
@@ -151,7 +155,7 @@ describe('export page', () => {
           refreshedAt: null,
           reader: null,
           title: '1',
-          url: 'http://example.com/5'
+          url: 'http://example.com/6'
         }
       ],
       filters: [
@@ -174,6 +178,7 @@ describe('export page', () => {
           intro: 'Post 1',
           lang: null,
           later: null,
+          loaderData: null,
           media: null,
           mediaSizes: null,
           merged: false,

@@ -2,6 +2,7 @@
   import { mdiPencilOutline } from '@mdi/js'
   import {
     addMessages as add,
+    COACH_FEED,
     hasPersonAvatar,
     humanizeUrl,
     type LoaderName
@@ -51,16 +52,18 @@
     {/if}
     <div class="feed-info_source">
       <span class="feed-info_secondary">{$add[`${loader}Loader`]}</span>
-      <span class="feed-info_url">
-        <span class="feed-info_secondary is-url">
-          {humanizeUrl(url, loader)}
-        </span>
-        {#if !href || edit}
-          <span class="feed-info_copy">
-            <CopyButton text={url} variant="plain" />
+      {#if feedId !== COACH_FEED}
+        <span class="feed-info_url">
+          <span class="feed-info_secondary is-url">
+            {humanizeUrl(url, loader)}
           </span>
-        {/if}
-      </span>
+          {#if !href || edit}
+            <span class="feed-info_copy">
+              <CopyButton text={url} variant="plain" />
+            </span>
+          {/if}
+        </span>
+      {/if}
     </div>
   </div>
 {/snippet}

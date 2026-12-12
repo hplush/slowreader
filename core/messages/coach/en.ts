@@ -3,7 +3,14 @@ import { params } from '@nanostores/i18n'
 import { i18n } from '../../i18n.ts'
 
 export const coachMessages = i18n('coach', {
+  deadFeedsMore: '{count} more on the {page} page',
+  deadFeedsText: 'These feeds are broken or silent for a long time.',
+  deadFeedsTitle: params('Broken and silent feeds on {date}'),
+  filterAdded: 'Filter added',
   from: 'From',
+  kept: 'Kept',
+  messages: 'Messages',
+  moved: 'Moved',
   nightLock: 'Lock Fun at night',
   nightLockNote:
     'Keeps late-night Fun scrolling from eating your sleep. ' +
@@ -16,7 +23,12 @@ export const coachMessages = i18n('coach', {
   showBalance: 'Show balance',
   showBalanceNote: 'Smile near Useful and Fun menu',
   settingsLocked: params('Solve a task to change settings until {time}'),
+  suggestionsText:
+    'By your likes, dislikes, opened posts, and reading time, ' +
+    'the {page} page suggests these changes:',
+  suggestionsTitle: params('Suggested changes to your feeds on {date}'),
   to: 'To',
+  unfollowed: 'Unfollowed',
   unlock: 'Unlock',
   usageCategories: 'Reading time by category',
   usageCategoryPart: params('{type}, {duration}'),

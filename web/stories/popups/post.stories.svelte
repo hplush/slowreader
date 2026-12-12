@@ -1,6 +1,7 @@
 <script lang="ts" module>
   import {
     autoplayVideos,
+    COACH_FEED,
     type FeedValue,
     getPostPopupParam,
     loaders,
@@ -829,6 +830,47 @@
         reading: 'slow',
         url: 'https://mastodon.social/@Mastodon/2',
         warning: `Movie spoilers ${EMOJI}`
+      }
+    ]}
+  >
+    {#if popup}
+      <LoadedPopup {popup}>
+        {#snippet loaded(loadedPopup)}
+          <PostPopupComponent popup={loadedPopup} />
+        {/snippet}
+      </LoadedPopup>
+    {/if}
+  </Scene>
+</Story>
+
+<Story name="Coach" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene
+    feeds={[
+      {
+        id: COACH_FEED,
+        loader: 'coach',
+        reading: 'slow',
+        title: 'Slow Reader Coach',
+        url: 'slowreader:coach'
+      },
+      { id: 'noisy', reading: 'fast', title: 'Noisy News' },
+      { id: 'mixed', keptAt: 1600000001, title: 'Mixed Blog' }
+    ]}
+    oninit={open(true, COACH_FEED)}
+    posts={[
+      {
+        feedId: COACH_FEED,
+        loaderData: JSON.stringify({
+          feeds: [
+            { action: 'unfollow', id: 'noisy', title: 'Noisy News' },
+            { action: 'filter', id: 'mixed', title: 'Mixed Blog' }
+          ],
+          type: 'suggestions'
+        }),
+        publishedAt: 1600000000,
+        reading: 'slow',
+        title: 'Suggested changes to your feeds on September 13, 2020',
+        url: undefined
       }
     ]}
   >

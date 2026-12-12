@@ -34,6 +34,7 @@ import {
 import { createDownloadTask } from '../lib/download.ts'
 import { runWhenIdle } from '../lib/idle.ts'
 import { storeFromQuery, viewOf } from '../lib/stores.ts'
+import { COACH_FEED } from '../loader/coach.ts'
 import {
   findPostLoader,
   isLoaderName,
@@ -184,7 +185,8 @@ export const post = definePopup('post', async loader => {
   let reacted: ReactedPost | undefined
   if (stored) {
     $post = storeFromQuery(getPost(stored.id), stored, row => row)
-    if (stored.feedId) {
+    // Messages of the app are not a content to rate
+    if (stored.feedId && stored.feedId !== COACH_FEED) {
       reacted = await loadSavedReacted({
         feedId: stored.feedId,
         id: stored.id,

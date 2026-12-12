@@ -362,6 +362,30 @@ export function unfollowByAccount(
 }
 
 /**
+ * Unfollows by every account, which follows the URL, before deleting
+ * the feed, since follows sync would create the feed again.
+ */
+export async function unfollowFeed(
+  feed: FeedValue,
+  $error: WritableAtom<string | undefined>
+): Promise<void> {
+  let accounts = isAccountService(feed.loader)
+    ? await loadAccounts(feed.loader)
+    : []
+  let owner = accounts.find(i => i.id === feed.accountId)
+  let unfollowed = await callAccountApi($error, async () => {
+    if (owner) await unfollowByAccount(owner, feed.url)
+    for (let other of accounts) {
+      if (other === owner || other.expired) continue
+      if (await isFollowingByAccount(other, feed.url)) {
+        await unfollowByAccount(other, feed.url)
+      }
+    }
+  })
+  if (unfollowed) await deleteFeed(feed.id)
+}
+
+/**
  * Offline check of following: refresh puts posts of followed authors
  * without a feed to the account.
  */

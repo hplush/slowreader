@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { type Popup, popups } from '@slowreader/core'
+  import { COACH_FEED, type Popup, popups } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
   import type { StoryContext } from 'storybook/internal/types'
 
@@ -161,6 +161,25 @@
         }
       ]
     ]}
+  >
+    {@render settings()}
+  </Scene>
+</Story>
+
+<Story name="Coach" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene
+    feeds={[
+      {
+        id: COACH_FEED,
+        loader: 'coach',
+        reading: 'slow',
+        title: 'Slow Reader Coach',
+        url: 'slowreader:coach'
+      }
+    ]}
+    oninit={() => {
+      popup = popups.feedSettings(COACH_FEED)
+    }}
   >
     {@render settings()}
   </Scene>

@@ -3,6 +3,7 @@ import { atom, computed, effect, type ReadableAtom } from 'nanostores'
 import { type CategoryValue, getCategory } from '../category.ts'
 import { layoutType } from '../environment.ts'
 import { type FeedValue, getFeed } from '../feed.ts'
+import { COACH_FEED } from '../loader/coach.ts'
 import {
   firstUnreadSlowRoute,
   menuLoading,
@@ -48,7 +49,9 @@ let pages = (['slow', 'fast'] as const).map(reading => {
     let $postsLoading = atom(true)
     let $posts = atom<Reader | undefined>()
     let $feed = atom<FeedValue | undefined>()
-    let $stats = getFeedStats(computed($feed, feed => (feed ? [feed.id] : [])))
+    let $stats = getFeedStats(
+      computed($feed, feed => (feed && feed.id !== COACH_FEED ? [feed.id] : []))
+    )
     let $category = atom<CategoryValue | undefined>()
 
     let lastFilter: PostFilter | undefined

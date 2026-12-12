@@ -1,27 +1,26 @@
 import { atom, effect } from 'nanostores'
 
 import { getAccounts } from '../account.ts'
-import { type DeadFeed, getDeadFeed, markDeadFeedsSeen } from '../dead-feeds.ts'
-import { type FeedValue, getFeedReadings, getFeeds } from '../feed.ts'
+import {
+  type DeadFeed,
+  type DeadFeedRow,
+  getDeadFeeds,
+  markDeadFeedsSeen
+} from '../dead-feeds.ts'
+import { getFeedReadings } from '../feed.ts'
 import { i18nFormat } from '../format.ts'
 import { clock } from '../lib/date.ts'
 import type { PostValue } from '../schema.ts'
 import { createPage } from './common.ts'
 import { injectOpenedFeed } from './mixins/opened-feed.ts'
 
-export type DeadFeeds = [DeadFeed['type'], FeedValue[]][]
-
-function byLastPost(a: FeedValue, b: FeedValue): number {
-  return (a.lastPublishedAt ?? 0) - (b.lastPublishedAt ?? 0)
-}
-
 export const deadFeedsPage = createPage('deadFeeds', () => {
   let openedFeedMixin = injectOpenedFeed()
   void markDeadFeedsSeen()
 
   let $accounts = getAccounts()
-  let $feeds = getFeeds()
-  let $groups = atom<DeadFeeds>([])
+  let $feeds = getDeadFeeds(clock.get().getTime() / 1000)
+  let $groups = atom<[DeadFeed['type'], DeadFeedRow[]][]>([])
   let $hints = atom<Record<string, string>>({})
   let $readings = atom<Record<string, PostValue['reading']>>({})
   let $loading = atom(true)
@@ -33,30 +32,23 @@ export const deadFeedsPage = createPage('deadFeeds', () => {
         $loading.set(true)
         return
       }
-      let lists: Record<DeadFeed['type'], FeedValue[]> = {
-        missing: [],
-        twoYears: [],
-        year: []
-      }
+      let groups: [DeadFeed['type'], DeadFeedRow[]][] = []
       let hints: Record<string, string> = {}
-      let now = clock.get().getTime() / 1000
       for (let feed of feeds.value) {
-        let dead = getDeadFeed(feed, now)
-        if (!dead) continue
-        lists[dead.type].push(feed)
-        if (dead.type !== 'missing') {
-          hints[feed.url] = format.time(new Date(dead.lastPost * 1000), {
-            month: 'short',
-            year: 'numeric'
-          })
+        let last = groups.at(-1)
+        if (last?.[0] === feed.reason) {
+          last[1].push(feed)
+        } else {
+          groups.push([feed.reason, [feed]])
+        }
+        if (feed.reason !== 'missing') {
+          hints[feed.url] = format.time(
+            new Date(feed.lastPublishedAt! * 1000),
+            { month: 'short', year: 'numeric' }
+          )
         }
       }
-      let groups: DeadFeeds = [
-        ['missing', lists.missing],
-        ['twoYears', lists.twoYears.toSorted(byLastPost)],
-        ['year', lists.year.toSorted(byLastPost)]
-      ]
-      $groups.set(groups.filter(([, list]) => list.length > 0))
+      $groups.set(groups)
       $hints.set(hints)
       $readings.set(getFeedReadings(feeds.value, accounts.value))
       $loading.set(false)

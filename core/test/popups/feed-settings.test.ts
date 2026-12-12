@@ -10,6 +10,7 @@ import {
   addPost,
   changeFeed,
   closeLastPopup,
+  COACH_FEED,
   commonMessages,
   createPostsList,
   HTTPStatusError,
@@ -68,6 +69,7 @@ describe('feed settings popup', () => {
     await waitLoading(opened.loading)
     let popup = checkLoadedPopup(opened)
     equal(popup.canExtract, true)
+    equal(popup.canFilter, true)
 
     await popup.rename(' New ')
     await waitUntil(() => popup.feed.get().title === 'New')
@@ -326,5 +328,16 @@ describe('feed settings popup with accounts', () => {
     let opened = openTestPopup('feedSettings', feedId)
     await waitLoading(opened.loading)
     equal(checkLoadedPopup(opened).accounts.length, 0)
+  })
+
+  test('has no filters for coach feed', async () => {
+    await addFeed(
+      testFeed({ id: COACH_FEED, loader: 'coach', url: 'slowreader:coach' })
+    )
+    let opened = openTestPopup('feedSettings', COACH_FEED)
+    await waitLoading(opened.loading)
+    let popup = checkLoadedPopup(opened)
+    equal(popup.canFilter, false)
+    equal(popup.canExtract, false)
   })
 })

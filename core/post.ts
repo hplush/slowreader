@@ -73,6 +73,10 @@ export type ParsedPost = {
   intro?: string
   lang?: string
   /**
+   * The app’s own feed keeps here the data, which renders the post.
+   */
+  loaderData?: string
+  /**
    * Images of the text too, with `fromText` and except emoji. Media cache
    * downloads only this list for offline reading.
    */
@@ -169,6 +173,7 @@ export type ReaderPostWith<Media> = {
   | 'feedId'
   | 'id'
   | 'lang'
+  | 'loaderData'
   | 'originId'
   | 'paid'
   | 'poll'
@@ -783,6 +788,7 @@ export function testPost(post: Partial<PostValue> = {}): PostValue {
     intro: `Post ${testPostId}`,
     lang: null,
     later: null,
+    loaderData: null,
     media: null,
     mediaSizes: null,
     merged: false,

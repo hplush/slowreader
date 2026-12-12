@@ -291,7 +291,7 @@ function toFilterFeed(
   account: FilterAccountSource | undefined
 ): FilterFeed | undefined {
   let loader = feed?.loader ?? account?.service
-  if (!loader) return undefined
+  if (!loader || loader === 'coach') return undefined
   let categoryId = getFeedCategory(
     { categoryId: feed?.categoryId ?? null },
     account

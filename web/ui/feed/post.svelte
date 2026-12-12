@@ -39,6 +39,7 @@
   import FeedLink from '../feed-link.svelte'
   import FormattedText from '../formatted-text.svelte'
   import PostByline from '../post/byline.svelte'
+  import PostCoach from '../post/coach.svelte'
   import PostLikes from '../post/likes.svelte'
   import PostMedia from '../post/media.svelte'
   import PostOpenNote from '../post/open-note.svelte'
@@ -81,7 +82,11 @@
   let hasByline = $derived(!!(author || post.author || post.repostedBy))
   let feedInHeader = $derived(!!author && !post.repostedBy)
   let dynamic = $derived('dynamic' in post ? post.dynamic : undefined)
+  let coach = $derived(
+    post.loader === 'coach' && !('origin' in post) ? post : undefined
+  )
   let reacted = $derived.by(() => {
+    if (coach) return undefined
     if ('origin' in post) return post.reacted
     return post.feedId
       ? { feedId: post.feedId, id: post.id, url: post.url }
@@ -174,6 +179,7 @@
 <li
   class="feed-post"
   class:is-ad={dynamic}
+  class:is-coach={!!coach}
   class:is-current={current}
   class:is-protected={post.protected}
   class:is-read={'read' in post && post.read}
@@ -191,7 +197,8 @@
       class="feed-post_link"
       aria-controls={current && $param ? getPopupId('post', $param) : null}
       aria-current={current ? 'page' : null}
-      aria-labelledby={`feed-content-${post.id}`}
+      aria-label={coach ? (post.title ?? undefined) : undefined}
+      aria-labelledby={coach ? undefined : `feed-content-${post.id}`}
       data-anchor="post"
       href={$param &&
         getPopupHash(highlight ? undefined : $router, 'post', $param)}
@@ -219,7 +226,7 @@
               avatarRound={author.round}
               avatarSize="medium"
               feedId={author.page ? undefined : author.feedId}
-              handle={author.handle}
+              handle={coach ? undefined : author.handle}
               href={author.page
                 ? undefined
                 : getPopupHash($router, 'feed', author.url)}
@@ -253,62 +260,66 @@
         viewerSource={viewerSource && `replied:${viewerSource}`}
       />
     {/if}
-    <PostWarning lang={post.lang} warning={post.warning}>
-      <FormattedText
-        html={intro}
-        lang={post.lang}
-        loader={post.loader}
-        onopen={openPhoto}
-        published={post.publishedAt}
-        simple
-      />
-      {#if post.poll}
-        <PostPoll lang={post.lang} poll={post.poll} {post} {userPostUrl} />
-      {/if}
-      <PostMedia
-        collage
-        media={getMediaOutsideText(post.media, intro, post.intro === null)}
-        onopen={openPhoto}
-        postUrl={url}
-        protect={post.protected}
-        published={post.publishedAt}
-        videos="viewer"
-      />
-      {#if post.quoted}
-        <PostQuote
+    {#if coach}
+      <PostCoach post={coach} />
+    {:else}
+      <PostWarning lang={post.lang} warning={post.warning}>
+        <FormattedText
+          html={intro}
+          lang={post.lang}
           loader={post.loader}
-          protect={post.protected}
-          quoted={post.quoted}
-          {userPostUrl}
-          viewerSource={viewerSource && `quoted:${viewerSource}`}
+          onopen={openPhoto}
+          published={post.publishedAt}
+          simple
         />
-      {/if}
-      {#if post.preview}
-        <PostPreview
-          loader={post.loader}
-          preview={post.preview}
+        {#if post.poll}
+          <PostPoll lang={post.lang} poll={post.poll} {post} {userPostUrl} />
+        {/if}
+        <PostMedia
+          collage
+          media={getMediaOutsideText(post.media, intro, post.intro === null)}
+          onopen={openPhoto}
+          postUrl={url}
           protect={post.protected}
           published={post.publishedAt}
+          videos="viewer"
+        />
+        {#if post.quoted}
+          <PostQuote
+            loader={post.loader}
+            protect={post.protected}
+            quoted={post.quoted}
+            {userPostUrl}
+            viewerSource={viewerSource && `quoted:${viewerSource}`}
+          />
+        {/if}
+        {#if post.preview}
+          <PostPreview
+            loader={post.loader}
+            preview={post.preview}
+            protect={post.protected}
+            published={post.publishedAt}
+          />
+        {/if}
+      </PostWarning>
+      {#if post.paid}
+        <PostOpenNote
+          icon={mdiCashLock}
+          text={$postMessages.paid}
+          {url}
+          variant="good"
         />
       {/if}
-    </PostWarning>
-    {#if post.paid}
-      <PostOpenNote
-        icon={mdiCashLock}
-        text={$postMessages.paid}
-        {url}
-        variant="good"
-      />
+      {#if post.unsupported}
+        <PostOpenNote
+          icon={mdiPuzzleOutline}
+          text={$postMessages.unsupported}
+          {url}
+          variant="warning"
+        />
+      {/if}
     {/if}
-    {#if post.unsupported}
-      <PostOpenNote
-        icon={mdiPuzzleOutline}
-        text={$postMessages.unsupported}
-        {url}
-        variant="warning"
-      />
-    {/if}
-    {#if !dynamic}
+    {#if !dynamic && !coach}
       <footer class="feed-post_actions">
         {#if reacted}
           <div class="feed-post_action">
@@ -406,7 +417,8 @@
         color: var(--secondary-text-color);
       }
 
-      &.is-ad {
+      &.is-ad,
+      &.is-coach {
         padding-bottom: 0.875rem;
       }
 

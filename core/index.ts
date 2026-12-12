@@ -36,6 +36,17 @@ export {
 } from './lib/stores.ts'
 export * from './lib/validators.ts'
 export * from './loader.ts'
+export {
+  COACH_FEED,
+  COACH_URL,
+  type CoachKind,
+  type CoachMessage,
+  type CoachRow,
+  type CoachRows,
+  getCoachRows,
+  parseCoachData,
+  parseCoachMessage
+} from './loader/coach.ts'
 export * from './loader/index.ts'
 export * from './media-cache.ts'
 export * from './menu.ts'

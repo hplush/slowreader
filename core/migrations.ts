@@ -1,11 +1,15 @@
-// Logux applies them to actions from the old subprotocols: from the server,
-// from the log, and from the old tables on the database rebuild.
 // See docs/development/migrations.md before adding a new one.
 
 import type { ActionMigrations } from '@logux/client'
 import { mapCrdtFields } from '@logux/client/db'
 
-export const migrations: ActionMigrations = {
+import { createCoachFeed } from './loader/coach.ts'
+
+/**
+ * Logux applies them to actions from the old subprotocols: from the server,
+ * from the log, and from the old tables on the database rebuild.
+ */
+export const actionMigrations: ActionMigrations = {
   // Added 2026-10-16
   1: action => {
     if (action.type !== 'posts/created' && action.type !== 'posts/changed') {
@@ -42,4 +46,12 @@ export const migrations: ActionMigrations = {
       return { ...fields, read: fields.read ? 1 : 0 }
     })
   }
+}
+
+/**
+ * Run once per account on the current data, so they must be idempotent.
+ */
+export const stateMigrations: Record<number, () => Promise<void>> = {
+  // Added 2026-12-11
+  4: () => createCoachFeed()
 }

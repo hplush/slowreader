@@ -2,6 +2,7 @@ import { atom } from 'nanostores'
 
 import { changeFeed } from './feed.ts'
 import { getDay, nowInSeconds } from './lib/date.ts'
+import { COACH_FEED } from './loader/coach.ts'
 import { GENERAL_CATEGORY, getCrdt } from './schema.ts'
 import { flushSeen, STATS_DAYS } from './views.ts'
 
@@ -27,6 +28,11 @@ export function forgetSuggestion(feedId: string): void {
     )
   )
 }
+
+/**
+ * Seconds, while kept feed is hidden from Suggestions and Dead feeds message.
+ */
+export const KEEP_PERIOD = 180 * 86400
 
 /**
  * Hides the feed from Suggestions for 6 months.
@@ -63,10 +69,11 @@ export async function findSuggestions(
         ) AS "categoryId",
         COALESCE("feeds"."frequency", 0) AS "frequency",
         -- No createdAt is a feed from before the column, not a new one
-        (COALESCE("feeds"."keptAt", 0) > ${now} - 180 * 86400
+        (COALESCE("feeds"."keptAt", 0) > ${now - KEEP_PERIOD}
           OR COALESCE("feeds"."createdAt", 0) > ${now} - 604800) AS "hidden"
       FROM "feeds"
       LEFT JOIN "accounts" ON "accounts"."id" = "feeds"."accountId"
+      WHERE "feeds"."id" != ${COACH_FEED}
     ), "seen" AS (
       SELECT "views"."feedId" AS "feedId",
         SUM("item"."value" ->> 'count') AS "count",

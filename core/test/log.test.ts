@@ -59,6 +59,7 @@ import {
   expectWarning,
   openPage,
   setTestUser,
+  skipStateMigrations,
   waitUntil
 } from './utils.ts'
 
@@ -98,8 +99,10 @@ describe('log', () => {
   let other: TestClient | undefined
   let dir: string
   let storage: Record<string, string>
+  let restoreStateMigrations: () => void
 
   beforeEach(() => {
+    restoreStateMigrations = skipStateMigrations()
     server = buildTestServer()
     dir = mkdtempSync(join(tmpdir(), 'slowreader-'))
     let environment = getTestEnvironment()
@@ -127,6 +130,7 @@ describe('log', () => {
     setTestUser(false)
     await cleanAllTables()
     rmSync(dir, { force: true, recursive: true })
+    restoreStateMigrations()
   })
 
   async function restartClient(between?: () => Promise<void>): Promise<void> {

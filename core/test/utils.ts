@@ -15,6 +15,7 @@ import {
   type BasePopup,
   type BaseReader,
   client,
+  type FeedPopup,
   type NumberPager,
   createDownloadTask,
   downloadedMedia,
@@ -66,6 +67,7 @@ import {
   welcomeSteps
 } from '../index.ts'
 import { toEncryptionKey } from '../lib/keys.ts'
+import { stateMigrations } from '../migrations.ts'
 import {
   getTestEnvironment,
   openRoute,
@@ -235,6 +237,18 @@ function unmountPopups(): void {
   unbindPopups?.()
   unbindPopups = undefined
   cleanStores(popupsStatus)
+}
+
+/**
+ * For tests, which count actions or busy labels on the restart of an account
+ * without `createLocalUser()`. Returns the function to restore them.
+ */
+export function skipStateMigrations(): () => void {
+  let steps = { ...stateMigrations }
+  for (let version in stateMigrations) delete stateMigrations[version]
+  return () => {
+    Object.assign(stateMigrations, steps)
+  }
 }
 
 /**
@@ -433,6 +447,15 @@ after(() => {
   for (let dir of testDirs) rmSync(dir, { force: true, recursive: true })
   testDirs = []
 })
+
+/**
+ * Loaded feed popup of a usual feed, not of the coach feed.
+ */
+export function checkFeedPopup(popup: Popup<'feed'>): FeedPopup {
+  let loaded = checkLoadedPopup(popup)
+  if (loaded.coach) throw new Error('Coach feed was opened')
+  return loaded
+}
 
 /**
  * Change URL, check what page was opened and return page instance

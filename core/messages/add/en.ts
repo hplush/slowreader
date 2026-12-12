@@ -5,6 +5,7 @@ import { i18n } from '../../i18n.ts'
 export const addMessages = i18n('add', {
   atomLoader: 'Atom',
   blueskyLoader: 'Bluesky',
+  coachLoader: 'Slow Reader',
   invalidUrl: 'There seems to be a mistake in the URL. Please check it.',
   jsonFeedLoader: 'JSON Feed',
   mastodonLoader: 'Mastodon',

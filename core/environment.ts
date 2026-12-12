@@ -386,6 +386,18 @@ export function onEnvironment(cb: EnvironmentListener): void {
   listeners.push(cb)
 }
 
+/**
+ * `onEnvironment()` for listeners, which create the database and the client.
+ * They run before other listeners, since those read them.
+ */
+export function onBoot(cb: EnvironmentListener): void {
+  /* node:coverage ignore next 3 */
+  if (currentEnvironment) {
+    runEnvListener(cb)
+  }
+  listeners.unshift(cb)
+}
+
 export function setupEnvironment<Router extends BaseRouter>(
   env: {
     baseRouter: ValidateRouter<Router>

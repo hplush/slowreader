@@ -15,7 +15,9 @@
   import FeedStats from './feed-stats.svelte'
   import Links from './links.svelte'
 
-  type FeedLike = FeedLoader | FeedValue
+  type FeedLike =
+    | FeedLoader
+    | Pick<FeedValue, 'avatar' | 'id' | 'loader' | 'title' | 'url'>
 
   let {
     avatars,

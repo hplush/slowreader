@@ -32,6 +32,7 @@ import {
   startClient,
   persistentDatabase,
   setTestUser,
+  skipStateMigrations,
   waitUntil
 } from './utils.ts'
 
@@ -45,6 +46,7 @@ describe('schema', () => {
   })
 
   test('tells that the database is created on the first start', async t => {
+    t.after(skipStateMigrations())
     await cleanClient()
     setTestUser(false)
     // The test restarts the client and checks that the database was kept

@@ -244,6 +244,11 @@ export const generalReader = syncedSetting('generalReader', 'feed')
 
 export const markReadOn = syncedSetting('markReadOn', 'open')
 
+/**
+ * `SUBPROTOCOL` of the last `stateMigrations` callback, which ran for the account.
+ */
+export const stateMigratedTo = syncedSetting('stateMigratedTo', 0)
+
 export const newFeedPosts = syncedSetting('newFeedPosts', 10)
 
 export const newFeedPostsOn = viewOf(
@@ -284,6 +289,7 @@ onClient(() =>
         showReadFeeds,
         showSensitiveMedia,
         showUsageBalance,
+        stateMigratedTo,
         trackUsage
       ],
       syncedSettingsLoading,

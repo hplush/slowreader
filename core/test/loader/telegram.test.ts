@@ -67,6 +67,7 @@ import {
 } from '../../loader/telegram.ts'
 import {
   checkAndRemoveRequestMock,
+  checkFeedPopup,
   checkLoadedPopup,
   cleanClient,
   expectRequest,
@@ -4491,7 +4492,7 @@ describe('telegram loader', () => {
 
     let opened = openTestPopup('feed', 'https://t.me/news')
     await waitLoading(opened.loading)
-    let popup = checkLoadedPopup(opened)
+    let popup = checkFeedPopup(opened)
     equal(popup.title, 'News')
     equal(popup.finalUnfollow, false)
     equal(popup.feed.get(), undefined)
@@ -4520,7 +4521,7 @@ describe('telegram loader', () => {
     await changeAccount(accountId, { expired: true })
     let reopened = openTestPopup('feed', 'https://t.me/news')
     await waitLoading(reopened.loading)
-    let expired = checkLoadedPopup(reopened)
+    let expired = checkFeedPopup(reopened)
     equal(await expired.add(), undefined)
     equal(expired.accountError.get(), accountsMessages.get().signInOnDevice)
     deepEqual(await loadFeeds(), [])
@@ -4548,7 +4549,7 @@ describe('telegram loader', () => {
 
     let opened = openTestPopup('feed', 'https://t.me/oldname')
     await waitLoading(opened.loading)
-    let popup = checkLoadedPopup(opened)
+    let popup = checkFeedPopup(opened)
     await popup.posts.loading
     equal(popup.posts.get().error, undefined)
     deepEqual(
@@ -4565,9 +4566,9 @@ describe('telegram loader', () => {
     )
     let withoutId = openTestPopup('feed', 'https://t.me/noidname')
     await waitLoading(withoutId.loading)
-    await checkLoadedPopup(withoutId).posts.loading
+    await checkFeedPopup(withoutId).posts.loading
     equal(
-      String(checkLoadedPopup(withoutId).posts.get().error),
+      String(checkFeedPopup(withoutId).posts.get().error),
       'TelegramError: USERNAME_NOT_OCCUPIED'
     )
   })

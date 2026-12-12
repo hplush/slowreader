@@ -1,7 +1,7 @@
 /**
  * Client’s protocol version
  */
-export const SUBPROTOCOL = 3
+export const SUBPROTOCOL = 4
 
 /**
  * Project’s version to use in UI.

@@ -1,4 +1,4 @@
-import { generateCredentials, startLocalUser } from '../auth.ts'
+import { createLocalUser } from '../auth.ts'
 import { createPage } from './common.ts'
 import { injectSignIn } from './mixins/sign-in.ts'
 
@@ -7,7 +7,7 @@ export const startPage = createPage('start', () => {
     ...injectSignIn(),
     params: {},
     startLocal() {
-      return startLocalUser(generateCredentials())
+      return createLocalUser()
     }
   }
 })

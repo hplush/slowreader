@@ -105,7 +105,7 @@ The sign-up generates the actions from the tables with a fresh meta and uploads 
 
 ### Migrations
 
-Any change in the tables schema drops the tables and replays the actions. Logux Client restores shadowed actions from the old tables by the old schema and converts them by [`migrations.ts`](./migrations.ts). The menu reducer of [`menu.ts`](./menu.ts) restores its actions from the tables after the migration.
+Any change in the tables schema drops the tables and replays the actions. Logux Client restores shadowed actions from the old tables by the old schema and converts them by `actionMigrations` of [`migrations.ts`](./migrations.ts). The menu reducer of [`menu.ts`](./menu.ts) restores its actions from the tables after the migration.
 
 See [how to change the data & action format](../docs/development/migrations.md).
 

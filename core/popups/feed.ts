@@ -1,4 +1,10 @@
-import { atom, computed, onMount } from 'nanostores'
+import {
+  atom,
+  computed,
+  onMount,
+  type ReadableAtom,
+  type WritableAtom
+} from 'nanostores'
 
 import {
   type AccountValue,
@@ -11,14 +17,13 @@ import {
   isAccountService,
   isFollowingByAccount,
   loadAccounts,
-  unfollowByAccount
+  unfollowFeed
 } from '../account.ts'
 import { getCategories, getCategoryOptions } from '../category.ts'
 import { NotFoundError, ParseError } from '../errors.ts'
 import {
   addCandidate,
   changeFeed,
-  deleteFeed,
   type FeedValue,
   getFeedReading,
   getFeedsByUrl,
@@ -28,7 +33,13 @@ import {
 } from '../feed.ts'
 import { formatActivity, i18nFormat } from '../format.ts'
 import { createDownloadTask, type TextResponse } from '../lib/download.ts'
-import { waitSql } from '../lib/stores.ts'
+import { viewOf, waitSql } from '../lib/stores.ts'
+import {
+  COACH_FEED,
+  COACH_URL,
+  type CoachKind,
+  parseCoachData
+} from '../loader/coach.ts'
 import {
   type FeedLoader,
   findFeed,
@@ -48,7 +59,11 @@ import { getFeedLikes, getFeedStats, toUnsavedReacted } from '../reactions.ts'
 import type { FeedChanges } from '../schema.ts'
 import { forgetSuggestion, keepFeed, suggested } from '../suggestions.ts'
 import { addThreadStarts } from '../thread.ts'
-import { type CreatedLoadedPopup, definePopup } from './common.ts'
+import {
+  type CreatedLoadedPopup,
+  definePopup,
+  loadPopupFeed
+} from './common.ts'
 
 /**
  * Which popup opens a link from post’s text or link preview instead
@@ -110,7 +125,65 @@ async function findFeedUrl(url: string): Promise<string> {
   return url
 }
 
+/**
+ * Feed of the app’s own messages has only its settings, since it has
+ * no source to show or unfollow.
+ */
+async function loadCoachFeed(): Promise<{
+  categories: ReadableAtom<[string, string][]>
+  change(changes: FeedChanges): Promise<void>
+  coach: true
+  deadFeeds: WritableAtom<boolean>
+  destroy(): void
+  feed: ReadableAtom<FeedValue>
+  reading: ReadableAtom<NonNullable<FeedValue['reading']>>
+  rename(title: string): Promise<void>
+  suggestions: WritableAtom<boolean>
+}> {
+  let { $feed, unbindFeed } = await loadPopupFeed(COACH_FEED)
+
+  function messageSwitch(kind: CoachKind): WritableAtom<boolean> {
+    return viewOf(
+      $feed,
+      row => !parseCoachData(row.loaderData).muted.includes(kind),
+      enabled => {
+        let data = parseCoachData($feed.get().loaderData)
+        let muted = data.muted.filter(i => i !== kind)
+        if (!enabled) muted.push(kind)
+        void changeFeed(COACH_FEED, {
+          loaderData: JSON.stringify({ ...data, muted })
+        })
+      }
+    )
+  }
+
+  return {
+    categories: getCategoryOptions(),
+    async change(changes: FeedChanges): Promise<void> {
+      await changeFeed(COACH_FEED, changes)
+    },
+    coach: true,
+    deadFeeds: messageSwitch('deadFeeds'),
+    destroy() {
+      unbindFeed()
+    },
+    feed: $feed,
+    reading: computed($feed, row => getFeedReading(row, undefined)),
+    /**
+     * Empty title returns the title from the feed’s source.
+     */
+    async rename(title: string): Promise<void> {
+      let row = $feed.get()
+      await changeFeed(COACH_FEED, {
+        title: title.trim() || row.originTitle || row.title
+      })
+    },
+    suggestions: messageSwitch('suggestions')
+  }
+}
+
 export const feed = definePopup('feed', async url => {
+  if (url === COACH_URL) return loadCoachFeed()
   let task = createDownloadTask({ cache: 'read' })
   let feedsStore = getFeedsByUrl(await findFeedUrl(url))
   let categoriesStore = getCategories()
@@ -251,21 +324,10 @@ export const feed = definePopup('feed', async url => {
 
   async function remove(): Promise<void> {
     let created = $feed.get()
-    let account = accounts.find(i => i.id === created?.accountId)
+    if (!created) return
     $deleting.set(true)
     try {
-      // Follows sync would create the feed again by another account
-      let unfollowed = await callAccountApi($accountError, async () => {
-        if (account) await unfollowByAccount(account, feedUrl)
-        for (let other of accounts) {
-          if (other === account || other.expired) continue
-          if (await isFollowingByAccount(other, feedUrl)) {
-            await unfollowByAccount(other, feedUrl)
-          }
-        }
-      })
-      if (!unfollowed) return
-      if (created) await deleteFeed(created.id)
+      await unfollowFeed(created, $accountError)
     } finally {
       $deleting.set(false)
     }
@@ -318,6 +380,7 @@ export const feed = definePopup('feed', async url => {
     avatar: $avatar,
     categories: getCategoryOptions(categoriesStore),
     change,
+    coach: false as const,
     deleting: $deleting,
     destroy() {
       task.destroy()
@@ -369,4 +432,8 @@ export const feed = definePopup('feed', async url => {
   }
 })
 
-export type FeedPopup = CreatedLoadedPopup<typeof feed>
+type AnyFeedPopup = CreatedLoadedPopup<typeof feed>
+
+export type FeedPopup = Extract<AnyFeedPopup, { coach: false }>
+
+export type CoachFeedPopup = Extract<AnyFeedPopup, { coach: true }>

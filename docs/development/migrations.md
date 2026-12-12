@@ -8,12 +8,33 @@ Add it to the table in [`core/schema.ts`](../../core/schema.ts) as `optional()` 
 
 The same works for a new table. The old app tracks cells of unknown tables and columns in the log like known ones, and the database rebuild after the app update replays their actions.
 
-## Format Change
+## Action Change
 
 1. Change the table in [`core/schema.ts`](../../core/schema.ts).
 2. Increase `SUBPROTOCOL` in [`api/index.ts`](../../api/index.ts) and `minSubprotocol` in [`server/index.ts`](../../server/index.ts) to the same number. Devices with the old client will show the “outdated” page and stop sending actions in the old format.
-3. Add a migration with the new subprotocol number to [`core/migrations.ts`](../../core/migrations.ts). It gets an action in the previous format and must return a new object. Use `mapCrdtFields()` for table actions. Put `// Added YYYY-MM-DD` comment above it to know when we can delete it.
+3. Add a migration with the new subprotocol number to `actionMigrations` in [`core/migrations.ts`](../../core/migrations.ts). It gets an action in the previous format and must return a new object. Use `mapCrdtFields()` for table actions. Put `// Added YYYY-MM-DD` comment above it to know when we can delete it.
 4. Add tests to [`core/test/migrations.test.ts`](../../core/test/migrations.test.ts). For a column change, also add a test like `converts the old tables by the migrations` in [`core/test/schema.test.ts`](../../core/test/schema.test.ts).
+
+## State Migration
+
+A step, which must run once for every account after the update, like creating the app’s own feed:
+
+```ts
+export const stateMigrations: Record<number, () => Promise<void>> = {
+  // Added 2026-12-11
+  4: () => createCoachFeed()
+}
+```
+
+1. Increase `SUBPROTOCOL` and `minSubprotocol` as for an action change.
+2. Add the callback with the new subprotocol number to `stateMigrations` in [`core/migrations.ts`](../../core/migrations.ts) with `// Added YYYY-MM-DD` comment.
+3. Do the same for a new user in `createLocalUser()` of [`core/auth.ts`](../../core/auth.ts), since a new user skips `stateMigrations`.
+
+Rules:
+
+- It runs once per account on the current data: for a local user on the database opening, for a cloud user after the first sync.
+- The synced `stateMigratedTo` setting keeps the number of the last finished callback. Sign-in gets it with the account’s data, sign-up sets it in `createLocalUser()`.
+- Two devices can run it at once, so it must be idempotent.
 
 ## How It Works
 

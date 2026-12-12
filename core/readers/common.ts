@@ -230,6 +230,7 @@ export function loadPostsPage(
         "posts"."mediaSizes", "posts"."originId", "posts"."publishedAt",
         "posts"."sortedAt", "posts"."lang", "posts"."poll",
         "posts"."read", "posts"."title", "posts"."url", "posts"."author",
+        "posts"."loaderData",
         "posts"."preview", "feeds"."protected", "posts"."quoted",
         "posts"."paid", "posts"."replied",
         "posts"."repostedBy", "posts"."threadId", "posts"."unsupported",
@@ -272,7 +273,7 @@ export function loadPostsPage(
           WHERE "feeds"."id" = "posts"."feedId") AS "protected",
         (SELECT "loader" FROM "feeds"
           WHERE "feeds"."id" = "posts"."feedId") AS "loader",
-        "quoted", "lang", "poll",
+        "quoted", "lang", "poll", "loaderData",
         "replied", "repostedBy", "threadId", "unsupported", "warning",
         (SELECT COUNT(*) FROM "posts" AS "thread"
           WHERE "thread"."feedId" = "posts"."feedId"
@@ -317,6 +318,7 @@ export function loadPostsRange(
         "posts"."mediaSizes", "posts"."originId", "posts"."publishedAt",
         "posts"."sortedAt", "posts"."lang", "posts"."poll",
         "posts"."read", "posts"."title", "posts"."url", "posts"."author",
+        "posts"."loaderData",
         "posts"."preview", "feeds"."protected", "posts"."quoted",
         "posts"."paid", "posts"."replied",
         "posts"."repostedBy", "posts"."threadId", "posts"."unsupported",
@@ -360,7 +362,7 @@ export function loadPostsRange(
           WHERE "feeds"."id" = "posts"."feedId") AS "protected",
         (SELECT "loader" FROM "feeds"
           WHERE "feeds"."id" = "posts"."feedId") AS "loader",
-        "quoted", "lang", "poll",
+        "quoted", "lang", "poll", "loaderData",
         "replied", "repostedBy", "threadId", "unsupported", "warning",
         (SELECT COUNT(*) FROM "posts" AS "thread"
           WHERE "thread"."feedId" = "posts"."feedId"
@@ -574,6 +576,7 @@ export function trackChangedPosts(
         "posts"."mediaSizes", "posts"."originId", "posts"."publishedAt",
         "posts"."sortedAt", "posts"."lang", "posts"."poll",
         "posts"."read", "posts"."title", "posts"."url", "posts"."author",
+        "posts"."loaderData",
         "posts"."preview", "feeds"."protected", "posts"."quoted",
         "posts"."paid", "posts"."replied",
         "posts"."repostedBy", "posts"."threadId", "posts"."unsupported",

@@ -32,6 +32,10 @@ function hints(feeds: (FeedValue | undefined)[]): Record<string, string> {
   )
 }
 
+function groupIds(groups: [string, { id: string }[]][]): [string, string[]][] {
+  return groups.map(([type, list]) => [type, list.map(feed => feed.id)])
+}
+
 describe('dead feeds page', () => {
   beforeEach(() => {
     startClient()
@@ -93,10 +97,10 @@ describe('dead feeds page', () => {
     let oldest = await addFeed(
       testFeed({ lastPublishedAt: yearsAgo(5), loaderData: 'null', title: 'B' })
     )
-    deepEqual(page.groups.get(), [
-      ['missing', [await loadFeed(missing2), await loadFeed(missing1)]],
-      ['twoYears', [await loadFeed(oldest), await loadFeed(old)]],
-      ['year', [await loadFeed(broken), await loadFeed(social)]]
+    deepEqual(groupIds(page.groups.get()), [
+      ['missing', [missing2, missing1]],
+      ['twoYears', [oldest, old]],
+      ['year', [broken, social]]
     ])
     deepEqual(
       page.hints.get(),
@@ -113,9 +117,9 @@ describe('dead feeds page', () => {
     await changeFeed(missing1, { loaderData: null })
     await changeFeed(missing2, { loaderData: null })
     await changeFeed(old, { lastPublishedAt: yearsAgo(0) })
-    deepEqual(page.groups.get(), [
-      ['twoYears', [await loadFeed(oldest), await loadFeed(missing1)]],
-      ['year', [await loadFeed(broken), await loadFeed(social)]]
+    deepEqual(groupIds(page.groups.get()), [
+      ['twoYears', [oldest, missing1]],
+      ['year', [broken, social]]
     ])
 
     openPage({ params: {}, route: 'welcome' })

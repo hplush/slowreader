@@ -4,6 +4,7 @@ import { isSaveData } from '../lib/network.ts'
 import type { AccountValue } from '../schema.ts'
 import { atom } from './atom.ts'
 import { bluesky } from './bluesky.ts'
+import { coach } from './coach.ts'
 import type {
   AccountAuth,
   DetectedFeed,
@@ -31,14 +32,32 @@ export type {
   Urgency
 }
 
+// Getters let a loader module import code, which imports `loaders`
 export const loaders = {
-  atom,
-  bluesky,
-  jsonFeed,
-  mastodon,
-  rss,
-  rss1,
-  telegram
+  get atom() {
+    return atom
+  },
+  get bluesky() {
+    return bluesky
+  },
+  get coach() {
+    return coach
+  },
+  get jsonFeed() {
+    return jsonFeed
+  },
+  get mastodon() {
+    return mastodon
+  },
+  get rss() {
+    return rss
+  },
+  get rss1() {
+    return rss1
+  },
+  get telegram() {
+    return telegram
+  }
 } satisfies {
   [Name in string]: Loader
 }
@@ -61,8 +80,15 @@ export function findPostLoader(url: string): LoaderName | undefined {
 /**
  * Feed is a file on a site, not a profile in a social network.
  */
+export const WEB_LOADERS: readonly LoaderName[] = [
+  'atom',
+  'jsonFeed',
+  'rss',
+  'rss1'
+]
+
 export function isWebFeed(loader: LoaderName): boolean {
-  return ['atom', 'jsonFeed', 'rss', 'rss1'].includes(loader)
+  return WEB_LOADERS.includes(loader)
 }
 
 /**

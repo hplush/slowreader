@@ -132,10 +132,12 @@
         <Announce text={extractAnnounce} />
       </Stack>
     {/if}
-    <FilterList
-      id={`${$feed.id}-filters`}
-      filters={$filters}
-      newFilter={popup.newFilter}
-    />
+    {#if popup.canFilter}
+      <FilterList
+        id={`${$feed.id}-filters`}
+        filters={$filters}
+        newFilter={popup.newFilter}
+      />
+    {/if}
   </Stack>
 </Popup>

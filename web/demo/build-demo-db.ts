@@ -9,14 +9,15 @@ import {
   addView,
   cacheMediaReading,
   changeFeed,
+  COACH_FEED,
   createDownloadTask,
+  createLocalUser,
   currentPage,
   deleteFeed,
   deletePost,
   errorToMessage,
   fastPostsMaxAge,
   findFeed,
-  generateCredentials,
   getCrdt,
   getDatabase,
   getTables,
@@ -26,6 +27,7 @@ import {
   loadCategories,
   loadFeedByUrl,
   loadFeedsByCategory,
+  loadRecentPosts,
   moveLastSyncedToPast,
   moveToLater,
   type NewReaction,
@@ -35,7 +37,6 @@ import {
   refreshStatistics,
   setProxyAsRequestMethod,
   setupEnvironment,
-  startLocalUser,
   STATS_DAYS
 } from '@slowreader/core'
 import { setupNodeDom } from '@slowreader/core/node'
@@ -155,7 +156,7 @@ setProxyAsRequestMethod(
   'https://dev.slowreader.app'
 )
 
-await startLocalUser(generateCredentials())
+await createLocalUser()
 isDemo.set(true)
 
 currentPage.listen(() => {})
@@ -258,6 +259,8 @@ let unbindRefresh = refreshStatistics.listen(stats => {
 })
 // Build environment keeps the media in memory, so it is not in the database
 cacheMediaReading.set('none')
+// Coach messages need the reading history, which is added below
+await changeFeed(COACH_FEED, { lastPublishedAt: Math.floor(Date.now() / 1000) })
 await refreshPosts()
 unbindRefresh()
 delete storage['slowreader:cacheMediaReading']
@@ -380,6 +383,14 @@ await addView(views)
 await addReaction(reactions)
 await deletePost(read)
 success('Added reading history of the demo user')
+
+// Suggestions hide just added feeds, but the history is older than them
+await getTables().feeds.updateWhere({
+  createdAt: now - STATS_DAYS * 86400
+})`"createdAt" IS NOT NULL`
+await changeFeed(COACH_FEED, { lastPublishedAt: null })
+await loadRecentPosts(COACH_FEED)
+success('Added coach messages')
 
 printAboveProgress('')
 

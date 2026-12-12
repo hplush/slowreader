@@ -33,13 +33,18 @@ import {
 } from './client.ts'
 import { getEnvironment } from './environment.ts'
 import { fatal, warn } from './errors.ts'
+import { warnIfOpened } from './lib/sign-out.ts'
+import { waitLoading } from './lib/stores.ts'
 import type { LoaderName } from './loader/index.ts'
 import { type LogTracker, trackLog } from './log.ts'
 import { commonMessages } from './messages/index.ts'
+import { stateMigrations } from './migrations.ts'
 import type { UsefulReaderName } from './readers/common.ts'
 import {
   downloadingCloudData,
   hasCloud,
+  stateMigratedTo,
+  syncedSettingsLoading,
   uploadingLocalData
 } from './settings.ts'
 
@@ -48,6 +53,11 @@ import {
  * to not be taken by a user’s category, which has a random ID.
  */
 export const GENERAL_CATEGORY = '__general'
+
+/**
+ * Category of the app’s own feeds. Fixed, since every new user creates it.
+ */
+export const SLOW_READER_CATEGORY = '__slowreader'
 
 const READERS = ['feed', 'list'] as const satisfies readonly UsefulReaderName[]
 
@@ -321,6 +331,7 @@ export const postsTable = defineCrdtTable(
     author: optional(json(authorShape)),
     feedId: optional(string()),
     later: optional(bigint()),
+    loaderData: optional(string()),
     media: optional(json([json(mediaShape)])),
     // Separated from media to fill it after the first image loading
     mediaSizes: optional(json([optional(json(mediaSizeShape))])),
@@ -399,6 +410,7 @@ export const settingsTable = defineCrdtTable('settings', {
   showReadFeeds: optional(boolean()),
   showSensitiveMedia: optional(boolean()),
   showUsageBalance: optional(boolean()),
+  stateMigratedTo: optional(number()),
   trackUsage: optional(boolean())
 })
 
@@ -830,6 +842,11 @@ function openDatabase(logux: CrossTabClient, db: Database): void {
   currentTracker = tracker
   openedDatabase.set(db)
 
+  let downloading = downloadingCloudData.get()
+  let created = false
+  void crdt.checked.then(() => {
+    created = crdt.status.get() === 'creating'
+  })
   void crdt.checked.then(() =>
     busyDuring(
       getOpeningLabel(crdt),
@@ -857,6 +874,29 @@ function openDatabase(logux: CrossTabClient, db: Database): void {
       if (feeds.length > 0) downloadingCloudData.set(false)
     }
     if (unfinished) await finishUpload(logux, crdt, tracker)
+    if (created && !downloading) return
+    if (cloud) {
+      await logux.waitFor('synchronized')
+      await crdt.idle()
+    }
+    await migrateData().catch(warnIfOpened)
+  })
+}
+
+async function migrateData(): Promise<void> {
+  await waitLoading(syncedSettingsLoading)
+  // The store could still have the value from before the download
+  let [row] = await getTables().settings.load`WHERE "id" = 'user'`
+  let pending = Object.keys(stateMigrations)
+    .map(Number)
+    .filter(version => version > (row?.stateMigratedTo ?? 0))
+    .toSorted((a, b) => a - b)
+  if (pending.length === 0) return
+  await busyDuring(commonMessages.get().migratingDatabase, async () => {
+    for (let version of pending) {
+      await stateMigrations[version]!()
+      stateMigratedTo.set(version)
+    }
   })
 }
 

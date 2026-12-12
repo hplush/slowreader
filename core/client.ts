@@ -24,11 +24,11 @@ import {
 import { atom, computed, effect, onMount } from 'nanostores'
 
 import { busyDuring } from './busy.ts'
-import { getEnvironment, onEnvironment } from './environment.ts'
+import { getEnvironment, onBoot, onEnvironment } from './environment.ts'
 import { fatal, summarizeLastErrors, warn } from './errors.ts'
 import { currentTime } from './lib/date.ts'
 import { commonMessages } from './messages/index.ts'
-import { migrations } from './migrations.ts'
+import { actionMigrations } from './migrations.ts'
 import {
   type DatabaseFailure,
   downloadingCloudData,
@@ -156,7 +156,7 @@ export async function resetDatabase(
   getEnvironment().restartApp()
 }
 
-onEnvironment(({ databaseCreator }) => {
+onBoot(({ databaseCreator }) => {
   return effect([userId, hasCloud], (user, connect) => {
     if (!user) {
       client.set(undefined)
@@ -165,7 +165,7 @@ onEnvironment(({ databaseCreator }) => {
     }
     let db = databaseCreator()
     let logux = new CrossTabClient({
-      migrations,
+      migrations: actionMigrations,
       prefix: 'slowreader',
       server: getServer(),
       store: new SqlLogStore(db, { autoVacuum: 'incremental' }),
