@@ -1,0 +1,68 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.1.json",
+  "version": "v1.1.1",
+  "entity": {
+    "type": "individual",
+    "role": "owner",
+    "name": "Andrey Sitnik",
+    "email": "andrey@sitnik.es",
+    "description": "Open source developer. Author of PostCSS, Autoprefixer, Browserslist, Nano ID, Size Limit, Nano Stores, Logux, and Slow Reader.",
+    "webpageUrl": {
+      "url": "https://sitnik.es/"
+    }
+  },
+  "projects": [
+    {
+      "guid": "slowreader",
+      "name": "Slow Reader",
+      "description": "A coach to help you read more thoughtful content from your feeds. It combines social networks and RSS in one local-first app and helps to split subscriptions into slow useful content and fast fun.",
+      "webpageUrl": {
+        "url": "https://slowreader.app/"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/hplush/slowreader",
+        "wellKnown": "https://github.com/hplush/slowreader/blob/main/.github/.well-known/funding-manifest-urls"
+      },
+      "licenses": ["spdx:AGPL-3.0-or-later"],
+      "tags": [
+        "productivity",
+        "information-management",
+        "privacy",
+        "rss",
+        "local-first"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "github-sponsors",
+        "type": "payment-provider",
+        "address": "https://github.com/sponsors/ai",
+        "description": "GitHub Sponsors"
+      }
+    ],
+    "plans": [
+      {
+        "guid": "monthly",
+        "status": "active",
+        "name": "Monthly sponsorship",
+        "description": "Recurring support of any amount on GitHub Sponsors.",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "monthly",
+        "channels": ["github-sponsors"]
+      },
+      {
+        "guid": "one-time",
+        "status": "active",
+        "name": "One-time donation",
+        "description": "Single donation of any amount on GitHub Sponsors.",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": ["github-sponsors"]
+      }
+    ]
+  }
+}

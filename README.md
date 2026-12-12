@@ -121,7 +121,7 @@ Slow Reader is a local-first app. Clients do most of the work, and the server ju
 - [`loader-tests/`](./loader-tests/): integration tests for each social network or news format.
 - [`.claude/`](./.claude/): hooks to avoid rules in `AGENTS.md`.
 - [`.devcontainer/`](./.devcontainer/): `Dockerfile` and configs to run project in Docker/Podman image on developer’s machine. It increases security (malicious dependency will not have access to the whole machine) and simplify onboarding. We have configs for Docker and [Podman](https://podman.io) (more secure version of Docker). It also contyains recommended plugins for VS Code and Zed.
-- [`.github/`](./.github/): scripts to test projects on CI, security policy, code of conduct, and pull request template.
+- [`.github/`](./.github/): scripts to test projects on CI, security policy, code of conduct, pull request template, and proof for [funding.json](https://fundingjson.org) crawlers that `slowreader.app/funding.json` speaks for this repository.
 - [`.githooks/`](./.githooks/): git `pre-commit` hook to run formatter and linters and to delete `.mex/` code review notes when work is finished. We change default git folder to this folder in `pnpm:devPreinstall` script.
 - [`.vscode/`](./.vscode/): VS Code settings to reduce code format errors for new contributors.
 
