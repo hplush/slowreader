@@ -7,6 +7,7 @@
 # Use `ONLY_DEPLOY=1 ./scripts/release.sh` to deploy the latest release again.
 
 set -euo pipefail
+shopt -s nullglob
 export LC_ALL=C
 
 REPO=hplush/slowreader
@@ -134,12 +135,20 @@ if [ -n "$NODE_FIX" ]; then
 fi
 success "Node.js $NODE has no newer security release"
 
-osv_cves() {
+osv_ids() {
   local version
   for version in $2; do
-    curl -fsS https://api.osv.dev/v1/query \
-      -d "$(jq -n --arg purl "$1@$version" '{package: {purl: $purl}}')" \
-      | jq -r '.vulns[]? | ((.aliases // []) + (.upstream // []) | map(select(startswith("CVE-"))) | .[0]) // .id'
+    awk -F '\t' -v purl="$1@$version" '
+      $1 == purl { n = split($2, ids, " "); for (i = 1; i <= n; i++) print ids[i] }
+    ' "$WORK/osv.tsv"
+  done | sort -u
+}
+
+osv_cves() {
+  local id
+  while read -r id; do
+    curl -fsS "https://api.osv.dev/v1/vulns/$id" \
+      | jq -r '((.aliases // []) + (.upstream // []) | map(select(startswith("CVE-"))) | .[0]) // .id'
   done | sort -u
 }
 
@@ -191,29 +200,43 @@ else
     | select($new[.key] and ($new[.key] | sort) != (.value | sort))
     | [.key, (.value - $new[.key] | join(" ")), ($new[.key] | join(" ")),
       ($new[.key] - .value | join(", "))]
-    | @tsv' "$WORK/previous.json" \
-    | while IFS=$'\t' read -r PACKAGE OLD NEW ADDED; do
-      if [ "$PACKAGE" = "pkg:generic/node" ]; then
-        # Older major versions get the same fixes in their own changelog
-        [ "${OLD%%.*}" = "${NEW%%.*}" ] || continue
-        NAME="Node.js"
-        changelog_cves "https://raw.githubusercontent.com/nodejs/node/main/doc/changelogs/CHANGELOG_V${NEW%%.*}.md" \
-          '^<a id="[0-9.]+"></a>$' "$OLD" "$NEW" > "$WORK/fixed.txt"
-      else
-        NAME="\`$(sed 's|^pkg:npm/||; s|^pkg:apk/wolfi/||; s|%40|@|; s|%2B|+|g' <<< "$PACKAGE")\`"
-        {
-          comm -23 <(osv_cves "$PACKAGE" "$OLD") <(osv_cves "$PACKAGE" "$NEW")
-          if [ "$PACKAGE" = "pkg:apk/wolfi/nginx-mainline" ]; then
-            changelog_cves https://nginx.org/en/CHANGES '^Changes with nginx ' \
-              "${OLD%-r*}" "${NEW%-r*}"
-          fi
-        } | sort -u > "$WORK/fixed.txt"
-      fi
-      if [ -s "$WORK/fixed.txt" ]; then
-        printf '%s\tto %s to fix %s.\n' "$NAME" "${ADDED:-$NEW}" \
-          "$(paste -sd, - < "$WORK/fixed.txt" | sed 's/,/, /g')" >> "$WORK/deps.tsv"
-      fi
-    done
+    | @tsv' "$WORK/previous.json" > "$WORK/updated.tsv"
+  step "Checking $(wc -l < "$WORK/updated.tsv" | tr -d ' ') updated dependencies for fixed CVEs"
+  awk -F '\t' '
+    { n = split($2 " " $3, versions, " "); for (i = 1; i <= n; i++) print $1 "@" versions[i] }
+  ' "$WORK/updated.tsv" | sort -u | split -l 1000 - "$WORK/purls-"
+  # OSV allows 1000 queries in one batch
+  for purls in "$WORK"/purls-*; do
+    jq -Rn '{queries: [inputs | {package: {purl: .}}]}' "$purls" \
+      | curl -fsS https://api.osv.dev/v1/querybatch -d @- \
+      | jq -r '.results[] | [.vulns[]?.id] | join(" ")' | paste "$purls" -
+  done > "$WORK/osv.tsv"
+  while IFS=$'\t' read -r PACKAGE OLD NEW ADDED; do
+    if [ "$PACKAGE" = "pkg:generic/node" ]; then
+      # Older major versions get the same fixes in their own changelog
+      [ "${OLD%%.*}" = "${NEW%%.*}" ] || continue
+      NAME="Node.js"
+      changelog_cves "https://raw.githubusercontent.com/nodejs/node/main/doc/changelogs/CHANGELOG_V${NEW%%.*}.md" \
+        '^<a id="[0-9.]+"></a>$' "$OLD" "$NEW" > "$WORK/fixed.txt"
+    else
+      NAME="\`$(sed 's|^pkg:npm/||; s|^pkg:apk/wolfi/||; s|%40|@|; s|%2B|+|g' <<< "$PACKAGE")\`"
+      osv_ids "$PACKAGE" "$OLD" > "$WORK/old.txt"
+      osv_ids "$PACKAGE" "$NEW" > "$WORK/new.txt"
+      {
+        # Batch answer has no aliases, so CVE is loaded only for changed IDs
+        comm -23 <(comm -23 "$WORK/old.txt" "$WORK/new.txt" | osv_cves) \
+          <(comm -13 "$WORK/old.txt" "$WORK/new.txt" | osv_cves)
+        if [ "$PACKAGE" = "pkg:apk/wolfi/nginx-mainline" ]; then
+          changelog_cves https://nginx.org/en/CHANGES '^Changes with nginx ' \
+            "${OLD%-r*}" "${NEW%-r*}"
+        fi
+      } | sort -u > "$WORK/fixed.txt"
+    fi
+    if [ -s "$WORK/fixed.txt" ]; then
+      printf '%s\tto %s to fix %s.\n' "$NAME" "${ADDED:-$NEW}" \
+        "$(paste -sd, - < "$WORK/fixed.txt" | sed 's/,/, /g')" >> "$WORK/deps.tsv"
+    fi
+  done < "$WORK/updated.tsv"
   # System library is split to a few packages with the same CVEs
   awk -F '\t' '
     !($2 in names) { fixes[++count] = $2 }
@@ -245,7 +268,6 @@ if [ ! -s "$WORK/key.pub" ]; then
   error "Add hardware key from verifier/allowed_signers to ssh-agent"
 fi
 
-shopt -s nullglob
 FEATURES=("$ROOT"/unreleased-changes/feature-*.md)
 IMPROVEMENTS=("$ROOT"/unreleased-changes/improvement-*.md)
 SECURITY=("$ROOT"/unreleased-changes/security-*.md)
