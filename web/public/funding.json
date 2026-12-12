@@ -2,13 +2,13 @@
   "$schema": "https://fundingjson.org/schema/v1.1.1.json",
   "version": "v1.1.1",
   "entity": {
-    "type": "individual",
+    "type": "group",
     "role": "owner",
-    "name": "Andrey Sitnik",
+    "name": "Slow Reader",
     "email": "andrey@sitnik.es",
-    "description": "Open source developer. Author of PostCSS, Autoprefixer, Browserslist, Nano ID, Size Limit, Nano Stores, Logux, and Slow Reader.",
+    "description": "Open source team behind Slow Reader, a coach to help you read more thoughtful content from your feeds.",
     "webpageUrl": {
-      "url": "https://sitnik.es/"
+      "url": "https://slowreader.app/"
     }
   },
   "projects": [
@@ -21,7 +21,7 @@
       },
       "repositoryUrl": {
         "url": "https://github.com/hplush/slowreader",
-        "wellKnown": "https://github.com/hplush/slowreader/blob/main/.github/.well-known/funding-manifest-urls"
+        "wellKnown": "https://github.com/hplush/slowreader/blob/main/web/public/.well-known/funding-manifest-urls"
       },
       "licenses": ["spdx:AGPL-3.0-or-later"],
       "tags": [
