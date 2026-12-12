@@ -24,6 +24,7 @@
     current={$router.route === 'slow' &&
       $router.params.category === category.id}
     href={getURL({ params: { category: category.id }, route: 'slow' })}
+    number={feeds.reduce((sum, [, unread]) => sum + unread, 0)}
   >
     {#each feeds as [feed, unread] (feed.id)}
       <NavbarItem

@@ -17,13 +17,15 @@
     current,
     href,
     id,
-    name
+    name,
+    number
   }: {
     children: Snippet
     current?: boolean
     href?: string
     id: string
     name: string
+    number?: number
   } = $props()
 
   let closed = $derived(!!href && $closedCategories.has(id))
@@ -73,6 +75,9 @@
         tabindex={-1}
       >
         <span class="navbar-category_text">{name}</span>
+        {#if closed && number}
+          <span class="navbar-category_number">{number}</span>
+        {/if}
       </Clickable>
     </div>
   {:else}
@@ -189,6 +194,22 @@
         &:active {
           background: --tune-background(--flat-button);
           box-shadow: var(--pressed-shadow);
+        }
+      }
+    }
+
+    .navbar-category_number {
+      padding-inline-start: 0.5rem;
+      margin-inline: auto -0.375rem;
+      font: var(--tertiary-font);
+
+      .navbar-category_link:not([aria-current='page']):active & {
+        translate: 0 1px;
+      }
+
+      @media (--no-desktop) {
+        .navbar-category_link:active & {
+          translate: 0 1px;
         }
       }
     }
