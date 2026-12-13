@@ -27,6 +27,13 @@ export const coachMessages = i18n('coach', {
     'By your likes, dislikes, opened posts, and reading time, ' +
     'the {page} page suggests these changes:',
   suggestionsTitle: params('Suggested changes to your feeds on {date}'),
+  themeWarmth: 'Theme warmth',
+  themeWarmthAuto: 'Auto',
+  themeWarmthNeutral: 'Neutral',
+  themeWarmthNote:
+    'Warm colors feel cozy and keep you reading. ' +
+    'Auto keeps warmth for Useful, so Fun is easier to leave.',
+  themeWarmthWarm: 'Warm',
   to: 'To',
   unfollowed: 'Unfollowed',
   unlock: 'Unlock',

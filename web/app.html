@@ -50,7 +50,8 @@
           color-scheme: dark;
           background: oklch(0.25 0 70);
         }
-        &.is-comfort-mode {
+        &.is-comfort-mode:not(.is-neutral-theme),
+        &.is-warm-theme {
           @media (prefers-color-scheme: light) {
             background: oklch(0.95 0.03 70);
           }
@@ -85,11 +86,15 @@
         root.classList.add('is-comfort-mode')
       }
       let theme = 'system'
+      let warmth = 'auto'
       try {
         theme = localStorage.getItem('slowreader:theme') || 'system'
+        warmth = localStorage.getItem('slowreader:themeWarmth') || 'auto'
       } catch {}
       root.classList.toggle('is-dark-theme', theme === 'dark')
       root.classList.toggle('is-light-theme', theme === 'light')
+      root.classList.toggle('is-warm-theme', warmth === 'warm')
+      root.classList.toggle('is-neutral-theme', warmth === 'neutral')
     </script>
   </head>
 

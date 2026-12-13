@@ -47,7 +47,9 @@
   }
 }
 
-.is-non-comfort-mode {
+.is-non-comfort-mode,
+.is-neutral-theme .is-comfort-mode,
+.is-neutral-theme.is-comfort-mode {
   --flat-button-c: 0;
   --flat-button-hover-c: 0;
   --gutter-c: 0;
@@ -55,7 +57,9 @@
   --colorize-c: 0.03;
 }
 
-.is-comfort-mode {
+.is-comfort-mode,
+.is-warm-theme .is-non-comfort-mode,
+.is-warm-theme.is-non-comfort-mode {
   --flat-button-c: 0.015;
   --flat-button-hover-c: 0.005;
   --gutter-c: 0.02;
@@ -132,7 +136,9 @@
       --soft-shadow(0 1px 3px oklch(0 0 0 / 20%));
   }
 
-  .is-non-comfort-mode {
+  .is-non-comfort-mode,
+  .is-neutral-theme .is-comfort-mode,
+  .is-neutral-theme.is-comfort-mode {
     --land-color: oklch(0.95 0 70);
     --main-land-color: oklch(0.975 0 70);
     --secondary-text-color: oklch(0.48 0 70);
@@ -142,7 +148,9 @@
     --placeholder-c: 0;
   }
 
-  .is-comfort-mode {
+  .is-comfort-mode,
+  .is-warm-theme .is-non-comfort-mode,
+  .is-warm-theme.is-non-comfort-mode {
     /* Don’t forget to change index.html */
     --land-color: oklch(0.95 0.03 70);
     --main-land-color: oklch(0.975 0.015 70);
@@ -229,7 +237,9 @@
       --soft-shadow(0 1px 3px oklch(0 0 0 / 40%));
   }
 
-  .is-non-comfort-mode {
+  .is-non-comfort-mode,
+  .is-neutral-theme .is-comfort-mode,
+  .is-neutral-theme.is-comfort-mode {
     --land-color: oklch(0.25 0 70);
     --main-land-color: oklch(0.3 0 70);
     --secondary-text-color: oklch(0.82 0 70);
@@ -238,7 +248,9 @@
     --placeholder-c: 0;
   }
 
-  .is-comfort-mode {
+  .is-comfort-mode,
+  .is-warm-theme .is-non-comfort-mode,
+  .is-warm-theme.is-non-comfort-mode {
     --land-color: oklch(0.25 0.03 70);
     --main-land-color: oklch(0.3 0.03 70);
     --secondary-text-color: oklch(0.82 0.05 70);

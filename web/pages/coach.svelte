@@ -12,6 +12,7 @@
     showUsageBalance,
     solveNightTask,
     coachMessages as t,
+    themeWarmth,
     trackUsage
   } from '@slowreader/core'
 
@@ -19,11 +20,13 @@
   import Button from '../ui/button.svelte'
   import Card from '../ui/card.svelte'
   import NightTask from '../ui/night-task.svelte'
+  import Radio from '../ui/radio.svelte'
   import ReadingNumbers from '../ui/reading-numbers.svelte'
   import Select from '../ui/select.svelte'
   import Stack from '../ui/stack.svelte'
   import Switch from '../ui/switch.svelte'
   import ThinPage from '../ui/thin-page.svelte'
+  import Title from '../ui/title.svelte'
   import UsageTimeline from '../ui/usage-timeline.svelte'
 
   let { page }: { page: CoachPage } = $props()
@@ -125,6 +128,28 @@
             />
           </Stack>
         {/if}
+      </Stack>
+    </Card>
+    <Card width="stretch">
+      <Stack gap="m">
+        <Stack gap="s">
+          <Title>{$t.themeWarmth}</Title>
+          {$t.themeWarmthNote}
+        </Stack>
+        <Radio
+          label={$t.themeWarmth}
+          labelless
+          onchange={value => {
+            themeWarmth.set(value)
+          }}
+          size="wide"
+          value={$themeWarmth}
+          values={[
+            ['warm', $t.themeWarmthWarm],
+            ['auto', $t.themeWarmthAuto],
+            ['neutral', $t.themeWarmthNeutral]
+          ]}
+        />
       </Stack>
     </Card>
     <Card width="stretch">

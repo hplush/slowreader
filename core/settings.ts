@@ -86,6 +86,13 @@ export const theme = persistentAtom<'dark' | 'light' | 'system'>(
   'system'
 )
 
+export type ThemeWarmth = 'auto' | 'neutral' | 'warm'
+
+export const themeWarmth = persistentAtom<ThemeWarmth>(
+  'slowreader:themeWarmth',
+  'auto'
+)
+
 export type NetworkUse = 'always' | 'free' | 'never'
 
 export const cacheImages = persistentAtom<NetworkUse>(

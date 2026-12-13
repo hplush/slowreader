@@ -17,6 +17,7 @@ import {
   textSize,
   theme,
   themeMode,
+  themeWarmth,
   useQuietCursor,
   useReducedMotion
 } from '@slowreader/core'
@@ -84,6 +85,16 @@ themeMode.subscribe(mode => {
   if (iconTag && appIcon) {
     iconTag.href = mode === 'error' ? '/icon-error.svg' : appIcon
   }
+  updateTheme()
+})
+
+effect([themeWarmth, themeMode], (warmth, mode) => {
+  root.classList.toggle('is-warm-theme', warmth === 'warm')
+  // Error colors are set on top of comfort mode and must win
+  root.classList.toggle(
+    'is-neutral-theme',
+    warmth === 'neutral' && mode !== 'error'
+  )
   updateTheme()
 })
 
