@@ -23,7 +23,13 @@ GitLab repository has a copy of this folder. Run [`verifier/scripts/publish.sh`]
 
 1. Create push key by `ssh-keygen -t ed25519 -N '' -C verifier -f push_key` outside of Dev Container and add `push_key.pub` in GitLab **Settings** → **Repository** → **Deploy keys** with **Grant write permissions to this key**.
 2. In **Settings** → **Repository** → **Branch rules** open `main` rule (or add it by **Add branch rule** → **Branch name or pattern**), set **Allowed to push and merge** to Maintainers and the deploy key, and disable **Allow force push**.
-3. Create signing key by `cosign generate-key-pair` outside of Dev Container, commit `cosign.pub` to `verifier/`, and save `cosign.key` with its password in a password manager.
+3. Create P-384 signing key outside of Dev Container:
+   ```sh
+   openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out p384.pem
+   cosign import-key-pair --key p384.pem --output-key-prefix cosign
+   rm p384.pem
+   ```
+   Commit `cosign.pub` to `verifier/` and save `cosign.key` with its password in a password manager.
 4. Create GitHub fine-grained token with **Public repositories** read-only access and expiration of 1 year or less, since `hplush` organization forbids longer tokens. `gh` refuses to work without login even for public data. Renew it every year.
 5. Add protected variables in **Settings** → **CI/CD** → **Variables**:
    - `COSIGN_KEY`: File type with `cosign.key` content.
