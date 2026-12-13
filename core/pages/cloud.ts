@@ -27,6 +27,7 @@ export const cloudPage = createPage('cloud', () => {
   let $deletingAccount = atom(false)
   let $newPassword = atom<string | undefined>()
   let $firstPassword = atom(false)
+  let $newPasswordSaved = atom(false)
 
   function saveNewPassword(): Promise<void> {
     return getEnvironment().savePassword({
@@ -48,6 +49,7 @@ export const cloudPage = createPage('cloud', () => {
       let first = passkeyOnly.get()
       $newPassword.set(await generateNewPassword(proof))
       $firstPassword.set(first)
+      $newPasswordSaved.set(false)
       void saveNewPassword()
     }
   })
@@ -113,6 +115,7 @@ export const cloudPage = createPage('cloud', () => {
         )}`
       )
     }),
+    newPasswordSaved: $newPasswordSaved,
     /**
      * ID of the passkey or session in the opened popup.
      */

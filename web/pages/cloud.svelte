@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     mdiAccountPlus,
+    mdiArrowRight,
     mdiCellphoneKey,
     mdiChevronLeft,
     mdiChevronRight,
@@ -48,6 +49,7 @@
   import Paper from '../ui/paper.svelte'
   import Stack from '../ui/stack.svelte'
   import Status from '../ui/status.svelte'
+  import Switch from '../ui/switch.svelte'
   import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
 
@@ -58,6 +60,7 @@
     hasCloud,
     newPassword,
     newPasswordMailTo,
+    newPasswordSaved,
     opened,
     passkeyOnly,
     passkeys,
@@ -207,7 +210,7 @@
         {/if}
       </Stack>
     {:else if $hasCloud && $newPassword}
-      <Stack align="center" gap="xl">
+      <Stack align="center" gap="xxl">
         <Stack align="center" gap="s">
           <Title center>
             {hasPasskeys
@@ -216,7 +219,27 @@
           </Title>
           <p>{$firstPassword ? $t.firstPasswordDesc : $t.newPasswordDesc}</p>
         </Stack>
-        <Stack align="center" gap="m">
+        <Stack align="center" gap="s">
+          <Paper
+            lines={[
+              { label: $authMessages.paperUser, value: $userId ?? '' },
+              { label: $authMessages.password, value: $newPassword }
+            ]}
+          />
+          <Button
+            href={$newPasswordMailTo}
+            icon={mdiEmailFast}
+            onclick={() => {
+              newPasswordSaved.set(true)
+            }}
+            size="wide"
+            target="_blank"
+            variant={$newPasswordSaved ? undefined : 'main'}
+          >
+            {$authMessages.toEmail}
+          </Button>
+        </Stack>
+        <Stack align="center" gap="s">
           <Note
             icon={mdiRestartOff}
             title={$authMessages.noRecoveryTitle}
@@ -224,31 +247,22 @@
           >
             {$authMessages.noRecoveryDesc}
           </Note>
-          <Paper
-            lines={[
-              { label: $authMessages.paperUser, value: $userId ?? '' },
-              { label: $authMessages.password, value: $newPassword }
-            ]}
-          />
-        </Stack>
-        <Stack align="center">
-          <Button
-            href={$newPasswordMailTo}
-            icon={mdiEmailFast}
-            onclick={page.finishNewPassword}
-            size="wide"
-            target="_blank"
-          >
-            {$authMessages.toEmail}
-          </Button>
-          <Button
+          <Switch
             icon={mdiStickerCheckOutline}
-            onclick={page.finishNewPassword}
-            size="wide"
-            variant="secondary"
-          >
-            {$authMessages.savedPromise}
-          </Button>
+            label={$authMessages.savedPromise}
+            store={newPasswordSaved}
+          />
+          <Stack row="half-end">
+            <Button
+              disabled={!$newPasswordSaved}
+              icon={mdiArrowRight}
+              onclick={page.finishNewPassword}
+              size="wide"
+              variant={$newPasswordSaved ? 'main' : 'secondary'}
+            >
+              {$authMessages.continue}
+            </Button>
+          </Stack>
         </Stack>
       </Stack>
     {:else if $hasCloud}

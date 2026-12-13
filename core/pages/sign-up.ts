@@ -35,6 +35,7 @@ export const signUpPage = createPage('signUp', () => {
   let $signingUp = atom(false)
   let $step = atom<SignUpStep>({ type: 'form' })
   let $usePassword = atom(!passkeySupport)
+  let $saved = atom(false)
 
   let $hideMenu = atom<boolean>(false)
 
@@ -113,6 +114,7 @@ export const signUpPage = createPage('signUp', () => {
     passkeySupport,
     password: $password,
     regenerate,
+    saved: $saved,
     signingUp: $signingUp,
     step: $step,
     async submit() {

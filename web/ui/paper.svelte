@@ -12,7 +12,7 @@
 </script>
 
 <div class="paper">
-  <div class="is-light-theme">
+  <div class="paper_lines is-light-theme">
     {#each lines as line (line.label)}
       <div class="paper_line">
         <span class="paper_label" aria-hidden="true">{line.label}:</span>
@@ -30,18 +30,18 @@
         </div>
       </div>
     {/each}
-    <div class="paper_copy">
-      <Button
-        color={$copied ? 'success' : undefined}
-        icon={$copied ? mdiCheck : mdiContentCopy}
-        onclick={() => {
-          void copy(lines.map(i => `${i.label}: ${i.value}`).join('\n'))
-        }}
-        variant="plain"
-      >
-        {$copied ? $t.copied : $t.copy}
-      </Button>
-    </div>
+  </div>
+  <div class="paper_copy">
+    <Button
+      color={$copied ? 'success' : undefined}
+      icon={$copied ? mdiCheck : mdiContentCopy}
+      onclick={() => {
+        void copy(lines.map(i => `${i.label}: ${i.value}`).join('\n'))
+      }}
+      variant="secondary"
+    >
+      {$copied ? $t.copied : $t.copy}
+    </Button>
   </div>
   <Announce text={$copied ? $t.copied : ''} />
 </div>
@@ -49,8 +49,6 @@
 <style>
   :global {
     .paper {
-      --current-background: var(--paper-color);
-
       position: relative;
       margin: 0.25rem 0 0.5rem 0;
       padding: 0.5rem 0;
@@ -59,10 +57,14 @@
       box-shadow: var(--float-box-shadow);
     }
 
+    .paper_lines {
+      --current-background: var(--paper-color);
+    }
+
     .paper_copy {
       position: absolute;
-      inset-block-end: 0.8rem;
-      inset-inline-start: 0.25rem;
+      inset-block-end: 0.5rem;
+      inset-inline-start: 0.5rem;
     }
 
     .paper_line {

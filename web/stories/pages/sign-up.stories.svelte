@@ -60,6 +60,7 @@
     oninit={() => {
       pages.signUp().credentials.set(testCredentials())
       pages.signUp().step.set({ provider: null, type: 'passkey' })
+      pages.signUp().saved.set(true)
     }}
     route="signUp"
     user={false}
@@ -73,6 +74,24 @@
     oninit={() => {
       pages.signUp().credentials.set(testCredentials())
       pages.signUp().step.set({ type: 'password' })
+    }}
+    route="signUp"
+    user={false}
+  >
+    <SignupPage page={pages.signUp()} />
+  </Scene>
+</Story>
+
+<Story
+  name="Password Saved Dark"
+  asChild
+  parameters={{ layout: 'fullscreen', themes: { themeOverride: 'dark' } }}
+>
+  <Scene
+    oninit={() => {
+      pages.signUp().credentials.set(testCredentials())
+      pages.signUp().step.set({ type: 'password' })
+      pages.signUp().saved.set(true)
     }}
     route="signUp"
     user={false}

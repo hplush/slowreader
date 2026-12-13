@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    mdiArrowRight,
     mdiCellphoneKey,
     mdiCheckCircleOutline,
     mdiDiceMultipleOutline,
@@ -26,12 +27,13 @@
   import Output from '../ui/output.svelte'
   import Paper from '../ui/paper.svelte'
   import Stack from '../ui/stack.svelte'
+  import Switch from '../ui/switch.svelte'
   import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
   import TwoOptionsPage from '../ui/two-options-page.svelte'
 
   let { page }: { page: SignUpPage } = $props()
-  let { error, mailTo, password, signingUp, step, usePassword, userId } =
+  let { error, mailTo, password, saved, signingUp, step, usePassword, userId } =
     $derived(page)
 </script>
 
@@ -39,7 +41,7 @@
 
 {#if $step.type !== 'form'}
   <ThinPage align="center" title={$t.signupTitle}>
-    <Stack align="center" gap="xl">
+    <Stack align="center" gap="xxl">
       {#if $step.type === 'passkey'}
         <Note
           icon={mdiCheckCircleOutline}
@@ -52,8 +54,30 @@
         </Note>
       {/if}
       <Stack align="center" gap="s">
+        <Title center>
+          {$step.type === 'passkey' ? $t.saveBackupPassword : $t.savePassword}
+        </Title>
+        <Paper
+          lines={[
+            { label: $t.paperUser, value: $userId },
+            { label: $t.password, value: $password }
+          ]}
+        />
+        <Button
+          href={$mailTo}
+          icon={mdiEmailFast}
+          onclick={() => {
+            saved.set(true)
+          }}
+          size="wide"
+          target="_blank"
+          variant={$saved ? undefined : 'main'}
+        >
+          {$t.toEmail}
+        </Button>
+      </Stack>
+      <Stack align="center" gap="s">
         {#if $step.type === 'passkey'}
-          <Title center>{$t.saveBackupPassword}</Title>
           <Note
             icon={mdiCellphoneKey}
             title={$t.deviceOnlyTitle}
@@ -62,7 +86,6 @@
             {$t.deviceOnlyDesc}
           </Note>
         {:else}
-          <Title center>{$t.savePassword}</Title>
           <Note
             icon={mdiRestartOff}
             title={$t.noRecoveryTitle}
@@ -71,41 +94,32 @@
             {$t.noRecoveryDesc}
           </Note>
         {/if}
-        <Paper
-          lines={[
-            { label: $t.paperUser, value: $userId },
-            { label: $t.password, value: $password }
-          ]}
+        <Switch
+          icon={mdiStickerCheckOutline}
+          label={$t.savedPromise}
+          store={saved}
         />
-        <Stack gap="s">
+        <Stack row="half-end">
           <Button
-            href={$mailTo}
-            icon={mdiEmailFast}
+            disabled={!$saved}
+            icon={mdiArrowRight}
             onclick={page.finish}
             size="wide"
-            target="_blank"
+            variant={$saved ? 'main' : 'secondary'}
           >
-            {$t.toEmail}
+            {$t.continue}
           </Button>
+        </Stack>
+        {#if $step.type === 'passkey'}
           <Button
-            icon={mdiStickerCheckOutline}
-            onclick={page.finish}
+            icon={mdiKeyPlus}
+            onclick={page.addAnotherPasskey}
             size="wide"
             variant="secondary"
           >
-            {$t.savedPromise}
+            {$t.addAnotherPasskey}
           </Button>
-          {#if $step.type === 'passkey'}
-            <Button
-              icon={mdiKeyPlus}
-              onclick={page.addAnotherPasskey}
-              size="wide"
-              variant="secondary"
-            >
-              {$t.addAnotherPasskey}
-            </Button>
-          {/if}
-        </Stack>
+        {/if}
       </Stack>
     </Stack>
   </ThinPage>
