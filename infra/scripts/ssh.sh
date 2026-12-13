@@ -8,6 +8,7 @@
 set -euo pipefail
 
 INFRA="$(cd "$(dirname "$0")/.." && pwd)"
+printf "\033[0;33mTouch hardware key to connect\033[0m\n" >&2
 exec "$INFRA/scripts/ssh-access.sh" ssh -4 \
   -o "UserKnownHostsFile=$INFRA/known_hosts" -o StrictHostKeyChecking=yes \
   -o HostKeyAlias=slowreader.app -o PreferredAuthentications=publickey \

@@ -243,7 +243,7 @@ You need these steps only once.
           shell: /bin/bash
           sudo: ALL=(ALL) NOPASSWD:ALL
           ssh_authorized_keys:
-            - sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAICdU+eT8ehMEMpILicrcF1Uxv2Sj7MSIuwhTaJfRvcOpAAAABHNzaDo= andrey@sitnik.ru
+            - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDGIH1Hdlkc5dZ0A0MtNhuMEMX8Zr1qlHorsnCDC9c7yPhejy63QaTXky9h0a/1pChi009nN59doTnmIB8p5E2r7reCCV5CE6h1Ytspkjp2ZM0UFvfnT/F0cRIw7veyyNIC5RQYi7aanQwvXvHh4lRsxJPbMQutcP9xKBlfJGWyv4a2iuG98XablGed5xRMl3DmWpXOz/wyMQor5M0ICgoUgU6PmCD0h7i5haGqrsg7Jns8PgIw3bTfjLBIIj0Cpm08VW+21ETcVzFPqWRW7BbLSsjwPdFcKu1ffYXMJf8f9BwV0UXjOnAm51qA0esIIQZv4McOh+7V3Bk1nqtWSEaOvqovg/duVik88njaiWvVqKpkj2qHFzlkIxBqC8R/mCq9olvns0LQftkSkkiZThjHuA0Ts4Up2MKlRZTKO0Bvbo5rKKWnAHnotjEyoeJuZw0zagl0GvTHSBbmTjg1/KB2BD4TKZbrNPGESlIfjc1YGEYkARa8swwpW4Irna+17m0NLL/AVGs9l0IhOINZuEaIzW5kTQkd3XXsDQPMrNOeDFZIYx3OggNfbF186MCo1eQCk2mykVRxcyWJHaF6cMW616R3hVII7vBtLaZBXhzV5kULGGbDIoQnz4K1FEkvHkqK/AXEpq1Xo718L4gHd2To31jQEMsX6y7T2+kWIND28w== andrey@sitnik.es
       ```
 
       Ansible replaces `NOPASSWD` by a password after Admin Password section.

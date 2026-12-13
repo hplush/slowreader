@@ -262,10 +262,10 @@ if git -C "$ROOT" rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
 fi
 
 # Choose the key from allowed_signers, which ssh-agent has
-ssh-add -L | grep -F -f <(grep -oE 'sk-ssh-[^ ]+ [^ ]+' "$ROOT/verifier/allowed_signers") \
+ssh-add -L | grep -F -f <(grep -oE '[^ ]+ AAAA[^ ]+' "$ROOT/verifier/allowed_signers") \
   | head -n 1 > "$WORK/key.pub" || true
 if [ ! -s "$WORK/key.pub" ]; then
-  error "Add hardware key from verifier/allowed_signers to ssh-agent"
+  error "Add hardware key from verifier/allowed_signers to ssh-agent (YubiKey PIV: ssh-add -s /usr/lib64/libykcs11.so.2)"
 fi
 
 FEATURES=("$ROOT"/unreleased-changes/feature-*.md)

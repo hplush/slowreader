@@ -16,7 +16,7 @@ remote() {
     -o HostKeyAlias=slowreader.app "deploy@${SERVER:-slowreader.app}" "$@"
 }
 
-echo "Touch hardware key to connect" >&2
+printf "\033[0;33mTouch hardware key to connect\033[0m\n" >&2
 remote request "$VERSION"
 echo "Requested $VERSION, waiting for the server" >&2
 for _ in $(seq 120); do
