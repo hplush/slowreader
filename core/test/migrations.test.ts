@@ -253,6 +253,10 @@ describe('migrations', () => {
       await addFeed(testFeed())
       await waitLoading(syncedSettingsLoading)
       stateMigratedTo.set(SUBPROTOCOL)
+      await waitUntil(async () => {
+        let [row] = await getTables().settings.load`WHERE "id" = 'user'`
+        return row?.stateMigratedTo === SUBPROTOCOL
+      })
       await synced()
       await signInAgain()
       equal(await loadFeed(COACH_FEED), undefined)

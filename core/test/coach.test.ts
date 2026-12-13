@@ -305,12 +305,13 @@ describe('coach', () => {
       more: 3,
       type: 'deadFeeds'
     }
+    let published = nowInSeconds()
     let coach = getCoachRows({
       loaderData: JSON.stringify(message),
-      publishedAt: nowInSeconds()
+      publishedAt: published
     })
     await coach.keep('dead')
-    let { results, rows } = await loadResults(message)
+    let { results, rows } = await loadResults(message, published)
     deepEqual(results, { dead: 'Kept' })
     equal(rows.type === 'deadFeeds' && rows.more, 3)
   })
