@@ -2,7 +2,7 @@
 # so every developer will have the same environment
 
 # registry.fedoraproject.org/fedora:45
-FROM registry.fedoraproject.org/fedora@sha256:880882b72a8a2cb0ea385a00e5082b19b3310777157c335e3817c31ac9ae76e3
+FROM registry.fedoraproject.org/fedora@sha256:9e74c1bcea5afb52fea10ec755be5bb08454d4bcd8df496df82789d59129d725
 
 ARG TARGETARCH
 
@@ -10,9 +10,9 @@ ENV NODE_VERSION=26.15.0 \
   NODE_CHECKSUM_X64=8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6 \
   NODE_CHECKSUM_ARM64=9e5b85bcf94d014fa1790a3215f9d72974ad5832fa9f9b9459fa01d415fd30af
 
-ENV PNPM_VERSION=12.28.0 \
-  PNPM_CHECKSUM_X64=1ff4db79e0b3d029189e7c1ae8e23e7de1ea0136f180e7e87fcbb283af1e0ee4 \
-  PNPM_CHECKSUM_ARM64=ba1f5acb84b931e38fc5271251f8e0664081e2fa2ca4de36dd64063e155d4491
+ENV PNPM_VERSION=12.29.0 \
+  PNPM_CHECKSUM_X64=a53b536f534d100d1b1d7e7409495910bd52b2014a73156ae1dd463db8b61eaf \
+  PNPM_CHECKSUM_ARM64=62da1af9a1f23233c9871b5501cfc5ba380d985f9e584018871314d7359780e2
 
 
 RUN dnf install -yq zsh micro git tig psmisc procps-ng gawk libatomic wget zip \
