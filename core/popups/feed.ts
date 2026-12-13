@@ -333,10 +333,14 @@ export const feed = definePopup('feed', async url => {
     }
   }
 
+  let $adding = atom(false)
+
   async function add(): Promise<string | void> {
-    await parsing
-    let found = candidate
-    if (found) {
+    $adding.set(true)
+    try {
+      await parsing
+      let found = candidate
+      if (!found) return
       let account =
         accounts.find(i => i.follow) ??
         (noAnonymous ? accounts.find(canUseAccount) : undefined)
@@ -356,6 +360,8 @@ export const feed = definePopup('feed', async url => {
         createDownloadTask({ cache: 'read' }),
         response
       )
+    } finally {
+      $adding.set(false)
     }
   }
 
@@ -374,6 +380,7 @@ export const feed = definePopup('feed', async url => {
   return {
     accountError: $accountError,
     add,
+    adding: $adding,
     advice: computed([$feedId, suggested], (feedId, all) => {
       return feedId ? all[feedId] : undefined
     }),

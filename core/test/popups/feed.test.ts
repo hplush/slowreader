@@ -785,7 +785,11 @@ describe('feed popup with accounts', () => {
 
     let popup = await openAuthor()
     equal(popup.feed.get(), undefined)
-    let feedId = await popup.add()
+    equal(popup.adding.get(), false)
+    let adding = popup.add()
+    equal(popup.adding.get(), true)
+    let feedId = await adding
+    equal(popup.adding.get(), false)
 
     let feed = (await loadFeed(feedId!))!
     equal(feed.accountId, accountId)
@@ -828,6 +832,7 @@ describe('feed popup with accounts', () => {
 
     let popup = await openAuthor()
     equal(await popup.add(), undefined)
+    equal(popup.adding.get(), false)
     equal(popup.accountError.get(), commonMessages.get().networkError)
     equal((await loadFeeds()).length, 0)
   })

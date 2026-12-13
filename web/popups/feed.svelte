@@ -51,6 +51,7 @@
   let {
     accountError,
     activity,
+    adding,
     advice,
     avatar,
     deleting,
@@ -142,6 +143,7 @@
         <Button
           anchor="add-feed"
           icon={mdiPlusCircleOutline}
+          loader={$adding}
           onclick={popup.add}
           variant="main"
         >
