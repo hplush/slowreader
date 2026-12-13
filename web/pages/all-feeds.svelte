@@ -37,7 +37,7 @@
   } = $derived(page)
 </script>
 
-<PopupablePage padding title={[$t.title, $organizeMessages.feedsTitle]}>
+<PopupablePage title={[$t.title, $organizeMessages.feedsTitle]}>
   <Stack gap="m">
     <Stack gap="s" row>
       <Input
