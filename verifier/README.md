@@ -21,7 +21,7 @@ GitLab repository has a copy of this folder. Run [`verifier/scripts/publish.sh`]
 
 ## Setup
 
-1. Create push key by `ssh-keygen -t ed25519 -N '' -C verifier -f push_key` outside of Dev Container and add `push_key.pub` in GitLab **Settings** → **Repository** → **Deploy keys** with **Grant write permissions to this key**.
+1. Create push key by `ssh-keygen -t rsa -b 4096 -N '' -C verifier -f push_key` outside of Dev Container and the repository, since `git add` can commit it, and add `push_key.pub` in GitLab **Settings** → **Repository** → **Deploy keys** with **Grant write permissions to this key**.
 2. In **Settings** → **Repository** → **Branch rules** open `main` rule (or add it by **Add branch rule** → **Branch name or pattern**), set **Allowed to push and merge** to Maintainers and the deploy key, and disable **Allow force push**.
 3. Create P-384 signing key outside of Dev Container:
    ```sh
