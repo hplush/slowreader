@@ -5,6 +5,7 @@
   import Loader from './loader.svelte'
 
   let {
+    color,
     disabled,
     icon,
     label,
@@ -12,6 +13,7 @@
     size = 'inline',
     store
   }: {
+    color?: 'accent'
     disabled?: boolean
     icon?: string
     label: string
@@ -26,6 +28,7 @@
 
 <label
   class="toggle is-secondary"
+  class:is-color-accent={color === 'accent'}
   class:is-icon={size === 'icon'}
   class:is-loader={loader}
   aria-disabled={blocked || null}
@@ -104,6 +107,10 @@
         &:focus-visible {
           background: --tune-color(--toggle-background, --flat-button-hover);
         }
+      }
+
+      &.is-color-accent {
+        color: var(--accent-text-color);
       }
     }
 

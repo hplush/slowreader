@@ -15,7 +15,6 @@
 
   import type { PostSwipe } from '../../lib/post-swipe.ts'
   import Icon from '../icon.svelte'
-  import FeedMoved from './moved.svelte'
   import FeedPost from './post.svelte'
 
   let {
@@ -39,13 +38,6 @@
   } = $props()
 
   let swipe = $state.raw<PostSwipe>()
-  let focusAfterSwap: string | undefined
-
-  function takeFocus(id: string): boolean {
-    if (focusAfterSwap !== id) return false
-    focusAfterSwap = undefined
-    return true
-  }
 </script>
 
 <div class="feed">
@@ -75,35 +67,20 @@
   {/if}
   <ul class="feed_list">
     {#each posts as post (post.id)}
-      {#if !moved?.has(post.id)}
-        {@const author = getFeedAuthor(post, authors)}
-        <FeedPost
-          {author}
-          {autoread}
-          feedUrl={author?.url ?? feedUrl}
-          focus={() => takeFocus(post.id)}
-          {highlight}
-          {likes}
-          onmove={() => {
-            focusAfterSwap = post.id
-          }}
-          onswipe={next => {
-            swipe = next
-          }}
-          {post}
-          {userPostUrl}
-        />
-      {/if}
-      {#if moved?.has(post.id)}
-        <FeedMoved
-          id={post.id}
-          focus={() => takeFocus(post.id)}
-          onundo={() => {
-            focusAfterSwap = post.id
-          }}
-          read={'read' in post && post.read > 0}
-        />
-      {/if}
+      {@const author = getFeedAuthor(post, authors)}
+      <FeedPost
+        {author}
+        {autoread}
+        feedUrl={author?.url ?? feedUrl}
+        {highlight}
+        later={!!moved?.has(post.id)}
+        {likes}
+        onswipe={next => {
+          swipe = next
+        }}
+        {post}
+        {userPostUrl}
+      />
     {/each}
   </ul>
 </div>

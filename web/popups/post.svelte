@@ -141,6 +141,7 @@
     {/if}
     {#if !coach}
       <Toggle
+        color={$later ? 'accent' : undefined}
         disabled={$laterLocked}
         icon={$later ? mdiBookmarkCheck : mdiBookmarkPlusOutline}
         label={$later ? $laterMessages.saved : $laterMessages.save}

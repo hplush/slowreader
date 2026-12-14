@@ -26,8 +26,8 @@ import {
 } from './common.ts'
 
 /**
- * Post moved to Read later stays on the page as a mark, so the user sees
- * where it was, and comes back on the undo.
+ * Post moved to Read later stays on the page with pressed Read later button
+ * or a mark, and loses it on the return.
  */
 function trackMoved(
   list: ReadableAtom<ReaderPost[]>,

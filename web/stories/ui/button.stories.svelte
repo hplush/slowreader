@@ -126,6 +126,16 @@
       <Button {icon} {onclick} variant="plain">Plain</Button>
       <Button {icon} {onclick} variant="plain">Plain</Button>
       <Button disabled {icon} {onclick} variant="plain">Disabled</Button>
+      <Button
+        aria-pressed="true"
+        color="accent"
+        {icon}
+        {onclick}
+        size="icon"
+        variant="plain"
+      >
+        Toggled Accent
+      </Button>
     </Section>
     <Section active="button:nth-child(3)" hover="button:nth-child(2)">
       <Button color="secondary" {icon} {onclick} variant="plain">
@@ -324,6 +334,16 @@
       <Button {icon} {onclick} variant="plain">Plain</Button>
       <Button {icon} {onclick} variant="plain">Plain</Button>
       <Button disabled {icon} {onclick} variant="plain">Disabled</Button>
+      <Button
+        aria-pressed="true"
+        color="accent"
+        {icon}
+        {onclick}
+        size="icon"
+        variant="plain"
+      >
+        Toggled Accent
+      </Button>
     </Section>
     <Section active="button:nth-child(3)" hover="button:nth-child(2)">
       <Button color="secondary" {icon} {onclick} variant="plain">
@@ -482,6 +502,16 @@
       <Button {icon} {onclick} variant="plain">Plain</Button>
       <Button {icon} {onclick} variant="plain">Plain</Button>
       <Button disabled {icon} {onclick} variant="plain">Disabled</Button>
+      <Button
+        aria-pressed="true"
+        color="accent"
+        {icon}
+        {onclick}
+        size="icon"
+        variant="plain"
+      >
+        Toggled Accent
+      </Button>
     </Section>
     <Section active="button:nth-child(3)" hover="button:nth-child(2)">
       <Button color="secondary" {icon} {onclick} variant="plain">
@@ -640,6 +670,16 @@
       <Button {icon} {onclick} variant="plain">Plain</Button>
       <Button {icon} {onclick} variant="plain">Plain</Button>
       <Button disabled {icon} {onclick} variant="plain">Disabled</Button>
+      <Button
+        aria-pressed="true"
+        color="accent"
+        {icon}
+        {onclick}
+        size="icon"
+        variant="plain"
+      >
+        Toggled Accent
+      </Button>
     </Section>
     <Section active="button:nth-child(3)" hover="button:nth-child(2)">
       <Button color="secondary" {icon} {onclick} variant="plain">

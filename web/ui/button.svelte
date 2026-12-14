@@ -9,7 +9,7 @@
 
   export type ButtonVariant = 'attention' | 'main' | 'plain' | 'secondary'
 
-  export type ButtonColor = 'dangerous' | 'secondary' | 'success'
+  export type ButtonColor = 'accent' | 'dangerous' | 'secondary' | 'success'
 
   export type ButtonPseudostate =
     | 'active'
@@ -70,6 +70,7 @@
     'button': true,
     'is-attention': variant === 'attention',
     'is-big': size === 'big',
+    'is-color-accent': color === 'accent',
     'is-color-dangerous': color === 'dangerous',
     'is-color-secondary': color === 'secondary',
     'is-color-success': color === 'success',
@@ -340,6 +341,10 @@
 
       &.is-color-dangerous {
         color: var(--dangerous-text-color);
+      }
+
+      &.is-color-accent {
+        color: var(--accent-text-color);
       }
 
       &.is-color-secondary {

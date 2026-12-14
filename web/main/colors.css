@@ -79,6 +79,7 @@
     --warning-text-color: oklch(0.47 0.11 70);
     --success-text-color: oklch(0.5 0.16 150);
     --url-color: oklch(0.52 0.115 240);
+    --accent-text-color: oklch(0.52 0.21 260);
     --url-visited-color: oklch(0.53 0.116 320);
     --border-color: oklch(0 0 0 / 15%);
     --button-hover-l: 0.05;
@@ -177,6 +178,7 @@
     --warning-text-color: oklch(0.85 0.12 90);
     --success-text-color: oklch(0.7 0.16 150);
     --url-color: oklch(0.78 0.114 240);
+    --accent-text-color: oklch(0.72 0.15 250);
     --url-visited-color: oklch(0.8 0.114 320);
     --border-color: oklch(1 0 0 / 15%);
     --button-hover-l: 0.03;

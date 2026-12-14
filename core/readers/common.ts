@@ -513,7 +513,7 @@ export function loadReadPostIds(filter: PostFilter): Promise<string[]> {
 }
 
 /**
- * Card of the post moved to Read later keeps its look during hiding animation.
+ * Card of the post moved to Read later keeps its look.
  */
 export function trackReadPosts(
   filter: PostFilter,
@@ -555,7 +555,7 @@ export function trackReadPosts(
 /**
  * Card shows changes of its post, like the article’s photos after Full.
  * New and deleted posts do not change the list of cards. Card of the post
- * moved to Read later keeps its look during hiding animation.
+ * moved to Read later keeps its look.
  */
 export function trackChangedPosts(
   list: WritableAtom<ReaderPost[]>

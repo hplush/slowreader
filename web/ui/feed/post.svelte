@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    mdiBookmarkCheck,
     mdiBookmarkPlusOutline,
     mdiCashLock,
     mdiChevronRight,
@@ -17,23 +18,23 @@
     getViewerItems,
     i18nFormat,
     isOpenedPost,
+    laterMessages,
     likedPosts,
     moveToLaterById,
     openedPost,
     postMessages,
     type PreviewPost,
     type ReaderPost,
+    returnFromLaterById,
     router,
     feedsMessages as t,
     type UserPostUrl
   } from '@slowreader/core'
   import type { Snippet } from 'svelte'
-  import { slide, type TransitionConfig } from 'svelte/transition'
 
   import { trackPostLinks } from '../../lib/post-links.ts'
   import { type PostSwipe, swipePostReaction } from '../../lib/post-swipe.ts'
   import { openViewerFrom } from '../../lib/viewer.ts'
-  import { isMotionReduced } from '../../stores/media-queries.ts'
   import { getPopupHash } from '../../stores/url-router.ts'
   import Button from '../button.svelte'
   import FeedLink from '../feed-link.svelte'
@@ -54,10 +55,9 @@
     author,
     autoread,
     feedUrl,
-    focus,
     highlight,
+    later,
     likes,
-    onmove,
     onswipe,
     post,
     userPostUrl
@@ -65,10 +65,9 @@
     author: FeedAuthor | undefined
     autoread: boolean
     feedUrl: string | undefined
-    focus: () => boolean
     highlight: boolean
+    later: boolean
     likes: ReadonlyMap<string, boolean> | undefined
-    onmove: () => void
     onswipe: (swipe: PostSwipe | undefined) => void
     post: PreviewPost | ReaderPost
     userPostUrl: UserPostUrl
@@ -96,24 +95,16 @@
   let movable = $derived(!('origin' in post) && !post.later)
   let moving = $state(false)
 
-  async function moveToLater(): Promise<void> {
+  async function toggleLater(): Promise<void> {
     moving = true
-    onmove()
     try {
-      await moveToLaterById(post.id)
+      if (later) {
+        await returnFromLaterById(post.id, 'read' in post && post.read > 0)
+      } else {
+        await moveToLaterById(post.id)
+      }
     } finally {
       moving = false
-    }
-  }
-  function collapseToBottom(card: HTMLElement): TransitionConfig {
-    let config = slide(card, { duration: isMotionReduced() ? 0 : 300 })
-    return {
-      ...config,
-      // Footer with the pressed button stays visible
-      css: (progress, rest) => {
-        return `${config.css!(progress, rest)}; display: flex;
-          flex-direction: column; justify-content: flex-end;`
-      }
     }
   }
   let liked = $derived.by(() => {
@@ -190,7 +181,6 @@
   oncopy={event => {
     if (post.protected) event.preventDefault()
   }}
-  transition:collapseToBottom
 >
   {#if !dynamic}
     <a
@@ -330,16 +320,15 @@
         {#if movable}
           <div class="feed-post_action">
             <Button
-              {@attach (button: HTMLElement) => {
-                if (focus()) button.focus()
-              }}
-              icon={mdiBookmarkPlusOutline}
+              aria-pressed={later}
+              color={later ? 'accent' : undefined}
+              icon={later ? mdiBookmarkCheck : mdiBookmarkPlusOutline}
               loader={moving}
-              onclick={moveToLater}
+              onclick={toggleLater}
               size="icon"
               variant="plain"
             >
-              {$t.addToLater}
+              {$laterMessages.save}
             </Button>
           </div>
         {/if}

@@ -21,9 +21,7 @@
 
 <script generics="Value extends object" lang="ts">
   import type { Snippet } from 'svelte'
-  import { fade } from 'svelte/transition'
 
-  import { isMotionReduced } from '../stores/media-queries.ts'
   import Clickable from './clickable.svelte'
   import FeedAvatar from './feed-avatar.svelte'
   import Icon from './icon.svelte'
@@ -60,10 +58,7 @@
   {#each links as i, index (keys[index])}
     <li>
       {#if 'note' in i}
-        <div
-          class="links_note"
-          in:fade={{ duration: isMotionReduced() ? 0 : 300 }}
-        >
+        <div class="links_note">
           {@render note?.(i.item)}
         </div>
       {:else}
@@ -216,16 +211,25 @@
       }
     }
 
+    /* Same box as one-line link, so the list does not jump on replace */
     .links_note {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: calc(1lh + 2 * 0.875rem - 2 * 0.25rem);
       padding: 0.25rem var(--control-padding);
-      border-block: calc(var(--min-size) / 2) solid var(--flat-border-color);
+      margin-top: calc(-1 * var(--min-size));
+      font: var(--control-font);
+      border-top: calc(var(--min-size) / 2) solid var(--flat-border-color);
 
       li:first-child & {
-        border-top: none;
+        margin-top: 0;
+        border-block-start-color: transparent;
       }
 
       li:last-child & {
-        border-bottom: none;
+        border-bottom: calc(var(--min-size) / 2) solid transparent;
       }
 
       @media (--mobile) {
