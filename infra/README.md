@@ -252,7 +252,7 @@ You need these steps only once.
 6. Save the server’s key:
 
    ```sh
-   ssh-keyscan -t ed25519 SERVER_IPV4 | sed 's/^[^ ]*/slowreader.app/' > infra/known_hosts
+   ssh-keyscan -t rsa SERVER_IPV4 | sed -n 's/^[^#][^ ]*/slowreader.app/p' > infra/known_hosts
    ```
 
 7. Commit `infra/known_hosts`.

@@ -13,7 +13,8 @@ trap 'ssh -o "ControlPath=$WORK/ssh" -O exit deploy 2> /dev/null; rm -rf "$WORK"
 remote() {
   ssh -4 -o ControlMaster=auto -o "ControlPath=$WORK/ssh" -o ControlPersist=20m \
     -o "UserKnownHostsFile=$INFRA/known_hosts" -o StrictHostKeyChecking=yes \
-    -o HostKeyAlias=slowreader.app "deploy@${SERVER:-slowreader.app}" "$@"
+    -o HostKeyAlias=slowreader.app -o HostKeyAlgorithms=rsa-sha2-512 \
+    "deploy@${SERVER:-slowreader.app}" "$@"
 }
 
 printf "\033[0;33mTouch hardware key to connect\033[0m\n" >&2
