@@ -116,15 +116,20 @@ jobs:
           IMAGE: ghcr.io/hplush/slowreader@${{ needs.build.outputs.digest }}
         run: |
           echo "$IMAGE" > image.txt
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" \
-            --jq '[.[] | select(.state == "approved")][0].comment' \
-            | tr -d ' \r\n' | fold -w 70 > signature.txt
-          {
-            echo '-----BEGIN SSH SIGNATURE-----'
-            cat signature.txt
-            echo
-            echo '-----END SSH SIGNATURE-----'
-          } > image.txt.sig
+          SIGNATURE=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" \
+            --jq '[.[] | select(.state == "approved")][0].comment' | tr -d ' \r\n')
+          # Comment has only the signature, since GitHub cuts it to 1024 characters
+          for KEY in $(grep -oE ' AAAA[^ ]+' verifier/allowed_signers); do
+            {
+              echo '-----BEGIN SSH SIGNATURE-----'
+              perl -MMIME::Base64 -e 'print "SSHSIG", pack("N", 1), map { pack("N/a*", $_) }
+                decode_base64($ARGV[0]), "slowreader-release", "", "sha512",
+                decode_base64($ARGV[1])' "$KEY" "$SIGNATURE" | base64 -w 70
+              echo '-----END SSH SIGNATURE-----'
+            } > image.txt.sig
+            ssh-keygen -Y verify -f verifier/allowed_signers -I release \
+              -n slowreader-release -s image.txt.sig < image.txt > /dev/null 2>&1 && break
+          done
           ssh-keygen -Y verify -f verifier/allowed_signers -I release \
             -n slowreader-release -s image.txt.sig < image.txt
       - name: Login to GitHub Container Registry

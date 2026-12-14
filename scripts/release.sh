@@ -383,14 +383,20 @@ success "Image is built"
 echo "ghcr.io/$REPO@$DIGEST" > "$WORK/image.txt"
 action "Touch hardware key to sign $(cat "$WORK/image.txt")"
 ssh-keygen -Y sign -n slowreader-release -f "$WORK/key.pub" "$WORK/image.txt"
+# GitHub cuts comment to 1024 characters, workflow adds key and other fields
+SIGNATURE=$(sed '1d;$d' "$WORK/image.txt.sig" | base64 -d \
+  | tail -c +$(($(cut -d' ' -f2 "$WORK/key.pub" | base64 -d | wc -c) + 55)) | base64 -w 0)
+if [ ${#SIGNATURE} -gt 1024 ]; then
+  error "Signature is longer than 1024 characters of GitHub comment"
+fi
 # Workflow run with approval button, or list of runs if GitHub API limits us
 RUN=$(curl -fsS "https://api.github.com/repos/$REPO/actions/workflows/release.yml/runs?head_sha=$RELEASED" \
   | jq -r '.workflow_runs[0].html_url // empty' || true)
 action "Approve release environment with this comment:"
 highlight "${RUN:-https://github.com/$REPO/actions/workflows/release.yml?query=branch%3A$VERSION}"
 printf "$YELLOW\n"
-sed '1d;$d' "$WORK/image.txt.sig" | tr -d '\n'
-printf "\n\n$GRAY"
+echo "$SIGNATURE"
+printf "\n$GRAY"
 
 step "Waiting for the release"
 until curl -fsI "https://github.com/$REPO/releases/tag/$VERSION" > /dev/null; do
