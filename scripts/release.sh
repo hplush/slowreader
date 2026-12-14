@@ -261,8 +261,8 @@ if git -C "$ROOT" rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
   error "$VERSION was already released, use ./scripts/release.sh fix"
 fi
 
-# Choose the key from allowed_signers, which ssh-agent has
-ssh-add -L | grep -F -f <(grep -oE '[^ ]+ AAAA[^ ]+' "$ROOT/verifier/allowed_signers") \
+grep -oE '[^ ]+ AAAA[^ ]+' "$ROOT/verifier/allowed_signers" | tac \
+  | while read -r key; do ssh-add -L | grep -F "$key" && break; done \
   | head -n 1 > "$WORK/key.pub" || true
 if [ ! -s "$WORK/key.pub" ]; then
   error "Add hardware key from verifier/allowed_signers to ssh-agent (YubiKey PIV: ssh-add -s /usr/lib64/libykcs11.so.2)"
