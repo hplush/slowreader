@@ -35,6 +35,7 @@ if [ "${1:-}" = version ]; then
   curl -fsS --proto =https -o "$WORK/result.json" "$URL.json"
   curl -fsS --proto =https -o "$WORK/result.sigstore.json" "$URL.sigstore.json"
   cosign verify-blob --key /usr/local/share/slowreader/cosign.pub \
+    --signature-digest-algorithm sha384 \
     --bundle "$WORK/result.sigstore.json" "$WORK/result.json"
 
   # Take image only from the signed result
