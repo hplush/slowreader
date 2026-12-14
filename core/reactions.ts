@@ -371,8 +371,7 @@ export function togglePostReaction(
 const SWIPE_THRESHOLD = 80
 
 /**
- * Only a nearly horizontal move starts the swipe, because a diagonal one
- * is usually a careless scroll.
+ * Only a nearly horizontal move starts the swipe.
  */
 export function isReactionSwipe(dx: number, dy: number): boolean {
   return Math.abs(dx) > 3 * Math.abs(dy)
@@ -457,7 +456,6 @@ export interface FeedStats {
 }
 
 function getStatsTotal(stats: FeedStats): number {
-  // User can react to a post without marking it as read
   return Math.max(stats.seen, stats.liked + stats.opened + stats.disliked)
 }
 
