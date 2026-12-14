@@ -1,0 +1,1 @@
+Fixed self-hosted server start after 0.20261212.0: the server converts its pglite database from PostgreSQL 18 to 19 on the first start, which can need more than 1 GB of memory, and keeps old files in `pg18-backup` inside the database folder.

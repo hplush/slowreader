@@ -449,6 +449,9 @@ importers:
       '@electric-sql/pglite':
         specifier: 0.6.3
         version: 0.6.3
+      '@electric-sql/pglite-tools':
+        specifier: 0.4.17
+        version: 0.4.17(@electric-sql/pglite@0.6.3)
       '@logux/actions':
         specifier: 0.8.1
         version: 0.8.1(@logux/core@0.12.2)
@@ -476,6 +479,9 @@ importers:
       nanoid:
         specifier: 6.0.2
         version: 6.0.2
+      pglite-pg18:
+        specifier: npm:@electric-sql/pglite@0.5.17
+        version: '@electric-sql/pglite@0.5.17'
       postgres:
         specifier: 4.3.0
         version: 4.3.0
@@ -849,6 +855,14 @@ packages:
 
   '@drizzle-team/brocli@0.12.1':
     resolution: {integrity: sha512-yHwomvolVafvUXhy5TdiJVkuNCxXn+bKOs2aWiWEQh/5YaV97Oa/abJz3dmx7lxgIUsUlS1Jl4mEfvJPo3YsVw==}
+
+  '@electric-sql/pglite-tools@0.4.17':
+    resolution: {integrity: sha512-KMmpvgknDQVyepbqiPuXTgRsTVOv+V1gc4wdO4OuuMmuKB7fUKiihw/P9+70YyohIwz3YAPnd+1slQfKwauiHw==}
+    peerDependencies:
+      '@electric-sql/pglite': 0.5.17
+
+  '@electric-sql/pglite@0.5.17':
+    resolution: {integrity: sha512-8SvKjiUjaU+0O0dbxjOfN+jXz14TEqDWbwDkYOW1aQ11y/ph2JvFVI27ABBo5nfw+ZfSqy4hKCNlbnbB1TDE+g==}
 
   '@electric-sql/pglite@0.6.3':
     resolution: {integrity: sha512-iTCYXXUbH81ZxLZ2A79/pOSpVfPlP2lzxmWSCKTfvI6C6MoXuouHPl/PJwSPbvdq9YzJX+Vqp0SmsmykrUAYOQ==}
@@ -5484,6 +5498,12 @@ snapshots:
       postcss-selector-parser: 7.2.1
 
   '@drizzle-team/brocli@0.12.1': {}
+
+  '@electric-sql/pglite-tools@0.4.17(@electric-sql/pglite@0.6.3)':
+    dependencies:
+      '@electric-sql/pglite': 0.6.3
+
+  '@electric-sql/pglite@0.5.17': {}
 
   '@electric-sql/pglite@0.6.3': {}
 

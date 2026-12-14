@@ -6,13 +6,17 @@ import { drizzle as pgliteDrizzle } from 'drizzle-orm/pglite'
 import { migrate as pgliteMigrate } from 'drizzle-orm/pglite/migrator'
 import { drizzle as postgresDrizzle } from 'drizzle-orm/postgres-js'
 import { migrate as postgresMigrate } from 'drizzle-orm/postgres-js/migrator'
-import { access, constants, mkdir } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { access, constants, mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import postgres from 'postgres'
 
 import { config } from '../lib/config.ts'
+import { convertPg18, inPgMigration } from './pg18.ts'
 import * as schema from './schema.ts'
 export * from './schema.ts'
+
+export const PG_MAJOR = '19'
 
 const MIGRATE_CONFIG: MigrationConfig = {
   migrationsFolder: join(import.meta.dirname, 'migrations')
@@ -24,6 +28,18 @@ if (config.db.startsWith('file://')) {
   let path = config.db.slice('file://'.length)
   await mkdir(path, { recursive: true })
   await access(path, constants.R_OK | constants.W_OK)
+  let versionFile = join(path, 'PG_VERSION')
+  let major = existsSync(versionFile)
+    ? (await readFile(versionFile, 'utf8')).trim()
+    : PG_MAJOR
+  if (major === '18' || inPgMigration(path)) {
+    await convertPg18(path)
+  } else if (major !== PG_MAJOR) {
+    throw new Error(
+      `Database in ${path} is PostgreSQL ${major}, ` +
+        `but this Slow Reader version works only with PostgreSQL ${PG_MAJOR}`
+    )
+  }
 }
 
 // Managed databases use own self-signed certificate, so its hostname
