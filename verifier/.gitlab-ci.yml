@@ -4,6 +4,7 @@
     # GitLab removes the last line break, but OpenSSH can’t read key without it
     - "{ tr -d '\\r' < \"$PUSH_KEY\"; echo; } > /tmp/push_key"
     - chmod 600 /tmp/push_key
+    # TODO: Update to better key with gitlab.com will support it
     - echo "gitlab.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf" > /tmp/known_hosts
     - export GIT_SSH_COMMAND="ssh -i /tmp/push_key -o UserKnownHostsFile=/tmp/known_hosts"
     - git config --global user.name "Slow Reader Verifier"
