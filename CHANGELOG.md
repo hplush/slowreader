@@ -1,5 +1,26 @@
 # Change Log
 
+## 0.20261214.0
+
+_2026-12-14 · +632 −313_
+
+### Theme warmth setting
+
+Choose warm or neutral colors for all pages in Coach settings. Auto keeps warmth for Useful, so Fun is easier to leave.
+
+### Security & Privacy
+
+- Moved verifier result signatures to P-384 key, because NSA considers P-256 weakened.
+- Moved release signing and server access to RSA-4096 key inside YubiKey PIV, because NSA considers Ed25519 weakened.
+- Our deploy and admin scripts now check slowreader.app server by its RSA host key instead of Ed25519, because NSA considers Ed25519 weakened.
+
+### Fixes
+
+- Fixed losing generated password after clicking “Email password to myself” without a mail app.
+- Added loader to Follow button while your account subscribes on the service.
+- Fixed post disappearing from the feed after adding it to Read later.
+- Fixed self-hosted server start after 0.20261212.0: the server converts its pglite database from PostgreSQL 18 to 19 on the first start, which can need more than 1 GB of memory, and keeps old files in `pg18-backup` inside the database folder.
+
 ## 0.20261212.0
 
 _2026-12-12 · +11070 −2279_
