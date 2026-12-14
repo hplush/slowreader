@@ -16,7 +16,7 @@ import { convertPg18, inPgMigration } from './pg18.ts'
 import * as schema from './schema.ts'
 export * from './schema.ts'
 
-export const PG_MAJOR = '19'
+export const PG_MAJOR = '19' // Change only with a converter for self-hosted
 
 const MIGRATE_CONFIG: MigrationConfig = {
   migrationsFolder: join(import.meta.dirname, 'migrations')
