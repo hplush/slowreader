@@ -10,13 +10,11 @@ import {
   loadAccount,
   loadAccounts,
   needFollowsSync,
-  needsDeviceSignIn,
   syncAccounts,
   toVirtualFeed
 } from './account.ts'
 import { onClient, waitSyncOrOffline } from './client.ts'
 import { checkDeadFeeds } from './dead-feeds.ts'
-import { deviceSessions } from './device-sessions.ts'
 import { UserFacingError, warn } from './errors.ts'
 import { cleanFeedRedirects, trackFeedRedirect } from './feed-redirects.ts'
 import {
@@ -740,32 +738,38 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
   if (run !== currentRun) return
   let targets: RefreshTarget[] = [
     ...accounts
-      .filter(account => loaders[account.service].account!.getTimeline)
+      .filter(account => {
+        return (
+          loaders[account.service].account!.getTimeline &&
+          canUseAccount(account)
+        )
+      })
       .map(account => ({ account })),
     ...feeds.map(feed => ({
       feed,
       owner: owners.find(account => account.id === feed.accountId)
     }))
   ]
-  let unsigned = accounts.filter(account => {
-    return needsDeviceSignIn(account, deviceSessions.get())
-  })
+  let unusable = accounts.filter(account => !canUseAccount(account))
   refreshStatistics.set({
     ...refreshStatistics.get(),
-    errorFeeds: unsigned.length,
+    errorFeeds: unusable.length,
     initializing: false,
-    processedFeeds: unsigned.length,
-    totalFeeds: targets.length + unsigned.length
+    processedFeeds: unusable.length,
+    totalFeeds: targets.length + unusable.length
   })
-  if (unsigned.length > 0) {
+  if (unusable.length > 0) {
+    let messages = accountsMessages.get()
     refreshErrors.set(
-      unsigned.map(account => ({
+      unusable.map(account => ({
         account: {
           handle: account.handle,
           id: account.id,
           service: account.service
         },
-        error: new UserFacingError(accountsMessages.get().notSignedInHere)
+        error: new UserFacingError(
+          account.expired ? messages.signInExpired : messages.notSignedInHere
+        )
       }))
     )
     refreshStatus.set('refreshingError')

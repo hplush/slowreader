@@ -5,47 +5,47 @@ import { afterEach, beforeEach, describe, test } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 
 import {
+  accountsMessages,
   type AccountValue,
   addAccount,
   addFeed,
   addFilter,
   addPost,
-  clock,
-  changeFeed,
-  COACH_FEED,
-  GENERAL_CATEGORY,
-  changePost,
   autoRefresh,
+  changeFeed,
+  changePost,
+  clock,
+  COACH_FEED,
   createPostsList,
   DEFAULT_REFRESH_STATISTICS,
   deleteAccount,
   deleteFeed,
   downloadingCloudData,
   fastPostsMaxAge,
+  type FeedValue,
+  GENERAL_CATEGORY,
+  getClient,
   getPullProgress,
   getTables,
-  lastRefresh,
-  type LoadedAuthor,
-  nightLock,
-  syncedSettingsLoading,
-  getClient,
-  loadAccount,
-  loadFeed,
-  loadPostsByFeed,
-  loadFeeds,
-  loadPosts,
-  moveToLater,
-  loadRecentPosts,
-  type OriginPost,
-  ParseError,
   HTTPStatusError,
   isRefreshing,
+  lastRefresh,
+  loadAccount,
+  type LoadedAuthor,
   loaders,
+  loadFeed,
+  loadFeeds,
+  loadPosts,
+  loadPostsByFeed,
+  loadRecentPosts,
+  moveToLater,
   NetworkError,
+  nightLock,
   organizeMessages,
+  type OriginPost,
   parseCoachMessage,
-  type FeedValue,
   type ParsedPost,
+  ParseError,
   type PostsListResult,
   type PostValue,
   refreshErrors,
@@ -62,6 +62,7 @@ import {
   setPostReaction,
   setRequestMethod,
   stopRefreshing,
+  syncedSettingsLoading,
   testAccount,
   testFeed,
   testPost,
@@ -1735,6 +1736,26 @@ describe('refresh of accounts', () => {
         error
       }
     ])
+  })
+
+  test('does not ask service by expired account', async () => {
+    let accountId = await addAccount(
+      syncedAccount({
+        expired: true,
+        handle: '@me@mastodon.social',
+        url: 'https://mastodon.social/@me'
+      })
+    )
+    let timeline = spyTimeline([])
+    await refreshPosts()
+    equal(timeline.callCount, 0)
+    equal(refreshStatus.get(), 'error')
+    deepEqual(
+      refreshErrors
+        .get()
+        .map(i => ['account' in i && i.account.id, i.error.message]),
+      [[accountId, accountsMessages.get().signInExpired]]
+    )
   })
 
   test('syncs follows once a day before loading posts', async () => {
