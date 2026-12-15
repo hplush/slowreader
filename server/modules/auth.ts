@@ -38,6 +38,7 @@ import {
 } from '../lib/limits.ts'
 import { hashAuthKey } from '../lib/password.ts'
 import {
+  countIfResurrected,
   createSession,
   findSession,
   hashToken,
@@ -115,12 +116,14 @@ export default (server: AppServer): void => {
     if (!session) return false
     client.data.sessionId = session.id
     client.data.usedAt = session.usedAt
-    // Revocation between the read and sessionId set could miss this client
-    let updated = await db
-      .update(sessions)
-      .set({ usedAt: sql`now()` })
-      .where(eq(sessions.id, session.id))
-      .returning({ id: sessions.id })
+    let [updated] = await Promise.all([
+      db
+        .update(sessions)
+        .set({ usedAt: sql`now()` })
+        .where(eq(sessions.id, session.id))
+        .returning({ id: sessions.id }),
+      countIfResurrected(userId, session)
+    ])
     return updated.length > 0
   })
 

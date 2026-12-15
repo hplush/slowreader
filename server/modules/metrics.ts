@@ -6,7 +6,12 @@ import type { ServerResponse } from 'node:http'
 import { db, passkeys, sessions, users } from '../db/index.ts'
 import { config } from '../lib/config.ts'
 import { failedMetrics, requestIp } from '../lib/limits.ts'
-import { deviceDays, eventCounts, formatMetric } from '../lib/metrics.ts'
+import {
+  deviceDays,
+  eventCounts,
+  formatMetric,
+  resurrectedUsers
+} from '../lib/metrics.ts'
 import type { AppServer } from '../lib/types.ts'
 
 function increase(counts: Record<string, number>, key: string): void {
@@ -29,7 +34,7 @@ async function collectAnalytics(server: AppServer): Promise<AnalyticsStats> {
     if (client.userId) online.add(client.userId)
     if (client.data.sessionId) devices.add(client.data.sessionId)
   }
-  let [total, recent, keys] = await Promise.all([
+  let [total, recent, keys, created] = await Promise.all([
     db.select({ value: count() }).from(users),
     db
       .select({
@@ -43,7 +48,11 @@ async function collectAnalytics(server: AppServer): Promise<AnalyticsStats> {
     db
       .select({ userId: passkeys.userId, value: count() })
       .from(passkeys)
-      .groupBy(passkeys.userId)
+      .groupBy(passkeys.userId),
+    db
+      .select({ id: users.id })
+      .from(users)
+      .where(sql`${users.createdAt} > now() - interval '1 day'`)
   ])
   let daily = new Set(online)
   let monthly = new Set(online)
@@ -92,6 +101,7 @@ async function collectAnalytics(server: AppServer): Promise<AnalyticsStats> {
     browsers,
     clients,
     dailyDevices: devices.size,
+    dailyNew: created.filter(i => daily.has(i.id)).length,
     dau: daily.size,
     mau: monthly.size,
     online: online.size,
@@ -124,6 +134,7 @@ export default (server: AppServer, token = config.analyticsToken): void => {
     res.end(
       formatMetric('slowreader_users', 'gauge', stats.users) +
         formatMetric('slowreader_daily_users', 'gauge', stats.dau) +
+        formatMetric('slowreader_daily_new_users', 'gauge', stats.dailyNew) +
         formatMetric('slowreader_monthly_users', 'gauge', stats.mau) +
         formatMetric('slowreader_online_users', 'gauge', stats.online) +
         formatMetric(
@@ -161,6 +172,11 @@ export default (server: AppServer, token = config.analyticsToken): void => {
           'counter',
           Object.fromEntries(eventCounts),
           'name'
+        ) +
+        formatMetric(
+          'slowreader_resurrected_users_total',
+          'counter',
+          resurrectedUsers.total
         ) +
         formatMetric(
           'slowreader_device_days_total',

@@ -3,6 +3,8 @@
  */
 export const eventCounts = new Map<string, number>()
 
+export const resurrectedUsers = { total: 0 }
+
 export const deviceDays = {
   cloud: { new: 0, returning: 0 },
   local: { new: 0, returning: 0 }

@@ -3,12 +3,13 @@ import {
   deletedSessionAction,
   type SessionValue
 } from '@slowreader/api'
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, lt, ne, notExists, sql } from 'drizzle-orm'
 import { nanoid } from 'nanoid'
 import { createHash } from 'node:crypto'
 import type { ServerResponse } from 'node:http'
 
-import { db, sessions } from '../db/index.ts'
+import { db, sessions, users } from '../db/index.ts'
+import { resurrectedUsers } from './metrics.ts'
 import type { AppServer } from './types.ts'
 
 export type Executor = Pick<typeof db, 'delete' | 'insert' | 'update'>
@@ -122,6 +123,39 @@ async function removeOverLimit(
   )
 }
 
+/**
+ * Call it before `usedAt` update, otherwise the user looks active.
+ */
+export async function countIfResurrected(
+  userId: string,
+  current?: { id: string; usedAt: Date }
+): Promise<void> {
+  if (
+    current &&
+    Date.now() - current.usedAt.getTime() < 30 * 24 * 60 * 60 * 1000
+  ) {
+    return
+  }
+  let month = sql`now() - interval '30 days'`
+  let active = db
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(
+      and(
+        eq(sessions.userId, userId),
+        gt(sessions.usedAt, month),
+        current ? ne(sessions.id, current.id) : undefined
+      )
+    )
+  let [user] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(
+      and(eq(users.id, userId), lt(users.createdAt, month), notExists(active))
+    )
+  if (user) resurrectedUsers.total += 1
+}
+
 export interface NewSession {
   device: string
   passkeyId: null | string
@@ -149,6 +183,7 @@ export async function createSession(
   res: ServerResponse,
   session: NewSession
 ): Promise<string> {
+  await countIfResurrected(session.userId)
   await removeOverLimit(server, session.userId)
   let { id, token } = await insertSession(db, session)
   setSessionCookie(res, token)

@@ -1,16 +1,18 @@
+import { signIn } from '@slowreader/api'
 import { eq, sql } from 'drizzle-orm'
-import { equal } from 'node:assert/strict'
+import { deepEqual, equal } from 'node:assert/strict'
 import { after, afterEach, describe, test } from 'node:test'
 
-import { db, sessions } from '../db/index.ts'
-import { deviceDays, eventCounts } from '../lib/metrics.ts'
+import { db, sessions, users } from '../db/index.ts'
+import { deviceDays, eventCounts, resurrectedUsers } from '../lib/metrics.ts'
 import metricsModule from '../modules/metrics.ts'
 import {
   buildTestServer,
   cleanAllTables,
   closeDb,
   FakeAuthenticator,
-  signUpUser
+  signUpUser,
+  testRequest
 } from './utils.ts'
 
 const TOKEN = 'T'.repeat(32)
@@ -50,10 +52,31 @@ async function addSession(
   })
 }
 
+async function makeOld(userId: string): Promise<void> {
+  await db
+    .update(users)
+    .set({ createdAt: sql`now() - interval '60 days'` })
+    .where(eq(users.id, userId))
+}
+
+async function getCounters(
+  server: ReturnType<typeof buildTestServer>
+): Promise<string[]> {
+  let response = await request(server, `Bearer ${TOKEN}`)
+  return (await response.text())
+    .split('\n')
+    .filter(
+      i =>
+        i.startsWith('slowreader_daily_new_users ') ||
+        i.startsWith('slowreader_resurrected_users_total ')
+    )
+}
+
 after(closeDb)
 
 describe('server metrics', () => {
   afterEach(async () => {
+    resurrectedUsers.total = 0
     await cleanAllTables()
   })
 
@@ -109,6 +132,8 @@ describe('server metrics', () => {
         'slowreader_users 4\n' +
         '# TYPE slowreader_daily_users gauge\n' +
         'slowreader_daily_users 2\n' +
+        '# TYPE slowreader_daily_new_users gauge\n' +
+        'slowreader_daily_new_users 2\n' +
         '# TYPE slowreader_monthly_users gauge\n' +
         'slowreader_monthly_users 4\n' +
         '# TYPE slowreader_online_users gauge\n' +
@@ -140,6 +165,8 @@ describe('server metrics', () => {
         'slowreader_monthly_sessions_by_system{system="iOS"} 2\n' +
         '# TYPE slowreader_events_total counter\n' +
         'slowreader_events_total{name="fatal-crash"} 2\n' +
+        '# TYPE slowreader_resurrected_users_total counter\n' +
+        'slowreader_resurrected_users_total 0\n' +
         '# TYPE slowreader_device_days_total counter\n' +
         'slowreader_device_days_total{account="cloud",seen="new"} 0\n' +
         'slowreader_device_days_total{account="cloud",seen="returning"} 1\n' +
@@ -148,5 +175,48 @@ describe('server metrics', () => {
         '# TYPE slowreader_daily_cloud_devices gauge\n' +
         'slowreader_daily_cloud_devices 2\n'
     )
+  })
+
+  test('counts new and resurrected users', async () => {
+    await using server = buildTestServer()
+    metricsModule(server, TOKEN)
+
+    await signUpUser(server, '0000000000000000')
+    let away = await signUpUser(server, '0000000000000001')
+    let signedOut = await signUpUser(server, '0000000000000002')
+    let other = await signUpUser(server, '0000000000000003')
+    let recent = await signUpUser(server, '0000000000000004')
+    for (let i of ['1', '2', '3']) await makeOld(`000000000000000${i}`)
+    await setDevice('0000000000000001', 'Chrome|Linux', '40 days')
+    await setDevice('0000000000000003', 'Chrome|Linux', '40 days')
+    await addSession('0000000000000003', 'Safari|iOS', '1 day')
+    await setDevice('0000000000000004', 'Chrome|Linux', '40 days')
+    await db.delete(sessions).where(eq(sessions.userId, '0000000000000002'))
+
+    await server.connect('0000000000000001', {
+      cookie: { session: away.session }
+    })
+    await server.connect('0000000000000001', {
+      cookie: { session: away.session }
+    })
+    await server.connect('0000000000000003', {
+      cookie: { session: other.session }
+    })
+    await server.connect('0000000000000004', {
+      cookie: { session: recent.session }
+    })
+    await testRequest(server, signIn, {
+      password: { authKey: signedOut.key },
+      userId: '0000000000000002'
+    })
+    await testRequest(server, signIn, {
+      password: { authKey: signedOut.key },
+      userId: '0000000000000002'
+    })
+
+    deepEqual(await getCounters(server), [
+      'slowreader_daily_new_users 2',
+      'slowreader_resurrected_users_total 2'
+    ])
   })
 })

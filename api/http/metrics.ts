@@ -6,6 +6,7 @@ export interface AnalyticsStats {
   browsers: Record<string, number>
   clients: Record<'1' | '2' | '3' | '4+', number>
   dailyDevices: number
+  dailyNew: number
   dau: number
   mau: number
   online: number

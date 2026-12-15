@@ -53,7 +53,7 @@ Metrics work only with `ANALYTICS_TOKEN` environment variable.
 
 Clients send anonymous events from [`api/events.ts`](../api/events.ts) by `POST /events`. The server counts them in memory. Every event must be described in [`docs/experiments.md`](../docs/experiments.md).
 
-`GET /metrics` with `Authorization: Bearer TOKEN` returns Prometheus metrics: users, DAU/MAU, online users, browsers, OS, passkeys, and events counters. The server keeps no history: our VictoriaMetrics saves it.
+`GET /metrics` with `Authorization: Bearer TOKEN` returns Prometheus metrics: users, DAU/MAU, new and resurrected users, online users, browsers, OS, passkeys, and events counters. The server keeps no history: our VictoriaMetrics saves it.
 
 ## Log Retention
 
