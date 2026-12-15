@@ -32,6 +32,7 @@ function explain(error: unknown): string {
 
 function collect(records: ExperimentRecords): () => void {
   let visibleSince: number | undefined
+  let saved: number | undefined
 
   function add(kind: string, details: Record<string, unknown> = {}): void {
     let logux = client.get()
@@ -67,10 +68,13 @@ function collect(records: ExperimentRecords): () => void {
       return logux.on('state', () => {
         if (logux.state === 'disconnected' || logux.state === 'connecting') {
           online = false
-        } else if (online) {
+        } else if (online && saved === undefined) {
           return
         } else if (logux.state === 'synchronized') {
           online = true
+          if (saved !== undefined && currentTime() - saved > 3000) {
+            saved = undefined
+          }
         }
         add('state')
       })
@@ -127,6 +131,7 @@ function collect(records: ExperimentRecords): () => void {
           token: mark(event.previous.refreshToken)
         })
       } else {
+        saved = currentTime()
         add('saved')
       }
     })
