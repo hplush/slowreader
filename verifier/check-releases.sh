@@ -51,20 +51,27 @@ for TAG in $(gh release list --repo "$REPO" --json tagName --jq '.[].tagName'); 
   # Image name with digest and its signature from the release
   gh release download "$TAG" --repo "$REPO" --pattern 'image.txt*' --dir "$WORK" --clobber
   DIGEST=$(cut -d@ -f2 "$WORK/image.txt")
+  # GitHub signature proves that our release workflow built it from this tag
+  TZ=UTC gh attestation verify "oci://$IMAGE@$DIGEST" --repo "$REPO" \
+    --source-ref "refs/tags/$TAG" \
+    --signer-workflow "$REPO/.github/workflows/release.yml" \
+    --format json > "$WORK/attestation.json"
+  # Retired keys in allowed_signers are valid only for images built before valid-before
+  BUILT=$(jq -r '[.[0].verificationResult.verifiedTimestamps[]?.timestamp] | min // empty
+    | .[0:19] | gsub("[-T:]"; "") + "Z"' "$WORK/attestation.json")
+  if [ -z "$BUILT" ]; then
+    broken "no build time in GitHub attestation"
+    continue
+  fi
   # Maintainer’s hardware key signature proves that a human approved the image
   if ! ssh-keygen -Y verify -f "$(dirname "$0")/allowed_signers" -I release -n slowreader-release \
-    -s "$WORK/image.txt.sig" < "$WORK/image.txt" > /dev/null 2>&1; then
+    -Overify-time="$BUILT" -s "$WORK/image.txt.sig" < "$WORK/image.txt" > /dev/null 2>&1; then
     broken "no maintainer signature"
     continue
   fi
   # Maintainer’s name, which allowed_signers has next to the release role
   SIGNER=$(ssh-keygen -Y find-principals -f "$(dirname "$0")/allowed_signers" -n slowreader-release \
-    -s "$WORK/image.txt.sig" | grep -vx release)
-  # GitHub signature proves that our release workflow built it from this tag
-  gh attestation verify "oci://$IMAGE@$DIGEST" --repo "$REPO" \
-    --source-ref "refs/tags/$TAG" \
-    --signer-workflow "$REPO/.github/workflows/release.yml" \
-    --format json > "$WORK/attestation.json"
+    -Overify-time="$BUILT" -s "$WORK/image.txt.sig" | grep -vx release)
   # Commit, which GitHub checked out for the workflow
   COMMIT=$(jq -r '.[0].verificationResult.signature.certificate.sourceRepositoryDigest' "$WORK/attestation.json")
   # Commit, which BuildKit wrote to provenance and replay will build

@@ -34,7 +34,7 @@ Add `--check --diff` to see changes without applying them.
 
 Hetzner Cloud Firewall `ssh` allows port 22 only from maintainers’ IPv4. `ssh-access.sh` asks you to update the rule when your IPv4 changes.
 
-SSH accepts only hardware keys from [`verifier/allowed_signers`](../verifier/allowed_signers):
+SSH accepts only hardware keys from [`verifier/allowed_signers`](../verifier/allowed_signers) without `valid-before`:
 
 - `ai` is the admin. `sudo` asks its password from the maintainer’s password manager.
 - `deploy` has no `sudo` and no shell. Its key can only call `deploy-request`, which accepts `request VERSION` and `status VERSION`.

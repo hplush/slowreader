@@ -31,7 +31,8 @@
           PROXY_ORIGIN: ^https://{{ domain | replace('.', '[.]') }}$
     maintainer_keys: >-
       {{ lookup('file', playbook_dir + '/../verifier/allowed_signers').splitlines()
-        | map('regex_search', '\S+ AAAA\S+') | select | list }}
+        | reject('search', 'valid-before=') | map('regex_search', '\S+ AAAA\S+')
+        | select | list }}
   handlers:
     - name: Restart ssh
       ansible.builtin.systemd_service:

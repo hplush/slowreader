@@ -13,7 +13,7 @@ Separated [GitLab CI](https://gitlab.com/hplush/slowreader-verifier/-/pipelines)
 
 Both scripts sign results to the public append-only [Rekor](https://docs.sigstore.dev/logging/overview/) log: releases right after the check, `checks/` after the end of the day.
 
-Scripts write results to the current folder. To run them locally, you need Docker with Buildx, [`gh`](https://cli.github.com), [`cosign`](https://docs.sigstore.dev/cosign/system_config/installation/), `jq`, `curl`, `openssl`, and OpenSSH 8.2+.
+Scripts write results to the current folder. To run them locally, you need Docker with Buildx, [`gh`](https://cli.github.com), [`cosign`](https://docs.sigstore.dev/cosign/system_config/installation/), `jq`, `curl`, `openssl`, and OpenSSH 8.9+.
 
 ## Publish
 

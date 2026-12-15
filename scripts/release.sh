@@ -261,7 +261,8 @@ if git -C "$ROOT" rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
   error "$VERSION was already released, use ./scripts/release.sh fix"
 fi
 
-grep -oE '[^ ]+ AAAA[^ ]+' "$ROOT/verifier/allowed_signers" | tac \
+grep -v 'valid-before=' "$ROOT/verifier/allowed_signers" \
+  | grep -oE '[^ ]+ AAAA[^ ]+' | tac \
   | while read -r key; do ssh-add -L | grep -F "$key" && break; done \
   | head -n 1 > "$WORK/key.pub" || true
 if [ ! -s "$WORK/key.pub" ]; then
