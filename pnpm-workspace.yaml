@@ -11,13 +11,14 @@ packages:
 
 storeDir: node_modules/.pnpm-store
 
+lockfile:
+  format: v13
+
 allowBuilds:
   esbuild: true
   unrs-resolver: false
 
 minimumReleaseAge: 1440
-
-dedupePeers: true
 
 minimumReleaseAgeExclude:
   - postcss
