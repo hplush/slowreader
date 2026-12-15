@@ -187,10 +187,11 @@ interface Session {
   sponsored: Map<string, TelegramObject>
   state: TelegramObject | undefined
   /**
-   * Played videos by file ID. TDLib downloads only one part of the file
+   * Videos by file ID. TDLib downloads only one part of the file
    * at a time, so the next part waits for `tail`. TDLib keeps the parts
    * in memory until all `viewers` closed the video or another video started
-   * while this one has no `loading` parts.
+   * to play while this `watched` one has no `loading` parts. Browser asks
+   * for the start of a not `watched` video again on play.
    */
   streams: Map<
     number,
@@ -200,12 +201,9 @@ interface Session {
       progress: ((file: Record<string, unknown>) => void) | undefined
       tail: Promise<unknown>
       viewers: Set<AbortSignal>
+      watched: boolean
     }
   >
-  /**
-   * Channels by supergroup ID. TDLib sends the channel with its usernames
-   * before the first chat of it and again after every change.
-   */
   supergroups: Map<number, TelegramObject>
   waiters: Set<(state: TelegramObject) => void>
   waiting: Record<Urgency, (() => void)[]>
@@ -1799,7 +1797,9 @@ const DOWNLOAD_PRIORITY: Record<Urgency, number> = {
 }
 
 function isWatching(session: Session): boolean {
-  return [...session.streams.values()].some(stream => stream.downloading > 0)
+  return [...session.streams.values()].some(stream => {
+    return stream.watched && stream.downloading > 0
+  })
 }
 
 /**
@@ -2018,7 +2018,8 @@ async function downloadPart(
   name: string,
   file: MediaFile,
   range: MediaRange,
-  signal: AbortSignal | undefined
+  signal: AbortSignal | undefined,
+  urgency: Urgency
 ): Promise<Response> {
   signal?.throwIfAborted()
   let size = Number(file.size.bytes)
@@ -2029,19 +2030,21 @@ async function downloadPart(
     })
   }
   let session = getSession(name)
-  if (!session.streams.has(file.id)) {
-    // Player already has the loaded parts, and every scrolled video
-    // in TDLib’s memory would take hundreds of megabytes
-    for (let [id, other] of session.streams) {
-      if (other.loading === 0) forgetStream(name, id)
-    }
-  }
   let stream = session.streams.get(file.id) ?? {
     downloading: 0,
     loading: 0,
     progress: undefined,
     tail: Promise.resolve(),
-    viewers: new Set()
+    viewers: new Set(),
+    watched: false
+  }
+  if (urgency === 'now' && !stream.watched) {
+    // Player already has the loaded parts, and every scrolled video
+    // in TDLib’s memory would take hundreds of megabytes
+    for (let [id, other] of session.streams) {
+      if (other.watched && other.loading === 0) forgetStream(name, id)
+    }
+    stream.watched = true
   }
   session.streams.set(file.id, stream)
   if (signal && !stream.viewers.has(signal)) {
@@ -2075,12 +2078,11 @@ async function downloadPart(
           '@type': 'downloadFile',
           'file_id': file.id,
           // Player asks for the next part only after this one
-          'limit': Math.min(
-            Math.max(count, getWindow(session)),
-            size - range.start
-          ),
+          'limit': stream.watched
+            ? Math.min(Math.max(count, getWindow(session)), size - range.start)
+            : count,
           'offset': range.start,
-          'priority': 32,
+          'priority': stream.watched ? 32 : DOWNLOAD_PRIORITY[urgency],
           'synchronous': true
         })
           .then(() => {
@@ -2143,7 +2145,7 @@ function loadMedia(
       if (range) files.set(url, file)
     }
     return range
-      ? downloadPart(name, file, range, signal)
+      ? downloadPart(name, file, range, signal, urgency)
       : downloadFile(name, file, signal, urgency)
   })
 }

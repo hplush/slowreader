@@ -2768,6 +2768,84 @@ describe('telegram loader', () => {
     deepEqual(getFreed(), [22, 72, 82, 22])
   })
 
+  test('loads the start of the video before its play', async () => {
+    let { getMedia } = loaders.telegram
+    mockVideo()
+    let posts: Record<number, TelegramObject> = {
+      3: videoPost,
+      4: photoPost,
+      7: message(7, {
+        content: {
+          '@type': 'messageVideo',
+          'video': {
+            '@type': 'video',
+            'mime_type': 'video/mp4',
+            'video': file(72, 5000)
+          }
+        }
+      })
+    }
+    testTelegram.answers.getMessage = ({ message_id: id }) => {
+      return posts[Number(id) / 1048576]!
+    }
+    let finish = new Map<unknown, () => void>()
+    testTelegram.answers.downloadFile = ({ file_id: id }) => {
+      return new Promise(resolve => {
+        finish.set(id, () => {
+          resolve({ '@type': 'file', id, 'size': 5000 })
+        })
+      })
+    }
+    testTelegram.files = {
+      12: new Blob(['photo']),
+      22: new Blob(['first']),
+      72: new Blob(['second'])
+    }
+    function getAsked(): unknown[] {
+      return testTelegram.requests
+        .filter(i => i['@type'] === 'downloadFile')
+        .map(i => [i.file_id, i.limit, i.priority])
+    }
+    function getFreedVideos(): unknown[] {
+      return testTelegram.requests
+        .filter(i => i['@type'] === 'deleteFile' && i.file_id !== 12)
+        .map(i => i.file_id)
+    }
+    let part = { end: 4, start: 0 }
+    let near = new AbortController()
+
+    let start = getMedia!('telegram:5/3', near.signal, part, 'soon')!
+    await waitUntil(() => getAsked().length === 1)
+    let cache = getMedia!('telegram:5/4', undefined, undefined, 'later')!
+    await waitUntil(() => getAsked().length === 2)
+    deepEqual(getAsked(), [
+      [22, 5, 8],
+      [12, 0, 1]
+    ])
+    finish.get(22)!()
+    finish.get(12)!()
+    equal(await (await start).text(), 'first')
+    equal(await (await cache).text(), 'photo')
+
+    let other = getMedia!('telegram:5/7', undefined, part)!
+    await waitUntil(() => getAsked().length === 3)
+    finish.get(72)!()
+    equal(await (await other).text(), 'secon')
+    await setTimeout(10)
+    deepEqual(getFreedVideos(), [])
+
+    let played = getMedia!('telegram:5/3', near.signal, part)!
+    await waitUntil(() => getAsked().length === 4)
+    deepEqual(getAsked().at(-1), [22, 5000, 32])
+    finish.get(22)!()
+    equal(await (await played).text(), 'first')
+    deepEqual(getFreedVideos(), [72])
+
+    near.abort()
+    await waitUntil(() => getFreedVideos().length === 2)
+    deepEqual(getFreedVideos(), [72, 22])
+  })
+
   test('stops media cache download for the video player', async t => {
     let { getMedia } = loaders.telegram
     mockVideo()

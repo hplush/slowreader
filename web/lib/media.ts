@@ -27,7 +27,7 @@ let dismissed = new WeakSet<Element>()
 let started = new WeakSet<HTMLVideoElement>()
 let silenced = new WeakSet<HTMLVideoElement>()
 let starting: ReturnType<typeof setTimeout> | undefined
-let autoloading: Element | undefined
+let places = new Map<Element, MediaPlace>()
 let scopes: Element[] = []
 let watcher: IntersectionObserver | undefined
 
@@ -75,42 +75,68 @@ function startMuted(node: Element, video: HTMLVideoElement): void {
   })
 }
 
-function autoplay(): void {
+function isUnwatched(video: HTMLVideoElement): boolean {
+  return video.paused && video.played.length === 0
+}
+
+function autoplay(calm: boolean): void {
   let node = pauseUnpicked()
   if (!node) return
   let video = findVideo(node)
   if (!video) {
     // Loading replaces the button and would lose the keyboard focus
-    if (!node.contains(document.activeElement)) {
-      autoloading = node
+    if (calm && !node.contains(document.activeElement)) {
       slots.get(node)!.load?.()
     }
-  } else if (video.paused && video.networkState !== video.NETWORK_EMPTY) {
+  } else if (
+    video.paused &&
+    video.networkState !== video.NETWORK_EMPTY &&
+    (calm || video.readyState > 0)
+  ) {
     startMuted(node, video)
+  }
+}
+
+function getDistance(node: Element): number {
+  let rect = node.getBoundingClientRect()
+  return Math.max(rect.top - innerHeight, -rect.bottom, 0)
+}
+
+function loadAhead(): void {
+  let scope = scopes.at(-1)
+  let free = 2
+  let waiting: Element[] = []
+  for (let [node, slot] of slots) {
+    let place = places.get(node)
+    if (!slot.auto || place === 'far' || (scope && !scope.contains(node))) {
+      continue
+    }
+    let video = findVideo(node)
+    if (video && !isUnwatched(video)) continue
+    if (video && video.preload !== 'none') {
+      free -= 1
+    } else if (place && (video || !node.contains(document.activeElement))) {
+      waiting.push(node)
+    }
+  }
+  let closest = waiting.toSorted((a, b) => getDistance(a) - getDistance(b))
+  for (let node of closest.slice(0, Math.max(free, 0))) {
+    let video = findVideo(node)
+    if (video) {
+      video.preload = 'metadata'
+    } else {
+      slots.get(node)!.load?.()
+    }
   }
 }
 
 function reviseVideos(): void {
   if (slots.size === 0) return
-  pauseUnpicked()
-  // Fast scroll must not start every video on the way
+  autoplay(false)
+  loadAhead()
+  // Fast scroll must not load every video on the way
   clearTimeout(starting)
-  starting = setTimeout(autoplay, 300)
-}
-
-/**
- * Paused video with controls shows the browser’s play button
- * until the next autoplay check.
- */
-function startAutoloaded(event: Event): void {
-  let node = event.currentTarget as Element
-  let video = event.target as HTMLVideoElement
-  if (node !== autoloading) {
-    reviseVideos()
-  } else {
-    autoloading = undefined
-    if (video.paused) startMuted(node, video)
-  }
+  starting = setTimeout(autoplay, 300, true)
 }
 
 function pauseOthers(event: Event): void {
@@ -154,7 +180,6 @@ export function watchVideo(slot: VideoSlot): Attachment<HTMLElement> {
             dismissed.delete(entry.target)
             let video = findVideo(entry.target)
             if (video) pauseSilently(video)
-            slots.get(entry.target)!.leave?.()
           }
         }
         reviseVideos()
@@ -166,13 +191,24 @@ export function watchVideo(slot: VideoSlot): Attachment<HTMLElement> {
     node.addEventListener('play', pauseOthers, options)
     node.addEventListener('pause', dismissPaused, options)
     node.addEventListener('volumechange', keepUnmuted, options)
-    node.addEventListener('loadstart', startAutoloaded, options)
+    node.addEventListener('loadstart', reviseVideos, options)
+    node.addEventListener('loadedmetadata', reviseVideos, options)
     slots.set(node, slot)
     watcher.observe(node)
+    let unwatch = slot.auto
+      ? watchPlace(node, place => {
+          let video = findVideo(node)
+          if (place === 'far' && video && isUnwatched(video)) slot.leave?.()
+          places.set(node, place)
+          reviseVideos()
+        })
+      : undefined
     return () => {
       controller.abort()
+      unwatch?.()
       slots.delete(node)
       shares.delete(node)
+      places.delete(node)
       watcher!.unobserve(node)
     }
   }
@@ -210,12 +246,20 @@ export function playIfVisible(video: HTMLVideoElement): void {
   }
 }
 
-let streams = new Map<string, { signal: AbortSignal; url: string }>()
+let streams = new Map<
+  string,
+  { player: HTMLVideoElement; signal: AbortSignal; url: string }
+>()
 
 async function loadPart(request: MediaPartRequest): Promise<MediaPart> {
   let stream = streams.get(request.token)
   let response = await (stream &&
-    loadLoaderMedia(stream.url, stream.signal, request))
+    loadLoaderMedia(
+      stream.url,
+      stream.signal,
+      request,
+      isUnwatched(stream.player) ? 'soon' : 'now'
+    ))
   if (!response) return { missing: true }
   return {
     body: await response.arrayBuffer(),
@@ -260,7 +304,7 @@ function openStream(
 ): StreamPath {
   navigator.serviceWorker.addEventListener('message', answerToPlayer)
   let token = crypto.randomUUID()
-  streams.set(token, { signal, url })
+  streams.set(token, { player, signal, url })
   traceVideoPlayer(token, player, signal)
   signal.addEventListener('abort', () => {
     streams.delete(token)

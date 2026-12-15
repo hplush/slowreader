@@ -181,7 +181,8 @@
         !broken.has(item.url) &&
         (!waitsClick(item, $saveData, $downloadedMedia) || canStreamMedia()),
       leave() {
-        if (autoloaded.delete(item.url) && waitsFile(item)) {
+        if (autoloaded.delete(item.url)) {
+          loaded.delete(item.url)
           setMediaDownloaded(item.url, false)
         }
       },
@@ -370,7 +371,7 @@
       trackPlayback(item.url, event.currentTarget)
     }}
     playsinline
-    preload="none"
+    preload={isLoaderMedia(item.url) ? 'metadata' : 'none'}
     title={item.alt}
     width={item.size?.width}
   >
