@@ -1,5 +1,13 @@
 # Change Log
 
+## 0.20261214.2
+
+_2026-12-15 · +22 −11_
+
+### Fixes
+
+- Fixed release signing by RSA-4096 key, which fell back to Ed25519 because GitHub cut the long signature.
+
 ## 0.20261214.1
 
 _2026-12-14 · +4 −2_
