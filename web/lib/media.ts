@@ -7,7 +7,9 @@ import {
   loadMediaBlob,
   loadPageMedia,
   type MediaPlace,
-  type PostMedia
+  type PostMedia,
+  traceVideoPart,
+  traceVideoPlayer
 } from '@slowreader/core'
 import type { Attachment } from 'svelte/attachments'
 
@@ -225,11 +227,15 @@ async function loadPart(request: MediaPartRequest): Promise<MediaPart> {
 
 function answerToPlayer(event: MessageEvent<MediaPartRequest>): void {
   let port = event.ports[0]!
+  let { start, token } = event.data
+  traceVideoPart(token, start, 'asked')
   loadPart(event.data).then(
     part => {
+      traceVideoPart(token, start, part.missing ? 'missing' : 'loaded')
       port.postMessage(part, part.missing ? [] : [part.body])
     },
     () => {
+      traceVideoPart(token, start, 'failed')
       port.postMessage({ missing: true } satisfies MediaPart)
     }
   )
@@ -247,10 +253,15 @@ export function canStreamMedia(): boolean {
  * Random URL does not tell the post to the server, if the service worker
  * misses the request, and does not work after the video was closed.
  */
-function openStream(url: string, signal: AbortSignal): StreamPath {
+function openStream(
+  url: string,
+  player: HTMLVideoElement,
+  signal: AbortSignal
+): StreamPath {
   navigator.serviceWorker.addEventListener('message', answerToPlayer)
   let token = crypto.randomUUID()
   streams.set(token, { signal, url })
+  traceVideoPlayer(token, player, signal)
   signal.addEventListener('abort', () => {
     streams.delete(token)
   })
@@ -396,7 +407,7 @@ export function mediaSrc(
         controller.signal.throwIfAborted()
         return cached
           ? loadMediaBlob(url, keep, controller.signal)!
-          : openStream(url, controller.signal)
+          : openStream(url, element as HTMLVideoElement, controller.signal)
       })
     } else if (url) {
       let media = loadPageMedia(url, keep, controller.signal)
