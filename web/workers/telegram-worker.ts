@@ -79,43 +79,23 @@ for (let level of ['debug', 'error', 'info', 'log', 'warn'] as const) {
 }
 /* eslint-enable no-console */
 
-/**
- * Temporary hack to fix video loading.
- *
- * TDLib tells Telegram that a file part was received only with its next
- * packet, up to 30 seconds later, and Telegram does not send the next part
- * to this connection before that.
- */
-async function compileWithFastAck(): Promise<WebAssembly.Module> {
-  let response = await fetch(wasm)
-  if (!response.ok) throw new Error(`${response.status} ${response.url}`)
-  let bytes = await response.arrayBuffer()
-  let view = new DataView(bytes)
-  // Place of ACK_DELAY from TDLib’s SessionConnection::send_ack()
-  // in the file of this exact @hplush/tdlib version
-  if (view.getFloat64(5740263, true) === 30) {
-    view.setFloat64(5740263, 0, true)
+// Telegram’s WebSocket gateway takes one MTProto packet from a frame and
+// keeps the rest until the next frame, so answers were late by seconds.
+// A frame shorter than any encrypted packet never ends two of them.
+self.WebSocket = class extends WebSocket {
+  override send(data: ArrayBufferLike | ArrayBufferView | Blob | string): void {
+    let bytes = new Uint8Array(data as ArrayBuffer)
+    for (let start = 0; start < bytes.length; start += 64) {
+      super.send(bytes.subarray(start, start + 64))
+    }
   }
-  return WebAssembly.compile(bytes)
 }
 
 async function load(): Promise<(message: ToTelegramWorker) => void> {
-  let [{ default: createTdlib }, compiled] = await Promise.all([
-    import(/* @vite-ignore */ glue) as Promise<{
-      default(options: {
-        instantiateWasm(
-          imports: WebAssembly.Imports,
-          done: (instance: WebAssembly.Instance) => void
-        ): void
-      }): Promise<Tdlib>
-    }>,
-    compileWithFastAck()
-  ])
-  let td = await createTdlib({
-    instantiateWasm(imports, done) {
-      done(new WebAssembly.Instance(compiled, imports))
-    }
-  })
+  let { default: createTdlib } = (await import(/* @vite-ignore */ glue)) as {
+    default(options: { locateFile(): string }): Promise<Tdlib>
+  }
+  let td = await createTdlib({ locateFile: () => wasm })
 
   let send = td.cwrap('td_emscripten_send', null, ['number', 'string'])
   let receive = td.cwrap('td_emscripten_receive', 'string', [])
