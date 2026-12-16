@@ -15,7 +15,6 @@ export const storageMessages = i18n('storage', {
   fastLifetimeWeek: '1 week',
   mediaSize: 'Offline media size',
   dumping: 'Dumping the database',
-  pageTitle: 'Storage',
   rebuild: 'Rebuild database from the cloud',
   rebuildWarning: 'The app will be blocked for a while. Continue?',
   size: 'Database size',

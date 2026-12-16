@@ -14,7 +14,7 @@ import type { FilterValue } from './filter.ts'
 import { laterCount } from './later.ts'
 import { waitLoading } from './lib/stores.ts'
 import { hasPersonAvatar } from './loader/index.ts'
-import { commonMessages } from './messages/index.ts'
+import { commonMessages, navbarMessages } from './messages/index.ts'
 import {
   type ParamlessRouteName,
   type Route,
@@ -32,7 +32,7 @@ import {
   lazyDbQuery,
   getTableActions
 } from './schema.ts'
-import { showReadFeeds } from './settings.ts'
+import { hasCloud, showReadFeeds } from './settings.ts'
 
 export const FEED_ROUTES = [
   'add',
@@ -60,6 +60,15 @@ export const SETTINGS_ROUTES = [
 export type OtherName =
   | (typeof FEED_ROUTES)[number]
   | (typeof SETTINGS_ROUTES)[number]
+
+export const pageNames = computed(
+  [navbarMessages, hasCloud],
+  (t, cloud): Record<OtherName, string> => ({
+    ...t,
+    cloud: cloud ? t.cloudAccount : t.cloudBackup,
+    storage: cloud ? t.storage : t.storageAndSignOut
+  })
+)
 
 const FEEDS = new Set<RouteName>(FEED_ROUTES)
 

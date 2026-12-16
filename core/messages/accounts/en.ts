@@ -39,7 +39,7 @@ export const accountsMessages = i18n('accounts', {
   notSignedInHere: 'Not signed in on this device',
   oldMastodon:
     'Your server runs Mastodon older than 4.3. Ask its admin to update it.',
-  pageTitle: 'Accounts',
+  pageTitle: 'Social Accounts',
   passwordField: 'Two-step verification password',
   phoneField: 'Your phone number',
   safeDesc: params(

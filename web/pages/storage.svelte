@@ -11,6 +11,7 @@
     formatSize,
     i18nFormat,
     isDemo,
+    pageNames,
     settingsMessages,
     signOut,
     type StoragePage,
@@ -29,7 +30,7 @@
   let { dumpDatabase, hasCloud, mediaSize, size } = $derived(page)
 </script>
 
-<ThinPage title={[$t.pageTitle, $settingsMessages.commonTitle]}>
+<ThinPage title={[$pageNames.storage, $settingsMessages.commonTitle]}>
   <Stack gap="xl">
     {#if $isDemo}
       <DemoNote type="storage" />

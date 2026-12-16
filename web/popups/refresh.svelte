@@ -12,6 +12,7 @@
     mediaErrors,
     mediaProgress,
     mediaStatistics,
+    pageNames,
     refreshErrors,
     refreshPosts,
     refreshProgress,
@@ -20,7 +21,6 @@
     router,
     stoppableRefreshing,
     stopRefreshing,
-    storageMessages,
     refreshMessages as t
   } from '@slowreader/core'
 
@@ -157,7 +157,7 @@
                 if (item.type === 'quota') {
                   return {
                     errorText: errorToMessage(item.error),
-                    title: $storageMessages.pageTitle,
+                    title: $pageNames.storage,
                     url: getURL('storage')
                   }
                 } else {

@@ -35,13 +35,16 @@ import {
   getDatabase,
   getEnvironment,
   getTables,
+  hasCloud,
   laterCount,
   type MenuItem,
   menuLoading,
   menuSlider,
+  navbarMessages,
   nextUnreadRoute,
   openableMenu,
   openCategory,
+  pageNames,
   setLayoutType,
   setupEnvironment,
   showReadFeeds,
@@ -986,5 +989,17 @@ describe('menu', () => {
     await cleanClient()
     equal(syncStatus.get(), 'local')
     equal(syncStatusType.get(), 'other')
+  })
+
+  test('names cloud and storage by cloud account', () => {
+    let t = navbarMessages.get()
+    hasCloud.set(false)
+    equal(pageNames.get().cloud, t.cloudBackup)
+    equal(pageNames.get().storage, t.storageAndSignOut)
+    equal(pageNames.get().add, t.add)
+
+    hasCloud.set(true)
+    equal(pageNames.get().cloud, t.cloudAccount)
+    equal(pageNames.get().storage, t.storage)
   })
 })

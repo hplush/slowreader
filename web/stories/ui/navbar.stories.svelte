@@ -6,6 +6,7 @@
     DEFAULT_REFRESH_STATISTICS,
     type FeedValue,
     getTables,
+    hasCloud,
     mediaStatistics,
     type PostValue,
     refreshStatistics,
@@ -312,7 +313,12 @@
   globals={{ viewport: { value: 'tablet' } }}
   parameters={{ layout: 'fullscreen' }}
 >
-  <Scene route="add">
+  <Scene
+    oninit={() => {
+      hasCloud.set(false)
+    }}
+    route="add"
+  >
     <Navbar />
   </Scene>
 </Story>

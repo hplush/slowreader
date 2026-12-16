@@ -4,7 +4,7 @@ import { i18n } from '../../i18n.ts'
 
 export const navbarMessages = i18n('navbar', {
   about: 'About the app',
-  accounts: 'Accounts',
+  accounts: 'Social Accounts',
   add: 'Add feed',
   allFeeds: 'All feeds',
   back: 'Back',
@@ -13,7 +13,8 @@ export const navbarMessages = i18n('navbar', {
   balanceNeutral: 'More Fun than Useful',
   categories: 'Categories',
   categoryFeeds: params('Feeds of {name}'),
-  cloud: 'Cloud',
+  cloudAccount: 'Cloud Account',
+  cloudBackup: 'Backup & Sync Cloud',
   coach: 'Coach',
   connectingStatus: 'Connecting…',
   deadFeeds: 'Dead feeds',
@@ -39,6 +40,7 @@ export const navbarMessages = i18n('navbar', {
   settings: 'Settings',
   slow: 'Useful',
   storage: 'Storage',
+  storageAndSignOut: 'Storage and Exit',
   suggestions: 'Suggestions',
   synchronizedAfterWaitStatus: 'Synchronized',
   wrongCredentialsStatus: 'Auth failed'

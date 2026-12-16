@@ -21,6 +21,7 @@
   import {
     FEED_ROUTES,
     type OtherName,
+    pageNames,
     router,
     SETTINGS_ROUTES,
     syncStatusType,
@@ -55,7 +56,7 @@
 <NavbarCategory id="other-feeds" name={$t.feeds}>
   {#each FEED_ROUTES as route (route)}
     <NavbarItem
-      name={$t[route]}
+      name={$pageNames[route]}
       current={$router.route === route}
       href={getURL({ params: {}, route })}
       icon={ICONS[route]}
@@ -66,7 +67,7 @@
 <NavbarCategory id="other-settings" name={$t.settings}>
   {#each SETTINGS_ROUTES as route (route)}
     <NavbarItem
-      name={$t[route]}
+      name={$pageNames[route]}
       current={$router.route === route}
       dot={route === 'cloud' && $syncStatusType === 'error'}
       href={getURL({ params: {}, route })}
