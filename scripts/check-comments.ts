@@ -69,7 +69,8 @@ if (fresh.length > 0) {
       'about your changes. Ask yourself what questions a reader will have ' +
       'here. If a comment says what a function, variable, type field, ' +
       'or parameter is or does, rename it and delete the comment. ' +
-      'If no reader would ask, delete it.\n' +
+      'If no reader would ask, delete it. An export can have a comment, ' +
+      'but it must say where and how the app uses it, not repeat its name.\n' +
       fresh.join('\n') +
       '\n'
   )
