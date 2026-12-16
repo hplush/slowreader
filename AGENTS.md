@@ -4,7 +4,7 @@ In all interactions, plans, and commit messages, be extremely concise and sacrif
 
 ## Code Style
 
-- Prefer short one-word variable names.
+- Prefer short one-word variable names. Unless the word needs a comment; then use two words without comment.
 - Use discriminant union in types: `{ missing: true } | { missing: false, content: string }` instead of `{ missing: boolean, content?: string }`.
 - Do not create variable which you will use in single place.
 - Think about a11y aspect on any new component in `web/ui/`. Check every new UI element with screen reader, keyboard and touch. Think about a11y not as a rules, but about real UX.
@@ -13,7 +13,7 @@ In all interactions, plans, and commit messages, be extremely concise and sacrif
 
 - Add comments only if deleting it would likely make someone reintroduce a bug. Otherwise prefer a better name, a test, or nothing.
 - Never write a comment, which repeats the name of the function or variable. Comment only what the code can’t say: why, not what.
-- If a function or variable needs a comment to explain what it does, rename it to say that instead: `waitDisappearFromMenu()`, `menuHasUnread()`, `noNeedWait`. Keep comments only for why.
+- If a function, variable, type field, or parameter needs a comment to explain what it does, rename it to say that instead: `waitDisappearFromMenu()`, `menuHasUnread()`, `noNeedWait`. Keep comments only for why.
 
 ## Architecture
 
