@@ -170,10 +170,11 @@ export function nextPager(
       type: 'next'
     },
     readingPage: $readingPage,
-    readPage(): Promise<void> {
+    async readPage(): Promise<void> {
       let next = $hasNext.get() ? $nextFrom.get() : undefined
       keepPrevFrom = !!next
-      return readAndMove(
+      // Fast reading moves to the next category, and new posts wait there
+      await readAndMove(
         filter,
         params,
         withoutMoved($list, $moved),
@@ -245,14 +246,20 @@ export function numberPager(
       type: 'number'
     },
     readingPage: $readingPage,
-    readPage(): Promise<void> {
-      return readAndMove(
+    async readPage(): Promise<void> {
+      let reopen = await readAndMove(
         filter,
         params,
         withoutMoved($list, $moved),
         $pages.get().hasNext ? `${$pages.get().page + 1}` : undefined,
         $readingPage
       )
+      if (reopen) {
+        unbindFrom()
+        $moved.set(new Set())
+        $loading.set(true)
+        await start()
+      }
     }
   }
 }

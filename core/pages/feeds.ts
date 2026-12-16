@@ -11,10 +11,10 @@ import {
   unreadFastMenu
 } from '../menu.ts'
 import { type NightLockState, nightLockState } from '../night-lock.ts'
-import { changePost, fastPostsCount, slowPostsCount } from '../post.ts'
+import { fastPostsCount, slowPostsCount } from '../post.ts'
 import { getFeedStats } from '../reactions.ts'
 import { isOpenedInReader, pickedReader, shownReader } from '../reader.ts'
-import { loadReadPostIds, type PostFilter } from '../readers/common.ts'
+import { moveReadToHistory, type PostFilter } from '../readers/common.ts'
 import {
   type BaseReader,
   emptyReader,
@@ -26,7 +26,7 @@ import {
   welcomeReader
 } from '../readers/index.ts'
 import { navigate } from '../router.ts'
-import { hasDatabase, openedDatabase } from '../schema.ts'
+import { openedDatabase } from '../schema.ts'
 import { needWelcome } from '../welcome.ts'
 import { createPage, routeParam } from './common.ts'
 
@@ -58,12 +58,6 @@ let pages = (['slow', 'fast'] as const).map(reading => {
 
     let $locked: ReadableAtom<NightLockState> =
       reading === 'fast' ? nightLockState : atom({ locked: false })
-
-    async function moveReadToHistory(): Promise<void> {
-      if (!lastFilter || !hasDatabase()) return
-      let posts = await loadReadPostIds(lastFilter)
-      if (hasDatabase()) await changePost(posts, { read: 2 })
-    }
 
     let prevLoadingUnbind = (): void => {}
     let prevReading: Reader | undefined
@@ -259,7 +253,7 @@ let pages = (['slow', 'fast'] as const).map(reading => {
 
         if (JSON.stringify(filter) !== JSON.stringify(lastFilter)) {
           lastFilter = filter
-          void moveReadToHistory()
+          void moveReadToHistory(lastFilter)
         }
 
         let instance: BaseReader | undefined
@@ -284,7 +278,7 @@ let pages = (['slow', 'fast'] as const).map(reading => {
         // The next page is created before this one is destroyed
         if (shownReader.get() === prevReading) shownReader.set(undefined)
         prevLoadingUnbind()
-        await moveReadToHistory()
+        if (lastFilter) await moveReadToHistory(lastFilter)
       },
       feed: $feed,
       feedStats: computed([$feed, $stats], (feed, stats) => {

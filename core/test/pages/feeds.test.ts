@@ -299,6 +299,32 @@ describe('feeds page', () => {
     }
   })
 
+  test('reopens the feed with posts loaded during the reading', async () => {
+    busyUntilMenuLoader()
+    await waitLoading(busy)
+    let category = await addCategory({ title: 'A' })
+    let feed = await addFeed(
+      testFeed({ categoryId: category, reader: 'list', title: 'F' })
+    )
+    await addPost(testPost({ feedId: feed, reading: 'slow' }))
+    await setTimeout(10)
+
+    let page = openPage({ params: { feed }, route: 'slow' })
+    await waitLoading(page.loading)
+    let fresh = await addPost(testPost({ feedId: feed, reading: 'slow' }))
+    await setTimeout(10)
+    await ensureReader(page.posts, 'list').readPage()
+    await setTimeout(10)
+
+    equal(page.params.feed.get(), feed)
+    let reader = ensureReader(page.posts, 'list')
+    await waitLoading(reader.loading)
+    deepEqual(
+      reader.list.get().map(post => post.id),
+      [fresh]
+    )
+  })
+
   test('opens closed category instead of its next feed', async t => {
     busyUntilMenuLoader()
     await waitLoading(busy)

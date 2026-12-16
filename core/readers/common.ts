@@ -12,6 +12,7 @@ import { nextValue } from '../lib/stores.ts'
 import { loaders } from '../loader/index.ts'
 import { nextUnreadRoute, slowMenu, unreadFastMenu } from '../menu.ts'
 import {
+  changePost,
   changeRead,
   hasUnreadPosts,
   type PostValue,
@@ -22,7 +23,7 @@ import {
   toReaderPost
 } from '../post.ts'
 import { navigate, router, type Routes } from '../router.ts'
-import { getCrdt, getDatabase, getTables } from '../schema.ts'
+import { getCrdt, getDatabase, getTables, hasDatabase } from '../schema.ts'
 import { markWelcomeStep } from '../welcome.ts'
 
 export interface BaseReader<Name extends ReaderName = ReaderName> {
@@ -120,11 +121,17 @@ async function waitDisappearFromMenu(filter: PostFilter): Promise<void> {
   while (menuHasUnread(filter)) await nextValue(menu)
 }
 
-function stillOpened(filter: PostFilter): boolean {
-  let current = router.get()
-  if (current.route !== filter.reading) return false
-  let params: { category?: string; feed?: string } = current.params
+function isTarget(
+  route: { params: object; route: string },
+  filter: PostFilter
+): boolean {
+  if (route.route !== filter.reading) return false
+  let params: { category?: string; feed?: string } = route.params
   return params.category === filter.categoryId && params.feed === filter.feedId
+}
+
+function stillOpened(filter: PostFilter): boolean {
+  return isTarget(router.get(), filter)
 }
 
 /**
@@ -137,7 +144,8 @@ export async function readAndMove(
   posts: ReaderPost[],
   nextFrom: string | undefined,
   readingPage: WritableAtom<boolean>
-): Promise<void> {
+): Promise<boolean> {
+  let reopen = false
   readingPage.set(true)
   await changeRead(
     posts.filter(post => !post.read).map(post => post.id),
@@ -164,18 +172,36 @@ export async function readAndMove(
           : current
       )
     } else if (layoutType.get() === 'desktop') {
-      navigate(
-        {
-          ...(nextUnreadRoute(filter.reading, filter) ?? { params: {}, route }),
-          popups: []
-        },
-        true
-      )
+      let next = nextUnreadRoute(filter.reading, filter) ?? {
+        params: {},
+        route
+      }
+      if (isTarget(next, filter)) {
+        // Posts came during the reading, while the route did not change
+        await moveReadToHistory(filter)
+        if (stillOpened(filter)) {
+          navigate(
+            current =>
+              current.route === 'fast' || current.route === 'slow'
+                ? {
+                    ...current,
+                    params: { ...current.params, from: undefined },
+                    popups: []
+                  }
+                : current,
+            true
+          )
+          reopen = true
+        }
+      } else {
+        navigate({ ...next, popups: [] }, true)
+      }
     } else {
       navigate({ params: {}, popups: [], route }, true)
     }
   }
   readingPage.set(false)
+  return reopen
 }
 
 /**
@@ -510,6 +536,12 @@ export function loadReadPostIds(filter: PostFilter): Promise<string[]> {
     `
   }
   return rows.then(list => list.map(row => row.id))
+}
+
+export async function moveReadToHistory(filter: PostFilter): Promise<void> {
+  if (!hasDatabase()) return
+  let posts = await loadReadPostIds(filter)
+  if (hasDatabase()) await changePost(posts, { read: 2 })
 }
 
 /**
