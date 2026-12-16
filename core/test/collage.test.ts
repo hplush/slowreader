@@ -151,6 +151,24 @@ describe('collage', () => {
     )
   })
 
+  test('tells area share of each cell', () => {
+    function shares(media: ReaderMedia[]): number[] {
+      return getMediaCollage(media)
+        .rows.flatMap(row => {
+          return row.blocks.flatMap(block => {
+            return block.type === 'cell'
+              ? [block.share]
+              : block.cells.map(i => i.share)
+          })
+        })
+        .map(i => Math.round(i * 1000) / 1000)
+    }
+    deepEqual(shares(photos(2, 1, 1)), [0.5, 0.5])
+    deepEqual(shares([landscape(), portrait()]), [0.64, 0.36])
+    deepEqual(shares(photos(3, 4, 3)), [0.667, 0.167, 0.167])
+    deepEqual(shares(photos(12, 4, 3)), Array(12).fill(0.083))
+  })
+
   test('ignores single visual item', () => {
     let media = [landscape(), photo(512, 512, 'image;mode=sticker'), photo()]
     media[2] = { ...media[2]!, type: 'audio' }

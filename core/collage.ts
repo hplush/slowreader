@@ -1,6 +1,11 @@
 import { isPhoto, isRoundVideo, type ReaderMedia } from './post.ts'
 
-export type CollageCell = { index: number; media: ReaderMedia; shape: number }
+export type CollageCell = {
+  index: number
+  media: ReaderMedia
+  shape: number
+  share: number
+}
 
 export type CollageBlock =
   | { cells: CollageCell[]; shape: number; type: 'column' }
@@ -30,7 +35,12 @@ function toCell(media: ReaderMedia, index: number): CollageCell {
   let width = media.size?.width
   let height = media.size?.height
   let shape = width && height ? width / height : 1
-  return { index, media, shape: Math.min(3, Math.max(0.5, shape)) }
+  return {
+    index,
+    media,
+    shape: Math.min(3, Math.max(0.5, shape)),
+    share: 0
+  }
 }
 
 function splitToCounts(total: number, rows: number): number[][] {
@@ -118,6 +128,23 @@ function layoutPiece(cells: CollageCell[]): CollageRow[] {
   return allowed.reduce((a, b) => (score(b) < score(a) - 1e-9 ? b : a)).rows
 }
 
+function setShares(rows: CollageRow[]): void {
+  let total = rows.reduce((sum, row) => sum + 1 / row.shape, 0)
+  for (let row of rows) {
+    let height = 1 / row.shape
+    for (let block of row.blocks) {
+      if (block.type === 'cell') {
+        block.share = (block.shape * height ** 2) / total
+      } else {
+        let width = block.shape * height
+        for (let cell of block.cells) {
+          cell.share = width ** 2 / cell.shape / total
+        }
+      }
+    }
+  }
+}
+
 /**
  * Albums longer than 10 are cut into near-equal pieces, so the row search
  * stays small and the last row does not get a lonely photo.
@@ -135,5 +162,6 @@ export function getMediaCollage(media: ReaderMedia[]): MediaCollage {
     rows.push(...layoutPiece(visual.slice(start, start + size)))
     start += size
   }
+  setShares(rows)
   return { other: media.filter(i => !isVisual(i)), rows }
 }

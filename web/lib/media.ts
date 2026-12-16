@@ -20,7 +20,7 @@ interface VideoSlot {
 }
 
 let slots = new Map<Element, VideoSlot>()
-let shares = new Map<Element, number>()
+let visible = new Set<Element>()
 let dismissed = new WeakSet<Element>()
 let started = new WeakSet<HTMLVideoElement>()
 let silenced = new WeakSet<HTMLVideoElement>()
@@ -40,12 +40,19 @@ function pauseSilently(video: HTMLVideoElement): void {
   video.pause()
 }
 
+function isFullyOnScreen(node: Element): boolean {
+  let rect = node.getBoundingClientRect()
+  let shown = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0)
+  // Fractional pixels make a whole video look slightly cut
+  return shown >= Math.min(rect.height, innerHeight) - 1
+}
+
 function pauseUnpicked(): Element | undefined {
   let scope = scopes.at(-1)
   let videos = [...slots.keys()].map(node => [node, findVideo(node)] as const)
   let picked = videos.some(([, i]) => i && !i.paused && !started.has(i))
     ? undefined
-    : [...shares.keys()]
+    : [...visible]
         .toSorted((a, b) => {
           return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
             ? -1
@@ -54,9 +61,9 @@ function pauseUnpicked(): Element | undefined {
         .find(node => {
           return (
             slots.get(node)!.auto &&
-            shares.get(node)! >= 0.5 &&
             !dismissed.has(node) &&
-            (!scope || scope.contains(node))
+            (!scope || scope.contains(node)) &&
+            isFullyOnScreen(node)
           )
         })
   for (let [node, video] of videos) {
@@ -158,8 +165,8 @@ function keepUnmuted(event: Event): void {
 
 /**
  * Only one video plays at the same time and only on the screen.
- * With `auto` the upper of videos on the screen is started without sound,
- * and the next one after its end.
+ * With `auto` the upper of videos fully on the screen is started
+ * without sound, and the next one after its end.
  */
 export function watchVideo(slot: VideoSlot): Attachment<HTMLElement> {
   return node => {
@@ -168,13 +175,9 @@ export function watchVideo(slot: VideoSlot): Attachment<HTMLElement> {
         for (let entry of entries) {
           if (!slots.has(entry.target)) continue
           if (entry.isIntersecting) {
-            shares.set(
-              entry.target,
-              entry.intersectionRect.height /
-                Math.min(entry.boundingClientRect.height, innerHeight)
-            )
+            visible.add(entry.target)
           } else {
-            shares.delete(entry.target)
+            visible.delete(entry.target)
             dismissed.delete(entry.target)
             let video = findVideo(entry.target)
             if (video) pauseSilently(video)
@@ -182,7 +185,8 @@ export function watchVideo(slot: VideoSlot): Attachment<HTMLElement> {
         }
         reviseVideos()
       },
-      { threshold: [0, 0.25, 0.5, 0.75, 1] }
+      // Few thresholds miss the moment a tall video covers the screen
+      { threshold: Array.from({ length: 101 }, (_, i) => i / 100) }
     )
     let controller = new AbortController()
     let options = { capture: true, signal: controller.signal }
@@ -205,7 +209,7 @@ export function watchVideo(slot: VideoSlot): Attachment<HTMLElement> {
       controller.abort()
       unwatch?.()
       slots.delete(node)
-      shares.delete(node)
+      visible.delete(node)
       places.delete(node)
       watcher!.unobserve(node)
     }
@@ -239,7 +243,7 @@ export function hiddenControls(
 }
 
 export function playIfVisible(video: HTMLVideoElement): void {
-  if ([...shares.keys()].some(node => node.contains(video))) {
+  if ([...visible].some(node => node.contains(video))) {
     video.play().catch(() => {})
   }
 }
