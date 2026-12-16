@@ -15,6 +15,7 @@ import { coachMessages } from '../messages/index.ts'
 import type { ParsedPost, ReaderPost } from '../post.ts'
 import { createPostsList } from '../posts-list.ts'
 import { GENERAL_CATEGORY, getDatabase, getTables } from '../schema.ts'
+import { hasCloud } from '../settings.ts'
 import {
   findSuggestions,
   KEEP_PERIOD,
@@ -46,10 +47,12 @@ export type CoachMessage =
       feeds: { action: SuggestionAction; id: string; title: string }[]
       type: 'suggestions'
     }
+  | { type: 'localData' }
 
 export type CoachKind = CoachMessage['type']
 
 export interface CoachData {
+  localDataSent: boolean
   muted: CoachKind[]
 }
 
@@ -103,8 +106,9 @@ function parseJson(data: null | string | undefined): unknown {
 
 export function parseCoachData(data: null | string | undefined): CoachData {
   let parsed = parseJson(data)
-  if (!isObject(parsed)) return { muted: [] }
+  if (!isObject(parsed)) return { localDataSent: false, muted: [] }
   return {
+    localDataSent: parsed.localDataSent === true,
     muted: Array.isArray(parsed.muted)
       ? KINDS.filter(kind => (parsed.muted as unknown[]).includes(kind))
       : []
@@ -132,7 +136,9 @@ export function parseCoachMessage(
   data: null | string | undefined
 ): CoachMessage | undefined {
   let parsed = parseJson(data)
-  if (!isObject(parsed) || !Array.isArray(parsed.feeds)) return undefined
+  if (!isObject(parsed)) return undefined
+  if (parsed.type === 'localData') return { type: 'localData' }
+  if (!Array.isArray(parsed.feeds)) return undefined
   let { feeds } = parsed
   if (
     parsed.type === 'deadFeeds' &&
@@ -197,6 +203,15 @@ async function findAdvice(): Promise<CoachMessage | undefined> {
   return { feeds: advice, type: 'suggestions' }
 }
 
+async function localDataWarningDue(
+  now: number,
+  data: CoachData
+): Promise<boolean> {
+  if (hasCloud.get() || data.localDataSent) return false
+  let feed = await loadFeed(COACH_FEED)
+  return !!feed?.createdAt && now - feed.createdAt >= 14 * 86400
+}
+
 /**
  * Messages about dead feeds and suggestions, once in 30 days after
  * the last message.
@@ -206,22 +221,29 @@ async function getCoachMessages(
   loaderData: null | string | undefined
 ): Promise<ParsedPost[]> {
   let now = nowInSeconds()
-  if (last?.lastPublishedAt && now - last.lastPublishedAt < 30 * 86400) {
-    return []
-  }
-  let { muted } = parseCoachData(loaderData)
+  let data = parseCoachData(loaderData)
   let messages: CoachMessage[] = []
-  if (!muted.includes('deadFeeds')) {
+  if (await localDataWarningDue(now, data)) {
+    messages.push({ type: 'localData' })
+    await changeFeed(COACH_FEED, {
+      loaderData: JSON.stringify({ ...data, localDataSent: true })
+    })
+  }
+  let adviceDue =
+    !last?.lastPublishedAt || now - last.lastPublishedAt >= 30 * 86400
+  if (adviceDue && !data.muted.includes('deadFeeds')) {
     let dead = await findDeadFeeds(now)
     if (dead) messages.push(dead)
   }
-  if (!muted.includes('suggestions')) {
+  if (adviceDue && !data.muted.includes('suggestions')) {
     let advice = await findAdvice()
     if (advice) messages.push(advice)
   }
   if (messages.length === 0) {
-    // Like a hidden message, so the queries will wait for the next day
-    await changeFeed(COACH_FEED, { lastPublishedAt: now - 29 * 86400 })
+    if (adviceDue) {
+      // Like a hidden message, so the queries will wait for the next day
+      await changeFeed(COACH_FEED, { lastPublishedAt: now - 29 * 86400 })
+    }
     return []
   }
 
@@ -229,6 +251,7 @@ async function getCoachMessages(
   let date = i18nFormat.get().time(new Date(now * 1000), { dateStyle: 'long' })
   let titles = {
     deadFeeds: coachMessages.get().deadFeedsTitle({ date }),
+    localData: coachMessages.get().localDataTitle,
     suggestions: coachMessages.get().suggestionsTitle({ date })
   }
   return messages.map(message => ({
@@ -265,6 +288,7 @@ export type CoachRows =
       loading: boolean
       type: 'suggestions'
     }
+  | { type: 'localData' }
   | { type: 'unsupported' }
 
 function groupRows<Item, Key extends string>(
@@ -312,13 +336,13 @@ export function getCoachRows(
     }
   }
 
-  if (!message) {
+  if (!message || message.type === 'localData') {
     return {
       busy: $busy,
       error: $error,
       keep: () => Promise.resolve(),
       move: () => Promise.resolve(),
-      rows: atom({ type: 'unsupported' }),
+      rows: atom({ type: message ? 'localData' : 'unsupported' }),
       unfollow: () => Promise.resolve()
     }
   }

@@ -1209,6 +1209,13 @@
       },
       {
         feedId: COACH_FEED,
+        loaderData: JSON.stringify({ type: 'localData' }),
+        publishedAt: NOW - 60,
+        reading: 'slow',
+        title: 'Back up your app state'
+      },
+      {
+        feedId: COACH_FEED,
         loaderData: JSON.stringify({ type: 'news' }),
         publishedAt: NOW - 60,
         reading: 'slow',

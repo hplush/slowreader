@@ -18,6 +18,7 @@ import {
   getCoachRows,
   GENERAL_CATEGORY,
   getDeadFeed,
+  hasCloud,
   HTTPStatusError,
   type LastRefresh,
   loaders,
@@ -49,7 +50,7 @@ function addCoach(): Promise<void> {
 
 async function loadCoachPosts(
   last?: LastRefresh,
-  loaderData?: string
+  loaderData?: null | string
 ): Promise<ParsedPost[]> {
   let posts = loaders.coach.getPosts(
     createDownloadTask(),
@@ -72,11 +73,11 @@ async function loadResults(
 ): Promise<{ results: Record<string, string | undefined>; rows: CoachRows }> {
   let coach = getCoachRows({ loaderData: JSON.stringify(message), publishedAt })
   let unbind = coach.rows.listen(() => {})
-  await waitFor(coach.rows, i => i.type === 'unsupported' || !i.loading)
+  await waitFor(coach.rows, i => !('loading' in i) || !i.loading)
   let rows = coach.rows.get()
   unbind()
   let results: Record<string, string | undefined> = {}
-  if (rows.type !== 'unsupported') {
+  if ('groups' in rows) {
     for (let [, list] of rows.groups) {
       for (let row of list) results[row.id] = row.result
     }
@@ -183,6 +184,37 @@ describe('coach', () => {
     deepEqual(posts, [])
   })
 
+  test('warns local user about local data once', async () => {
+    await addCoach()
+    setCurrentTime(currentTime() + 13 * 86400_000)
+    deepEqual(await loadCoachPosts({ lastPublishedAt: ago(1) }), [])
+
+    setCurrentTime(currentTime() + 86400_000)
+    let posts = await loadCoachPosts(
+      { lastPublishedAt: ago(1) },
+      (await loadFeed(COACH_FEED))!.loaderData
+    )
+    deepEqual(
+      posts.map(i => i.title!.replace(/\s/g, ' ')),
+      ['Back up your app state']
+    )
+    deepEqual(toMessages(posts), [{ type: 'localData' }])
+    deepEqual((await loadResults({ type: 'localData' })).rows, {
+      type: 'localData'
+    })
+
+    let { loaderData } = (await loadFeed(COACH_FEED))!
+    deepEqual(parseCoachData(loaderData).localDataSent, true)
+    deepEqual(await loadCoachPosts({ lastPublishedAt: ago(1) }, loaderData), [])
+  })
+
+  test('does not warn cloud user about local data', async () => {
+    await addCoach()
+    hasCloud.set(true)
+    setCurrentTime(currentTime() + 15 * 86400_000)
+    deepEqual(await loadCoachPosts({ lastPublishedAt: ago(1) }), [])
+  })
+
   test('lists dead feeds in the order of the page', async () => {
     let feeds: FeedValue[] = [
       testFeed({ id: 'year', lastPublishedAt: ago(400) }),
@@ -276,7 +308,7 @@ describe('coach', () => {
       publishedAt: published
     })
     let unbind = coach.rows.listen(() => {})
-    await waitFor(coach.rows, i => i.type !== 'unsupported' && !i.loading)
+    await waitFor(coach.rows, i => 'loading' in i && !i.loading)
     await coach.keep('kept')
     await coach.move('fun')
     await coach.move('useful')
@@ -332,7 +364,7 @@ describe('coach', () => {
       publishedAt: nowInSeconds()
     })
     let unbind = coach.rows.listen(() => {})
-    await waitFor(coach.rows, i => i.type !== 'unsupported' && !i.loading)
+    await waitFor(coach.rows, i => 'loading' in i && !i.loading)
     await coach.unfollow('jane')
     unbind()
     equal(coach.error.get(), commonMessages.get().error5xx)
@@ -341,13 +373,15 @@ describe('coach', () => {
   })
 
   test('ignores broken data', async () => {
-    deepEqual(parseCoachData(null), { muted: [] })
-    deepEqual(parseCoachData('{'), { muted: [] })
-    deepEqual(parseCoachData('[]'), { muted: [] })
+    let empty = { localDataSent: false, muted: [] }
+    deepEqual(parseCoachData(null), empty)
+    deepEqual(parseCoachData('{'), empty)
+    deepEqual(parseCoachData('[]'), empty)
     deepEqual(parseCoachData('{"muted":["suggestions","unknown"]}'), {
+      localDataSent: false,
       muted: ['suggestions']
     })
-    deepEqual(parseCoachData('{"muted":1}'), { muted: [] })
+    deepEqual(parseCoachData('{"muted":1,"localDataSent":1}'), empty)
 
     equal(parseCoachMessage(undefined), undefined)
     equal(parseCoachMessage('{'), undefined)

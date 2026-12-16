@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     mdiCancel,
+    mdiCloudSync,
     mdiFilterPlusOutline,
     mdiFire,
     mdiFood,
@@ -8,6 +9,7 @@
     mdiTrashCanOutline
   } from '@mdi/js'
   import {
+    cloudMessages,
     type CoachRow,
     deadFeedsMessages,
     filtersMessages,
@@ -62,7 +64,7 @@
 
   // Buttons disappear after the press, so the focus goes to the same row
   $effect(() => {
-    if ($rows.type === 'unsupported' || !pressed) return
+    if (!('groups' in $rows) || !pressed) return
     let id = pressed.id
     let done = $rows.groups
       .flatMap(([, list]) => list)
@@ -103,7 +105,7 @@
     {/if}
     {#if row.result}
       <span class="post-coach_result">{row.result}</span>
-    {:else if $rows.type !== 'unsupported' && !$rows.loading}
+    {:else if 'loading' in $rows && !$rows.loading}
       <span class="post-coach_buttons">
         {#if advice === 'unfollow' || advice === 'dead'}
           <Button
@@ -169,6 +171,13 @@
       url={undefined}
       variant="warning"
     />
+  {:else if $rows.type === 'localData'}
+    <p>{$t.localDataText}</p>
+    <div class="post-coach_actions">
+      <Button href={getURL('signUp')} icon={mdiCloudSync} variant="main">
+        {$cloudMessages.createAccount}
+      </Button>
+    </div>
   {:else if $rows.type === 'suggestions'}
     <p>{@render pageLink($t.suggestionsText, 'suggestions')}</p>
     {#each $rows.groups as [action, list] (action)}
@@ -258,6 +267,14 @@
       flex-wrap: wrap;
       gap: 0.5rem 0.125rem;
       margin-inline-start: auto;
+    }
+
+    .post-coach_actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
 
     .post-coach_result {

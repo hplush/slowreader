@@ -15,6 +15,12 @@ export const coachMessages = i18n('coach', {
   nightLockNote:
     'Keeps late-night Fun scrolling from eating your sleep. ' +
     'Solve a math task if you need to open Fun.',
+  localDataText:
+    'Your feeds and reading history are stored only on this device ' +
+    'and will be lost with it. A cloud account keeps a copy and lets you ' +
+    'read on your phone and computer at the same time. Or set a monthly ' +
+    'reminder to export the app state.',
+  localDataTitle: 'Back up your app state',
   locked: params('Fun feed is locked until {time}'),
   pageTitle: 'Coach',
   remindUseful: 'Remind about Useful',
