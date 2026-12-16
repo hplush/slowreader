@@ -22,6 +22,7 @@
     isRoundVideo,
     isSensitiveHidden,
     isSticker,
+    layoutType,
     type MediaSize,
     type ReaderMedia,
     reportLoader,
@@ -177,7 +178,7 @@
     return watchVideo({
       auto:
         $canAutoplayVideos &&
-        (!cell || cell.share >= 0.5) &&
+        (!cell || ($layoutType === 'mobile' && cell.share >= 0.5)) &&
         (videos === 'viewer' || isRoundVideo(item)) &&
         !hidden &&
         !isHidden(item) &&
