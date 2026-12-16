@@ -733,9 +733,9 @@
           { bytes: 37_716, height: 441, width: 700 },
           { height: 564, width: 400 },
           { height: 441, width: 700 },
-          { height: 180, width: 320 },
+          { bytes: 4_400_000, height: 180, width: 320 },
           { height: 441, width: 700 },
-          { height: 240, width: 240 },
+          { bytes: 310_000, height: 240, width: 240 },
           { height: 564, width: 400 }
         ],
         preview: {

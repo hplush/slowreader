@@ -121,11 +121,6 @@
           <Icon path={play ? mdiPlay : mdiArrowDown} />
         {/if}
       </span>
-      {#if bytes}
-        <span class="click-to-load_size">
-          {formatSize($i18nFormat, bytes)}
-        </span>
-      {/if}
     </Clickable>
     {#if sensitive}
       <span class="click-to-load_sensitive" aria-hidden="true">
@@ -137,11 +132,17 @@
       <span {id} class="click-to-load_alt">{alt}</span>
     {/if}
   </span>
+  {#if bytes}
+    <span class="click-to-load_size" aria-hidden="true">
+      {formatSize($i18nFormat, bytes)}
+    </span>
+  {/if}
 </span>
 
 <style lang="postcss">
   :global {
     .click-to-load {
+      position: relative;
       display: grid;
       max-width: 100%;
       color: var(--secondary-text-color);
@@ -150,7 +151,6 @@
       border-radius: var(--base-radius);
 
       &.is-pictured {
-        position: relative;
         overflow: hidden;
       }
 
@@ -265,10 +265,24 @@
     }
 
     .click-to-load_size {
-      font: var(--control-secondary-font);
+      position: absolute;
+      inset-inline-end: 0.5rem;
+      bottom: 0.5rem;
+      padding: 0.25rem 0.375rem;
+      font: var(--badge-font);
+      color: var(--media-loader-color);
+      pointer-events: none;
+      background: var(--media-loader-background);
+      border-radius: var(--base-radius);
+
+      .click-to-load.is-round & {
+        inset-inline: 0;
+        bottom: 12%;
+        width: fit-content;
+        margin-inline: auto;
+      }
     }
 
-    .click-to-load.is-pictured .click-to-load_size,
     .click-to-load.is-pictured .click-to-load_alt {
       padding: 0.125rem 0.375rem;
       color: var(--text-color);

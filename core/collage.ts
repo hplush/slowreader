@@ -145,6 +145,22 @@ function setShares(rows: CollageRow[]): void {
   }
 }
 
+export function everyVideoTakesHalf(collage: MediaCollage): boolean {
+  return collage.rows.every(row => {
+    return row.blocks.every(block => {
+      let cells = block.type === 'cell' ? [block] : block.cells
+      return cells.every(cell => {
+        let { type } = cell.media
+        return (
+          !type.startsWith('video') ||
+          type.endsWith(';mode=gif') ||
+          cell.share >= 0.5
+        )
+      })
+    })
+  })
+}
+
 /**
  * Albums longer than 10 are cut into near-equal pieces, so the row search
  * stays small and the last row does not get a lonely photo.

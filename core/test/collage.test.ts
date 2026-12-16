@@ -2,6 +2,7 @@ import { deepEqual, equal } from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
 import {
+  everyVideoTakesHalf,
   getMediaCollage,
   type MediaCollage,
   type ReaderMedia
@@ -167,6 +168,18 @@ describe('collage', () => {
     deepEqual(shares([landscape(), portrait()]), [0.64, 0.36])
     deepEqual(shares(photos(3, 4, 3)), [0.667, 0.167, 0.167])
     deepEqual(shares(photos(12, 4, 3)), Array(12).fill(0.083))
+  })
+
+  test('checks that every video takes half of collage', () => {
+    function check(media: ReaderMedia[]): boolean {
+      return everyVideoTakesHalf(getMediaCollage(media))
+    }
+    equal(check([photo(1, 1, 'video'), photo(1, 1, 'video')]), true)
+    equal(check([photo(4, 3, 'video'), portrait()]), true)
+    equal(check([photo(16, 9, 'video'), photo(9, 16, 'video')]), false)
+    equal(check([photo(4, 3, 'video'), photo(3, 4, 'video;mode=gif')]), true)
+    equal(check(photos(2, 1, 1)), true)
+    equal(check([landscape(), photo(4, 3, 'video'), landscape()]), false)
   })
 
   test('ignores single visual item', () => {

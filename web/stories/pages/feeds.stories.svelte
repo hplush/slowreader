@@ -419,7 +419,7 @@
       ],
       mediaSizes: [
         { height: 1200, width: 900 },
-        { height: 180, width: 320 },
+        { bytes: 4_400_000, height: 180, width: 320 },
         { height: 900, width: 1200 }
       ],
       originId: 'album-video',

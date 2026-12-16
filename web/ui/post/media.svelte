@@ -10,9 +10,9 @@
   } from '@mdi/js'
   import {
     canAutoplayVideos,
-    type CollageCell,
     commonMessages,
     downloadedMedia,
+    everyVideoTakesHalf,
     formatSize,
     getMediaCollage,
     getMediaPreview,
@@ -173,12 +173,13 @@
 
   function autoplay(
     item: ReaderMedia,
-    cell: CollageCell | undefined
+    inCollage: boolean
   ): Attachment<HTMLElement> {
     return watchVideo({
       auto:
         $canAutoplayVideos &&
-        (!cell || ($layoutType === 'mobile' && cell.share >= 0.5)) &&
+        (!inCollage ||
+          ($layoutType === 'mobile' && everyVideoTakesHalf(layout))) &&
         (videos === 'viewer' || isRoundVideo(item)) &&
         !hidden &&
         !isHidden(item) &&
@@ -409,7 +410,7 @@
   />
 {/snippet}
 
-{#snippet entry(item: ReaderMedia, cell: CollageCell | undefined)}
+{#snippet entry(item: ReaderMedia, cell: boolean)}
   {#if item.type.startsWith('video') && opensViewer(item)}
     {#if waitsClick(item, $saveData, $downloadedMedia)}
       <span
@@ -419,7 +420,7 @@
         }}
         {@attach autoplay(item, cell)}
       >
-        {@render click(item, !!cell, () => {
+        {@render click(item, cell, () => {
           if (item.sensitive) revealMedia(media)
           onopen?.(item.url, frames.get(item.url)!)
         })}
@@ -444,7 +445,7 @@
   {:else if item.type.startsWith('video') && !item.type.endsWith(';mode=gif')}
     <span class="post-media_frame" {@attach autoplay(item, cell)}>
       {#if waitsClick(item, $saveData, $downloadedMedia)}
-        {@render click(item, !!cell, () => {
+        {@render click(item, cell, () => {
           loadClicked(item)
         })}
       {:else}
@@ -457,7 +458,7 @@
       {/if}
     </span>
   {:else if waitsClick(item, $saveData, $downloadedMedia)}
-    {@render click(item, !!cell, () => {
+    {@render click(item, cell, () => {
       loadClicked(item)
     })}
   {:else if item.type.startsWith('image') && broken.has(item.url)}
@@ -602,13 +603,13 @@
                         style:flex-grow={1 / cell.shape}
                         class="post-media_cell"
                       >
-                        {@render entry(cell.media, cell)}
+                        {@render entry(cell.media, true)}
                       </div>
                     {/each}
                   </div>
                 {:else}
                   <div style:flex-grow={block.shape} class="post-media_cell">
-                    {@render entry(block.media, block)}
+                    {@render entry(block.media, true)}
                   </div>
                 {/if}
               {/each}
@@ -617,7 +618,7 @@
         </div>
       {/if}
       {#each layout.other as item, index (`${item.url}${index}`)}
-        {@render entry(item, undefined)}
+        {@render entry(item, false)}
       {/each}
     </div>
     {#if hidden}
