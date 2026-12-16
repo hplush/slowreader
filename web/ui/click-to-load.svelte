@@ -72,6 +72,7 @@
   class="click-to-load"
   class:is-fill={fill}
   class:is-pictured={placeholder || poster}
+  class:is-play={play}
   class:is-round={round}
 >
   {#if !fill}
@@ -238,6 +239,17 @@
 
       .click-to-load.is-fill &:focus-visible {
         outline-offset: -3px;
+      }
+
+      .click-to-load.is-play & {
+        position: static;
+      }
+
+      .click-to-load.is-play &::after {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        content: '';
       }
     }
 
