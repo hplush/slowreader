@@ -117,9 +117,6 @@ export const testTelegramCreator: NonNullable<
       testTelegram.destroyed.push(name)
       return Promise.resolve()
     },
-    onLog() {
-      return () => {}
-    },
     onUpdate(listener) {
       listeners.add(listener)
       return () => {

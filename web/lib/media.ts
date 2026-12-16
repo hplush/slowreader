@@ -7,9 +7,7 @@ import {
   loadMediaBlob,
   loadPageMedia,
   type MediaPlace,
-  type PostMedia,
-  traceVideoPart,
-  traceVideoPlayer
+  type PostMedia
 } from '@slowreader/core'
 import type { Attachment } from 'svelte/attachments'
 
@@ -271,15 +269,11 @@ async function loadPart(request: MediaPartRequest): Promise<MediaPart> {
 
 function answerToPlayer(event: MessageEvent<MediaPartRequest>): void {
   let port = event.ports[0]!
-  let { start, token } = event.data
-  traceVideoPart(token, start, 'asked')
   loadPart(event.data).then(
     part => {
-      traceVideoPart(token, start, part.missing ? 'missing' : 'loaded')
       port.postMessage(part, part.missing ? [] : [part.body])
     },
     () => {
-      traceVideoPart(token, start, 'failed')
       port.postMessage({ missing: true } satisfies MediaPart)
     }
   )
@@ -305,7 +299,6 @@ function openStream(
   navigator.serviceWorker.addEventListener('message', answerToPlayer)
   let token = crypto.randomUUID()
   streams.set(token, { player, signal, url })
-  traceVideoPlayer(token, player, signal)
   signal.addEventListener('abort', () => {
     streams.delete(token)
   })

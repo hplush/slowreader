@@ -57,7 +57,6 @@ export type FromTelegramWorker =
   | { error: string; id: number; type: 'fileError' }
   | { error: string; type: 'crash' }
   | { json: string; type: 'receive' }
-  | { line: string; type: 'log' }
   | { type: 'closed' }
   | { type: 'started' }
   | UncaughtMessage
@@ -68,16 +67,6 @@ function post(
 ): void {
   postMessage(message, { transfer })
 }
-
-/* eslint-disable no-console */
-for (let level of ['debug', 'error', 'info', 'log', 'warn'] as const) {
-  let print = console[level]
-  console[level] = (...lines: unknown[]) => {
-    post({ line: lines.join(' '), type: 'log' })
-    print.call(console, ...lines)
-  }
-}
-/* eslint-enable no-console */
 
 // Telegram’s WebSocket gateway takes one MTProto packet from a frame and
 // keeps the rest until the next frame, so answers were late by seconds.

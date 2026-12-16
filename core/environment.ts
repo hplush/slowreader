@@ -148,8 +148,6 @@ export interface TelegramClient {
    */
   destroy(): Promise<void>
 
-  onLog(listener: (line: string) => void): () => void
-
   onUpdate(listener: (update: TelegramObject) => void): () => void
 
   /**
