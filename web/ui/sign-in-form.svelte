@@ -116,24 +116,7 @@
       >
         {submit}
       </Button>
-      <Button
-        href={getURL('forgotPassword')}
-        icon={mdiLockQuestion}
-        size="wide"
-        variant="plain"
-      >
-        {$t.forgotPassword}
-      </Button>
     {:else}
-      <Button
-        disabled={$signingIn}
-        icon={mdiFormTextboxPassword}
-        size="wide"
-        type="submit"
-        variant="secondary"
-      >
-        {$t.signInWithPassword}
-      </Button>
       <Button
         icon={mdiKeyVariant}
         loader={$signingIn ? $t.signingIn : undefined}
@@ -143,7 +126,24 @@
       >
         {$t.signInWithPasskey}
       </Button>
+      <Button
+        disabled={$signingIn}
+        icon={mdiFormTextboxPassword}
+        size="wide"
+        type="submit"
+        variant="secondary"
+      >
+        {$t.signInWithPassword}
+      </Button>
     {/if}
+    <Button
+      href={getURL('forgotPassword')}
+      icon={mdiLockQuestion}
+      size="wide"
+      variant="plain"
+    >
+      {$t.forgotPassword}
+    </Button>
   </Stack>
 </Form>
 
