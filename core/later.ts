@@ -171,6 +171,7 @@ export async function moveToLater(post: PostValue): Promise<void> {
     parts.map(part => part.id),
     true
   )
+  if (!post.read) await changeRead([post.id], true)
   await updateParts(parts, part => toAuthor(part, feed, source), {
     accountId: null,
     feedId: null,

@@ -501,8 +501,6 @@ describe('feeds page', () => {
 
     let order = reader.list.get().map(post => post.id)
     keepMount(reader.moved)
-    await changeRead(['saved'], true)
-    await setTimeout(10)
     await moveToLater((await loadPost('saved'))!)
     deepEqual(
       reader.list.get().map(post => post.id),

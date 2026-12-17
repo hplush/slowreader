@@ -15,6 +15,7 @@ import {
   loadAccounts,
   loadFeeds,
   loadPosts,
+  moveToLaterById,
   readPositions,
   refreshPosts,
   sendReadPositions,
@@ -148,7 +149,7 @@ describe('read sync', () => {
     await changeRead([third!], true)
     deepEqual(readPositions.get(), {})
 
-    await changeRead([first!], true)
+    await moveToLaterById(first!)
     deepEqual(readPositions.get(), {
       [feedId]: { postOriginId: '1', sortedAt: 1001 }
     })

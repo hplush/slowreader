@@ -576,8 +576,7 @@ export function trackReadPosts(
     let read = new Set(rows.value.map(row => row.id))
     let prev = list.get()
     let next = prev.map(post => {
-      if (moved.get().has(post.id)) return post
-      let value: 0 | 1 = read.has(post.id) ? 1 : 0
+      let value: 0 | 1 = read.has(post.id) || moved.get().has(post.id) ? 1 : 0
       return post.read === value ? post : { ...post, read: value }
     })
     if (next.some((post, index) => post !== prev[index])) list.set(next)
