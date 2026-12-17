@@ -1,5 +1,32 @@
 # Change Log
 
+## 0.20261217.0
+
+_2026-12-17 · +1330 −465_
+
+### Sign-in reminders
+
+Menu marks Accounts when Bluesky sign-in expired or Telegram is not signed in on this device. A Telegram feed without sign-in on this device says why images and video do not load. On app start and after Slow Reader sign-in, the app opens Telegram sign-in with the reason, instead of the account popup.
+
+### Better Video Autoplay
+
+Videos start faster: the app loads the first seconds of videos near the screen in advance. It works only with video autoplay and without Save Data mode.
+
+Autoplay waits until the whole video is on the screen. In an album, videos start by themselves only on a phone and only if every video takes at least half of the album.
+
+A video waiting for a tap starts on a tap anywhere on it.
+
+### Security & Privacy
+
+- Stopped accepting the old Ed25519 key for new releases and server access, because NSA considers Ed25519 weakened.
+
+### Fixes
+
+- Fixed Bluesky “Sign in expired” with two devices: the app now always syncs with the cloud before checking for new posts.
+- Fixed “Sign in expired” on a device where you just signed in again to Bluesky, after an old device marked the sign in as expired.
+- Fixed Mark read showing the old read posts instead of new posts, which came to the same feed during the reading.
+- Fixed Telegram videos stopping for a few seconds right after the start.
+
 ## 0.20261214.2
 
 _2026-12-15 · +22 −11_
