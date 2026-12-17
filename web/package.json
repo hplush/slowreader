@@ -88,10 +88,10 @@
     "@slowreader/core": "workspace:*",
     "@slowreader/extension": "workspace:*",
     "@sqlite.org/sqlite-wasm": "3.55.0-build1",
-    "@storybook/addon-a11y": "11.0.5",
-    "@storybook/addon-themes": "11.0.5",
-    "@storybook/svelte": "11.0.5",
-    "@storybook/svelte-vite": "11.0.5",
+    "@storybook/addon-a11y": "11.0.7",
+    "@storybook/addon-themes": "11.0.7",
+    "@storybook/svelte": "11.0.7",
+    "@storybook/svelte-vite": "11.0.7",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "autoprefixer": "10.7.1",
     "keyux": "0.11.6",
@@ -103,11 +103,11 @@
     "postcss-smooth-corners": "0.2.0",
     "postcss-smooth-shadow": "0.3.2",
     "qr": "0.7.2",
-    "rollup": "4.70.2",
+    "rollup": "5.0.0-9",
     "sharp": "0.35.6",
-    "storybook": "11.0.5",
-    "svelte": "5.60.2",
-    "vite": "8.4.2"
+    "storybook": "11.0.7",
+    "svelte": "5.61.1",
+    "vite": "8.4.4"
   },
   "devDependencies": {
     "@size-limit/file": "14.3.0",
@@ -118,7 +118,7 @@
     "postcss-nesting": "14.0.3",
     "postcss-selector-parser": "7.2.1",
     "size-limit": "14.3.0",
-    "svelte-check": "4.8.0",
+    "svelte-check": "4.8.1",
     "uiverify": "1.13.0"
   },
   "engines": {
