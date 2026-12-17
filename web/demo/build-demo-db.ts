@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // Script to build the database and the settings for the demo mode.
 
 import { openDb } from '@nanostores/sql'
