@@ -137,7 +137,7 @@
 			"name": "@slowreader/server",
 			"dependencies": {
 				"@electric-sql/pglite": "0.6.3",
-				"@electric-sql/pglite-tools": "0.5.3",
+				"@electric-sql/pglite-tools": "0.4.17",
 				"@logux/actions": "0.8.1",
 				"@logux/core": "0.12.3",
 				"@logux/server": "0.17.2",
@@ -381,11 +381,11 @@
 			"integrity": "sha512-yHwomvolVafvUXhy5TdiJVkuNCxXn+bKOs2aWiWEQh/5YaV97Oa/abJz3dmx7lxgIUsUlS1Jl4mEfvJPo3YsVw==",
 		},
 
-		"@electric-sql/pglite-tools@0.5.3": {
-			"integrity": "sha512-rYcdyYMGXPKaY0pfHCc0aVqO/LiVW2/QreNV6mqdKrWMsz/cm04/gbAL7xg8NADn2cHC8Z/o2XnIsd1wVWR8qQ==",
+		"@electric-sql/pglite-tools@0.4.17": {
+			"integrity": "sha512-KMmpvgknDQVyepbqiPuXTgRsTVOv+V1gc4wdO4OuuMmuKB7fUKiihw/P9+70YyohIwz3YAPnd+1slQfKwauiHw==",
 			"peerDependencies": {
 				"@electric-sql/pglite": {
-					"specifier": "0.6.3",
+					"specifier": "0.5.17",
 					"version": "0.6.3",
 				},
 			},
