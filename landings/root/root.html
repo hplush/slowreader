@@ -72,7 +72,9 @@
         </span>
         <h1 class="header_name">Slow Reader</h1>
         <span class="header_dock">
-          <a class="button is-app" href="/app">Open app</a>
+          <a class="button is-app" href="/app"
+            ><span class="button_text">Open app</span></a
+          >
           <a
             class="button is-demo"
             aria-label="Start demo"
@@ -82,7 +84,9 @@
             <span class="button_short">Demo</span>
           </a>
         </span>
-        <a class="button is-login" href="/app">Log in</a>
+        <a class="button is-login" href="/app"
+          ><span class="button_text">Log in</span></a
+        >
       </div>
     </header>
 
@@ -119,9 +123,11 @@
               A reader app to take back your socials from Big Tech
             </p>
             <div class="section_actions">
-              <a class="button is-app is-big" href="/app">Open app</a>
+              <a class="button is-app is-big" href="/app"
+                ><span class="button_text">Open app</span></a
+              >
               <a class="button is-demo is-big" href="/copy-demo-db"
-                >Start demo</a
+                ><span class="button_text">Start demo</span></a
               >
             </div>
           </div>
@@ -191,18 +197,48 @@
         </div>
       </section>
 
-      <section class="section is-under-construction">
-        <div class="construction">
-          <p class="construction_note">Under construction</p>
-          <h2 class="construction_title">Put all your feeds together</h2>
-          <p class="construction_text">
-            RSS, Mastodon, Bluesky and more in one app via plugins.
+      <section class="section is-networks">
+        <div class="networks">
+          <h2 class="networks_title">Put all your feeds together</h2>
+          <p class="networks_text">Add your feeds from:</p>
+          <ul class="networks_list">
+            <li class="networks_item is-bluesky">
+              <svg class="networks_logo" aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"
+                />
+              </svg>
+              <span class="networks_name">Bluesky</span>
+            </li>
+            <li class="networks_item is-mastodon">
+              <svg class="networks_logo" aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38q.398-.092.786-.213c.585-.184 1.27-.39 1.774-.753a.06.06 0 0 0 .023-.043v-1.809a.05.05 0 0 0-.02-.041.05.05 0 0 0-.046-.01 20.3 20.3 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.6 5.6 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422q.059-.011.11-.024c2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545m-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102q0-1.965 1.011-3.12c.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164q1.012 1.155 1.012 3.12z"
+                />
+              </svg>
+              <span class="networks_name">Mastodon</span>
+            </li>
+            <li class="networks_item is-rss">
+              <svg class="networks_logo" aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M6.18,15.64A2.18,2.18 0 0,1 8.36,17.82C8.36,19 7.38,20 6.18,20C5,20 4,19 4,17.82A2.18,2.18 0 0,1 6.18,15.64M4,4.44A15.56,15.56 0 0,1 19.56,20H16.73A12.73,12.73 0 0,0 4,7.27V4.44M4,10.1A9.9,9.9 0 0,1 13.9,20H11.07A7.07,7.07 0 0,0 4,12.93V10.1Z"
+                />
+              </svg>
+              <span class="networks_name">RSS</span>
+            </li>
+            <li class="networks_item is-telegram">
+              <svg class="networks_logo" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z" />
+              </svg>
+              <span class="networks_name">Telegram</span>
+            </li>
+          </ul>
+          <p class="networks_note">
+            Follow friends on Bluesky and Mastodon even without an account
           </p>
-          <p class="construction_text">
-            Addictive and useful feeds live together, but we will help you
-            switch to useful more often.
+          <p class="networks_text is-soon">
+            More networks are coming as plugins
           </p>
-          <p class="construction_eta">ETA: 2026</p>
         </div>
       </section>
 

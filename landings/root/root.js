@@ -57,6 +57,20 @@ resizes.observe(hero.querySelector('.section_content'))
 addEventListener('resize', fly)
 void document.fonts.ready.then(fly)
 
+function observeByHeaderSide(observe) {
+  let bottom
+  let observer
+  function update() {
+    let next = header.getBoundingClientRect().top > 0
+    if (next === bottom) return
+    bottom = next
+    observer?.disconnect()
+    observer = observe(bottom)
+  }
+  update()
+  addEventListener('resize', update)
+}
+
 function setScrolled(scrolled) {
   document.documentElement.classList.toggle('is-scrolled', scrolled)
 }
@@ -74,42 +88,39 @@ if (
   ).observe(hero)
 } else {
   // Browsers without scroll-driven animations show header buttons after hero
-  new IntersectionObserver(
-    ([entry]) => {
-      setScrolled(!entry.isIntersecting)
-    },
-    // The hero buttons hide behind the top header, but leave the screen above
-    // the bottom one
-    {
-      rootMargin:
-        header.getBoundingClientRect().top > 0
-          ? '0px'
-          : `-${header.offsetHeight}px 0px 0px 0px`
-    }
-  ).observe(hero.querySelector('.section_actions'))
+  observeByHeaderSide(bottom => {
+    let observer = new IntersectionObserver(
+      ([entry]) => {
+        setScrolled(!entry.isIntersecting)
+      },
+      // The hero buttons hide behind the top header, but leave the screen
+      // above the bottom one
+      { rootMargin: bottom ? '0px' : `-${header.offsetHeight}px 0px 0px 0px` }
+    )
+    observer.observe(hero.querySelector('.section_actions'))
+    return observer
+  })
 }
 
 // Both the browser interface and the header take the section’s color
 let metas = document.querySelectorAll('meta[name="theme-color"]')
 
-let themes = new IntersectionObserver(
-  entries => {
-    for (let entry of entries) {
-      if (entry.isIntersecting) {
-        let color = getComputedStyle(entry.target).backgroundColor
-        for (let meta of metas) meta.content = color
-        document.documentElement.style.setProperty('--section-color', color)
+observeByHeaderSide(bottom => {
+  let observer = new IntersectionObserver(
+    entries => {
+      for (let entry of entries) {
+        if (entry.isIntersecting) {
+          let color = getComputedStyle(entry.target).backgroundColor
+          for (let meta of metas) meta.content = color
+          document.documentElement.style.setProperty('--section-color', color)
+        }
       }
-    }
-  },
-  // No section is half visible when the footer is revealed
-  {
-    rootMargin:
-      header.getBoundingClientRect().top > 0
-        ? '-98% 0px -1% 0px'
-        : '-1% 0px -98% 0px'
+    },
+    // No section is half visible when the footer is revealed
+    { rootMargin: bottom ? '-98% 0px -1% 0px' : '-1% 0px -98% 0px' }
+  )
+  for (let section of document.querySelectorAll('main > .section')) {
+    observer.observe(section)
   }
-)
-for (let section of document.querySelectorAll('main > .section')) {
-  themes.observe(section)
-}
+  return observer
+})
