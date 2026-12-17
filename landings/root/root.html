@@ -18,15 +18,31 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta name="text-scale" content="scale" />
+    <meta
+      name="theme-color"
+      media="(aspect-ratio <= 3/4)"
+      content="--top-color('../generated/main-portrait.avif')"
+    />
+    <meta
+      name="theme-color"
+      content="--top-color('../generated-images/main/main.avif')"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="../node_modules/@fontsource-variable/catamaran/files/catamaran-latin-wght-normal.woff2"
+    />
     <title>Slow Reader</title>
     <meta
       name="description"
-      content="A coach to help you read more thoughtful content from your feeds"
+      content="A reader app to take back your socials from Big Tech"
     />
     <meta property="og:title" content="Slow Reader" />
     <meta
       property="og:description"
-      content="A coach to help you read more thoughtful content from your feeds"
+      content="A reader app to take back your socials from Big Tech"
     />
     <meta property="og:image" content="https://slowreader.app/og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -50,14 +66,18 @@
             class="header_logo_image"
             alt=""
             height="32"
-            src="../generated/logo-64.png"
+            src="../generated/logo-64.avif"
             width="32"
           />
         </span>
         <h1 class="header_name">Slow Reader</h1>
         <span class="header_dock">
           <a class="button is-app" href="/app">Open app</a>
-          <a class="button is-demo" href="/copy-demo-db">
+          <a
+            class="button is-demo"
+            aria-label="Start demo"
+            href="/copy-demo-db"
+          >
             <span class="button_long">Start demo</span>
             <span class="button_short">Demo</span>
           </a>
@@ -81,39 +101,55 @@
           />
         </picture>
         <div class="section_content">
-          <h2 class="section_title">Unrot your feed</h2>
-          <p class="section_subtitle">
-            A coach to help you read more thoughtful content from your feeds
-          </p>
-          <div class="section_actions">
-            <a class="button is-app is-big" href="/app">Open app</a>
-            <a class="button is-demo is-big" href="/copy-demo-db">Start demo</a>
+          <div class="section_intro">
+            <div class="section_brand" aria-hidden="true">
+              <span class="header_logo">
+                <img
+                  class="header_logo_image"
+                  alt=""
+                  height="48"
+                  src="../generated/logo-128.avif"
+                  width="48"
+                />
+              </span>
+              Slow Reader
+            </div>
+            <h2 class="section_title">Unrot your feed</h2>
+            <p class="section_subtitle">
+              A reader app to take back your socials from Big Tech
+            </p>
+            <div class="section_actions">
+              <a class="button is-app is-big" href="/app">Open app</a>
+              <a class="button is-demo is-big" href="/copy-demo-db"
+                >Start demo</a
+              >
+            </div>
           </div>
           <div class="devices">
-            <picture class="laptop">
-              <source
-                media="(width > 64rem) and (aspect-ratio > 1)"
-                sizes="calc(min(60rem, (100vh - 30rem) / 0.74) * 0.864)"
-                srcset="../screenshots/slow-laptop.png"
-              />
-              <img
-                class="laptop_screen"
-                alt="Slow Reader on a laptop with a feed and an open post"
-                height="860"
-                width="1290"
-              />
-            </picture>
             <picture class="phone">
               <source
                 media="(width > 64rem) and (aspect-ratio > 1)"
-                sizes="calc(min(60rem, (100vh - 30rem) / 0.74) * 0.316)"
-                srcset="../screenshots/slow-phone.png"
+                sizes="calc(min(38vw, 100vh - 13rem) * 0.436)"
+                srcset="../screenshots/slow-phone.webp"
               />
               <img
                 class="phone_screen"
-                alt="Slow Reader on a phone with a list of posts"
+                alt="Slow Reader on a phone with a post liked by swipe"
                 height="915"
                 width="412"
+              />
+            </picture>
+            <picture class="laptop">
+              <source
+                media="(width > 64rem) and (aspect-ratio > 1)"
+                sizes="calc(min(38vw, 100vh - 13rem) * 1.31)"
+                srcset="../screenshots/suggestions-laptop.webp"
+              />
+              <img
+                class="laptop_screen"
+                alt="Slow Reader on a laptop with suggestions to move feeds between Useful and Fun"
+                height="860"
+                width="1290"
               />
             </picture>
           </div>
@@ -121,44 +157,36 @@
       </section>
 
       <section class="section is-mobile is-screenshots">
-        <div class="slider">
-          <div class="slider_slides">
-            <div class="slider_slide">
-              <picture class="phone">
-                <source
-                  media="(width <= 64rem), (aspect-ratio <= 1)"
-                  sizes="calc(min(100vw - 1rem, 28rem, (100vh - 5rem) / 2.135) * 0.93)"
-                  srcset="../screenshots/slow-phone.png"
-                />
-                <img
-                  class="phone_screen"
-                  alt=""
-                  height="915"
-                  loading="lazy"
-                  width="412"
-                />
-              </picture>
-            </div>
-            <div class="slider_slide">
-              <picture class="laptop">
-                <source
-                  media="(width <= 64rem), (aspect-ratio <= 1)"
-                  sizes="calc(min(100vw - 1rem, 40rem) * 0.96)"
-                  srcset="../screenshots/slow-laptop.png"
-                />
-                <img
-                  class="laptop_screen"
-                  alt=""
-                  height="860"
-                  loading="lazy"
-                  width="1290"
-                />
-              </picture>
-            </div>
-          </div>
-          <div class="slider_dots">
-            <span class="slider_dot is-current"></span>
-            <span class="slider_dot"></span>
+        <div class="collage">
+          <div class="collage_box">
+            <picture class="laptop">
+              <source
+                media="(width <= 64rem), (aspect-ratio <= 1)"
+                sizes="calc(min(100vw - 0.5rem, (100vh - 7rem) * 0.6) * 1.23)"
+                srcset="../screenshots/suggestions-laptop.webp"
+              />
+              <img
+                class="laptop_screen"
+                alt="Slow Reader on a laptop with suggestions to move feeds between Useful and Fun"
+                height="860"
+                loading="lazy"
+                width="1290"
+              />
+            </picture>
+            <picture class="phone">
+              <source
+                media="(width <= 64rem), (aspect-ratio <= 1)"
+                sizes="calc(min(100vw - 0.5rem, (100vh - 7rem) * 0.6) * 0.51)"
+                srcset="../screenshots/slow-phone.webp"
+              />
+              <img
+                class="phone_screen"
+                alt="Slow Reader on a phone with a post liked by swipe"
+                height="915"
+                loading="lazy"
+                width="412"
+              />
+            </picture>
           </div>
         </div>
       </section>

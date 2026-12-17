@@ -1,8 +1,10 @@
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import sharp from 'sharp'
 import type { Plugin } from 'vite'
+
+import { replaceTopColor } from '../postcss/top-color.ts'
 
 const IMAGES = join(import.meta.dirname, '..', 'generated-images')
 const GENERATED = join(import.meta.dirname, '..', 'generated')
@@ -19,7 +21,7 @@ const ICON = join(
 )
 
 const WIDTHS = [640, 960, 1280, 1920, 2560]
-const ICON_WIDTH = 64
+const ICON_WIDTHS = [64, 128]
 
 async function fresh(source: string, generated: string): Promise<boolean> {
   try {
@@ -84,11 +86,11 @@ export function images(): Plugin {
       if (existsSync(SCREENSHOTS)) {
         await Promise.all(
           (await readdir(SCREENSHOTS))
-            .filter(file => file.endsWith('.png'))
+            .filter(file => file.endsWith('.webp'))
             .map(async file => {
               let source = join(SCREENSHOTS, file)
               let { width } = await sharp(source).metadata()
-              let name = file.replace(/\.png$/, '')
+              let name = file.replace(/\.webp$/, '')
               let sizes = []
               for (let size = width; size >= 320; size /= 1.2) {
                 sizes.push(Math.round(size))
@@ -108,12 +110,14 @@ export function images(): Plugin {
         )
       }
 
-      let logo = join(GENERATED, `logo-${ICON_WIDTH}.png`)
-      if (!(await fresh(ICON, logo))) {
-        await sharp(ICON)
-          .resize(ICON_WIDTH, ICON_WIDTH)
-          .png({ palette: true })
-          .toFile(logo)
+      for (let width of ICON_WIDTHS) {
+        let logo = join(GENERATED, `logo-${width}.avif`)
+        if (!(await fresh(ICON, logo))) {
+          await sharp(ICON)
+            .resize(width, width)
+            .avif({ quality: 90 })
+            .toFile(logo)
+        }
       }
 
       let ogLogo = join(GENERATED, 'og', 'logo.png')
@@ -125,16 +129,17 @@ export function images(): Plugin {
     name: 'images',
 
     transformIndexHtml: {
-      handler(html) {
+      async handler(page, { filename }) {
+        let html = await replaceTopColor(page, dirname(filename))
         for (let [, file] of html.matchAll(
-          /\.\.\/screenshots\/([\w-]+\.png)/g
+          /\.\.\/screenshots\/([\w-]+\.webp)/g
         )) {
           if (!existsSync(join(SCREENSHOTS, file!))) {
             throw new Error(`Run pnpm -F landings screenshots to make ${file}`)
           }
         }
         html = html.replace(
-          /srcset="\.\.\/screenshots\/([\w-]+)\.png"/g,
+          /srcset="\.\.\/screenshots\/([\w-]+)\.webp"/g,
           (_: string, name: string) => {
             let srcset = screenshots
               .get(name)!

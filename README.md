@@ -1,6 +1,6 @@
 # Slow Reader
 
-Web app coach to help you read more thoughtful content from your feeds .
+Web reader app to take back your socials from Big Tech.
 
 - Combine all feeds (social media, RSS) in a single app.
 - Track how each subscription is useful for you.

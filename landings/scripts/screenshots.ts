@@ -31,6 +31,7 @@ interface Screenshot {
   area?: string
   device: keyof typeof DEVICES
   path: string
+  textSize?: number
   prepare?: (page: Page) => Promise<void>
 }
 
@@ -38,17 +39,44 @@ async function openFeed(page: Page): Promise<void> {
   await page.locator('a[href^="/slow/"]').first().click()
 }
 
-async function openPost(page: Page): Promise<void> {
+async function waitForPage(page: Page): Promise<void> {
+  await page.waitForLoadState('networkidle')
+  await page.waitForFunction(
+    () => !document.querySelector('progress, [role="progressbar"]')
+  )
+  await page.waitForFunction(() =>
+    [...document.images].every(image => image.complete)
+  )
+  await page.evaluate(() => document.fonts.ready)
+}
+
+async function holdLikeSwipe(page: Page): Promise<void> {
   await openFeed(page)
-  await page
-    .locator('a[data-anchor="post"]')
-    .first()
-    .click({ position: { x: 8, y: 8 } })
+  await waitForPage(page)
+  let { height, width } = page.viewportSize()!
+  let cdp = await page.context().newCDPSession(page)
+  let x = width / 2 - 120
+  let y = height / 2
+  await cdp.send('Input.dispatchTouchEvent', {
+    touchPoints: [{ x, y }],
+    type: 'touchStart'
+  })
+  for (let i = 1; i <= 30; i++) {
+    await cdp.send('Input.dispatchTouchEvent', {
+      touchPoints: [{ x: x + i * 4, y }],
+      type: 'touchMove'
+    })
+    await page.waitForTimeout(16)
+  }
 }
 
 const LIST: Record<string, Screenshot> = {
-  'slow-laptop': { device: 'laptop', path: '/slow', prepare: openPost },
-  'slow-phone': { device: 'phone', path: '/slow', prepare: openFeed }
+  'slow-phone': { device: 'phone', path: '/slow', prepare: holdLikeSwipe },
+  'suggestions-laptop': {
+    device: 'laptop',
+    path: '/feeds/suggestions',
+    textSize: 135
+  }
 }
 
 if (
@@ -82,16 +110,14 @@ try {
     let page = await context.newPage()
     await page.goto('/copy-demo-db')
     await page.waitForURL('**/app')
+    if (screenshot.textSize) {
+      await page.evaluate(size => {
+        localStorage.setItem('slowreader:textSize', String(size))
+      }, screenshot.textSize)
+    }
     await page.goto(screenshot.path)
     await screenshot.prepare?.(page)
-    await page.waitForLoadState('networkidle')
-    await page.waitForFunction(
-      () => !document.querySelector('progress, [role="progressbar"]')
-    )
-    await page.waitForFunction(() =>
-      [...document.images].every(image => image.complete)
-    )
-    await page.evaluate(() => document.fonts.ready)
+    await waitForPage(page)
     // Demo has no cloud account, so the app shows the offline badge
     await page.evaluate(
       async client => {
@@ -107,11 +133,11 @@ try {
         ? await page.locator(screenshot.area).screenshot()
         : await page.screenshot()
     )
-      .png({ compressionLevel: 9, effort: 10 })
-      .toFile(join(SCREENSHOTS, `${name}.png`))
+      .webp({ effort: 6, lossless: true })
+      .toFile(join(SCREENSHOTS, `${name}.webp`))
     await context.close()
     process.stderr.write(
-      `${name}.png ${styleText('green', `${Math.round(size / 1024)} KB`)}\n`
+      `${name}.webp ${styleText('green', `${Math.round(size / 1024)} KB`)}\n`
     )
   }
 } finally {

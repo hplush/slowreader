@@ -6,7 +6,7 @@
     "role": "owner",
     "name": "Slow Reader",
     "email": "andrey@sitnik.es",
-    "description": "Open source team behind Slow Reader, a coach to help you read more thoughtful content from your feeds.",
+    "description": "Open source team behind Slow Reader, a reader app to take back your socials from Big Tech.",
     "webpageUrl": {
       "url": "https://slowreader.app/"
     }
@@ -15,7 +15,7 @@
     {
       "guid": "slowreader",
       "name": "Slow Reader",
-      "description": "A coach to help you read more thoughtful content from your feeds. It combines social networks and RSS in one local-first app and helps to split subscriptions into slow useful content and fast fun.",
+      "description": "A reader app to take back your socials from Big Tech. It combines social networks and RSS in one local-first app and helps to split subscriptions into slow useful content and fast fun.",
       "webpageUrl": {
         "url": "https://slowreader.app/"
       },

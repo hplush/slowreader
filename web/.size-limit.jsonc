@@ -44,7 +44,7 @@
       "dist/landing/**/*",
       "!dist/landing/small/**",
       "!dist/landing/og/**",
-      "!dist/landing/!(slow-phone-824-*|slow-laptop-1244-*).avif",
+      "!dist/landing/!(slow-phone-824-*|suggestions-laptop-1244-*).avif",
       "!dist/landing/*.css",
       "!dist/landing/*.woff",
       "!dist/landing/noto-*-{cyrillic,greek,devanagari,vietnamese}-*.woff2",

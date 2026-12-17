@@ -30,18 +30,22 @@ function fly() {
     let big = hero.querySelector(`.section_actions .${name}`)
     let small = header.querySelector(`.${name}`)
     let from = big.getBoundingClientRect()
-    if (!from.width || !small.offsetWidth) continue
+    if (!from.height || !small.offsetHeight) continue
     // The button is mid-flight, so only the dock tells where it will land
     let dock = small.offsetParent.getBoundingClientRect()
     small.style.setProperty(
       '--from-x',
-      `${from.left - dock.left - small.offsetLeft}px`
+      `${from.right - dock.left - small.offsetLeft - small.offsetWidth}px`
     )
     small.style.setProperty(
       '--from-y',
-      `${from.top + scrollY + document.body.scrollTop - dock.top - small.offsetTop}px`
+      `${from.top + scrollY - dock.top - small.offsetTop}px`
     )
-    small.style.setProperty('--from-scale', `${from.width / small.offsetWidth}`)
+    // Shrunk mobile label changes width, but not height or right edge
+    small.style.setProperty(
+      '--from-scale',
+      `${from.height / small.offsetHeight}`
+    )
   }
   document.documentElement.classList.add('is-flying')
 }
@@ -49,66 +53,63 @@ function fly() {
 // Title reflow on font load moves the placeholders without resizing them
 let resizes = new ResizeObserver(fly)
 resizes.observe(hero.querySelector('.section_content'))
-// Not the header: it also resizes mid-flight, when the label shrinks, and
-// then the shrunken button would become the scale of the next flight
-resizes.observe(hero)
+// Browser bars move the bottom header, but the svh hero keeps its size
+addEventListener('resize', fly)
 void document.fonts.ready.then(fly)
 
-// Browsers without scroll-driven animations show header buttons after hero
-let visibility = new IntersectionObserver(
-  ([entry]) => {
-    document.documentElement.classList.toggle(
-      'is-scrolled',
-      !entry.isIntersecting
-    )
-  },
-  // The hero buttons hide behind the top header, but leave the screen above
-  // the bottom one
-  {
-    rootMargin:
-      header.getBoundingClientRect().top > 0
-        ? '0px'
-        : `-${header.offsetHeight}px 0px 0px 0px`
-  }
-)
-visibility.observe(hero.querySelector('.section_actions'))
+function setScrolled(scrolled) {
+  document.documentElement.classList.toggle('is-scrolled', scrolled)
+}
+
+if (
+  CSS.supports('animation-timeline: view()') &&
+  !matchMedia('(prefers-reduced-motion: reduce)').matches
+) {
+  // Keep in sync with `animation-range: exit 0% exit 25%` in root.css
+  new IntersectionObserver(
+    ([entry]) => {
+      setScrolled(entry.intersectionRatio < 0.75)
+    },
+    { threshold: 0.75 }
+  ).observe(hero)
+} else {
+  // Browsers without scroll-driven animations show header buttons after hero
+  new IntersectionObserver(
+    ([entry]) => {
+      setScrolled(!entry.isIntersecting)
+    },
+    // The hero buttons hide behind the top header, but leave the screen above
+    // the bottom one
+    {
+      rootMargin:
+        header.getBoundingClientRect().top > 0
+          ? '0px'
+          : `-${header.offsetHeight}px 0px 0px 0px`
+    }
+  ).observe(hero.querySelector('.section_actions'))
+}
 
 // Both the browser interface and the header take the section’s color
-let theme = document.createElement('meta')
-theme.name = 'theme-color'
-document.head.append(theme)
+let metas = document.querySelectorAll('meta[name="theme-color"]')
 
 let themes = new IntersectionObserver(
   entries => {
     for (let entry of entries) {
       if (entry.isIntersecting) {
         let color = getComputedStyle(entry.target).backgroundColor
-        theme.content = color
+        for (let meta of metas) meta.content = color
         document.documentElement.style.setProperty('--section-color', color)
       }
     }
   },
-  { threshold: 0.5 }
+  // No section is half visible when the footer is revealed
+  {
+    rootMargin:
+      header.getBoundingClientRect().top > 0
+        ? '-98% 0px -1% 0px'
+        : '-1% 0px -98% 0px'
+  }
 )
-for (let section of document.querySelectorAll('.section')) {
+for (let section of document.querySelectorAll('main > .section')) {
   themes.observe(section)
-}
-
-for (let slider of document.querySelectorAll('.slider')) {
-  let slides = slider.querySelector('.slider_slides')
-  let dots = slider.querySelectorAll('.slider_dot')
-  let current = new IntersectionObserver(
-    entries => {
-      for (let entry of entries) {
-        if (entry.isIntersecting) {
-          let index = [...slides.children].indexOf(entry.target)
-          for (let [i, dot] of dots.entries()) {
-            dot.classList.toggle('is-current', i === index)
-          }
-        }
-      }
-    },
-    { root: slides, threshold: 0.5 }
-  )
-  for (let slide of slides.children) current.observe(slide)
 }

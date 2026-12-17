@@ -4,7 +4,7 @@
 
 Write it as **Slow Reader**: two words, both capitalized.
 
-One-line description: _A coach to help you read more thoughtful content from your feeds._
+One-line description: _A reader app to take back your socials from Big Tech._
 
 ## Logo
 
