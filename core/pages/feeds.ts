@@ -1,5 +1,6 @@
 import { atom, computed, effect, type ReadableAtom } from 'nanostores'
 
+import { getOwnerToSignIn } from '../account.ts'
 import { type CategoryValue, getCategory } from '../category.ts'
 import { layoutType } from '../environment.ts'
 import { type FeedValue, getFeed } from '../feed.ts'
@@ -286,6 +287,7 @@ let pages = (['slow', 'fast'] as const).map(reading => {
       }),
       loading: $loading,
       locked: $locked,
+      ownerToSignIn: getOwnerToSignIn($feed),
       params,
       posts: $posts,
       postsLoading: $postsLoading,

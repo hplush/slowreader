@@ -7,6 +7,7 @@
     mdiRefresh
   } from '@mdi/js'
   import {
+    accountsNeedSignIn,
     backRoute,
     isOtherRoute,
     isRefreshing,
@@ -115,7 +116,7 @@
     <NavbarButton
       name={$t.menu}
       current={isOtherRoute($router)}
-      dot={$syncStatusType === 'error'}
+      dot={$syncStatusType === 'error' || $accountsNeedSignIn}
       hasSubmenu="navbar_submenu"
       href={$layoutType === 'desktop' ? getURL('add') : getURL('menu')}
       icon={mdiMenu}

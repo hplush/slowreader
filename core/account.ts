@@ -1,6 +1,7 @@
 import type { SqlStore, SqlStoreValue } from '@nanostores/sql'
 import { delay } from 'nanodelay'
 import {
+  atom,
   computed,
   effect,
   type ReadableAtom,
@@ -14,7 +15,7 @@ import {
   deviceSessions,
   saveDeviceSession
 } from './device-sessions.ts'
-import { getEnvironment } from './environment.ts'
+import { getEnvironment, onEnvironment } from './environment.ts'
 import {
   errorToMessage,
   HTTPStatusError,
@@ -37,6 +38,7 @@ import { currentTime, nowInSeconds } from './lib/date.ts'
 import type { DownloadTask } from './lib/download.ts'
 import { createQueue } from './lib/queue.ts'
 import { getStableId } from './lib/stable-id.ts'
+import { type Loadable, subscribeUntil } from './lib/stores.ts'
 import type {
   AccountAuth,
   FollowedAuthor,
@@ -48,7 +50,7 @@ import { hasTelegram } from './loader/telegram.ts'
 import { accountsMessages } from './messages/index.ts'
 import { deletePost } from './post.ts'
 import { deleteFeedStats } from './reactions.ts'
-import { openPopup, router } from './router.ts'
+import { navigate } from './router.ts'
 import {
   ACCOUNT_SERVICES,
   type AccountChanges,
@@ -58,6 +60,7 @@ import {
   GENERAL_CATEGORY,
   getCrdt,
   getTables,
+  lazyDbQuery,
   type NewAccount,
   openedDatabase
 } from './schema.ts'
@@ -218,6 +221,79 @@ export function canUseAccount(account: AccountValue): boolean {
   return !account.expired && !needsDeviceSignIn(account, deviceSessions.get())
 }
 
+let $accounts = lazyDbQuery(() => getTables().accounts.select())
+
+/**
+ * Dot on Accounts in the menu: Bluesky sign in expired
+ * or Telegram waits for the sign in on this device.
+ */
+export const accountsNeedSignIn = computed(
+  [$accounts, deviceSessions],
+  (accounts, sessions) => {
+    return !!accounts?.some(account => {
+      return account.expired || needsDeviceSignIn(account, sessions)
+    })
+  }
+)
+
+/**
+ * Home page opens the sign-in form of this service instead of the feeds.
+ * It is loading during the cloud download, when accounts are not here yet.
+ */
+export const serviceToSignIn = atom<
+  Loadable<AccountValue['service'] | undefined>
+>({ status: 'loading' })
+
+onEnvironment(() =>
+  effect(
+    [$accounts, deviceSessions, downloadingCloudData],
+    (accounts, sessions, downloading) => {
+      if (!accounts || downloading) {
+        serviceToSignIn.set({ status: 'loading' })
+      } else {
+        let account = accounts.find(i => needsDeviceSignIn(i, sessions))
+        serviceToSignIn.set({ status: 'ready', value: account?.service })
+      }
+    }
+  )
+)
+
+/**
+ * Slow Reader sign-in calls it, because only the sign-in from the start page
+ * leads to the home page, which does the same redirect.
+ */
+export function redirectIfDeviceSignInNeeded(): void {
+  subscribeUntil(serviceToSignIn, service => {
+    if (service.status === 'loading') return false
+    if (service.value) {
+      navigate(
+        { params: { service: service.value }, popups: [], route: 'accounts' },
+        true
+      )
+    }
+    return true
+  })
+}
+
+/**
+ * Slow feed page shows the sign-in note with it, because the feed’s images
+ * and video load only by the session of this device.
+ */
+export function getOwnerToSignIn(
+  $feed: ReadableAtom<FeedValue | undefined>
+): ReadableAtom<AccountValue | undefined> {
+  return computed(
+    [$feed, $accounts, deviceSessions],
+    (feed, accounts, sessions) => {
+      return accounts?.find(account => {
+        return (
+          account.id === feed?.accountId && needsDeviceSignIn(account, sessions)
+        )
+      })
+    }
+  )
+}
+
 /**
  * Account could be deleted on another device, while this one was closed.
  * The service should not list this device as signed in forever.
@@ -237,26 +313,6 @@ onClient(() =>
     if (db) void endSessionsOfDeletedAccounts()
   })
 )
-
-async function openDeviceSignIn(): Promise<void> {
-  let sessions = deviceSessions.get()
-  let accounts = await loadAccounts()
-  let account = accounts.find(i => needsDeviceSignIn(i, sessions))
-  if (account) openPopup('account', account.id)
-}
-
-export function askDeviceSignInAfterDownload(): void {
-  let unbind = effect(
-    [downloadingCloudData, openedDatabase, router],
-    (downloading, db, { route }) => {
-      if (!downloading && db && route !== 'home') {
-        // Home page redirect would drop the popup
-        unbind()
-        void openDeviceSignIn()
-      }
-    }
-  )
-}
 
 /**
  * Another account of the service takes the feeds, and the follows sync

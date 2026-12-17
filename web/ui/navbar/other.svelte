@@ -19,6 +19,7 @@
     mdiWifi
   } from '@mdi/js'
   import {
+    accountsNeedSignIn,
     FEED_ROUTES,
     type OtherName,
     pageNames,
@@ -69,7 +70,8 @@
     <NavbarItem
       name={$pageNames[route]}
       current={$router.route === route}
-      dot={route === 'cloud' && $syncStatusType === 'error'}
+      dot={(route === 'cloud' && $syncStatusType === 'error') ||
+        (route === 'accounts' && $accountsNeedSignIn)}
       href={getURL({ params: {}, route })}
       icon={ICONS[route]}
     />

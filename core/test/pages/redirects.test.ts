@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, test } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 
 import {
+  addAccount,
   addFeed,
   busy,
   busyUntilMenuLoader,
@@ -12,6 +13,7 @@ import {
   keepDemo,
   needWelcome,
   setLayoutType,
+  testAccount,
   testFeed,
   waitLoading
 } from '../../index.ts'
@@ -20,7 +22,8 @@ import {
   openRoute,
   restartClient,
   startClient,
-  waitFor
+  waitFor,
+  waitUntil
 } from '../utils.ts'
 
 describe('redirects page', () => {
@@ -75,7 +78,7 @@ describe('redirects page', () => {
       params: {},
       route: 'root'
     })
-    equal(currentPage.get().route, 'welcome')
+    await waitUntil(() => currentPage.get().route === 'welcome')
   })
 
   test('redirects from home depending on feeds', async () => {
@@ -86,7 +89,7 @@ describe('redirects page', () => {
       params: {},
       route: 'home'
     })
-    equal(currentPage.get().route, 'welcome')
+    await waitUntil(() => currentPage.get().route === 'welcome')
 
     await addFeed(testFeed({ reading: 'slow' }))
     openRoute({
@@ -97,18 +100,26 @@ describe('redirects page', () => {
     equal(currentPage.get().route, 'slow')
   })
 
+  test('opens sign in from home for account without session here', async () => {
+    await addAccount(testAccount({ credentials: null, service: 'telegram' }))
+    openRoute({
+      params: {},
+      route: 'home'
+    })
+    await waitUntil(() => currentPage.get().route === 'accounts')
+  })
+
   test('keeps the page after the demo page redirect', async () => {
     isDemo.set(true)
     await addFeed(testFeed({ reading: 'slow' }))
     keepMount(needWelcome)
     await waitFor(needWelcome, welcome => welcome === true)
 
-    // The app starts on the home page, which redirects during its creation
     restartClient({
       params: {},
       route: 'home'
     })
-    equal(currentPage.get().route, 'welcome')
+    await waitUntil(() => currentPage.get().route === 'welcome')
 
     openRoute({
       params: {},

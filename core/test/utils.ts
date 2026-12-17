@@ -55,6 +55,7 @@ import {
   type ReaderName,
   type RouteName,
   seenBuffer,
+  serviceToSignIn,
   setLayoutType,
   setupEnvironment,
   type NextPager,
@@ -297,6 +298,7 @@ export async function cleanClient(): Promise<void> {
     slowMenu,
     menuLoading,
     needWelcome,
+    serviceToSignIn,
     hasSources,
     fastPostsCount,
     slowPostsCount

@@ -4,14 +4,18 @@
 
 <script lang="ts">
   import {
+    mdiAccountReactivateOutline,
     mdiBookmarkOutline,
     mdiCheckboxMultipleMarkedOutline,
+    mdiLogin,
     mdiReload,
     mdiTextBoxMultipleOutline,
     mdiThumbUp,
     mdiTune
   } from '@mdi/js'
   import {
+    accountsMessages as accounts,
+    addMessages,
     type FeedsPage,
     getPopupId,
     hasPersonAvatar,
@@ -41,6 +45,7 @@
   import NavbarSlow from '../../ui/navbar/slow.svelte'
   import NavbarSync from '../../ui/navbar/sync.svelte'
   import NextPagination from '../../ui/next-pagination.svelte'
+  import Note from '../../ui/note.svelte'
   import NumberPagination from '../../ui/number-pagination.svelte'
   import PageIcon from '../../ui/page-icon.svelte'
   import PopupablePage from '../../ui/popupable-page.svelte'
@@ -54,8 +59,16 @@
   import FeedsWelcomePage from './welcome.svelte'
 
   let { page }: { page: FeedsPage } = $props()
-  let { category, feed, feedStats, locked, menu, posts, postsLoading } =
-    $derived(page)
+  let {
+    category,
+    feed,
+    feedStats,
+    locked,
+    menu,
+    ownerToSignIn,
+    posts,
+    postsLoading
+  } = $derived(page)
   let reader = $derived(
     $posts?.name === 'feed' || $posts?.name === 'list' ? $posts : undefined
   )
@@ -182,6 +195,23 @@
           />
         {/if}
       </Stack>
+      {#if $ownerToSignIn}
+        <Note icon={mdiAccountReactivateOutline} variant="warning">
+          {$accounts.deviceSignInMedia({
+            service: $addMessages[`${$ownerToSignIn.service}Loader`]
+          })}
+          <Button
+            href={getURL({
+              params: { service: $ownerToSignIn.service },
+              route: 'accounts'
+            })}
+            icon={mdiLogin}
+            variant="main"
+          >
+            {$accounts.signInOnDevice}
+          </Button>
+        </Note>
+      {/if}
       {#if $postsLoading || !$posts}
         <Stack height="stretch" justify="center">
           <Loader delayed track="posts" />

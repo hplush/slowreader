@@ -1,21 +1,24 @@
 import { restoreAll, type Spy, spyOn } from 'nanospy'
+import { atom } from 'nanostores'
 import { deepEqual, equal, notEqual, ok } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 
 import {
+  accountsNeedSignIn,
   addAccount,
   addFeed,
   addRecentFollows,
-  askDeviceSignInAfterDownload,
   addFilter,
   addPost,
   changeAccount,
   deleteAccount,
   deviceSessions,
   downloadingCloudData,
+  type FeedValue,
   getAccountAuth,
   getDatabase,
+  getOwnerToSignIn,
   getServicesWithoutAccount,
   getUserPostUrl,
   getUserPostUrls,
@@ -25,6 +28,7 @@ import {
   isAccountService,
   loadAccount,
   loadAccounts,
+  loadFeed,
   type Loader,
   loaders,
   loadFeeds,
@@ -35,7 +39,9 @@ import {
   needFollowsSync,
   needsDeviceSignIn,
   openedDatabase,
+  redirectIfDeviceSignInNeeded,
   router,
+  serviceToSignIn,
   setDeviceSession,
   syncFollows,
   testAccount,
@@ -46,7 +52,6 @@ import type { AccountLoader, FollowedAuthor } from '../loader/common.ts'
 import {
   cleanClient,
   expectWarning,
-  openRoute,
   startClient,
   waitFor,
   waitUntil
@@ -839,24 +844,67 @@ describe('account', () => {
     })
   })
 
-  test('asks to sign in to device-only account after download', async () => {
+  test('finds service to sign in after the cloud download', async t => {
+    t.after(serviceToSignIn.listen(() => {}))
     await addAccount(testAccount())
-    let accountId = await addAccount(
+    let telegram = await addAccount(
       testAccount({ credentials: null, service: 'telegram' })
     )
     downloadingCloudData.set(true)
-    askDeviceSignInAfterDownload()
-    openRoute({ params: {}, route: 'slow' })
-    await setTimeout(10)
-    deepEqual(router.get().popups, [])
+    deepEqual(serviceToSignIn.get(), { status: 'loading' })
 
     downloadingCloudData.set(false)
-    await waitUntil(() => router.get().popups.length > 0)
-    deepEqual(router.get().popups, [{ param: accountId, popup: 'account' }])
+    await waitFor(serviceToSignIn, service => service.status === 'ready')
+    deepEqual(serviceToSignIn.get(), { status: 'ready', value: 'telegram' })
 
-    openRoute({ params: {}, route: 'fast' })
+    deviceSessions.set({ [telegram]: { device: 'a', service: 'telegram' } })
+    deepEqual(serviceToSignIn.get(), { status: 'ready', value: undefined })
+  })
+
+  test('redirects to device sign in after the cloud download', async t => {
+    await addAccount(testAccount())
+    await waitFor(serviceToSignIn, service => service.status === 'ready')
+    let opened: string[] = []
+    t.after(
+      router.listen(route => {
+        opened.push(`${route.route} ${JSON.stringify(route.params)}`)
+      })
+    )
+    redirectIfDeviceSignInNeeded()
+
+    await addAccount(testAccount({ credentials: null, service: 'telegram' }))
+    downloadingCloudData.set(true)
+    redirectIfDeviceSignInNeeded()
     await setTimeout(10)
-    deepEqual(router.get().popups, [])
+    deepEqual(opened, [])
+
+    downloadingCloudData.set(false)
+    await waitUntil(() => opened.length > 0)
+    equal(opened[0], 'accounts {"service":"telegram"}')
+  })
+
+  test('marks accounts, which need sign in', async t => {
+    let $feed = atom<FeedValue | undefined>()
+    let $owner = getOwnerToSignIn($feed)
+    t.after(accountsNeedSignIn.listen(() => {}))
+    t.after($owner.listen(() => {}))
+    let mastodon = await addAccount(testAccount())
+    let telegram = await addAccount(
+      testAccount({ credentials: null, service: 'telegram' })
+    )
+    let feedId = await addFeed(
+      testFeed({ accountId: telegram, loader: 'telegram' })
+    )
+    $feed.set(await loadFeed(feedId))
+    await waitUntil(() => accountsNeedSignIn.get())
+    equal($owner.get()?.id, telegram)
+
+    await setDeviceSession(telegram, { device: 'phone', service: 'telegram' })
+    equal(accountsNeedSignIn.get(), false)
+    equal($owner.get(), undefined)
+
+    await changeAccount(mastodon, { expired: true })
+    await waitUntil(() => accountsNeedSignIn.get())
   })
 
   test('opens post on user server', () => {

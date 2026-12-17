@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     mdiAccount,
+    mdiAccountReactivateOutline,
     mdiCellphoneMessage,
     mdiChevronLeft,
     mdiChevronRight,
@@ -37,8 +38,17 @@
   import Title from '../ui/title.svelte'
 
   let { page }: { page: AccountsPage } = $props()
-  let { accounts, error, input, label, opened, step, submitting, telegram } =
-    $derived(page)
+  let {
+    accounts,
+    deviceSignInNeeded,
+    error,
+    input,
+    label,
+    opened,
+    step,
+    submitting,
+    telegram
+  } = $derived(page)
 
   let submit = $derived(
     $step.type === 'form' && $step.field === 'phone'
@@ -153,8 +163,25 @@
   >
     <Stack align="center" gap="xl">
       <Title center>
-        {$t[`${$step.service}Title`]}
+        {#if $deviceSignInNeeded}
+          {$t.signInAgainTitle({
+            service: $addMessages[`${$step.service}Loader`]
+          })}
+        {:else}
+          {$t[`${$step.service}Title`]}
+        {/if}
       </Title>
+      {#if $deviceSignInNeeded}
+        <Note
+          icon={mdiAccountReactivateOutline}
+          title={$t.deviceNotSignedIn({
+            service: $addMessages[`${$step.service}Loader`]
+          })}
+          variant="warning"
+        >
+          {$t.feedsAlreadyHere}
+        </Note>
+      {/if}
       <Stack align="center" gap="l">
         <Qr
           hint={$t.telegramScan}
@@ -195,8 +222,25 @@
       <Stack align="center" gap="xl">
         <Stack align="center" gap="xl">
           <Title center>
-            {$t[`${$step.service}Title`]}
+            {#if $deviceSignInNeeded}
+              {$t.signInAgainTitle({
+                service: $addMessages[`${$step.service}Loader`]
+              })}
+            {:else}
+              {$t[`${$step.service}Title`]}
+            {/if}
           </Title>
+          {#if $deviceSignInNeeded}
+            <Note
+              icon={mdiAccountReactivateOutline}
+              title={$t.deviceNotSignedIn({
+                service: $addMessages[`${$step.service}Loader`]
+              })}
+              variant="warning"
+            >
+              {$t.feedsAlreadyHere}
+            </Note>
+          {/if}
           <Stack gap="l">
             <Stack gap="s">
               {#key $step.field}

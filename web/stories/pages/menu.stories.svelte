@@ -19,6 +19,7 @@
   parameters={{ layout: 'fullscreen' }}
 >
   <Scene
+    accounts={[{ expired: true }]}
     oninit={() => {
       syncStatus.set('error')
     }}

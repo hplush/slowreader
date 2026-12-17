@@ -1101,7 +1101,7 @@ describe('accounts page with Telegram', () => {
     await waitFor(again.telegram, available => !available)
   })
 
-  test('signs in to Telegram on this device', async () => {
+  test('signs in to Telegram on this device', async t => {
     setLayoutType('mobile')
     testTelegram.answers.setAuthenticationPhoneNumber = moveTo('WaitCode', {
       code_info: {
@@ -1159,6 +1159,11 @@ describe('accounts page with Telegram', () => {
       service: 'telegram',
       type: 'form'
     })
+    t.after(page.deviceSignInNeeded.listen(() => {}))
+    equal(page.deviceSignInNeeded.get(), false)
+    deviceSessions.set({})
+    await waitFor(page.deviceSignInNeeded, needed => needed)
+    deviceSessions.set({ [account!.id]: session })
 
     page.input.set('+34600000000')
     await page.submit()

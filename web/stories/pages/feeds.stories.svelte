@@ -607,8 +607,16 @@
 
 <Story name="Slow Feed Read" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
+    accounts={[{ credentials: null, id: 'telegram', service: 'telegram' }]}
     feeds={[
-      { id: 'feed', reading: 'slow', title: 'The Mozilla Blog' },
+      {
+        accountId: 'telegram',
+        id: 'feed',
+        loader: 'telegram',
+        reading: 'slow',
+        title: 'Telegram Channel',
+        url: 'https://t.me/channel'
+      },
       { id: 'other', reading: 'slow', title: 'WebKit Blog' }
     ]}
     posts={[{ feedId: 'other', reading: 'slow' }]}

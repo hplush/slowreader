@@ -113,6 +113,7 @@
 
 <Story name="Telegram Phone" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
+    accounts={ACCOUNTS}
     oninit={() => {
       pages.accounts().step.set({
         field: 'phone',

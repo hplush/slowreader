@@ -5,6 +5,7 @@ import {
   continueAccountSignIn,
   getAccounts,
   loadAccounts,
+  needsDeviceSignIn,
   openAccountSignInPage,
   returnToAccountSignIn,
   setDeviceSession,
@@ -13,6 +14,7 @@ import {
   syncFollows
 } from '../account.ts'
 import { busyDuring } from '../busy.ts'
+import { deviceSessions } from '../device-sessions.ts'
 import { getEnvironment, layoutType } from '../environment.ts'
 import { showCrash } from '../errors.ts'
 import type { SignInField, SignInStep } from '../loader/common.ts'
@@ -236,8 +238,10 @@ export const accountsPage = createPage('accounts', () => {
     void finishReturn(hash)
   }
 
+  let $accounts = getAccounts()
+
   return {
-    accounts: getAccounts(),
+    accounts: $accounts,
     cancel(): void {
       leaveForm()
       showList()
@@ -253,6 +257,18 @@ export const accountsPage = createPage('accounts', () => {
      */
     label: $label,
     mastodonServers: POPULAR_MASTODON_SERVERS,
+    deviceSignInNeeded: computed(
+      [$step, $accounts, deviceSessions],
+      (step, list, sessions) => {
+        if (step.type === 'list' || list.status !== 'ready') return false
+        return list.value.some(account => {
+          return (
+            account.service === step.service &&
+            needsDeviceSignIn(account, sessions)
+          )
+        })
+      }
+    ),
     /**
      * ID of the account in the opened popup.
      */

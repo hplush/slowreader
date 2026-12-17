@@ -18,10 +18,14 @@ export const accountsMessages = i18n('accounts', {
   deleteAccount: 'Delete account',
   deleteConfirm: 'Delete this account from Slow Reader?',
   deleting: 'Deleting account…',
+  deviceSignInMedia: params('Sign in to {service} to load images and video.'),
+  deviceNotSignedIn: params('This device is not signed in to {service}'),
   deviceSignInNote:
     'Signed in on another device. Here you only read synced posts.',
   emailCodeField: 'Code from email',
   expiredCode: 'The code expired. Cancel and sign in again.',
+  feedsAlreadyHere:
+    'Your feeds are already here. Sign in to get their new posts, images, and video.',
   feedsType: 'Type of feeds',
   follow: 'Use for new subscriptions',
   followNote: 'Follow authors on the service by this account',
@@ -52,6 +56,7 @@ export const accountsMessages = i18n('accounts', {
   serverField: 'Server or your handle',
   signIn: 'Sign in',
   signInAgain: 'Sign in again',
+  signInAgainTitle: params('Sign in to {service} again'),
   signInExpired: 'Sign in expired',
   signInFailed: 'The service did not accept the sign in. Try again.',
   signInOnDevice: 'Sign in on this device',
