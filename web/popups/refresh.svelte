@@ -72,8 +72,6 @@
             {$t.checked({
               all: $refreshStatistics.processedFeeds
             })}
-          {:else if $refreshStatistics.initializing === 'connection'}
-            {$t.initializingConnection}
           {:else if $refreshStatistics.initializing === 'sync'}
             {$t.initializingSync}
           {:else if $refreshStatistics.initializing === 'lock'}

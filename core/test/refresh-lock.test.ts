@@ -348,7 +348,7 @@ describe('refresh lock', () => {
     let refreshing = refreshPosts()
     await setTimeout(50)
     equal(load.callCount, 0)
-    equal(refreshStatistics.get().initializing, 'connection')
+    equal(refreshStatistics.get().initializing, 'sync')
 
     deepEqual(
       await collect(other, async () => {
