@@ -417,6 +417,106 @@ main > .section.is-mobile {
   color: oklch(0.32 0.03 300);
 }
 
+.section.is-coach {
+  container-type: inline-size;
+  display: flex;
+  overflow: hidden;
+  color: oklch(1 0 0);
+  background: oklch(0 0 0);
+
+  @media (--no-desktop) {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.coach {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem max(1.5rem, env(safe-area-inset-right)) 5rem
+    max(1.5rem, env(safe-area-inset-left));
+}
+
+.coach_title {
+  max-inline-size: 30rem;
+  margin: 0 0 3rem 0;
+  font:
+    700 clamp(1.875rem, 3.1vw, 2.3rem) / 1.2 'Catamaran Variable',
+    Arial,
+    sans-serif;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.coach_list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.coach_item {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  counter-increment: list-item;
+  font:
+    600 clamp(1.125rem, 1.6vw, 1.3125rem) / 1.3 'Catamaran Variable',
+    Arial,
+    sans-serif;
+
+  &::before {
+    flex-shrink: 0;
+    inline-size: 2.5rem;
+    font:
+      800 3rem/1 'Catamaran Variable',
+      Arial,
+      sans-serif;
+    color: oklch(1 0 0 / 35%);
+    text-align: center;
+    text-box: trim-both cap alphabetic;
+    content: counter(list-item) / '';
+  }
+}
+
+.coach_text {
+  text-box: trim-both cap alphabetic;
+}
+
+/* Keep in sync with `sizes` in root.html */
+.coach_screen {
+  --coach-screen-size: min(22rem, 100cqi - 3rem);
+
+  flex-shrink: 0;
+  inline-size: var(--coach-screen-size);
+  block-size: auto;
+  max-block-size: 28rem;
+  object-fit: cover;
+  object-position: top;
+
+  /* Card corner looks like 15.3px round, frame of screenshots.ts adds 8px */
+  border-radius: calc(var(--coach-screen-size) * 40 / 412)
+    calc(var(--coach-screen-size) * 40 / 412) 0 0;
+
+  @supports not (corner-shape: squircle) {
+    border-radius: calc(var(--coach-screen-size) * 23.3 / 412)
+      calc(var(--coach-screen-size) * 23.3 / 412) 0 0;
+  }
+
+  @media (--desktop) {
+    --coach-screen-size: 20rem;
+
+    align-self: flex-end;
+    max-block-size: calc(100svh - 8rem);
+    margin-inline-end: -4rem;
+  }
+}
+
 .header_name {
   /* Networks section is light, unlike others, so white name gets lost there */
   color: oklch(
@@ -522,6 +622,13 @@ main > .section.is-mobile {
     flex-shrink: 0;
     inline-size: 20rem;
     margin-block-end: -2rem;
+  }
+
+  @media (width > 93rem) and (aspect-ratio > 1) {
+    display: grid;
+    grid-template-columns: auto 16rem;
+    column-gap: 2rem;
+    align-items: center;
   }
 }
 
@@ -694,6 +801,12 @@ main > .section.is-mobile {
   @media (width <= 40rem), (aspect-ratio <= 1) {
     margin-block-start: 1.5rem;
   }
+
+  @media (width > 93rem) and (aspect-ratio > 1) {
+    grid-area: 2 / 1;
+    align-self: start;
+    margin-block-start: 1rem;
+  }
 }
 
 .section_brand,
@@ -712,13 +825,18 @@ main > .section.is-mobile {
 .section_title {
   margin-block-end: 0.75rem;
   font:
-    700 clamp(1.875rem, 3.1vw, 2.3rem) / 1.2 'Catamaran Variable',
+    700 clamp(1.6875rem, 2.8vw, 2.0625rem) / 1.2 'Catamaran Variable',
     Arial,
     sans-serif;
 
   @media (width > 64rem) and (aspect-ratio > 1) {
     margin-block-end: 0.5rem;
-    font-size: 1.75rem;
+    font-size: 1.575rem;
+  }
+
+  @media (width > 93rem) and (aspect-ratio > 1) {
+    grid-area: 1 / 2;
+    margin-block-end: 0;
   }
 
   @media (width <= 40rem), (aspect-ratio <= 1) {
@@ -729,9 +847,15 @@ main > .section.is-mobile {
 
 .section_subtitle {
   font:
-    500 clamp(1.25rem, 2vw, 1.5rem) / 1.4 'Catamaran Variable',
+    500 clamp(1.0625rem, 1.5vw, 1.25rem) / 1.4 'Catamaran Variable',
     Arial,
     sans-serif;
+
+  @media (width > 93rem) and (aspect-ratio > 1) {
+    grid-area: 2 / 2;
+    align-self: start;
+    margin-block-start: 0.75rem;
+  }
 }
 
 .section_brand {
@@ -748,6 +872,11 @@ main > .section.is-mobile {
       Arial,
       sans-serif;
     white-space: nowrap;
+  }
+
+  @media (width > 93rem) and (aspect-ratio > 1) {
+    grid-area: 1 / 1;
+    margin-block-end: 0;
   }
 
   .header_logo {

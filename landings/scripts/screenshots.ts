@@ -30,6 +30,7 @@ interface Screenshot {
    */
   area?: string
   device: keyof typeof DEVICES
+  height?: number
   path: string
   textSize?: number
   prepare?: (page: Page) => Promise<void>
@@ -70,7 +71,53 @@ async function holdLikeSwipe(page: Page): Promise<void> {
   }
 }
 
+async function enableCoach(page: Page): Promise<void> {
+  await page.addStyleTag({
+    content:
+      '.navbar { display: none } ' +
+      '.thin-page { flex-grow: 0 !important; min-height: auto !important; ' +
+      'padding-inline: calc(var(--page-padding) + 0.5rem) !important } ' +
+      '.thin-page_center { margin-top: 0.5rem !important }'
+  })
+  await page.evaluate(
+    async core => {
+      let { getTables } = (await import(core)) as {
+        getTables(): {
+          usages: { create(row: Record<string, unknown>): Promise<void> }
+        }
+      }
+      let hour = 3_600_000
+      let sessions = [
+        ['slow', 20, 40],
+        ['fast', 14, 10],
+        ['slow', 9, 25],
+        ['fast', 4, 8],
+        ['slow', 2, 30]
+      ] as const
+      for (let [type, ago, minutes] of sessions) {
+        let from = Date.now() - ago * hour
+        await getTables().usages.create({
+          from,
+          id: String(from),
+          to: from + minutes * 60_000,
+          type
+        })
+      }
+    },
+    `/@fs${join(WEB, '..', 'core', 'index.ts')}`
+  )
+  await page.locator('label', { hasText: 'Show balance' }).click()
+  await page.locator('label', { hasText: 'Lock Fun at night' }).click()
+}
+
 const LIST: Record<string, Screenshot> = {
+  'coach-phone': {
+    area: '.thin-page',
+    device: 'phone',
+    height: 2400,
+    path: '/settings/coach',
+    prepare: enableCoach
+  },
   'slow-phone': { device: 'phone', path: '/slow', prepare: holdLikeSwipe },
   'suggestions-laptop': {
     device: 'laptop',
@@ -102,8 +149,13 @@ await server.listen()
 let browser = await launchChromium()
 try {
   for (let [name, screenshot] of Object.entries(LIST)) {
+    let device = DEVICES[screenshot.device]
     let context = await browser.newContext({
-      ...DEVICES[screenshot.device],
+      ...device,
+      viewport: {
+        ...device.viewport,
+        height: screenshot.height ?? device.viewport.height
+      },
       baseURL: server.resolvedUrls!.local[0],
       colorScheme: 'dark'
     })
