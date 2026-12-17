@@ -1,9 +1,5 @@
 @import url('../layout/layout.css');
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   timeline-scope: --hero-buttons;
   background: --top-color('../generated-images/main/main.avif');
@@ -37,7 +33,13 @@ body {
   }
 
   :root:not(.is-scrolled) .header &:is(.is-demo, .is-login) {
-    border-radius: 0.375rem;
+    @supports not (animation-timeline: view()) {
+      border-radius: 0.375rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      border-radius: 0.375rem;
+    }
   }
 
   :root.is-flying .section_actions & {
@@ -52,7 +54,9 @@ body {
     @supports (animation-timeline: view()) {
       @media (prefers-reduced-motion: no-preference) {
         transform-origin: 100% 0;
-        animation: --fly cubic-bezier(0.5, 0, 0.9, 0.4) both;
+        animation-name: --fly, --join;
+        animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4), linear;
+        animation-fill-mode: both;
         animation-timeline: --hero-buttons;
         animation-range: exit 0% exit 25%;
 
@@ -130,6 +134,15 @@ body {
 
   to {
     opacity: 100%;
+  }
+}
+
+@keyframes --join {
+  0%,
+  90% {
+    /* Explicit shape stops smooth-corners from adding @supports into keyframes */
+    corner-shape: round;
+    border-radius: 0.375rem;
   }
 }
 

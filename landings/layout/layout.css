@@ -63,12 +63,21 @@ body {
     box-shadow 200ms,
     backdrop-filter 200ms;
 
-  :root.is-top & {
-    background: oklch(
-      from var(--section-color, oklch(0.25 0.03 70)) calc(l + 0.05) c h / 0%
-    );
-    box-shadow: none;
-    backdrop-filter: none;
+  /* JS sees restored scroll after first paint, so .is-top flashes on reload */
+  @supports (animation-timeline: scroll()) {
+    animation: --header-top linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 3rem;
+  }
+
+  @supports not (animation-timeline: scroll()) {
+    :root.is-top & {
+      background: oklch(
+        from var(--section-color, oklch(0.25 0.03 70)) calc(l + 0.05) c h / 0%
+      );
+      box-shadow: none;
+      backdrop-filter: none;
+    }
   }
 
   @media (--desktop) {
@@ -80,6 +89,16 @@ body {
       max(1rem, env(safe-area-inset-right));
     padding-block-end: max(0.5rem, env(safe-area-inset-bottom));
     bottom: 0;
+  }
+}
+
+@keyframes --header-top {
+  from {
+    background: oklch(
+      from var(--section-color, oklch(0.25 0.03 70)) calc(l + 0.05) c h / 0%
+    );
+    box-shadow: none;
+    backdrop-filter: none;
   }
 }
 
@@ -235,4 +254,10 @@ body {
       inset 0 1px 2px var(--button-pressed),
       inset 0 -0.5px 0 oklch(1 0 0 / 40%);
   }
+}
+
+.button_text,
+.button_long,
+.button_short {
+  text-box: trim-both cap alphabetic;
 }
