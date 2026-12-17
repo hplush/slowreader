@@ -13,7 +13,7 @@ import {
   syncAccounts,
   toVirtualFeed
 } from './account.ts'
-import { onClient, waitSyncOrOffline } from './client.ts'
+import { getCloudClient, onClient } from './client.ts'
 import { checkDeadFeeds } from './dead-feeds.ts'
 import { UserFacingError, warn } from './errors.ts'
 import { cleanFeedRedirects, trackFeedRedirect } from './feed-redirects.ts'
@@ -109,7 +109,7 @@ export interface RefreshStatistics {
   errorRequests: number
   foundFast: number
   foundSlow: number
-  initializing: 'feeds' | 'follows' | 'lock' | 'sync' | false
+  initializing: 'connection' | 'feeds' | 'follows' | 'lock' | 'sync' | false
   processedFeeds: number
   totalFeeds: number
 }
@@ -679,8 +679,24 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
   let previousRefresh = lastRefresh.get()
   lastRefresh.set(currentTime())
 
-  // Other device could already load these posts and move feed markers
-  await waitSyncOrOffline()
+  let logux = getCloudClient()
+  if (logux) {
+    let showConnection = (): void => {
+      if (run !== currentRun) return
+      refreshStatistics.setKey(
+        'initializing',
+        logux.state === 'sending' || logux.state === 'synchronized'
+          ? 'sync'
+          : 'connection'
+      )
+    }
+    showConnection()
+    let unbindState = logux.on('state', showConnection)
+    // Other device could already load these posts, move feed markers,
+    // or replace single-use tokens of an account
+    await logux.waitFor('synchronized')
+    unbindState()
+  }
   // News loading asks for the same lock, and only one request can wait for it
   await loadingNews.wait()
   if (run !== currentRun) return
@@ -919,7 +935,7 @@ let loadingNews = debounceTask(async () => {
     news.clear()
     return
   }
-  await waitSyncOrOffline()
+  await getCloudClient()?.waitFor('synchronized')
   if (await requestRefreshLock(() => {})) {
     let pushed = [...news.values()]
     news.clear()

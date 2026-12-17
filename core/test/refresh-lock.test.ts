@@ -293,14 +293,22 @@ describe('refresh lock', () => {
     )
   })
 
-  test('goes without lock after failed reconnect', async () => {
-    await signUp()
+  test('waits for lock after failed reconnect', async () => {
+    let credentials = await signUp()
+    let other = await connectOther(credentials)
     let lost = loseNextMessage()
     let request = requestRefreshLock(() => {})
     await lost()
     await goOffline()
-    equal(await request, true)
-    equal(refreshLock.get(), 'free')
+    equal(refreshLock.get(), 'waiting')
+
+    deepEqual(
+      await collect(other, async () => {
+        void getClient().node.connection.connect()
+        equal(await request, true)
+      }),
+      [refreshLocked({ nodeId: getClient().nodeId })]
+    )
   })
 
   test('refreshes after lock request was lost with connection', async () => {
@@ -340,7 +348,7 @@ describe('refresh lock', () => {
     let refreshing = refreshPosts()
     await setTimeout(50)
     equal(load.callCount, 0)
-    equal(refreshStatistics.get().initializing, 'sync')
+    equal(refreshStatistics.get().initializing, 'connection')
 
     deepEqual(
       await collect(other, async () => {
@@ -350,6 +358,22 @@ describe('refresh lock', () => {
       [refreshLocked({ nodeId: getClient().nodeId }), refreshUnlocked({})]
     )
     equal(load.callCount, 1)
+  })
+
+  test('stops refresh while waiting for the sync', async () => {
+    await signUp()
+    await addFeed(testFeed({ loader: 'rss', url: 'https://one.com/' }))
+    let load = spyOn(loaders.rss, 'getPosts', () =>
+      createPostsList(() => Promise.resolve([[], undefined]))
+    )
+    await disconnect()
+
+    let refreshing = refreshPosts()
+    stopRefreshing()
+    void getClient().node.connection.connect()
+    await refreshing
+    equal(load.callCount, 0)
+    equal(refreshStatus.get(), 'no')
   })
 
   test('does not refresh if another device took lock during reconnect', async () => {
@@ -492,61 +516,11 @@ describe('refresh lock', () => {
     )
   })
 
-  test('refreshes without lock offline', async () => {
-    let credentials = await signUp()
-    await goOffline()
-    let lost = 0
-    equal(
-      await requestRefreshLock(() => {
-        lost += 1
-      }),
-      true
-    )
-    equal(refreshLock.get(), 'free')
-
-    let other = await connectOther(credentials)
-    await other.process(lockAction({}))
-    void getClient().node.connection.connect()
-    await waitUntil(() => lost === 1)
-    equal(refreshLock.get(), 'other')
-  })
-
-  test('asks for lock after reconnect during refresh', async () => {
-    let credentials = await signUp()
-    await addFeed(testFeed({ loader: 'rss', url: 'https://one.com/' }))
-    let other = await connectOther(credentials)
-    let loading = createPromise<PostsListResult>()
-    spyOn(loaders.rss, 'getPosts', () =>
-      createPostsList(() => loading.promise())
-    )
-    await goOffline()
-
-    let refreshing = refreshPosts()
-    deepEqual(
-      await collect(other, async () => {
-        await waitUntil(() => refreshStatistics.get().totalFeeds === 1)
-        void getClient().node.connection.connect()
-        await waitUntil(() => refreshLock.get() === 'mine')
-      }),
-      [refreshLocked({ nodeId: getClient().nodeId })]
-    )
-    equal(refreshStatus.get(), 'refreshing')
-
-    deepEqual(
-      await collect(other, async () => {
-        loading.resolve([[], undefined])
-        await refreshing
-      }),
-      [refreshUnlocked({})]
-    )
-    equal(refreshStatus.get(), 'done')
-  })
-
   test('unlocks if refresh was finished before the answer', async () => {
     let credentials = await signUp()
     let other = await connectOther(credentials)
-    await goOffline()
     await requestRefreshLock(() => {})
+    await disconnect()
 
     deepEqual(
       await collect(other, async () => {

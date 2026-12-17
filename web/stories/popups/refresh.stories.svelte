@@ -59,6 +59,25 @@
   </Scene>
 </Story>
 
+<Story name="No Connection" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene
+    oninit={() => {
+      refreshStatus.set('refreshing')
+      refreshStatistics.set({
+        errorFeeds: 0,
+        errorRequests: 0,
+        foundFast: 0,
+        foundSlow: 0,
+        initializing: 'connection',
+        processedFeeds: 0,
+        totalFeeds: 0
+      })
+    }}
+  >
+    <RefreshPopup />
+  </Scene>
+</Story>
+
 <Story name="Preparing" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
     oninit={() => {

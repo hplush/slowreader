@@ -10,6 +10,7 @@ export const refreshMessages = i18n('refresh', {
   errors: 'Errors',
   extension:
     'The extension may fix it by loading feeds privately from your browser.',
+  initializingConnection: 'Waiting for connection…',
   initializingFeeds: 'Preparing feeds…',
   initializingFollows: 'Loading your follows…',
   initializingLock: 'Asking other devices to wait…',

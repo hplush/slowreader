@@ -1,13 +1,12 @@
 import { persistentJSON } from '@nanostores/persistent'
 
 import { getEnvironment, onEnvironment } from '../environment.ts'
-import { blueskySession } from './bluesky-session.ts'
 import type { Experiment, ExperimentRecords } from './common.ts'
 import { errors } from './errors.ts'
 
 export type { Experiment, ExperimentRecords }
 
-export const experiments: Experiment[] = [errors, blueskySession]
+export const experiments: Experiment[] = [errors]
 
 /**
  * User’s choices on this device. Experiment without a choice follows

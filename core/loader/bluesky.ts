@@ -904,44 +904,8 @@ function toCredentials(
   }
 }
 
-export type BlueskyTrace =
-  | {
-      credentials: AccountCredentials
-      error: HTTPStatusError
-      path: string
-      type: 'rejected'
-    }
-  | {
-      credentials: AccountCredentials
-      previous: AccountCredentials
-      type: 'exchanged'
-    }
-  | { credentials: AccountCredentials | undefined; type: 'reloaded' }
-  | { credentials: AccountCredentials; error: unknown; type: 'failed' }
-  | { credentials: AccountCredentials; path: string; type: 'expired' }
-  | { credentials: AccountCredentials; type: 'reloading' }
-  | { type: 'saved' }
-
-let tracers = new Set<(event: BlueskyTrace) => void>()
-
-function trace(event: BlueskyTrace): void {
-  for (let tracer of tracers) tracer(event)
-}
-
-/* node:coverage ignore next 8 */
-export function traceBluesky(
-  listener: (event: BlueskyTrace) => void
-): () => void {
-  tracers.add(listener)
-  return () => {
-    tracers.delete(listener)
-  }
-}
-
 async function exchangeRefreshToken(auth: AccountAuth): Promise<void> {
-  trace({ credentials: getCredentials(auth.account), type: 'reloading' })
   let newer = await auth.reload()
-  trace({ credentials: newer, type: 'reloaded' })
   if (newer) {
     auth.account = { ...auth.account, credentials: newer }
     return
@@ -959,16 +923,13 @@ async function exchangeRefreshToken(auth: AccountAuth): Promise<void> {
       })
     )
   } catch (e) {
-    trace({ credentials, error: e, type: 'failed' })
     if (!HTTPStatusError.is(e, [400, 401])) throw e
     await auth.expire()
     throw new UserFacingError(t.get().signInExpired)
   }
   let refreshed = toCredentials(token, credentials)
-  trace({ credentials: refreshed, previous: credentials, type: 'exchanged' })
   auth.account = { ...auth.account, credentials: refreshed }
   await auth.save(refreshed)
-  trace({ type: 'saved' })
 }
 
 let exchanges = new Map<string, Promise<void>>()
@@ -1012,7 +973,6 @@ async function requestByAccount(
   let credentials = getCredentials(auth.account)
   let now = nowInSeconds()
   if (!retried.token && credentials.expiresAt && credentials.expiresAt < now) {
-    trace({ credentials, path, type: 'expired' })
     await refreshTokens(auth)
     return requestByAccount(task, auth, path, body, { ...retried, token: true })
   }
@@ -1050,7 +1010,6 @@ async function requestByAccount(
       })
     }
     if (!retried.token && e.status === 401) {
-      trace({ credentials, error: e, path, type: 'rejected' })
       await refreshTokens(auth)
       return requestByAccount(task, auth, path, body, {
         ...retried,

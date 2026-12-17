@@ -1,4 +1,3 @@
-import type { CrossTabClient } from '@logux/client'
 import { restoreAll, type Spy, spyOn } from 'nanospy'
 import { deepEqual, equal, fail, ok } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
@@ -97,6 +96,7 @@ describe('refresh', () => {
 
   afterEach(async () => {
     fastPostsMaxAge.set(604800)
+    refreshStatus.set('no')
     refreshStatistics.set({ ...DEFAULT_REFRESH_STATISTICS })
     await cleanClient()
     restoreAll()
@@ -162,56 +162,6 @@ describe('refresh', () => {
 
     await refreshPosts()
     equal((await loadPostsByFeed(COACH_FEED)).length, 1)
-  })
-
-  function fakeSyncState(state: CrossTabClient['state']): typeof fakeState {
-    let logux = getClient()
-    let on = logux.on.bind(logux)
-    let listener: () => void = () => {}
-    spyOn(logux, 'on', ((event: 'state', callback: () => void) => {
-      if (event === 'state') listener = callback
-      return on(event, callback)
-    }) as typeof logux.on)
-    function fakeState(next: CrossTabClient['state']): void {
-      logux.state = next
-      listener()
-    }
-    logux.state = state
-    return fakeState
-  }
-
-  test('waits for the sync before refresh', async () => {
-    await addFeed(testFeed({ loader: 'rss', url: 'https://one.com/' }))
-    let load = spyOn(loaders.rss, 'getPosts', () => {
-      return createPostsList(() => Promise.resolve([[], undefined]))
-    })
-    let changeState = fakeSyncState('sending')
-
-    let finished = refreshPosts()
-    await setTimeout(10)
-    equal(refreshStatus.get(), 'refreshing')
-    equal(refreshStatistics.get().initializing, 'sync')
-    equal(load.callCount, 0)
-
-    changeState('synchronized')
-    await finished
-    equal(load.callCount, 1)
-    equal(refreshStatus.get(), 'done')
-  })
-
-  test('stops refresh while waiting for the sync', async () => {
-    await addFeed(testFeed({ loader: 'rss', url: 'https://one.com/' }))
-    let load = spyOn(loaders.rss, 'getPosts', () => {
-      return createPostsList(() => Promise.resolve([[], undefined]))
-    })
-    let changeState = fakeSyncState('connecting')
-
-    let finished = refreshPosts()
-    stopRefreshing()
-    changeState('disconnected')
-    await finished
-    equal(load.callCount, 0)
-    equal(refreshStatus.get(), 'no')
   })
 
   test('updates posts', async () => {

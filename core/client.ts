@@ -94,8 +94,6 @@ function getServer(): ClientOptions['server'] {
 
 export const client = atom<CrossTabClient | undefined>()
 
-let offline = false
-
 /**
  * SQLite database for log and data tables.
  */
@@ -218,14 +216,6 @@ onBoot(({ databaseCreator }) => {
       logux.start(connect)
     }
 
-    let previous = logux.state
-    offline = previous === 'disconnected'
-    logux.on('state', () => {
-      if (client.get() !== logux) return
-      offline = logux.state === 'disconnected' && previous === 'connecting'
-      previous = logux.state
-    })
-
     database.set(db)
     client.set(logux)
   })
@@ -251,32 +241,13 @@ export function getClient(): CrossTabClient {
 }
 
 /**
- * Lost connection is not offline, because the client reconnects in seconds.
- * Offline is a failed connection attempt or a client without the cloud.
+ * Refresh waits for its synchronization and asks it for the lock.
+ * Local user and stories have no cloud to wait for.
  */
-export function isOffline(): boolean {
-  return offline && client.get()?.state === 'disconnected'
-}
-
-/**
- * Offline client will never be synchronized, so it waits only
- * for the result of the current connection attempt.
- */
-export function waitSyncOrOffline(): Promise<void> {
-  let logux = client.get()
-  if (!logux) return Promise.resolve()
-  return new Promise(resolve => {
-    if (logux.state === 'synchronized' || isOffline()) {
-      resolve()
-    } else {
-      let unbind = logux.on('state', () => {
-        if (logux.state === 'synchronized' || isOffline()) {
-          unbind()
-          resolve()
-        }
-      })
-    }
-  })
+export function getCloudClient(): CrossTabClient | undefined {
+  /* node:coverage ignore next */
+  if (getEnvironment().server === 'NO_SERVER') return undefined
+  return hasCloud.get() ? client.get() : undefined
 }
 
 export type SyncStatus =

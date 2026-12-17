@@ -6,10 +6,10 @@ import {
 } from '@slowreader/api'
 import { atom } from 'nanostores'
 
-import { client, isOffline, onClient } from './client.ts'
+import { client, getCloudClient, onClient } from './client.ts'
 import { getEnvironment } from './environment.ts'
 import { currentTime } from './lib/date.ts'
-import { hasCloud, lastRefresh } from './settings.ts'
+import { lastRefresh } from './settings.ts'
 
 export type RefreshLockState = 'free' | 'mine' | 'other' | 'waiting'
 
@@ -41,29 +41,20 @@ function loseRefreshLock(): void {
  * a lot of write conflicts.
  */
 export function requestRefreshLock(onLostLock: () => void): Promise<boolean> {
-  let logux = client.get()
-  if (!logux || !hasCloud.get()) return Promise.resolve(true)
+  let logux = getCloudClient()
+  if (!logux) return Promise.resolve(true)
   stopWatching()
   answer = undefined
   return new Promise(resolve => {
     let ask = (): void => {
       void logux.log.add(lockAction({}), { sync: true })
     }
-    let start = (): void => {
-      onLost = onLostLock
-      resolve(true)
-    }
-
     let isConnected = (): boolean => {
       return logux.state === 'sending' || logux.state === 'synchronized'
     }
     let asked = isConnected()
     unwatch = logux.on('state', () => {
       if (logux.state === 'disconnected') {
-        if (isOffline()) {
-          answer = undefined
-          start()
-        }
         // Server unlocks on disconnect. Phone drops the connection of the app
         // in the background, so it must not stop the refresh.
         if (!answer) refreshLock.set('free')
@@ -76,23 +67,20 @@ export function requestRefreshLock(onLostLock: () => void): Promise<boolean> {
         ask()
       }
     })
-    if (isOffline()) {
-      start()
-    } else {
-      refreshLock.set('waiting')
-      answer = holder => {
-        answer = undefined
-        if (holder === logux.nodeId) {
-          refreshLock.set('mine')
-          start()
-        } else {
-          stopWatching()
-          refreshLock.set('other')
-          resolve(false)
-        }
+    refreshLock.set('waiting')
+    answer = holder => {
+      answer = undefined
+      if (holder === logux.nodeId) {
+        refreshLock.set('mine')
+        onLost = onLostLock
+        resolve(true)
+      } else {
+        stopWatching()
+        refreshLock.set('other')
+        resolve(false)
       }
-      if (asked) ask()
     }
+    if (asked) ask()
   })
 }
 
