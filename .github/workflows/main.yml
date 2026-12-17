@@ -52,6 +52,9 @@ jobs:
           FORCE_COLOR: 1
   size:
     name: Check Size
+    if: |
+      !(startsWith(github.event.head_commit.message, 'Release ')
+        && endsWith(github.event.head_commit.message, ' version'))
     permissions:
       contents: read
     runs-on: ubuntu-latest

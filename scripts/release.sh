@@ -19,7 +19,6 @@ GRAY='\033[0;90m'
 GREEN='\033[0;32m'
 YELLOW='\033[0;33m'
 RED='\033[31m'
-BOLD='\033[0;1m'
 RESET='\033[0m'
 
 step() {
@@ -28,18 +27,21 @@ step() {
 success() {
   printf "$GREEN%s$GRAY\n" "$1"
 }
-action() {
-  printf "$BOLD%s$GRAY\n" "$1"
+notify() {
+  if command -v notify-send > /dev/null; then
+    notify-send --app-name="Slow Reader Deploy" "$1" 2> /dev/null || true
+  fi
 }
-highlight() {
-  printf "$YELLOW%s$GRAY\n" "$1"
+action() {
+  printf "$YELLOW%s\n" "$@"
+  printf "$GRAY"
 }
 error() {
   printf "$RED%s$RESET\n" "$1" >&2
   exit 1
 }
 ask() {
-  printf "$BOLD"
+  printf "$YELLOW"
   read -r "${@:2}" -p "$1" ANSWER
   printf "$GRAY"
 }
@@ -50,7 +52,7 @@ deploy() {
   while CODE=$(curl -sS -o "$WORK/verified.json" -w '%{http_code}' \
     "https://hplush.gitlab.io/slowreader-verifier/releases/$VERSION.json"); \
     [ "$CODE" != 200 ]; do
-    [ "$CODE" = 404 ] || highlight "Verifier result: HTTP $CODE"
+    [ "$CODE" = 404 ] || step "Verifier result: HTTP $CODE"
     # GitHub API returns 404 for a few seconds after the release
     if [ -z "$PUBLISHED" ]; then
       PUBLISHED=$(curl -fsS "https://api.github.com/repos/$REPO/releases/tags/$VERSION" \
@@ -74,6 +76,7 @@ deploy() {
 
   # Server checks verifier’s signature by itself and takes the image from it
   step "Deploying $VERSION"
+  notify "Touch hardware key to deploy"
   "$ROOT/infra/scripts/ssh-access.sh" \
     "$ROOT/infra/scripts/deploy.sh" "$VERSION" || error "Deploy failed"
 
@@ -180,10 +183,10 @@ DIFF=$(git -C "$ROOT" diff --numstat "$PREVIOUS" HEAD -- . ':!pnpm-lock.yaml' \
   ':!CHANGELOG.md' ':!unreleased-changes/' \
   | awk '{ added += $1; removed += $2 } END { printf "+%d −%d", added, removed }')
 if [ "$BRANCH" != "main" ]; then
-  highlight "Fix release can’t find fixed CVEs, add them to unreleased-changes/"
+  step "Fix release can’t find fixed CVEs, add them to unreleased-changes/"
 elif ! curl -fsSL -o "$WORK/previous.json" \
   "https://github.com/$REPO/releases/download/$PREVIOUS/sbom.cdx.json"; then
-  highlight "$PREVIOUS has no SBOM, add fixed CVEs to unreleased-changes/"
+  step "$PREVIOUS has no SBOM, add fixed CVEs to unreleased-changes/"
 else
   step "Waiting for staging to deploy $(git -C "$ROOT" rev-parse --short HEAD)"
   until [ "$(curl -fsS https://dev.slowreader.app/manifest.json | jq -r .commit)" \
@@ -324,8 +327,8 @@ if [ "$BRANCH" = "main" ]; then
   }
   OLD_DEMO=$(demo_digest)
   [ -n "$OLD_DEMO" ] || error "Can’t load $DEMO image"
-  action "Run Demo Database workflow on main branch:"
-  highlight "https://github.com/$REPO/actions/workflows/demo-db.yml"
+  action "Run Demo Database workflow on main branch:" \
+    "https://github.com/$REPO/actions/workflows/demo-db.yml"
   step "Waiting for the demo image"
   NEW_DEMO=$OLD_DEMO
   until [ -n "$NEW_DEMO" ] && [ "$NEW_DEMO" != "$OLD_DEMO" ]; do
@@ -382,7 +385,8 @@ done
 
 success "Image is built"
 echo "ghcr.io/$REPO@$DIGEST" > "$WORK/image.txt"
-action "Touch hardware key to sign $(cat "$WORK/image.txt")"
+action "Touch hardware key to sign:" "$(cat "$WORK/image.txt")"
+notify "Touch hardware key to sign"
 ssh-keygen -Y sign -n slowreader-release -f "$WORK/key.pub" "$WORK/image.txt"
 # GitHub cuts comment to 1024 characters, workflow adds key and other fields
 SIGNATURE=$(sed '1d;$d' "$WORK/image.txt.sig" | base64 -d \
@@ -393,11 +397,9 @@ fi
 # Workflow run with approval button, or list of runs if GitHub API limits us
 RUN=$(curl -fsS "https://api.github.com/repos/$REPO/actions/workflows/release.yml/runs?head_sha=$RELEASED" \
   | jq -r '.workflow_runs[0].html_url // empty' || true)
-action "Approve release environment with this comment:"
-highlight "${RUN:-https://github.com/$REPO/actions/workflows/release.yml?query=branch%3A$VERSION}"
-printf "$YELLOW\n"
-echo "$SIGNATURE"
-printf "\n$GRAY"
+action "Approve release environment with this comment:" \
+  "${RUN:-https://github.com/$REPO/actions/workflows/release.yml?query=branch%3A$VERSION}" \
+  "" "$SIGNATURE" ""
 
 step "Waiting for the release"
 until curl -fsI "https://github.com/$REPO/releases/tag/$VERSION" > /dev/null; do
