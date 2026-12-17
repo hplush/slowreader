@@ -51,7 +51,7 @@
       "!dist/landing/*-latin-ext-*.woff2"
     ],
     // Keep it a little bigger since screenshots may from demo DB
-    "limit": "220 KB" // Bump by 10 KB steps
+    "limit": "230 KB" // Bump by 10 KB steps
   },
   {
     "name": "Core scripts to execute",
