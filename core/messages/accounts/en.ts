@@ -24,8 +24,7 @@ export const accountsMessages = i18n('accounts', {
     'Signed in on another device. Here you only read synced posts.',
   emailCodeField: 'Code from email',
   expiredCode: 'The code expired. Cancel and sign in again.',
-  feedsAlreadyHere:
-    'Your feeds are already here. Sign in to get their new posts, images, and video.',
+  feedsAlreadyHere: 'Sign in to get their new posts, images, and video.',
   feedsType: 'Type of feeds',
   follow: 'Use for new subscriptions',
   followNote: 'Follow authors on the service by this account',
