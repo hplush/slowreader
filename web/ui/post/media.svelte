@@ -143,6 +143,18 @@
     )
   }
 
+  const MAX_VIDEO_HEIGHT = 'var(--post-media-max-video-height)'
+
+  function maxVideoHeight(cell: boolean): string | undefined {
+    return cell ? undefined : MAX_VIDEO_HEIGHT
+  }
+
+  function maxVideoWidth(item: ReaderMedia, cell: boolean): string | undefined {
+    let { height, width } = item.size ?? {}
+    if (cell || !width || !height) return undefined
+    return `min(100%, ${MAX_VIDEO_HEIGHT} * ${width / height})`
+  }
+
   function isSmall(item: ReaderMedia): boolean {
     let size = natural.get(item.url) ?? item.size
     return (
@@ -344,9 +356,10 @@
   </Clickable>
 {/snippet}
 
-{#snippet video(item: ReaderMedia)}
+{#snippet video(item: ReaderMedia, cell: boolean)}
   <!-- svelte-ignore a11y_media_has_caption: feeds have no captions -->
   <video
+    style:max-height={maxVideoHeight(cell)}
     class="post-media_item"
     class:is-round={isRoundVideo(item)}
     {@attach focusClicked(item.url)}
@@ -414,6 +427,7 @@
   {#if item.type.startsWith('video') && opensViewer(item)}
     {#if waitsClick(item, $saveData, $downloadedMedia)}
       <span
+        style:max-width={maxVideoWidth(item, cell)}
         class="post-media_frame"
         {@attach frame => {
           frames.set(item.url, frame)
@@ -427,8 +441,12 @@
       </span>
     {:else}
       {#snippet preview()}
-        <span class="post-media_frame" {@attach autoplay(item, cell)}>
-          {@render video(item)}
+        <span
+          style:max-width={maxVideoWidth(item, cell)}
+          class="post-media_frame"
+          {@attach autoplay(item, cell)}
+        >
+          {@render video(item, cell)}
           {#if waitsFile(item)}
             {@render loader()}
           {:else if (playback.get(item.url) ?? 'paused') === 'paused'}
@@ -443,13 +461,17 @@
       {@render opener(item, preview)}
     {/if}
   {:else if item.type.startsWith('video') && !item.type.endsWith(';mode=gif')}
-    <span class="post-media_frame" {@attach autoplay(item, cell)}>
+    <span
+      style:max-width={maxVideoWidth(item, cell)}
+      class="post-media_frame"
+      {@attach autoplay(item, cell)}
+    >
       {#if waitsClick(item, $saveData, $downloadedMedia)}
         {@render click(item, cell, () => {
           loadClicked(item)
         })}
       {:else}
-        {@render video(item)}
+        {@render video(item, cell)}
         {#if waitsFile(item)}
           {@render stop(item.url)}
         {:else if isRoundVideo(item)}
@@ -496,7 +518,7 @@
     {@render opener(item, plain)}
   {:else if item.type.endsWith(';mode=gif')}
     {#snippet gif()}
-      {@render gifVideo(item)}
+      {@render gifVideo(item, cell)}
     {/snippet}
     {@render opener(item, gif)}
   {:else if item.type.startsWith('audio') && !isLoaderMedia(item.url)}
@@ -536,8 +558,10 @@
   {/if}
 {/snippet}
 
-{#snippet gifVideo(item: ReaderMedia)}
+{#snippet gifVideo(item: ReaderMedia, cell: boolean)}
   <video
+    style:max-width={maxVideoWidth(item, cell)}
+    style:max-height={maxVideoHeight(cell)}
     class="post-media_item"
     {@attach focusClicked(item.url)}
     {@attach mediaSrc(item.url, { published, stream: true, web: false })}
@@ -639,10 +663,18 @@
 <style lang="postcss">
   :global {
     .post-media {
+      --post-media-max-video-height: var(--safe-height);
+
       position: relative;
       max-width: 100%;
       overflow: hidden;
       border-radius: var(--base-radius);
+
+      @media (--no-desktop) {
+        --post-media-max-video-height: calc(
+          100svh - var(--safe-top) - var(--bottom-panel-height)
+        );
+      }
     }
 
     .post-media_list {

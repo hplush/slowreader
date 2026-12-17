@@ -137,12 +137,12 @@
     },
     {
       feedId: 'feed',
-      full: '<p>Video with HLS stream and MP4 fallback</p>',
+      full: '<p>Vertical video with HLS stream and MP4 fallback</p>',
       intro: null,
       media: [
         {
           alt: 'Video',
-          poster: imgExample,
+          poster: emojiExample,
           sources: [
             {
               type: 'application/vnd.apple.mpegurl',
@@ -153,6 +153,7 @@
           url: 'https://example.com/original.mp4'
         }
       ],
+      mediaSizes: [{ height: 1128, width: 800 }],
       reading: 'slow'
     }
   ] satisfies Partial<PostValue>[]
