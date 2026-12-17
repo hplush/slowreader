@@ -1419,6 +1419,35 @@ describe('refresh of accounts', () => {
     )
   })
 
+  test('keeps reading of repost and its original separate', async () => {
+    let accountId = await addAccount(syncedAccount({ reading: 'fast' }))
+    let bob = await addFeed(
+      testFeed({ accountId, loader: 'mastodon', reading: 'slow', url: BOB })
+    )
+    let dave = await addFeed(
+      testFeed({
+        accountId,
+        loader: 'mastodon',
+        url: 'https://dave.social/@dave'
+      })
+    )
+    spyTimeline([
+      by('dave', 'd1', {
+        publishedAt: 100,
+        repostedBy: { title: 'bob', url: BOB },
+        sortedAt: 300
+      }),
+      by('dave', 'd1', { publishedAt: 100 })
+    ])
+
+    await refreshPosts()
+    let posts = await loadPosts()
+    deepEqual(Object.fromEntries(posts.map(i => [i.feedId, i.reading])), {
+      [bob]: 'slow',
+      [dave]: 'fast'
+    })
+  })
+
   test('sorts timeline by repost time', async () => {
     let accountId = await addAccount(syncedAccount({ lastPublishedAt: 200 }))
     spyTimeline([

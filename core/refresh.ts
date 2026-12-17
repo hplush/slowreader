@@ -345,8 +345,10 @@ async function collectAccountPage(
   state.newest ??= first
 
   state.feeds ??= await loadFeedsByUrls()
-  let groups = new Map<string, [FeedByUrl | undefined, OriginPost[]]>()
-  let readings = new Map<string, NewPost['reading']>()
+  let groups = new Map<
+    string,
+    [FeedByUrl | undefined, OriginPost[], Map<string, NewPost['reading']>]
+  >()
   let created: NewFeed[] = []
   let renamed = new Map<string, string>()
   for (let origin of posts) {
@@ -386,19 +388,22 @@ async function collectAccountPage(
       (feed ? getFeedReading(feed, account) : 'fast')
     if (reading === 'delete') continue
     if (feed && !state.virtual.has(feed.id)) state.virtual.set(feed.id, origin)
-    readings.set(origin.originId, reading)
     let key = feed?.id ?? account.id
-    let group = groups.get(key) ?? [feed, []]
+    let group = groups.get(key)
+    if (!group) {
+      group = [feed, [], new Map()]
+      groups.set(key, group)
+    }
+    group[2].set(origin.originId, reading)
     let saved = { ...origin }
     delete saved.followedTag
     if (saved.author) saved.author = withoutLoaderData(saved.author)
     if (saved.repostedBy) saved.repostedBy = withoutLoaderData(saved.repostedBy)
     group[1].push(saved)
-    groups.set(key, group)
   }
   await getTables().feeds.create(created)
 
-  for (let [id, [feed, accepted]] of groups) {
+  for (let [id, [feed, accepted, readings]] of groups) {
     let linked = await linkThreads(
       state.task,
       // Timeline’s post IDs are from the account’s server
