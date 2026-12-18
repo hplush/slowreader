@@ -123,6 +123,8 @@ sw = replace(
       'docs/branding/**',
       'landing/dev-*.css',
       'landing/releases-*.css',
+      // SQLite never starts it, see db-worker.ts
+      'assets/sqlite3-opfs-async-proxy-*.js',
       ...lazy
     ]
   )

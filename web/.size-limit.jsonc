@@ -11,6 +11,7 @@
       "!dist/copy-demo-db/**",
       "!dist/assets/copy-demo-db-*.{js,css}",
       "!dist/assets/opfs-worker-*.js",
+      "!dist/assets/sqlite3-opfs-async-proxy-*.js",
       "!dist/assets/telegram-worker-*.js",
       "!dist/assets/td_wasm-*.{js,wasm}",
       "!dist/demo.{json,sqlite}",

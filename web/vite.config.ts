@@ -6,7 +6,6 @@ import sharp from 'sharp'
 import {
   defineConfig,
   loadEnv,
-  minify,
   type PreviewServer,
   type ViteDevServer
 } from 'vite'
@@ -14,6 +13,13 @@ import {
 import { getAppRoutes } from './stores/url-router.ts'
 import { allFeatures } from './vite/lightningcss.ts'
 import { collectPackages, type Packages, sbom } from './vite/sbom.ts'
+
+// Tracking pixels in posts get no cookies.
+// Production headers are in nginx.conf.
+const ISOLATION_HEADERS = {
+  'Cross-Origin-Embedder-Policy': 'credentialless',
+  'Cross-Origin-Opener-Policy': 'same-origin'
+}
 
 const LANDING_TYPES: Record<string, string> = {
   '.atom': 'application/atom+xml',
@@ -100,6 +106,9 @@ function landing(server: ViteDevServer): void {
     let type = LANDING_TYPES[extname(file)]
     if (type && existsSync(file)) {
       res.setHeader('Content-Type', type)
+      for (let [name, value] of Object.entries(ISOLATION_HEADERS)) {
+        res.setHeader(name, value)
+      }
       if (type === 'text/html') {
         res.end(replaceIcon(readFileSync(file, 'utf-8'), 'icon-dev'))
       } else {
@@ -186,19 +195,11 @@ export default defineConfig(() => ({
   optimizeDeps: {
     exclude: ['@sqlite.org/sqlite-wasm']
   },
-  // SQLite could be saved to OPFS only in cross-origin isolated page.
-  // Production headers are in nginx.conf.
   preview: {
-    headers: {
-      'Cross-Origin-Embedder-Policy': 'credentialless',
-      'Cross-Origin-Opener-Policy': 'same-origin'
-    }
+    headers: ISOLATION_HEADERS
   },
   server: {
-    headers: {
-      'Cross-Origin-Embedder-Policy': 'credentialless',
-      'Cross-Origin-Opener-Policy': 'same-origin'
-    }
+    headers: ISOLATION_HEADERS
   },
   plugins: [
     svelte(),
@@ -319,30 +320,7 @@ export default defineConfig(() => ({
     sbom('.well-known/sbom', workerPackages)
   ],
   worker: {
-    plugins: () => [
-      collectPackages(workerPackages),
-      {
-        // SQLite starts this worker by a URL from a variable,
-        // so Vite copies it as a static file without minification.
-        // TODO: Remove when all user will migrate to new sahpool database
-        // the whole plugin
-        async generateBundle(options, bundle) {
-          for (let file of Object.values(bundle)) {
-            if (
-              file.type === 'asset' &&
-              file.originalFileNames.some(i =>
-                i.endsWith('/sqlite3-opfs-async-proxy.js')
-              )
-            ) {
-              let result = await minify(file.fileName, String(file.source))
-              if (result.errors[0]) throw new Error(result.errors[0].message)
-              file.source = result.code
-            }
-          }
-        },
-        name: 'minify-sqlite-proxy'
-      }
-    ],
+    plugins: () => [collectPackages(workerPackages)],
     format: 'es',
     rolldownOptions: {
       output: { comments: false }

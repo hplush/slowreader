@@ -4,7 +4,7 @@
 // to it.
 
 import { wasmWorker } from '@nanostores/sql/wasm-worker'
-import type { SAHPoolUtil, Sqlite3Static } from '@sqlite.org/sqlite-wasm'
+import type { SAHPoolUtil } from '@sqlite.org/sqlite-wasm'
 
 import { ignoreMissing, isBusyByClosingTab } from '../lib/opfs.ts'
 import {
@@ -43,30 +43,6 @@ async function importDemo(pool: SAHPoolUtil): Promise<void> {
   await root.removeEntry(DEMO)
 }
 
-// TODO: Remove when all user will migrate to new sahpool database
-async function migrateOldOpfsIfNecessary(
-  sqlite3: Sqlite3Static,
-  pool: SAHPoolUtil
-): Promise<void> {
-  let root = await navigator.storage.getDirectory()
-  let file = await root.getFileHandle(DATABASE).catch(ignoreMissing)
-  if (!file) return
-  if (!pool.getFileNames().includes(`/${DATABASE}`)) {
-    if ('OpfsDb' in sqlite3.oo1) {
-      let db = new sqlite3.oo1.OpfsDb(DATABASE, 'w')
-      try {
-        db.exec('SELECT COUNT(*) FROM sqlite_schema')
-      } finally {
-        db.close()
-      }
-    }
-    let reader = (await file.getFile()).stream().getReader()
-    await pool.importDb(`/${DATABASE}`, async () => (await reader.read()).value)
-  }
-  await root.removeEntry(`${DATABASE}-journal`).catch(ignoreMissing)
-  await root.removeEntry(DATABASE)
-}
-
 // Not inlined, since SQLite types miss `forceReinitIfPreviouslyFailed`
 let poolOptions = {
   // The driver opens the pool again, if the closed tab still holds the files.
@@ -81,10 +57,15 @@ let poolOptions = {
 
 sendUncaughtErrors()
 
+// We use `opfs-sahpool`, but COOP/COEP headers make SQLite also start `opfs`
+// and `opfs-wl` VFS in 2 extra workers. Disable them.
+Object.assign(globalThis, {
+  sqlite3ApiConfig: { disable: { vfs: { 'opfs': true, 'opfs-wl': true } } }
+})
+
 wasmWorker(
   async sqlite3 => {
     let pool = await sqlite3.installOpfsSAHPoolVfs(poolOptions)
-    await migrateOldOpfsIfNecessary(sqlite3, pool)
     if (self.name === 'demo') {
       await importDemo(pool)
       send({ type: 'demoImported' })
