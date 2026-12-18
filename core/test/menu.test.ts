@@ -782,12 +782,44 @@ describe('menu', () => {
     ])
   })
 
+  test('keeps the assigned category when feed creation repeats', async () => {
+    keepMount(slowMenu)
+    await waitLoading(menuLoading)
+
+    let category = await addCategory({ title: 'A' })
+    let accountId = await addAccount(testAccount({ service: 'telegram' }))
+    let feed = await addFeed(
+      testFeed({
+        accountId,
+        categoryId: null,
+        loader: 'telegram',
+        reading: null,
+        title: 'Feed'
+      })
+    )
+    await changeFeed(feed, { categoryId: category, reading: 'slow' })
+    await addPost(testPost({ feedId: feed, reading: 'slow' }))
+
+    await getClient().log.add({
+      records: [{ accountId, id: feed, loader: 'telegram', title: 'Feed' }],
+      type: 'feeds/created'
+    })
+    await setTimeout(10)
+
+    deepEqual(slowMenu.get(), [
+      [
+        { id: category, title: 'A' },
+        [[{ id: feed, round: true, title: 'Feed' }, 1]]
+      ]
+    ])
+  })
+
   test('loads menu from the storage', async () => {
     await cleanClient()
     setTestUser(false)
     setupEnvironment(getTestEnvironment())
     let storage = getEnvironment().persistentStore
-    storage['logux:reducer:slowreader:menu'] = '6'
+    storage['logux:reducer:slowreader:menu'] = '7'
     storage['slowreader:menu'] = JSON.stringify({
       accounts: {},
       avatars: {},
@@ -908,7 +940,7 @@ describe('menu', () => {
       // before the reducer got them
       let storage = getEnvironment().persistentStore
       delete storage['slowreader:menu']
-      storage['logux:reducer:slowreader:menu'] = '6'
+      storage['logux:reducer:slowreader:menu'] = '7'
       setTestUser()
       keepMount(fastMenu)
       keepMount(slowMenu)
@@ -918,7 +950,7 @@ describe('menu', () => {
       deepEqual(slowMenu.get(), [
         [{ id: category, title: 'A' }, [[{ id: feed, title: 'Feed' }, 1]]]
       ])
-      equal(storage['logux:reducer:slowreader:menu'], '6')
+      equal(storage['logux:reducer:slowreader:menu'], '7')
     } finally {
       await cleanClient()
       await setTimeout(100)

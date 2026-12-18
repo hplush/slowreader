@@ -201,7 +201,8 @@ function setOrDelete<Value>(
   id: string,
   value: null | undefined | Value
 ): boolean {
-  if (value === null || value === undefined) {
+  if (value === undefined) return false
+  if (value === null) {
     if (!(id in record)) return false
     delete record[id]
   } else {
@@ -217,7 +218,7 @@ function createMenuReducer(logux: CrossTabClient): StorageReducer<MenuState> {
     REDUCER,
     // Increase it on any change in the reducer’s logic or in `MenuState`
     // to rebuild the menu from the log
-    6,
+    7,
     EMPTY,
     {
       decode(str) {
@@ -336,18 +337,10 @@ function createMenuReducer(logux: CrossTabClient): StorageReducer<MenuState> {
     let feeds = state.feeds
     for (let [id] of parseCrdtRows(action)) {
       if (!feeds.some(item => item[0] === id)) continue
-      if (typeof accountId !== 'undefined') {
-        changed = setOrDelete(feedAccount, id, accountId) || changed
-      }
-      if (typeof avatar !== 'undefined') {
-        changed = setOrDelete(avatars, id, avatar) || changed
-      }
-      if (typeof categoryId !== 'undefined') {
-        changed = setOrDelete(feedCategory, id, categoryId) || changed
-      }
-      if (typeof reading !== 'undefined') {
-        changed = setOrDelete(feedReading, id, reading) || changed
-      }
+      changed = setOrDelete(feedAccount, id, accountId) || changed
+      changed = setOrDelete(avatars, id, avatar) || changed
+      changed = setOrDelete(feedCategory, id, categoryId) || changed
+      changed = setOrDelete(feedReading, id, reading) || changed
       if (typeof title !== 'undefined') feeds = rename(feeds, id, title)
     }
     if (!changed && feeds === state.feeds) return state
