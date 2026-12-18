@@ -10,6 +10,10 @@
 }
 
 :root {
+  --title-size: clamp(1.875rem, 3.1vw, 2.3rem);
+  --lead-size: clamp(1.125rem, 1.6vw, 1.25rem);
+  --text-size: clamp(1.0625rem, 1.4vw, 1.125rem);
+
   color-scheme: dark;
 }
 
@@ -35,10 +39,9 @@
 
 body {
   margin: 0;
-  font:
-    400 1rem/1.6 'Catamaran Variable',
-    Arial,
-    sans-serif;
+  font-family: 'Catamaran Variable', Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
   color: oklch(0.9 0 0);
   -webkit-tap-highlight-color: oklch(0 0 0 / 0%);
 }
@@ -145,10 +148,9 @@ body {
 .header_name {
   margin-block: 0;
   margin-inline: 0 auto;
-  font:
-    700 1.125rem/1 'Catamaran Variable',
-    Arial,
-    sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
   color: oklch(1 0 0);
 
   @media (--no-desktop) {
@@ -168,10 +170,9 @@ body {
   justify-content: center;
   min-block-size: 2rem;
   padding: 0.4rem 0.75rem;
-  font:
-    700 0.9375rem/1.2 'Catamaran Variable',
-    Arial,
-    sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
   color: oklch(1 0 0);
   text-decoration: none;
   white-space: nowrap;

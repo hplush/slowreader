@@ -15,10 +15,9 @@
   display: block;
   align-self: center;
   margin-block: -1rem;
-  font:
-    500 clamp(1.125rem, 1.6vw, 1.25rem) / 1.4 'Catamaran Variable',
-    Arial,
-    sans-serif;
+  font-size: clamp(1.125rem, 1.6vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.4;
   color: oklch(0.2 0.03 90);
 
   &::before {
