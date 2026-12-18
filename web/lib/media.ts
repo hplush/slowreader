@@ -40,11 +40,12 @@ function pauseSilently(video: HTMLVideoElement): void {
   video.pause()
 }
 
-function isFullyOnScreen(node: Element): boolean {
+function isOnScreen(node: Element): boolean {
   let rect = node.getBoundingClientRect()
   let shown = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0)
-  // Fractional pixels make a whole video look slightly cut
-  return shown >= Math.min(rect.height, innerHeight) - 1
+  let video = findVideo(node)
+  let part = video && started.has(video) ? 0.95 : 1
+  return shown >= Math.min(rect.height, innerHeight) * part
 }
 
 function pauseUnpicked(): Element | undefined {
@@ -63,7 +64,7 @@ function pauseUnpicked(): Element | undefined {
             slots.get(node)!.auto &&
             !dismissed.has(node) &&
             (!scope || scope.contains(node)) &&
-            isFullyOnScreen(node)
+            isOnScreen(node)
           )
         })
   for (let [node, video] of videos) {
