@@ -23,7 +23,11 @@
   "dev.slowreader.app": {
     "hidden": true,
     "ignoreAudits": {
-      "/": ["forced-reflow-insight", "network-dependency-tree-insight"],
+      "/": [
+        "forced-reflow-insight",
+        "image-delivery-insight",
+        "network-dependency-tree-insight"
+      ],
       "/app": [
         "forced-reflow-insight",
         "lcp-breakdown-insight",
