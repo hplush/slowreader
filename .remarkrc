@@ -13,7 +13,8 @@
           "^https://code.visualstudio.com/",
           "^mailto:",
           "^https://dev.slowreader.app/",
-          "^https://npmgraph.js.org/"
+          "^https://npmgraph.js.org/",
+          "^https://console.scaleway.com/"
         ],
         "deadOrAliveOptions": {
           "maxRetries": 3

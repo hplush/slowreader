@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    pageNames,
     welcomeMessages as t,
     type WelcomePage,
     welcomeTodo
@@ -28,6 +29,10 @@
       services={$services}
       todo={$welcomeTodo}
     />
-    <RichText secondary text={$t.reset} url={getURL('storage')} />
+    <RichText
+      secondary
+      text={$t.reset({ storage: $pageNames.storage })}
+      url={getURL('storage')}
+    />
   </Stack>
 </ThinPage>
