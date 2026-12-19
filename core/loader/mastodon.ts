@@ -1214,7 +1214,6 @@ export const mastodon: Loader = {
     if (author) {
       return findNextParts(descendants, originId, author).map(parseStatus)
     }
-    // Reblog has no replies, they are linked to the original post
     let { reblog } = parseStatusResponse(
       await task.text(`${origin}/api/v1/statuses/${originId}`)
     )
@@ -1249,7 +1248,6 @@ export const mastodon: Loader = {
       return lookupProfile(task, url).catch(() => false)
     }
     let { acct, origin } = getApi(url)
-    // Redirect page could have meta of something else
     let title = isProfile(text, text.url) && findMetaProperty(text, 'og:title')
     if (title) {
       let [, name = title, handle = acct] =
@@ -1305,9 +1303,8 @@ export const mastodon: Loader = {
     return undefined
   },
 
-  // Mastodon has many servers, so only the path tells its links, and other
-  // sites have the same paths. In post’s text only a link from Mastodon’s
-  // post, or a profile, which text looks like a handle, is trusted.
+  // No own domain, and other sites share these paths, so in post’s text
+  // trust only links from Mastodon posts or profiles with handle as text
   isPostUrl(url, link) {
     return (
       (POST.test(url.pathname) || PLEROMA_POST.test(url.pathname)) &&
