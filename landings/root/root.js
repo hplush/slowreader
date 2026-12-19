@@ -102,35 +102,44 @@ if (
   })
 }
 
-// Both the browser interface and the header take the section’s color
 let metas = document.querySelectorAll('meta[name="theme-color"]')
-
 let footer = document.querySelector('.footer')
 
-observeByHeaderSide(bottom => {
-  let underHeader = new Set()
+function followSection(rootMargin, paint) {
+  let visible = new Set()
   let observer = new IntersectionObserver(
     entries => {
       for (let entry of entries) {
         if (entry.isIntersecting) {
-          underHeader.add(entry.target)
+          visible.add(entry.target)
         } else {
-          underHeader.delete(entry.target)
+          visible.delete(entry.target)
         }
       }
       // Sticky footer is always on the screen, but visible only below main
-      let section = [...underHeader].at(-1) ?? footer
-      let color = getComputedStyle(section).backgroundColor
-      for (let meta of metas) meta.content = color
-      document.documentElement.style.setProperty('--section-color', color)
-      // iOS 26 Safari ignores theme-color and tints its bars by body background
-      if (bottom) document.body.style.backgroundColor = color
+      let section = [...visible].at(-1) ?? footer
+      paint(getComputedStyle(section).backgroundColor)
     },
-    // No section is half visible when the footer is revealed
-    { rootMargin: bottom ? '-98% 0px -1% 0px' : '-1% 0px -98% 0px' }
+    { rootMargin }
   )
   for (let section of document.querySelectorAll('main > .section')) {
     observer.observe(section)
   }
   return observer
+}
+
+// No section is half visible when the footer is revealed
+const TOP = '-1% 0px -98% 0px'
+const BOTTOM = '-98% 0px -1% 0px'
+
+// Android Chrome tints its top bar by theme-color, iOS 26 Safari by body
+followSection(TOP, color => {
+  for (let meta of metas) meta.content = color
+  document.body.style.backgroundColor = color
+})
+
+observeByHeaderSide(bottom => {
+  return followSection(bottom ? BOTTOM : TOP, color => {
+    document.documentElement.style.setProperty('--section-color', color)
+  })
 })

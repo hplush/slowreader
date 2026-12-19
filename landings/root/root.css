@@ -914,6 +914,23 @@ main > .section.is-mobile {
   }
 }
 
+/* iOS 26 Safari tints its bottom bar by a solid fixed box at the edge,
+   and skips the translucent header. Clipped background paints nothing. */
+.safari-bar {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 101;
+  block-size: calc(11 * var(--min-size));
+  pointer-events: none;
+  background-color: var(--section-color);
+  background-clip: text;
+
+  @media (--desktop) {
+    display: none;
+  }
+}
+
 .header_name {
   /* Networks section is light, unlike others, so white name gets lost there */
   color: oklch(
