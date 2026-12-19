@@ -123,6 +123,8 @@ observeByHeaderSide(bottom => {
       let color = getComputedStyle(section).backgroundColor
       for (let meta of metas) meta.content = color
       document.documentElement.style.setProperty('--section-color', color)
+      // iOS 26 Safari ignores theme-color and tints its bars by body background
+      if (bottom) document.body.style.backgroundColor = color
     },
     // No section is half visible when the footer is revealed
     { rootMargin: bottom ? '-98% 0px -1% 0px' : '-1% 0px -98% 0px' }
