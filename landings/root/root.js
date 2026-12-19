@@ -12,8 +12,8 @@ if (isDev) {
     let link = document.createElement('a')
     link.className = 'dev_link'
     link.href = 'https://slowreader.app/'
-    link.textContent = 'Go to stable version →'
-    note.append('Development preview', link)
+    link.textContent = 'Go to stable →'
+    note.append('Dev preview', link)
     let actions = document.querySelector('.section_actions')
     actions.classList.add('is-dev')
     actions.append(note)
