@@ -316,6 +316,7 @@ main > .section.is-mobile {
 }
 
 .networks {
+  container-type: inline-size;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -373,11 +374,18 @@ main > .section.is-mobile {
   gap: 0.75rem;
   align-items: center;
   padding: 1rem clamp(0.875rem, 3vw, 1.25rem);
-  font-size: clamp(1rem, 4.5vw, 1.375rem);
+
+  /* Bold 19px is large text for WCAG, so brand colors need only 3:1 */
+  font-size: clamp(1.1875rem, 4.5vw, 1.375rem);
   font-weight: 700;
   line-height: 1.2;
   color: oklch(1 0 0);
   border-radius: 1rem;
+
+  @container (width < 20rem) {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
 
   &.is-bluesky {
     background: oklch(0.626 0.203 255.4);
@@ -388,11 +396,11 @@ main > .section.is-mobile {
   }
 
   &.is-rss {
-    background: oklch(0.728 0.171 54.1);
+    background: oklch(0.658 0.164 54.1);
   }
 
   &.is-telegram {
-    background: oklch(0.685 0.139 236.8);
+    background: oklch(0.635 0.138 236.8);
   }
 }
 
@@ -855,7 +863,6 @@ main > .section.is-mobile {
   flex-shrink: 0;
   inline-size: var(--features-screen-size);
   block-size: auto;
-  max-block-size: 28rem;
   object-fit: cover;
   object-position: top;
 
@@ -875,6 +882,13 @@ main > .section.is-mobile {
     @supports not (corner-shape: squircle) {
       border-radius: calc(var(--features-screen-size) * 23.3 / 470)
         calc(var(--features-screen-size) * 23.3 / 470) 0 0;
+    }
+  }
+
+  /* 1349 / 824 is the gap after the second card of coach-phone.webp */
+  @media (--no-desktop) {
+    &:not(.is-whole) {
+      block-size: calc(var(--features-screen-size) * 1349 / 824);
     }
   }
 

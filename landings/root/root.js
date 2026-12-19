@@ -105,16 +105,24 @@ if (
 // Both the browser interface and the header take the section’s color
 let metas = document.querySelectorAll('meta[name="theme-color"]')
 
+let footer = document.querySelector('.footer')
+
 observeByHeaderSide(bottom => {
+  let underHeader = new Set()
   let observer = new IntersectionObserver(
     entries => {
       for (let entry of entries) {
         if (entry.isIntersecting) {
-          let color = getComputedStyle(entry.target).backgroundColor
-          for (let meta of metas) meta.content = color
-          document.documentElement.style.setProperty('--section-color', color)
+          underHeader.add(entry.target)
+        } else {
+          underHeader.delete(entry.target)
         }
       }
+      // Sticky footer is always on the screen, but visible only below main
+      let section = [...underHeader].at(-1) ?? footer
+      let color = getComputedStyle(section).backgroundColor
+      for (let meta of metas) meta.content = color
+      document.documentElement.style.setProperty('--section-color', color)
     },
     // No section is half visible when the footer is revealed
     { rootMargin: bottom ? '-98% 0px -1% 0px' : '-1% 0px -98% 0px' }

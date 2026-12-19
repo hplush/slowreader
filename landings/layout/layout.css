@@ -62,25 +62,25 @@ body {
     box-shadow 200ms,
     backdrop-filter 200ms;
 
-  /* JS sees restored scroll after first paint, so .is-top flashes on reload */
-  @supports (animation-timeline: scroll()) {
-    animation: --header-top linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 3rem;
-  }
-
-  @supports not (animation-timeline: scroll()) {
-    :root.is-top & {
-      background: oklch(
-        from var(--section-color, oklch(0.25 0.03 70)) calc(l + 0.05) c h / 0%
-      );
-      box-shadow: none;
-      backdrop-filter: none;
-    }
-  }
-
   @media (--desktop) {
     top: 0;
+
+    /* JS sees restored scroll after first paint, so .is-top flashes on reload */
+    @supports (animation-timeline: scroll()) {
+      animation: --header-top linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 3rem;
+    }
+
+    @supports not (animation-timeline: scroll()) {
+      :root.is-top & {
+        background: oklch(
+          from var(--section-color, oklch(0.25 0.03 70)) calc(l + 0.05) c h / 0%
+        );
+        box-shadow: none;
+        backdrop-filter: none;
+      }
+    }
   }
 
   @media (--no-desktop) {

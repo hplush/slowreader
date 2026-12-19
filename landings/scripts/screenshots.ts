@@ -142,6 +142,8 @@ async function checkRepostFilter(page: Page): Promise<void> {
   await page.getByText('Add filter').click()
   await page.locator('textarea').fill('is:repost and not has:photo')
   await page.locator('.popup label', { hasText: 'Fun' }).click()
+  // Debounced check has no progress bar for waitForPage()
+  await page.getByText('liked post').first().waitFor()
 }
 
 async function enableCoach(page: Page): Promise<void> {
