@@ -1,5 +1,11 @@
 @import url('../layout/layout.css');
 
+:root {
+  --title-size: clamp(1.875rem, 3.1vw, 2.3rem);
+  --lead-size: clamp(1.125rem, 1.6vw, 1.25rem);
+  --text-size: clamp(1.0625rem, 1.4vw, 1.125rem);
+}
+
 body {
   timeline-scope: --hero-buttons;
   background: --top-color('../generated-images/main/main.avif');
