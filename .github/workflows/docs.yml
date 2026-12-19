@@ -27,6 +27,9 @@ permissions:
 jobs:
   test:
     name: Check Docs
+    if: |
+      !(startsWith(github.event.head_commit.message, 'Release ')
+        && endsWith(github.event.head_commit.message, ' version'))
     runs-on: ubuntu-latest
     steps:
       - name: Harden the runner
