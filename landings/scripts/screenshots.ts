@@ -29,10 +29,12 @@ interface Screenshot {
    * CSS selector to crop the UI.
    */
   area?: string
+  colorScheme?: 'dark' | 'light'
   device: keyof typeof DEVICES
   height?: number
   path: string
   textSize?: number
+  width?: number
   prepare?: (page: Page) => Promise<void>
 }
 
@@ -71,7 +73,7 @@ async function holdLikeSwipe(page: Page): Promise<void> {
   }
 }
 
-async function enableCoach(page: Page): Promise<void> {
+async function cropSettingsPage(page: Page): Promise<void> {
   await page.addStyleTag({
     content:
       '.navbar { display: none } ' +
@@ -79,6 +81,71 @@ async function enableCoach(page: Page): Promise<void> {
       'padding-inline: calc(var(--page-padding) + 0.5rem) !important } ' +
       '.thin-page_center { margin-top: 0.5rem !important }'
   })
+}
+
+async function showOnlyFontSettings(page: Page): Promise<void> {
+  await cropSettingsPage(page)
+  await page.addStyleTag({
+    content: '.thin-page_center { margin-top: 1.25rem !important }'
+  })
+  await page
+    .locator('.title', { hasText: 'Application' })
+    .locator('..')
+    .evaluate((group: HTMLElement) => {
+      group.style.display = 'none'
+    })
+}
+
+async function cropSuggestionsPage(page: Page): Promise<void> {
+  await page.addStyleTag({
+    content:
+      '.navbar { display: none } ' +
+      '.popupable-page { min-height: auto !important; ' +
+      'padding-block: 1.25rem 1.5rem !important }'
+  })
+}
+
+async function checkRepostFilter(page: Page): Promise<void> {
+  await page.addStyleTag({
+    content:
+      '.popup_body { height: auto !important } ' +
+      '.popup_content { min-height: auto !important }'
+  })
+  await page.evaluate(
+    async core => {
+      let { getTables, setPostReaction } = (await import(core)) as {
+        getTables(): {
+          posts: {
+            load(
+              sql: TemplateStringsArray
+            ): Promise<
+              { feedId: string; id: string; media?: { type: string }[] }[]
+            >
+          }
+        }
+        setPostReaction(
+          post: { feedId: string; id: string },
+          type: 'dislike' | 'like'
+        ): Promise<void>
+      }
+      let reposts = await getTables().posts.load`
+        WHERE "repostedBy" IS NOT NULL
+      `
+      let [liked, disliked] = reposts.filter(
+        post => !post.media?.some(media => media.type === 'image')
+      )
+      await setPostReaction(liked!, 'like')
+      await setPostReaction(disliked!, 'dislike')
+    },
+    `/@fs${join(WEB, '..', 'core', 'index.ts')}`
+  )
+  await page.getByText('Add filter').click()
+  await page.locator('textarea').fill('is:repost and not has:photo')
+  await page.locator('.popup label', { hasText: 'Fun' }).click()
+}
+
+async function enableCoach(page: Page): Promise<void> {
+  await cropSettingsPage(page)
   await page.evaluate(
     async core => {
       let { getTables } = (await import(core)) as {
@@ -118,7 +185,31 @@ const LIST: Record<string, Screenshot> = {
     path: '/settings/coach',
     prepare: enableCoach
   },
+  'filter-phone': {
+    area: '.popup_body',
+    device: 'phone',
+    height: 2400,
+    path: '/settings/filters',
+    prepare: checkRepostFilter,
+    width: 470
+  },
+  'fonts-phone': {
+    area: '.thin-page',
+    colorScheme: 'light',
+    device: 'phone',
+    height: 2400,
+    path: '/settings/ui',
+    prepare: showOnlyFontSettings
+  },
   'slow-phone': { device: 'phone', path: '/slow', prepare: holdLikeSwipe },
+  'suggestions-phone': {
+    area: '.popupable-page',
+    colorScheme: 'light',
+    device: 'phone',
+    height: 2400,
+    path: '/feeds/suggestions',
+    prepare: cropSuggestionsPage
+  },
   'suggestions-laptop': {
     device: 'laptop',
     path: '/feeds/suggestions',
@@ -154,10 +245,11 @@ try {
       ...device,
       viewport: {
         ...device.viewport,
-        height: screenshot.height ?? device.viewport.height
+        height: screenshot.height ?? device.viewport.height,
+        width: screenshot.width ?? device.viewport.width
       },
       baseURL: server.resolvedUrls!.local[0],
-      colorScheme: 'dark'
+      colorScheme: screenshot.colorScheme ?? 'dark'
     })
     let page = await context.newPage()
     await page.goto('/copy-demo-db')
