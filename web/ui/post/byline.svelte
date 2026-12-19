@@ -43,9 +43,9 @@
           <Icon path={mdiRepeatVariant} />
           {#if reposterHref}
             <span class="post-byline_text">
-              {before}<a class="post-byline_link" href={reposterHref}
-                >{repostedBy.title}</a
-              >{after}
+              {before}<a class="post-byline_link" href={reposterHref}>
+                {repostedBy.title}
+              </a>{after}
             </span>
           {:else}
             {$t.repostedBy({ name: repostedBy.title })}

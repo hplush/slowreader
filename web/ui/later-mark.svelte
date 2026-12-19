@@ -25,8 +25,9 @@
   <p id={`later-mark-${id}`} class="later-mark_text">
     <Icon path={mdiBookmarkCheck} />
     <span>
-      {before}<a class="later-mark_link" href={getURL('later')}>{$t.title}</a
-      >{after}
+      {before}<a class="later-mark_link" href={getURL('later')}>
+        {$t.title}
+      </a>{after}
     </span>
   </p>
   <Button

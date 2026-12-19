@@ -79,11 +79,11 @@
 
 {#snippet pageLink(text: string, page: 'deadFeeds' | 'suggestions')}
   {@const [before, after] = text.split('{page}')}
-  {before}<a class="post-coach_link" href={getURL(page)}
-    >{page === 'suggestions'
+  {before}<a class="post-coach_link" href={getURL(page)}>
+    {page === 'suggestions'
       ? $suggestionsMessages.title
-      : $deadFeedsMessages.title}</a
-  >{after}
+      : $deadFeedsMessages.title}
+  </a>{after}
 {/snippet}
 
 {#snippet feedRow(row: CoachRow, advice: 'dead' | SuggestionAction)}

@@ -12,9 +12,9 @@
   <Stack align="center">
     {$t.emptyText}
     <Stack gap="s" row>
-      <Button href={getURL('add')} icon={mdiPlusCircleOutline}
-        >{$t.emptyAdd}</Button
-      >
+      <Button href={getURL('add')} icon={mdiPlusCircleOutline}>
+        {$t.emptyAdd}
+      </Button>
       <Button href={getURL('import')} icon={mdiRss}>{$t.emptyImport}</Button>
     </Stack>
   </Stack>

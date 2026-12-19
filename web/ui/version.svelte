@@ -6,8 +6,10 @@
 
 {#if parts}
   {parts[1]}<b class="version_year">{parts[2]}</b>{parts[3]}<b
-    class="version_day">{parts[4]}</b
-  >{parts[5]}
+    class="version_day"
+  >
+    {parts[4]}
+  </b>{parts[5]}
 {:else}
   {value}
 {/if}

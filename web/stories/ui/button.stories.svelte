@@ -147,9 +147,9 @@
       <Button color="secondary" {icon} {onclick} variant="plain">
         Plain Secondary
       </Button>
-      <Button color="secondary" disabled {icon} {onclick} variant="plain"
-        >Disabled</Button
-      >
+      <Button color="secondary" disabled {icon} {onclick} variant="plain">
+        Disabled
+      </Button>
     </Section>
     <Section active="button:nth-child(3)" hover="button:nth-child(2)">
       <Button color="dangerous" {icon} {onclick} variant="plain">
@@ -161,9 +161,9 @@
       <Button color="dangerous" {icon} {onclick} variant="plain">
         Plain Dangerous
       </Button>
-      <Button color="dangerous" disabled {icon} {onclick} variant="plain"
-        >Disabled</Button
-      >
+      <Button color="dangerous" disabled {icon} {onclick} variant="plain">
+        Disabled
+      </Button>
     </Section>
     <Section>
       <Button href="#" icon={mdiLink}>Link</Button>
@@ -355,9 +355,9 @@
       <Button color="secondary" {icon} {onclick} variant="plain">
         Plain Secondary
       </Button>
-      <Button color="secondary" disabled {icon} {onclick} variant="plain"
-        >Disabled</Button
-      >
+      <Button color="secondary" disabled {icon} {onclick} variant="plain">
+        Disabled
+      </Button>
     </Section>
     <Section active="button:nth-child(3)" hover="button:nth-child(2)">
       <Button color="dangerous" {icon} {onclick} variant="plain">
@@ -369,9 +369,9 @@
       <Button color="dangerous" {icon} {onclick} variant="plain">
         Plain Dangerous
       </Button>
-      <Button color="dangerous" disabled {icon} {onclick} variant="plain"
-        >Disabled</Button
-      >
+      <Button color="dangerous" disabled {icon} {onclick} variant="plain">
+        Disabled
+      </Button>
     </Section>
     <Section>
       <Button {icon} loader {onclick} variant="main">Main</Button>
@@ -523,9 +523,9 @@
       <Button color="secondary" {icon} {onclick} variant="plain">
         Plain Secondary
       </Button>
-      <Button color="secondary" disabled {icon} {onclick} variant="plain"
-        >Disabled</Button
-      >
+      <Button color="secondary" disabled {icon} {onclick} variant="plain">
+        Disabled
+      </Button>
     </Section>
     <Section active="button:nth-child(3)" hover="button:nth-child(2)">
       <Button color="dangerous" {icon} {onclick} variant="plain">
@@ -537,9 +537,9 @@
       <Button color="dangerous" {icon} {onclick} variant="plain">
         Plain Dangerous
       </Button>
-      <Button color="dangerous" disabled {icon} {onclick} variant="plain"
-        >Disabled</Button
-      >
+      <Button color="dangerous" disabled {icon} {onclick} variant="plain">
+        Disabled
+      </Button>
     </Section>
     <Section>
       <Button {icon} loader {onclick} variant="main">Main</Button>
@@ -691,9 +691,9 @@
       <Button color="secondary" {icon} {onclick} variant="plain">
         Plain Secondary
       </Button>
-      <Button color="secondary" disabled {icon} {onclick} variant="plain"
-        >Disabled</Button
-      >
+      <Button color="secondary" disabled {icon} {onclick} variant="plain">
+        Disabled
+      </Button>
     </Section>
     <Section active="button:nth-child(3)" hover="button:nth-child(2)">
       <Button color="dangerous" {icon} {onclick} variant="plain">
@@ -705,9 +705,9 @@
       <Button color="dangerous" {icon} {onclick} variant="plain">
         Plain Dangerous
       </Button>
-      <Button color="dangerous" disabled {icon} {onclick} variant="plain"
-        >Disabled</Button
-      >
+      <Button color="dangerous" disabled {icon} {onclick} variant="plain">
+        Disabled
+      </Button>
     </Section>
     <Section>
       <Button {icon} loader {onclick} variant="main">Main</Button>

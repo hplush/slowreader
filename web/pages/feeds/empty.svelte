@@ -35,8 +35,10 @@
           <Button
             icon={mdiReload}
             loader={$isRefreshing ? $refreshProgress || true : undefined}
-            onclick={() => refreshPosts()}>{$t.refresh}</Button
+            onclick={() => refreshPosts()}
           >
+            {$t.refresh}
+          </Button>
         </Stack>
       </Stack>
     </PageIcon>
