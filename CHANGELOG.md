@@ -1,5 +1,28 @@
 # Change Log
 
+## 0.20261219.0
+
+_2026-12-19 · +2109 −689_
+
+### New Home Page
+
+The old home page of [slowreader.app](https://slowreader.app/) was a list of plans marked “Under construction”. Most of them now work, so the new page shows the real app with screenshots from a phone and a laptop.
+
+We also added a new plan to the page: summaries of Telegram group chats in 2027.
+
+### Security & Privacy
+
+- Updated `glibc-2.44-locale-posix`, `glibc-2.44`, `ld-linux-2.44`, `libcrypt1-2.44` to 2.44-r35 to fix CVE-2026-136270, CVE-2026-146838.
+
+### Fixes
+
+- Fixed feeds sometimes appearing under the wrong category in the menu after syncing.
+- Fixed video opening zoomed in on mobile.
+- Fixed post moved to Read later staying unread in Telegram.
+- Fixed a repost from a Slow feed going to Fast when the same refresh also got the original post from a Fast feed.
+- Fixed vertical videos being taller than the screen.
+- Fixed autoplayed video pausing on a small scroll.
+
 ## 0.20261217.0
 
 _2026-12-17 · +1330 −465_
