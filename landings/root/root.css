@@ -1098,17 +1098,6 @@ main > .section.is-mobile {
   border-radius: 5.42cqi;
 }
 
-.phone::after {
-  position: absolute;
-  inset-block-start: 6cqi;
-  inset-inline-start: calc(50% - 2.5cqi);
-  inline-size: 5cqi;
-  block-size: 5cqi;
-  content: '';
-  background: oklch(0.1 0 0);
-  border-radius: 50%;
-}
-
 .section_actions {
   display: flex;
   flex-wrap: wrap;
