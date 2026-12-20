@@ -16,7 +16,10 @@ if (input.stop_hook_active) process.exit(0)
 let root = join(import.meta.dirname, '..')
 
 function git(...args: string[]): string {
-  return execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
+    cwd: root,
+    encoding: 'utf8'
+  })
 }
 
 function isComment(file: string, line: string): boolean {
