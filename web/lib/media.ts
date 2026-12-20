@@ -44,7 +44,7 @@ function isOnScreen(node: Element): boolean {
   let rect = node.getBoundingClientRect()
   let shown = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0)
   let video = findVideo(node)
-  let part = video && started.has(video) ? 0.95 : 1
+  let part = video && started.has(video) ? 0.9 : 1
   return shown >= Math.min(rect.height, innerHeight) * part
 }
 
