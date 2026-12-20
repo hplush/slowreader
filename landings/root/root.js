@@ -24,39 +24,6 @@ if (isDev) {
 let header = document.querySelector('.header')
 let hero = document.querySelector('.section.is-hero')
 
-// The header buttons start at the hero placeholders and follow the scroll
-function fly() {
-  for (let name of ['is-app', 'is-demo']) {
-    let big = hero.querySelector(`.section_actions .${name}`)
-    let small = header.querySelector(`.${name}`)
-    let from = big.getBoundingClientRect()
-    if (!from.height || !small.offsetHeight) continue
-    // The button is mid-flight, so only the dock tells where it will land
-    let dock = small.offsetParent.getBoundingClientRect()
-    small.style.setProperty(
-      '--from-x',
-      `${from.right - dock.left - small.offsetLeft - small.offsetWidth}px`
-    )
-    small.style.setProperty(
-      '--from-y',
-      `${from.top + scrollY - dock.top - small.offsetTop}px`
-    )
-    // Shrunk mobile label changes width, but not height or right edge
-    small.style.setProperty(
-      '--from-scale',
-      `${from.height / small.offsetHeight}`
-    )
-  }
-  document.documentElement.classList.add('is-flying')
-}
-
-// Title reflow on font load moves the placeholders without resizing them
-let resizes = new ResizeObserver(fly)
-resizes.observe(hero.querySelector('.section_content'))
-// Browser bars move the bottom header, but the svh hero keeps its size
-addEventListener('resize', fly)
-void document.fonts.ready.then(fly)
-
 function observeByHeaderSide(observe) {
   let bottom
   let observer
@@ -71,36 +38,21 @@ function observeByHeaderSide(observe) {
   addEventListener('resize', update)
 }
 
-function setScrolled(scrolled) {
-  document.documentElement.classList.toggle('is-scrolled', scrolled)
-}
-
-if (
-  CSS.supports('animation-timeline: view()') &&
-  !matchMedia('(prefers-reduced-motion: reduce)').matches
-) {
-  // Keep in sync with `animation-range: exit 0% exit 25%` in root.css
-  new IntersectionObserver(
+observeByHeaderSide(bottom => {
+  let observer = new IntersectionObserver(
     ([entry]) => {
-      setScrolled(entry.intersectionRatio < 0.75)
+      document.documentElement.classList.toggle(
+        'is-scrolled',
+        !entry.isIntersecting
+      )
     },
-    { threshold: 0.75 }
-  ).observe(hero)
-} else {
-  // Browsers without scroll-driven animations show header buttons after hero
-  observeByHeaderSide(bottom => {
-    let observer = new IntersectionObserver(
-      ([entry]) => {
-        setScrolled(!entry.isIntersecting)
-      },
-      // The hero buttons hide behind the top header, but leave the screen
-      // above the bottom one
-      { rootMargin: bottom ? '0px' : `-${header.offsetHeight}px 0px 0px 0px` }
-    )
-    observer.observe(hero.querySelector('.section_actions'))
-    return observer
-  })
-}
+    // The hero buttons hide behind the top header, but leave the screen
+    // above the bottom one
+    { rootMargin: bottom ? '0px' : `-${header.offsetHeight}px 0px 0px 0px` }
+  )
+  observer.observe(hero.querySelector('.section_actions'))
+  return observer
+})
 
 let metas = document.querySelectorAll('meta[name="theme-color"]')
 let footer = document.querySelector('.footer')

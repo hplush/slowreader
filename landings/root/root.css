@@ -7,7 +7,6 @@
 }
 
 body {
-  timeline-scope: --hero-buttons;
   background: --top-color('../generated-images/main/main.avif');
 
   @media (aspect-ratio <= 3/4) {
@@ -28,59 +27,24 @@ body {
     inset-inline-end: 0;
   }
 
-  :root:not(.is-scrolled) .header &:is(.is-app, .is-demo) {
-    @supports not (animation-timeline: view()) {
-      display: none;
-    }
+  .header &:is(.is-app, .is-demo) {
+    transition:
+      border-radius 300ms,
+      opacity 200ms,
+      visibility 200ms;
 
     @media (prefers-reduced-motion: reduce) {
-      display: none;
+      transition: none;
+    }
+
+    :root:not(.is-scrolled) & {
+      visibility: hidden;
+      opacity: 0%;
     }
   }
 
   :root:not(.is-scrolled) .header &:is(.is-demo, .is-login) {
-    @supports not (animation-timeline: view()) {
-      border-radius: 0.375rem;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      border-radius: 0.375rem;
-    }
-  }
-
-  :root.is-flying .section_actions & {
-    @supports (animation-timeline: view()) {
-      @media (prefers-reduced-motion: no-preference) {
-        visibility: hidden;
-      }
-    }
-  }
-
-  .header &:is(.is-app, .is-demo) {
-    @supports (animation-timeline: view()) {
-      @media (prefers-reduced-motion: no-preference) {
-        transform-origin: 100% 0;
-        animation-name: --fly, --join;
-        animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4), linear;
-        animation-fill-mode: both;
-        animation-timeline: --hero-buttons;
-        animation-range: exit 0% exit 25%;
-
-        :root:not(.is-flying) & {
-          visibility: hidden;
-        }
-      }
-    }
-  }
-}
-
-.header .button.is-login {
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: --join linear both;
-      animation-timeline: --hero-buttons;
-      animation-range: exit 0% exit 25%;
-    }
+    border-radius: 0.375rem;
   }
 }
 
@@ -92,17 +56,7 @@ body {
 
 .button_long {
   @media (--mobile) {
-    @supports (animation-timeline: view()) {
-      @media (prefers-reduced-motion: no-preference) {
-        animation: --shrink linear both;
-        animation-timeline: --hero-buttons;
-        animation-range: exit 5% exit 20%;
-      }
-    }
-
-    :root.is-scrolled & {
-      display: none;
-    }
+    display: none;
   }
 }
 
@@ -111,35 +65,6 @@ body {
 
   @media (--mobile) {
     display: block;
-    opacity: 0%;
-
-    @supports (animation-timeline: view()) {
-      @media (prefers-reduced-motion: no-preference) {
-        animation: --appear linear both;
-        animation-timeline: --hero-buttons;
-        animation-range: exit 10% exit 20%;
-      }
-    }
-
-    :root.is-scrolled & {
-      opacity: 100%;
-    }
-  }
-}
-
-@keyframes --shrink {
-  0% {
-    font-size: 100%;
-    opacity: 100%;
-  }
-
-  40% {
-    opacity: 0%;
-  }
-
-  100% {
-    font-size: 0;
-    opacity: 0%;
   }
 }
 
@@ -150,25 +75,6 @@ body {
 
   to {
     opacity: 100%;
-  }
-}
-
-@keyframes --join {
-  0%,
-  90% {
-    /* Explicit shape stops smooth-corners from adding @supports into keyframes */
-    corner-shape: round;
-    border-radius: 0.375rem;
-  }
-}
-
-@keyframes --fly {
-  from {
-    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
-  }
-
-  to {
-    transform: none;
   }
 }
 
@@ -952,7 +858,6 @@ main > .section.is-mobile {
   overflow: hidden;
   color: oklch(1 0 0);
   background: --top-color('../generated-images/main/main.avif');
-  view-timeline: --hero-buttons block;
 
   @media (aspect-ratio <= 3/4) {
     background: --top-color('../generated/main-portrait.avif');
