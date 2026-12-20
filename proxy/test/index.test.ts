@@ -29,6 +29,7 @@ describe('proxy', () => {
   let maxInFlight = 0
   let requests = 0
   let sockets = new WeakSet<Socket>()
+  let waitingTogether: (() => void)[] = []
 
   let target = createServer(async (req, res) => {
     inFlight += 1
@@ -44,6 +45,15 @@ describe('proxy', () => {
     let queryParams = Object.fromEntries(parsedUrl.searchParams.entries())
     if (queryParams.sleep) {
       await setTimeout(parseInt(queryParams.sleep))
+    }
+    if (queryParams.together) {
+      await new Promise<void>(resolve => {
+        waitingTogether.push(resolve)
+        if (waitingTogether.length === parseInt(queryParams.together!)) {
+          for (let release of waitingTogether) release()
+          waitingTogether = []
+        }
+      })
     }
 
     if (queryParams.drop || (queryParams.reset && reused)) {
@@ -529,7 +539,7 @@ describe('proxy', () => {
     await Promise.all(
       [1, 2, 3].map(async i => {
         let response = await fetch(
-          `${getURL(otherProxy)}/${targetUrl}?sleep=50&media=10&i=${i}`,
+          `${getURL(otherProxy)}/${targetUrl}?together=3&media=10&i=${i}`,
           { headers: { Accept: 'image/*', Origin: 'http://test.app' } }
         )
         await response.text()
