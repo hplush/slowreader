@@ -481,6 +481,12 @@ export type Loader = {
    * when the URL is a link from the post, to decide to open it in the app.
    */
   isProfileUrl?(url: URL, link?: TextLink): boolean
+
+  /**
+   * Click on the link opens it instead of the site, if user turned it on
+   * in Posts settings. `undefined` keeps the site.
+   */
+  toAppLink?(url: string): string | undefined
 }
 
 export function getCredentials(account: AccountValue): AccountCredentials {

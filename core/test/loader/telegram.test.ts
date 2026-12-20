@@ -27,6 +27,7 @@ import {
   deletePost,
   deviceSessions,
   getClient,
+  getAppLink,
   getEnvironment,
   getLinkPopup,
   getPopupUrl,
@@ -42,6 +43,7 @@ import {
   loadPosts,
   mediaErrors,
   newFeedPosts,
+  openLinksInApp,
   type OriginPost,
   refreshErrors,
   refreshPosts,
@@ -4866,8 +4868,35 @@ describe('telegram loader', () => {
     deepEqual(await loaders.telegram.getProfilesByHandle!(task, '@a@b.c'), [])
   })
 
-  test('opens channels and posts by links from the text', async () => {
+  test('opens links from the text in popups or Telegram app', async () => {
     let { telegram } = loaders
+    let toAppLink = telegram.toAppLink!
+    equal(toAppLink('https://t.me/channel'), 'tg://resolve?domain=channel')
+    equal(
+      toAppLink('https://t.me/s/channel/5?comment=2'),
+      'tg://resolve?comment=2&domain=channel&post=5'
+    )
+    equal(
+      toAppLink('https://telegram.me/channel/5'),
+      'tg://resolve?domain=channel&post=5'
+    )
+    equal(toAppLink('https://channel.t.me/'), 'tg://resolve?domain=channel')
+    equal(
+      toAppLink('https://t.me/c/123/5'),
+      'tg://privatepost?channel=123&post=5'
+    )
+    equal(toAppLink('https://t.me/c/123'), undefined)
+    equal(toAppLink('https://t.me/+a-B_1'), 'tg://join?invite=a-B_1')
+    equal(toAppLink('https://t.me/joinchat/a-B_1'), 'tg://join?invite=a-B_1')
+    equal(toAppLink('https://t.me/addstickers/pack'), undefined)
+    equal(toAppLink('https://example.com/channel'), undefined)
+
+    equal(getAppLink('https://t.me/channel'), undefined)
+    openLinksInApp.set(['telegram'])
+    equal(getAppLink('https://t.me/channel'), 'tg://resolve?domain=channel')
+    equal(getAppLink('https://example.com/'), undefined)
+    openLinksInApp.set([])
+
     // Without a session the link goes to Telegram’s site
     equal(getLinkPopup('link', 'https://t.me/news', 'mastodon'), undefined)
     equal(getLinkPopup('link', 'https://t.me/news/3', 'mastodon'), undefined)

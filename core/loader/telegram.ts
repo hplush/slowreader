@@ -2693,5 +2693,23 @@ export const telegram: Loader = {
       title: String(chat.title),
       url
     }
+  },
+
+  toAppLink(href) {
+    let url = URL.parse(normalizeLink(href))
+    let link = parseLink(url)
+    if (!url || !link) return undefined
+    let { channel, post } = link
+    let query = Object.fromEntries(url.searchParams)
+    if (typeof channel === 'number') {
+      if (!post) return undefined
+      let params = { ...query, channel: String(-channel - 1e12), post }
+      return `tg://privatepost?${new URLSearchParams(params)}`
+    } else if (channel.startsWith('+')) {
+      return `tg://join?${new URLSearchParams({ invite: channel.slice(1) })}`
+    } else {
+      let params = { ...query, domain: channel, ...(post && { post }) }
+      return `tg://resolve?${new URLSearchParams(params)}`
+    }
   }
 }

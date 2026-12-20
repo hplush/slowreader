@@ -18,6 +18,7 @@ import {
   type FeedValue,
   getAccountAuth,
   getDatabase,
+  getOpenLinksInAppSwitches,
   getOwnerToSignIn,
   getServicesWithoutAccount,
   getUserPostUrl,
@@ -39,6 +40,7 @@ import {
   needFollowsSync,
   needsDeviceSignIn,
   openedDatabase,
+  openLinksInApp,
   redirectIfDeviceSignInNeeded,
   router,
   serviceToSignIn,
@@ -146,12 +148,19 @@ describe('account', () => {
     equal(isAccountService('rss'), false)
   })
 
-  test('lists services without account', async t => {
+  test('lists services without account and app links switches', async t => {
     let services = getServicesWithoutAccount()
-    let unbind = services.listen(() => {})
-    t.after(unbind)
+    let switches = getOpenLinksInAppSwitches()
+    let unbindServices = services.listen(() => {})
+    let unbindSwitches = switches.listen(() => {})
+    t.after(() => {
+      unbindServices()
+      unbindSwitches()
+      openLinksInApp.set([])
+    })
     await waitFor(services, value => value.length > 0)
     deepEqual(services.get(), ['mastodon', 'bluesky'])
+    deepEqual(switches.get(), [])
 
     await addAccount(testAccount({ service: 'mastodon' }))
     await waitFor(services, value => value.length === 1)
@@ -159,6 +168,15 @@ describe('account', () => {
 
     hasTelegram.set(true)
     deepEqual(services.get(), ['bluesky', 'telegram'])
+
+    await addAccount(testAccount({ service: 'telegram' }))
+    await waitFor(switches, value => value.length === 1)
+    let [name, store] = switches.get()[0]!
+    equal(name, 'telegram')
+    store.set(true)
+    deepEqual(openLinksInApp.get(), ['telegram'])
+    store.set(false)
+    deepEqual(openLinksInApp.get(), [])
   })
 
   test('finds the same account by URL on the next sign in', async () => {

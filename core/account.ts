@@ -38,7 +38,7 @@ import { currentTime, nowInSeconds } from './lib/date.ts'
 import type { DownloadTask } from './lib/download.ts'
 import { createQueue } from './lib/queue.ts'
 import { getStableId } from './lib/stable-id.ts'
-import { type Loadable, subscribeUntil } from './lib/stores.ts'
+import { type Loadable, subscribeUntil, viewOf } from './lib/stores.ts'
 import type {
   AccountAuth,
   FollowedAuthor,
@@ -64,7 +64,7 @@ import {
   type NewAccount,
   openedDatabase
 } from './schema.ts'
-import { downloadingCloudData, hasCloud } from './settings.ts'
+import { downloadingCloudData, hasCloud, openLinksInApp } from './settings.ts'
 
 export type { AccountValue, NewAccount }
 
@@ -85,6 +85,44 @@ export function getServicesWithoutAccount(): ReadableAtom<AccountService[]> {
       )
     })
   })
+}
+
+/**
+ * Posts settings show a switch only for services with an account.
+ */
+export function getOpenLinksInAppSwitches(): ReadableAtom<
+  [AccountService, WritableAtom<boolean>][]
+> {
+  let switches = ACCOUNT_SERVICES.filter(name => loaders[name].toAppLink).map(
+    (name): [AccountService, WritableAtom<boolean>] => [
+      name,
+      viewOf(
+        openLinksInApp,
+        list => list.includes(name),
+        on => {
+          let rest = openLinksInApp.get().filter(i => i !== name)
+          openLinksInApp.set(on ? [...rest, name] : rest)
+        }
+      )
+    ]
+  )
+  return computed(getAccounts(), accounts => {
+    if (accounts.status !== 'ready') return []
+    return switches.filter(([name]) => {
+      return accounts.value.some(account => account.service === name)
+    })
+  })
+}
+
+/**
+ * Click handler opens it instead of the site.
+ */
+export function getAppLink(href: string): string | undefined {
+  for (let name of openLinksInApp.get()) {
+    let link = loaders[name].toAppLink?.(href)
+    if (link) return link
+  }
+  return undefined
 }
 
 export function getAccount(

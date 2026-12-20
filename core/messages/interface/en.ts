@@ -3,9 +3,6 @@ import { i18n } from '../../i18n.ts'
 export const interfaceMessages = i18n('interface', {
   applicationGroup: 'Application',
   fontGroup: 'Font',
-  inAppBrowser: 'Use in-app browser',
-  inAppBrowserLimit:
-    'Android doesn’t let PWAs open your default browser. You’ll choose a browser for every link.',
   pageTitle: 'Interface',
   postLineHeight: 'Line spacing',
   postLineHeightCompact: 'Compact',

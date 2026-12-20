@@ -1,4 +1,8 @@
-import { persistentAtom, persistentBoolean } from '@nanostores/persistent'
+import {
+  persistentAtom,
+  persistentBoolean,
+  persistentJSON
+} from '@nanostores/persistent'
 import { atom, computed, effect, type StoreValue } from 'nanostores'
 
 import type { FillStatistics } from './benchmark.ts'
@@ -8,6 +12,7 @@ import { nowInSeconds } from './lib/date.ts'
 import { followNetworkUse } from './lib/network.ts'
 import { viewOf, waitLoading } from './lib/stores.ts'
 import { createSyncedSetting, syncSettings } from './lib/synced-setting.ts'
+import type { LoaderName } from './loader/index.ts'
 import { commonMessages } from './messages/index.ts'
 import { extensionState } from './request.ts'
 import { getTables, openedDatabase, type SettingsValue } from './schema.ts'
@@ -162,6 +167,14 @@ export const benchmarkStatistics = persistentAtom<FillStatistics | undefined>(
 )
 
 export const useReducedMotion = persistentBoolean('slowreader:reduced-motion')
+
+/**
+ * Posts settings change it, `getAppLink()` reads it on link click.
+ */
+export const openLinksInApp = persistentJSON<LoaderName[]>(
+  'slowreader:open-links-in-app',
+  []
+)
 
 export const useQuietCursor = persistentBoolean('slowreader:quiet-cursor')
 

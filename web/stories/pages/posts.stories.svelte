@@ -3,6 +3,7 @@
     autoplayVideos,
     markReadOn,
     newFeedPosts,
+    openLinksInApp,
     openWarnings,
     removeTrackers,
     saveDataMode,
@@ -11,6 +12,7 @@
   import { defineMeta } from '@storybook/svelte'
 
   import PostsPage from '../../pages/posts.svelte'
+  import { hasInAppBrowser } from '../../stores/links.ts'
   import Scene from '../scene.svelte'
 
   let { Story } = defineMeta({
@@ -21,6 +23,7 @@
 
 <Story name="Base" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
+    accounts={[{ service: 'telegram' }]}
     oninit={() => {
       markReadOn.set('none')
       newFeedPosts.set(0)
@@ -28,6 +31,8 @@
       removeTrackers.set(false)
       showReadFeeds.set(true)
       autoplayVideos.set('free')
+      hasInAppBrowser.set(true)
+      openLinksInApp.set(['telegram'])
     }}
     route="posts"
   >
@@ -41,6 +46,8 @@
     oninit={() => {
       autoplayVideos.set('always')
       saveDataMode.set('on')
+      hasInAppBrowser.set(false)
+      openLinksInApp.set([])
     }}
     route="posts"
   >

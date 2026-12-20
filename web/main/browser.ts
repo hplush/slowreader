@@ -6,9 +6,11 @@ import {
   client,
   closeLastPopup,
   customPostFont,
+  getAppLink,
   hasCloud,
   onSignOut,
   openedPopups,
+  openLinksInApp,
   POST_FONTS,
   postFont,
   postLineHeight,
@@ -238,27 +240,34 @@ effect(busy, task => {
   }
 })
 
-// Android Chrome opens links from the installed app only in the in-app browser
-function openInBrowser(event: MouseEvent): void {
+function openInOtherApp(event: MouseEvent): void {
   if (event.defaultPrevented) return
   if (!(event.target instanceof Element)) return
   let link = event.target.closest('a')
   if (
-    link &&
-    link.origin !== location.origin &&
-    /^https?:$/.test(link.protocol)
+    !link ||
+    link.origin === location.origin ||
+    !/^https?:$/.test(link.protocol)
   ) {
-    event.preventDefault()
-    openingOtherApp = true
-    location.href = toBrowserIntent(new URL(link.href))
-    openingOtherApp = false
+    return
   }
+  let appLink = getAppLink(link.href)
+  // Android Chrome opens links from the installed app only in the in-app browser
+  let browser = hasInAppBrowser.get() && openLinksInBrowser.get()
+  if (!appLink && !browser) return
+  event.preventDefault()
+  openingOtherApp = true
+  location.href = appLink ?? toBrowserIntent(new URL(link.href))
+  openingOtherApp = false
 }
 
-effect([hasInAppBrowser, openLinksInBrowser], (has, open) => {
-  if (!has || !open) return
-  document.addEventListener('click', openInBrowser)
-  return () => {
-    document.removeEventListener('click', openInBrowser)
+effect(
+  [hasInAppBrowser, openLinksInBrowser, openLinksInApp],
+  (has, browser, apps) => {
+    if (apps.length === 0 && (!has || !browser)) return
+    document.addEventListener('click', openInOtherApp)
+    return () => {
+      document.removeEventListener('click', openInOtherApp)
+    }
   }
-})
+)

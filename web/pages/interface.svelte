@@ -2,7 +2,6 @@
   import {
     mdiAnimationOutline,
     mdiButtonCursor,
-    mdiOpenInApp,
     mdiThemeLightDark,
     mdiWeatherNight,
     mdiWeatherSunny
@@ -22,7 +21,6 @@
     useReducedMotion
   } from '@slowreader/core'
 
-  import { hasInAppBrowser, openLinksInBrowser } from '../stores/links.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import FontPreview from '../ui/font-preview.svelte'
   import FrozenPosition from '../ui/frozen-position.svelte'
@@ -141,14 +139,6 @@
           icon={mdiAnimationOutline}
           label={$t.useAnimations}
           reverseStore={useReducedMotion}
-        />
-      {/if}
-      {#if $hasInAppBrowser}
-        <Switch
-          icon={mdiOpenInApp}
-          label={$t.inAppBrowser}
-          note={$t.inAppBrowserLimit}
-          reverseStore={openLinksInBrowser}
         />
       {/if}
     </Stack>

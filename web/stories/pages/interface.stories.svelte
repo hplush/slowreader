@@ -8,7 +8,6 @@
   import { defineMeta } from '@storybook/svelte'
 
   import InterfacePage from '../../pages/interface.svelte'
-  import { hasInAppBrowser } from '../../stores/links.ts'
   import { systemReducedMotion } from '../../stores/media-queries.ts'
   import Scene from '../scene.svelte'
 
@@ -19,12 +18,7 @@
 </script>
 
 <Story name="Base" asChild parameters={{ layout: 'fullscreen' }}>
-  <Scene
-    oninit={() => {
-      hasInAppBrowser.set(true)
-    }}
-    route="interface"
-  >
+  <Scene route="interface">
     <InterfacePage />
   </Scene>
 </Story>
@@ -39,7 +33,6 @@
     oninit={() => {
       // @ts-expect-error Hack for tests
       systemReducedMotion.set(true)
-      hasInAppBrowser.set(false)
       textSize.set(150)
       postFont.set('custom')
       postLineHeight.set('relaxed')

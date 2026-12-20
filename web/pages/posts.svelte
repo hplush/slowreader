@@ -6,15 +6,19 @@
     mdiDownloadOff,
     mdiEyeCheckOutline,
     mdiEyeOutline,
+    mdiOpenInApp,
     mdiPlayCircleOutline,
     mdiPlusCircleOutline,
+    mdiSend,
     mdiShieldCheckOutline,
     mdiSignal,
     mdiWifi
   } from '@mdi/js'
   import {
+    addMessages,
     autoplayVideos,
     canDetectNetwork,
+    getOpenLinksInAppSwitches,
     markReadOn,
     newFeedPostsOn,
     openWarnings,
@@ -27,6 +31,8 @@
     postsMessages as t
   } from '@slowreader/core'
 
+  import { hasInAppBrowser, openLinksInBrowser } from '../stores/links.ts'
+  import { onlyTouch } from '../stores/media-queries.ts'
   import Note from '../ui/note.svelte'
   import Radio from '../ui/radio.svelte'
   import Stack from '../ui/stack.svelte'
@@ -34,10 +40,11 @@
   import ThinPage from '../ui/thin-page.svelte'
 
   let autoplayOn = switchOf(autoplayVideos, 'always', 'never')
+  let appLinks = getOpenLinksInAppSwitches()
 </script>
 
 <ThinPage title={[$t.pageTitle, $settingsMessages.commonTitle]}>
-  <Stack gap="m">
+  <Stack gap="l">
     <Radio
       label={$t.markReadOn}
       onchange={value => {
@@ -50,56 +57,85 @@
         ['none', $t.markReadOnNone, mdiCancel]
       ]}
     />
-    <Switch
-      icon={mdiPlusCircleOutline}
-      label={$t.newFeedPosts}
-      store={newFeedPostsOn}
-    />
-    <Switch
-      icon={mdiCheckboxMultipleMarkedOutline}
-      label={$t.showReadFeeds}
-      store={showReadFeeds}
-    />
-    <Switch
-      icon={mdiAlertOutline}
-      label={$t.openWarnings}
-      store={openWarnings}
-    />
-    <Switch
-      icon={mdiEyeOutline}
-      label={$t.showSensitiveMedia}
-      store={showSensitiveMedia}
-    />
-    <Switch
-      icon={mdiShieldCheckOutline}
-      label={$t.removeTrackers}
-      store={removeTrackers}
-    />
-    {#if canDetectNetwork()}
-      <Radio
-        label={$t.autoplayVideos}
-        onchange={value => {
-          autoplayVideos.set(value)
-        }}
-        size="wide"
-        value={$autoplayVideos}
-        values={[
-          ['always', $t.autoplayAlways, mdiSignal],
-          ['free', $t.autoplayFree, mdiWifi],
-          ['never', $t.autoplayNever, mdiCancel]
-        ]}
-      />
-    {:else}
+    <Stack>
+      {#if canDetectNetwork()}
+        <Radio
+          label={$t.autoplayVideos}
+          onchange={value => {
+            autoplayVideos.set(value)
+          }}
+          size="wide"
+          value={$autoplayVideos}
+          values={[
+            ['always', $t.autoplayAlways, mdiSignal],
+            ['free', $t.autoplayFree, mdiWifi],
+            ['never', $t.autoplayNever, mdiCancel]
+          ]}
+        />
+      {:else}
+        <Switch
+          icon={mdiPlayCircleOutline}
+          label={$t.autoplayVideos}
+          note={$t.autoplayVideosNote}
+          store={autoplayOn}
+        />
+      {/if}
+      {#if $saveData && $autoplayVideos !== 'never'}
+        <Note icon={mdiDownloadOff} variant="neutral">
+          {$t.autoplaySaveData}
+        </Note>
+      {/if}
+    </Stack>
+    <Stack>
       <Switch
-        icon={mdiPlayCircleOutline}
-        label={$t.autoplayVideos}
-        store={autoplayOn}
+        icon={mdiPlusCircleOutline}
+        label={$t.newFeedPosts}
+        note={$t.newFeedPostsNote}
+        store={newFeedPostsOn}
       />
-    {/if}
-    {#if $saveData && $autoplayVideos !== 'never'}
-      <Note icon={mdiDownloadOff} variant="neutral">
-        {$t.autoplaySaveData}
-      </Note>
-    {/if}
+      <Switch
+        icon={mdiCheckboxMultipleMarkedOutline}
+        label={$t.showReadFeeds}
+        note={$t.showReadFeedsNote}
+        store={showReadFeeds}
+      />
+      <Switch
+        icon={mdiAlertOutline}
+        label={$t.openWarnings}
+        note={$t.openWarningsNote}
+        store={openWarnings}
+      />
+      <Switch
+        icon={mdiEyeOutline}
+        label={$t.showSensitiveMedia}
+        note={$t.showSensitiveMediaNote}
+        store={showSensitiveMedia}
+      />
+      <Switch
+        icon={mdiShieldCheckOutline}
+        label={$t.removeTrackers}
+        note={$t.removeTrackersNote}
+        store={removeTrackers}
+      />
+      {#if $hasInAppBrowser}
+        <Switch
+          icon={mdiOpenInApp}
+          label={$t.inAppBrowser}
+          note={$t.inAppBrowserLimit}
+          reverseStore={openLinksInBrowser}
+        />
+      {/if}
+      {#if !$onlyTouch}
+        {#each $appLinks as [name, store] (name)}
+          {@const service = $addMessages[`${name}Loader`]}
+          <Switch
+            icon={mdiSend}
+            label={$t.openLinksInApp({ service })}
+            note={$t.openLinksInAppNote({ service })}
+            {store}
+          />
+        {/each}
+      {/if}
+    </Stack>
   </Stack>
 </ThinPage>
