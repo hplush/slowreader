@@ -15,9 +15,11 @@ export const typograf = new Typograf({
   locale: ['en-US']
 })
 
-export const docPages = readdirSync(DOCS)
-  .filter(i => i.endsWith('.md'))
-  .map(i => join(PAGES, i.replace(/\.md$/, '.html')))
+let sources = readdirSync(DOCS).filter(i => i.endsWith('.md'))
+
+export const docPages = sources.map(i =>
+  join(PAGES, i.replace(/\.md$/, '.html'))
+)
 
 export function escapeXml(text: string): string {
   return text
@@ -65,6 +67,16 @@ export function docs(): Plugin {
   return {
     enforce: 'pre',
 
+    async generateBundle() {
+      for (let name of sources) {
+        this.emitFile({
+          fileName: `docs/${name}`,
+          source: await readFile(join(DOCS, name), 'utf8'),
+          type: 'asset'
+        })
+      }
+    },
+
     async load(id) {
       if (!docPages.includes(id)) return null
       let template = join(import.meta.dirname, '..', 'layout', 'layout.html')
@@ -78,6 +90,7 @@ export function docs(): Plugin {
       let title = markdown.match(/^# (.+)$/m)?.[1] ?? basename(id, '.html')
       return replaceTemplate(layout, {
         content: typograf.execute(parser.parse(markdown, { async: false })),
+        markdown: `/docs/${basename(id, '.html')}.md`,
         title
       })
     },

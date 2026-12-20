@@ -5,6 +5,7 @@ import { sbom } from '../web/vite/sbom.ts'
 import { docPages, docs } from './vite/docs.ts'
 import { images } from './vite/images.ts'
 import { inlineCss } from './vite/inline-css.ts'
+import { rootMarkdown } from './vite/markdown.ts'
 import { og } from './vite/og.ts'
 import { releasePages, releases } from './vite/releases.ts'
 
@@ -49,6 +50,7 @@ export default defineConfig({
     inlineCss(),
     og(),
     releases(),
+    rootMarkdown(),
     sbom('landing/sbom.cdx.json'),
     {
       enforce: 'post',

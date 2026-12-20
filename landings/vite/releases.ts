@@ -60,6 +60,52 @@ function versionHtml(version: string): string {
   )
 }
 
+function formatDate(release: Release): string {
+  return new Date(release.date).toLocaleDateString('en-US', {
+    dateStyle: 'long',
+    timeZone: 'UTC'
+  })
+}
+
+function compareUrl(release: Release, prev: Release): string {
+  return `https://github.com/hplush/slowreader/compare/${prev.version}...${release.version}`
+}
+
+function releaseMarkdown(
+  release: Release,
+  prev: Release | undefined,
+  title: string,
+  level: 1 | 2
+): string {
+  let lines =
+    release.lines && prev
+      ? ` · [+${release.lines.added.toLocaleString('en-US')} ` +
+        `−${release.lines.removed.toLocaleString('en-US')}](${compareUrl(release, prev)})`
+      : ''
+  let changes =
+    level === 1 ? release.changes.replace(/^### /gm, '## ') : release.changes
+  return (
+    `${'#'.repeat(level)} ${title}\n\n` +
+    `_${formatDate(release)}${lines}_\n\n${changes}\n`
+  )
+}
+
+function listMarkdown(all: Release[]): string {
+  return (
+    '# Releases\n\n' +
+    all
+      .map((i, index) =>
+        releaseMarkdown(
+          i,
+          all[index + 1],
+          `[${i.version}](/releases/${i.version})`,
+          2
+        )
+      )
+      .join('\n')
+  )
+}
+
 function renderRelease(
   release: Release,
   prev: Release | undefined,
@@ -75,14 +121,10 @@ function renderRelease(
         `<div class="releases_text">${sections[i + 1]}</div>`
     )
   }
-  let date = new Date(release.date).toLocaleDateString('en-US', {
-    dateStyle: 'long',
-    timeZone: 'UTC'
-  })
   let lines =
     release.lines && prev
       ? '<a class="releases_lines" ' +
-        `href="https://github.com/hplush/slowreader/compare/${prev.version}...${release.version}">` +
+        `href="${compareUrl(release, prev)}">` +
         '<span class="releases_added">' +
         `+${release.lines.added.toLocaleString('en-US')}</span> ` +
         '<span class="releases_removed">' +
@@ -90,7 +132,7 @@ function renderRelease(
       : ''
   return (
     '<article class="releases_release">' +
-    `<time class="releases_date" datetime="${release.date}">${date}</time>` +
+    `<time class="releases_date" datetime="${release.date}">${formatDate(release)}</time>` +
     `<div class="releases_head"><${tag} class="releases_version">${title}</${tag}>` +
     `${lines}</div>${rows.join('')}</article>`
   )
@@ -176,11 +218,29 @@ export function releases(): Plugin {
     enforce: 'pre',
 
     async generateBundle() {
+      let all = parseChangelog(await readFile(CHANGELOG, 'utf8'))
       this.emitFile({
         fileName: 'releases.atom',
-        source: renderAtom(parseChangelog(await readFile(CHANGELOG, 'utf8'))),
+        source: renderAtom(all),
         type: 'asset'
       })
+      this.emitFile({
+        fileName: 'releases.md',
+        source: listMarkdown(all),
+        type: 'asset'
+      })
+      for (let [index, release] of all.entries()) {
+        this.emitFile({
+          fileName: `releases/${release.version}.md`,
+          source: releaseMarkdown(
+            release,
+            all[index + 1],
+            `Release ${release.version}`,
+            1
+          ),
+          type: 'asset'
+        })
+      }
     },
 
     async load(id) {
@@ -206,9 +266,14 @@ export function releases(): Plugin {
         release
           ? {
               content: renderPage(release, all[index + 1]),
+              markdown: `/releases/${release.version}.md`,
               title: `Release ${release.version}`
             }
-          : { content: renderList(all), title: 'Releases' }
+          : {
+              content: renderList(all),
+              markdown: '/releases.md',
+              title: 'Releases'
+            }
       )
     },
 

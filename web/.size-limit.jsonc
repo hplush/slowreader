@@ -22,6 +22,7 @@
       "!dist/releases/**",
       "!dist/docs/branding/**",
       "!dist/releases.atom",
+      "!dist/**/*.md",
       "!dist/favicon.ico",
       "!dist/assets/benchmark-*.js",
       "!dist/assets/devtools-*.js",

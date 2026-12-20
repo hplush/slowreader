@@ -128,8 +128,11 @@ function buildNginxConfig(
     // Self-hosted server has no landing, so the app opens on /
     conf = replace(
       conf,
-      'try_files /index.html /app.html =404;',
-      'try_files /app.html =404;'
+      '      if ($prefers_markdown) {\n' +
+        '        rewrite ^ /index.md last;\n' +
+        '      }\n' +
+        '      try_files /index.html /app.html =404;',
+      '      try_files /app.html =404;'
     )
   }
 
