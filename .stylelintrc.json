@@ -44,6 +44,7 @@
     "unit-disallowed-list": [
       ["px", "em"],
       {
+        "message": "Disallowed unit \"%s\", use rem",
         "ignoreProperties": {
           "px": [
             "font-size",
@@ -112,6 +113,7 @@
         "unit-disallowed-list": [
           ["px"],
           {
+            "message": "Disallowed unit \"%s\", use rem",
             "ignoreProperties": {
               "px": [
                 "font-size",
@@ -130,7 +132,10 @@
     {
       "files": ["web/ui/formatted-text.svelte"],
       "rules": {
-        "unit-disallowed-list": [["px"]]
+        "unit-disallowed-list": [
+          ["px"],
+          { "message": "Disallowed unit \"%s\", use rem" }
+        ]
       }
     },
     {
