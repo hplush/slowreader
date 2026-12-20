@@ -25,10 +25,10 @@
   import HomeButton from '../ui/home-button.svelte'
   import Note from '../ui/note.svelte'
   import Output from '../ui/output.svelte'
+  import Page from '../ui/page.svelte'
   import Paper from '../ui/paper.svelte'
   import Stack from '../ui/stack.svelte'
   import Switch from '../ui/switch.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
   import TwoOptionsPage from '../ui/two-options-page.svelte'
 
@@ -40,7 +40,7 @@
 <HomeButton />
 
 {#if $step.type !== 'form'}
-  <ThinPage align="center" title={$t.signupTitle}>
+  <Page align="center" padding thin title={$t.signupTitle}>
     <Stack align="center" gap="xxl">
       {#if $step.type === 'passkey'}
         <Note
@@ -122,7 +122,7 @@
         {/if}
       </Stack>
     </Stack>
-  </ThinPage>
+  </Page>
 {:else}
   <TwoOptionsPage align="center" title={$t.signupTitle}>
     {#snippet one()}

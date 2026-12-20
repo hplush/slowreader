@@ -3,7 +3,7 @@
   import type { Attachment } from 'svelte/attachments'
 
   import { trackKeyboard } from '../lib/keyboard.ts'
-  import Page from './page.svelte'
+  import { pageTitle } from '../lib/page-title.ts'
 
   let {
     align = 'start',
@@ -34,12 +34,11 @@
   }
 </script>
 
-<Page
-  class={{
-    'is-center': align === 'center',
-    'two-options-page': true
-  }}
-  {title}
+<main
+  id="page"
+  class="two-options-page"
+  class:is-center={align === 'center'}
+  {@attach pageTitle(title)}
 >
   <div
     class="two-options-page_center"
@@ -53,7 +52,7 @@
       {@render two()}
     </div>
   </div>
-</Page>
+</main>
 
 <style>
   :global {

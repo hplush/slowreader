@@ -15,7 +15,7 @@
   import Button from '../ui/button.svelte'
   import Links from '../ui/links.svelte'
   import PageIcon from '../ui/page-icon.svelte'
-  import PopupablePage from '../ui/popupable-page.svelte'
+  import Page from '../ui/page.svelte'
   import Stack from '../ui/stack.svelte'
 
   let { page }: { page: HistoryPage } = $props()
@@ -36,7 +36,7 @@
   )
 </script>
 
-<PopupablePage padding title={[$t.title, $organizeMessages.feedsTitle]}>
+<Page padding title={[$t.title, $organizeMessages.feedsTitle]}>
   {#if $posts.length === 0}
     <Stack align="center">
       <PageIcon path={mdiHistory}>{$t.empty}</PageIcon>
@@ -70,4 +70,4 @@
       </Stack>
     </Stack>
   {/if}
-</PopupablePage>
+</Page>

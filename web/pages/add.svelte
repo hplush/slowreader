@@ -14,7 +14,7 @@
   import Input from '../ui/input.svelte'
   import Loader from '../ui/loader.svelte'
   import PageIcon from '../ui/page-icon.svelte'
-  import PopupablePage from '../ui/popupable-page.svelte'
+  import Page from '../ui/page.svelte'
   import RichText from '../ui/rich-text.svelte'
   import SourceButtons from '../ui/source-buttons.svelte'
   import Stack from '../ui/stack.svelte'
@@ -47,7 +47,7 @@
   })
 </script>
 
-<PopupablePage title={[$t.title, $organizeMessages.feedsTitle]}>
+<Page bottom={false} title={[$t.title, $organizeMessages.feedsTitle]}>
   {#if $isDemo}
     <Stack align="center">
       <DemoNote type="add" />
@@ -109,4 +109,4 @@
       {/if}
     </Stack>
   {/if}
-</PopupablePage>
+</Page>

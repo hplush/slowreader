@@ -61,8 +61,8 @@
   import ViewerPopup from '../popups/viewer.svelte'
   import Button from '../ui/button.svelte'
   import Navbar from '../ui/navbar/index.svelte'
+  import Page from '../ui/page.svelte'
   import PopupShadow from '../ui/popup-shadow.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
 
   let pageLoading = $derived($currentPage.loading)
   let pageHideBusy = $derived($currentPage.hideBusy)
@@ -151,10 +151,10 @@
     {:else if $currentPage.route === 'welcome'}
       <WelcomePage page={$currentPage} />
     {:else}
-      <ThinPage title={$currentPage.route}>
+      <Page padding thin title={$currentPage.route}>
         {$currentPage.route}
         <Button onclick={signOut}>{$authMessages.exit}</Button>
-      </ThinPage>
+      </Page>
     {/if}
 
     {#if !showBusy && $userId && !$pageHideMenu}

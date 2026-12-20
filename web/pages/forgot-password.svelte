@@ -17,8 +17,8 @@
   import HomeButton from '../ui/home-button.svelte'
   import Note from '../ui/note.svelte'
   import Output from '../ui/output.svelte'
+  import Page from '../ui/page.svelte'
   import Stack from '../ui/stack.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
 
   let { page }: { page: ForgotPasswordPage } = $props()
@@ -26,7 +26,7 @@
 
 <HomeButton />
 
-<ThinPage align="center" title={$t.forgotTitle}>
+<Page align="center" padding thin title={$t.forgotTitle}>
   <Stack align="center" gap="xl">
     <Title center>{$t.forgotTitle}</Title>
     <Stack gap="m">
@@ -73,4 +73,4 @@
       {$t.backToSignIn}
     </Button>
   </Stack>
-</ThinPage>
+</Page>

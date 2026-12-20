@@ -10,9 +10,9 @@
   import { mobileInstall } from '../stores/install.ts'
   import { tabletMedia } from '../stores/media-queries.ts'
   import { getURL } from '../stores/url-router.ts'
+  import Page from '../ui/page.svelte'
   import RichText from '../ui/rich-text.svelte'
   import Stack from '../ui/stack.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
   import WelcomeTodo from '../ui/welcome-todo.svelte'
 
@@ -20,7 +20,7 @@
   let { services } = $derived(page)
 </script>
 
-<ThinPage title={$t.pageTitle}>
+<Page padding thin title={$t.pageTitle}>
   <Stack gap="xl">
     <Title>{$t.title}</Title>
     <WelcomeTodo
@@ -35,4 +35,4 @@
       url={getURL('storage')}
     />
   </Stack>
-</ThinPage>
+</Page>

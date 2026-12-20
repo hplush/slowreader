@@ -18,16 +18,16 @@
   import Error from '../ui/error.svelte'
   import File from '../ui/file.svelte'
   import PageIcon from '../ui/page-icon.svelte'
+  import Page from '../ui/page.svelte'
   import RichText from '../ui/rich-text.svelte'
   import Stack from '../ui/stack.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
 
   let { page }: { page: ImportPage } = $props()
   let { done, feedErrors, fileError, importFile } = $derived(page)
 </script>
 
-<ThinPage title={[$t.title, $organizeMessages.feedsTitle]}>
+<Page padding thin title={[$t.title, $organizeMessages.feedsTitle]}>
   <Stack align="center" gap="xxl">
     {#if $isDemo}
       <DemoNote type="add" />
@@ -83,4 +83,4 @@
       </Stack>
     {/if}
   </Stack>
-</ThinPage>
+</Page>

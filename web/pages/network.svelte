@@ -40,11 +40,11 @@
   import Button from '../ui/button.svelte'
   import InstallExtension from '../ui/install-extension.svelte'
   import Note from '../ui/note.svelte'
+  import Page from '../ui/page.svelte'
   import RadioList from '../ui/radio-list.svelte'
   import Radio from '../ui/radio.svelte'
   import Stack from '../ui/stack.svelte'
   import Switch from '../ui/switch.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
 
   let wifi = canDetectNetwork()
@@ -87,7 +87,7 @@
   }
 </script>
 
-<ThinPage title={[$t.pageTitle, $settingsMessages.commonTitle]}>
+<Page padding thin title={[$t.pageTitle, $settingsMessages.commonTitle]}>
   <Stack gap="xxl">
     {#if !$selfHosted}
       <Stack gap="m">
@@ -224,4 +224,4 @@
       {/if}
     </Stack>
   </Stack>
-</ThinPage>
+</Page>

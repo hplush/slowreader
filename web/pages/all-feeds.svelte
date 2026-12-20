@@ -16,7 +16,7 @@
   import NoFeeds from '../ui/no-feeds.svelte'
   import NumberPagination from '../ui/number-pagination.svelte'
   import PageIcon from '../ui/page-icon.svelte'
-  import PopupablePage from '../ui/popupable-page.svelte'
+  import Page from '../ui/page.svelte'
   import Stack from '../ui/stack.svelte'
   import StatusLine from '../ui/status-line.svelte'
 
@@ -37,7 +37,7 @@
   } = $derived(page)
 </script>
 
-<PopupablePage title={[$t.title, $organizeMessages.feedsTitle]}>
+<Page bottom={false} title={[$t.title, $organizeMessages.feedsTitle]}>
   <Stack gap="m">
     <Stack gap="s" row>
       <Input
@@ -102,4 +102,4 @@
       {/if}
     {/if}
   </Stack>
-</PopupablePage>
+</Page>

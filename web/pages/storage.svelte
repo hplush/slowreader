@@ -21,16 +21,16 @@
   import Button from '../ui/button.svelte'
   import DemoNote from '../ui/demo-note.svelte'
   import Output from '../ui/output.svelte'
+  import Page from '../ui/page.svelte'
   import Radio from '../ui/radio.svelte'
   import Stack from '../ui/stack.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
 
   let { page }: { page: StoragePage } = $props()
   let { dumpDatabase, hasCloud, mediaSize, size } = $derived(page)
 </script>
 
-<ThinPage title={[$pageNames.storage, $settingsMessages.commonTitle]}>
+<Page padding thin title={[$pageNames.storage, $settingsMessages.commonTitle]}>
   <Stack gap="xl">
     {#if $isDemo}
       <DemoNote type="storage" />
@@ -124,4 +124,4 @@
       {/if}
     </Stack>
   </Stack>
-</ThinPage>
+</Page>

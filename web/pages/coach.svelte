@@ -20,12 +20,12 @@
   import Button from '../ui/button.svelte'
   import Card from '../ui/card.svelte'
   import NightTask from '../ui/night-task.svelte'
+  import Page from '../ui/page.svelte'
   import Radio from '../ui/radio.svelte'
   import ReadingNumbers from '../ui/reading-numbers.svelte'
   import Select from '../ui/select.svelte'
   import Stack from '../ui/stack.svelte'
   import Switch from '../ui/switch.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
   import UsageTimeline from '../ui/usage-timeline.svelte'
 
@@ -47,7 +47,7 @@
   )
 </script>
 
-<ThinPage title={[$t.pageTitle, $settingsMessages.commonTitle]}>
+<Page padding thin title={[$t.pageTitle, $settingsMessages.commonTitle]}>
   <Stack gap="xl">
     <Card width="stretch">
       <Stack gap="m">
@@ -161,4 +161,4 @@
       />
     </Card>
   </Stack>
-</ThinPage>
+</Page>

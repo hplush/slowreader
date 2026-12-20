@@ -7,7 +7,7 @@
 
   import Feeds from '../ui/feeds.svelte'
   import FilterList from '../ui/filter-list.svelte'
-  import PopupablePage from '../ui/popupable-page.svelte'
+  import Page from '../ui/page.svelte'
   import Stack from '../ui/stack.svelte'
   import Title from '../ui/title.svelte'
 
@@ -15,7 +15,7 @@
   let { feedHints, feeds, filters, openedFeed } = $derived(page)
 </script>
 
-<PopupablePage padding title={[$t.title, $settingsMessages.commonTitle]}>
+<Page padding title={[$t.title, $settingsMessages.commonTitle]}>
   <Stack gap="xxl">
     <Stack gap="l">
       <p>{$t.globalNote}</p>
@@ -41,4 +41,4 @@
       </Stack>
     {/if}
   </Stack>
-</PopupablePage>
+</Page>

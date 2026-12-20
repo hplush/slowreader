@@ -18,7 +18,7 @@
   import Feed from '../ui/feed/index.svelte'
   import Loader from '../ui/loader.svelte'
   import PageIcon from '../ui/page-icon.svelte'
-  import PopupablePage from '../ui/popupable-page.svelte'
+  import Page from '../ui/page.svelte'
   import Stack from '../ui/stack.svelte'
   import Title from '../ui/title.svelte'
 
@@ -36,7 +36,7 @@
   } = $derived(page)
 </script>
 
-<PopupablePage title={[$t.title, $navbar.slow]}>
+<Page title={[$t.title, $navbar.slow]}>
   <Stack height="stretch">
     <Stack align="center" justify="space-between" row>
       <Title>{$t.title}</Title>
@@ -76,4 +76,4 @@
       <Feed authors={$authors} posts={$posts} userPostUrl={$userPostUrl} />
     {/if}
   </Stack>
-</PopupablePage>
+</Page>

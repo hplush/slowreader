@@ -46,11 +46,11 @@
   import Loader from '../ui/loader.svelte'
   import Note from '../ui/note.svelte'
   import Output from '../ui/output.svelte'
+  import Page from '../ui/page.svelte'
   import Paper from '../ui/paper.svelte'
   import Stack from '../ui/stack.svelte'
   import Status from '../ui/status.svelte'
   import Switch from '../ui/switch.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
 
   let { page }: { page: CloudPage } = $props()
@@ -95,7 +95,7 @@
   }
 </script>
 
-<ThinPage title={[$t.pageTitle, $settingsMessages.commonTitle]}>
+<Page padding thin title={[$t.pageTitle, $settingsMessages.commonTitle]}>
   <Stack gap="xl">
     {#if $hasCloud && $reauth}
       <Stack gap="l">
@@ -446,4 +446,4 @@
       </Card>
     {/if}
   </Stack>
-</ThinPage>
+</Page>

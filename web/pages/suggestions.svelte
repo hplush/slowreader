@@ -25,7 +25,7 @@
   import IconedText from '../ui/iconed-text.svelte'
   import Note from '../ui/note.svelte'
   import PageIcon from '../ui/page-icon.svelte'
-  import PopupablePage from '../ui/popupable-page.svelte'
+  import Page from '../ui/page.svelte'
   import Select from '../ui/select.svelte'
   import Stack from '../ui/stack.svelte'
   import Title from '../ui/title.svelte'
@@ -36,7 +36,7 @@
   let category = $derived(params.category)
 </script>
 
-<PopupablePage padding title={[$t.title, $organizeMessages.feedsTitle]}>
+<Page padding title={[$t.title, $organizeMessages.feedsTitle]}>
   <Stack gap="xl">
     <Stack gap="l">
       <p>
@@ -102,4 +102,4 @@
       </Stack>
     {/if}
   </Stack>
-</PopupablePage>
+</Page>

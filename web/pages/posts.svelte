@@ -34,16 +34,16 @@
   import { hasInAppBrowser, openLinksInBrowser } from '../stores/links.ts'
   import { onlyTouch } from '../stores/media-queries.ts'
   import Note from '../ui/note.svelte'
+  import Page from '../ui/page.svelte'
   import Radio from '../ui/radio.svelte'
   import Stack from '../ui/stack.svelte'
   import Switch from '../ui/switch.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
 
   let autoplayOn = switchOf(autoplayVideos, 'always', 'never')
   let appLinks = getOpenLinksInAppSwitches()
 </script>
 
-<ThinPage title={[$t.pageTitle, $settingsMessages.commonTitle]}>
+<Page padding thin title={[$t.pageTitle, $settingsMessages.commonTitle]}>
   <Stack gap="l">
     <Radio
       label={$t.markReadOn}
@@ -138,4 +138,4 @@
       {/if}
     </Stack>
   </Stack>
-</ThinPage>
+</Page>

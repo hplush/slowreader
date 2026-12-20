@@ -31,8 +31,8 @@
   import Button from '../ui/button.svelte'
   import Output from '../ui/output.svelte'
   import PageIcon from '../ui/page-icon.svelte'
+  import Page from '../ui/page.svelte'
   import Stack from '../ui/stack.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
 
   const ICONS = {
@@ -105,7 +105,7 @@
   />
 {/snippet}
 
-<ThinPage align="center" bottom={false} title={$t[`${$reason.type}Title`]}>
+<Page align="center" padding thin title={$t[`${$reason.type}Title`]}>
   <Stack align="center" gap="xl">
     <PageIcon
       extra={$reason.type === 'notFound' ? mdiFire : undefined}
@@ -209,4 +209,4 @@
       {/if}
     </Stack>
   </Stack>
-</ThinPage>
+</Page>

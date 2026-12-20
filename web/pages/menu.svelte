@@ -3,10 +3,10 @@
 
   import NavbarOther from '../ui/navbar/other.svelte'
   import NavbarSync from '../ui/navbar/sync.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
+  import Page from '../ui/page.svelte'
 </script>
 
-<ThinPage title={$t.menu}>
+<Page align="center" padding thin title={$t.menu}>
   <NavbarOther />
   <NavbarSync />
-</ThinPage>
+</Page>

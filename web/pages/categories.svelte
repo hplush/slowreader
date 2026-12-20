@@ -16,7 +16,7 @@
   import Foldable from '../ui/foldable.svelte'
   import Loader from '../ui/loader.svelte'
   import NoFeeds from '../ui/no-feeds.svelte'
-  import PopupablePage from '../ui/popupable-page.svelte'
+  import Page from '../ui/page.svelte'
   import Stack from '../ui/stack.svelte'
   import Title from '../ui/title.svelte'
   import UsageBar from '../ui/usage-bar.svelte'
@@ -27,7 +27,7 @@
     $derived(page)
 </script>
 
-<PopupablePage padding title={[$t.categoriesTitle, $t.feedsTitle]}>
+<Page padding title={[$t.categoriesTitle, $t.feedsTitle]}>
   <Stack gap="m">
     <Title>
       {$t.categoriesTitle}
@@ -114,4 +114,4 @@
       </Stack>
     {/if}
   </Stack>
-</PopupablePage>
+</Page>

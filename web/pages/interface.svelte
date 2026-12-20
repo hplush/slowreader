@@ -25,12 +25,12 @@
   import FontPreview from '../ui/font-preview.svelte'
   import FrozenPosition from '../ui/frozen-position.svelte'
   import Input from '../ui/input.svelte'
+  import Page from '../ui/page.svelte'
   import Radio from '../ui/radio.svelte'
   import Select from '../ui/select.svelte'
   import Slider from '../ui/slider.svelte'
   import Stack from '../ui/stack.svelte'
   import Switch from '../ui/switch.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
 
   let fontNames: Record<PostFont, string> = $derived({
@@ -50,7 +50,7 @@
   })
 </script>
 
-<ThinPage title={[$t.pageTitle, $settingsMessages.commonTitle]}>
+<Page padding thin title={[$t.pageTitle, $settingsMessages.commonTitle]}>
   <Stack gap="xxl">
     <Stack gap="m">
       <Title>{$t.fontGroup}</Title>
@@ -143,4 +143,4 @@
       {/if}
     </Stack>
   </Stack>
-</ThinPage>
+</Page>

@@ -34,10 +34,10 @@
   import Button from '../ui/button.svelte'
   import Note from '../ui/note.svelte'
   import Output from '../ui/output.svelte'
+  import Page from '../ui/page.svelte'
   import RichText from '../ui/rich-text.svelte'
   import Stack from '../ui/stack.svelte'
   import Status from '../ui/status.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
   import Version from '../ui/version.svelte'
 
@@ -54,7 +54,7 @@
   })
 </script>
 
-<ThinPage title={[$t.pageTitle, $settingsMessages.commonTitle]}>
+<Page padding thin title={[$t.pageTitle, $settingsMessages.commonTitle]}>
   <Stack gap="xl">
     <Stack align="center" gap="s">
       <AppIcon />
@@ -195,4 +195,4 @@
       </Stack>
     {/if}
   </Stack>
-</ThinPage>
+</Page>

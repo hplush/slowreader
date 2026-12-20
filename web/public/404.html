@@ -31,6 +31,7 @@
         }
       }
       body {
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -38,6 +39,10 @@
         min-height: 100%;
         margin: 0;
         font: 1rem/1.6 system-ui;
+        @media (width <= 1088px) {
+          justify-content: flex-end;
+          padding-bottom: 1rem;
+        }
       }
       h1 {
         margin: 1.5rem 0 0 0;

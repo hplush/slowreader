@@ -1,38 +1,95 @@
 <script lang="ts">
-  import { onDestroy, onMount, type Snippet } from 'svelte'
-  import type { ClassValue } from 'svelte/elements'
+  import type { Snippet } from 'svelte'
+
+  import { trackKeyboard } from '../lib/keyboard.ts'
+  import { pageTitle } from '../lib/page-title.ts'
 
   let {
+    align = 'start',
+    bottom = true,
     children,
-    class: className,
+    padding,
+    thin,
     title
   }: {
+    align?: 'center' | 'start'
+    bottom?: boolean
     children: Snippet
-    class: ClassValue
+    padding?: boolean
+    thin?: boolean
     title: string | string[]
   } = $props()
-
-  let baseTitle: string = ''
-
-  function updateTitle(): void {
-    let current = Array.isArray(title) ? title.join(' › ') : title
-    document.title = `${current} › ${baseTitle}`
-  }
-
-  onMount(() => {
-    baseTitle = document.title
-    updateTitle()
-  })
-
-  onDestroy(() => {
-    document.title = baseTitle
-  })
-
-  $effect(() => {
-    updateTitle()
-  })
 </script>
 
-<main id="page" class={className}>
-  {@render children()}
+<main
+  id="page"
+  class="page"
+  class:is-center={align === 'center'}
+  class:is-no-bottom={!bottom}
+  class:is-padding={padding}
+  class:is-thin={thin}
+  {@attach pageTitle(title)}
+>
+  <div class="page_center" {@attach trackKeyboard}>
+    {@render children()}
+  </div>
 </main>
+
+<style>
+  :global {
+    .page {
+      box-sizing: border-box;
+      display: flex;
+      width: calc(var(--safe-width) - var(--popup-size) - var(--navbar-width));
+      min-height: var(--safe-height);
+      padding: var(--navbar-padding) var(--page-padding) 1rem
+        var(--page-padding);
+
+      &.is-padding {
+        padding-top: 0.725rem;
+      }
+
+      &.is-center {
+        width: auto;
+
+        @media (--desktop) {
+          align-items: center;
+        }
+      }
+
+      @media (--no-desktop) {
+        min-height: calc(100svh - var(--safe-top) - var(--bottom-panel-height));
+      }
+
+      @media (--mobile) {
+        width: auto;
+      }
+    }
+
+    .page_center {
+      display: flex;
+      flex-direction: column;
+      width: stretch;
+      max-width: var(--max-content-width);
+      margin: 0 auto;
+
+      .page.is-thin > & {
+        max-width: var(--thin-content-width);
+      }
+
+      @media (--no-desktop) {
+        .page:not(.is-no-bottom) > & {
+          justify-content: flex-end;
+        }
+
+        &.is-keyboard {
+          justify-content: flex-start;
+        }
+      }
+
+      @media (--mobile) {
+        max-width: none;
+      }
+    }
+  }
+</style>

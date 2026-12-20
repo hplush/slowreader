@@ -48,10 +48,9 @@
   import Note from '../../ui/note.svelte'
   import NumberPagination from '../../ui/number-pagination.svelte'
   import PageIcon from '../../ui/page-icon.svelte'
-  import PopupablePage from '../../ui/popupable-page.svelte'
+  import Page from '../../ui/page.svelte'
   import PullToRefresh from '../../ui/pull-to-refresh.svelte'
   import Stack from '../../ui/stack.svelte'
-  import ThinPage from '../../ui/thin-page.svelte'
   import FeedsEmptyPage from './empty.svelte'
   import FeedsFeedPage from './feed.svelte'
   import FeedsListPage from './list.svelte'
@@ -106,7 +105,12 @@
 </script>
 
 {#if $menu}
-  <ThinPage title={page.reading === 'slow' ? $navbar.slow : $navbar.fast}>
+  <Page
+    align="center"
+    padding
+    thin
+    title={page.reading === 'slow' ? $navbar.slow : $navbar.fast}
+  >
     <PullToRefresh />
     {#if page.reading === 'fast'}
       <div {@attach keepMenuScroll(page.reading)}>
@@ -140,17 +144,21 @@
       </PageIcon>
     {/if}
     <NavbarSync />
-  </ThinPage>
+  </Page>
 {:else if $locked.locked}
-  <ThinPage title={$navbar.fast}>
+  <Page padding thin title={$navbar.fast}>
     <FeedsLockedPage {page} />
-  </ThinPage>
+  </Page>
 {:else if $posts?.name === 'welcome'}
-  <ThinPage title={page.reading === 'slow' ? $navbar.slow : $navbar.fast}>
+  <Page
+    padding
+    thin
+    title={page.reading === 'slow' ? $navbar.slow : $navbar.fast}
+  >
     <FeedsWelcomePage reader={$posts} />
-  </ThinPage>
+  </Page>
 {:else}
-  <PopupablePage title={page.reading === 'slow' ? $navbar.slow : $navbar.fast}>
+  <Page title={page.reading === 'slow' ? $navbar.slow : $navbar.fast}>
     <PullToRefresh />
     <Stack height="stretch">
       <Stack align="center" justify="space-between" row>
@@ -273,5 +281,5 @@
         <NumberPagination pages={$pages} />
       {/if}
     </Stack>
-  </PopupablePage>
+  </Page>
 {/if}

@@ -8,7 +8,7 @@
 
   import Feeds from '../ui/feeds.svelte'
   import PageIcon from '../ui/page-icon.svelte'
-  import PopupablePage from '../ui/popupable-page.svelte'
+  import Page from '../ui/page.svelte'
   import Stack from '../ui/stack.svelte'
   import Title from '../ui/title.svelte'
 
@@ -17,7 +17,7 @@
   let { groups, hints, opened, readings } = $derived(page)
 </script>
 
-<PopupablePage padding title={[$t.title, $organizeMessages.feedsTitle]}>
+<Page padding title={[$t.title, $organizeMessages.feedsTitle]}>
   {#if $groups.length === 0}
     <Stack align="center">
       <PageIcon path={mdiHeartPulse}>{$t.empty}</PageIcon>
@@ -41,4 +41,4 @@
       {/each}
     </Stack>
   {/if}
-</PopupablePage>
+</Page>

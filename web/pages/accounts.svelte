@@ -32,9 +32,9 @@
   import Links from '../ui/links.svelte'
   import Loader from '../ui/loader.svelte'
   import Note from '../ui/note.svelte'
+  import Page from '../ui/page.svelte'
   import Qr from '../ui/qr.svelte'
   import Stack from '../ui/stack.svelte'
-  import ThinPage from '../ui/thin-page.svelte'
   import Title from '../ui/title.svelte'
 
   let { page }: { page: AccountsPage } = $props()
@@ -91,7 +91,7 @@
 </script>
 
 {#if $step.type === 'list'}
-  <ThinPage title={[$t.pageTitle, $settingsMessages.commonTitle]}>
+  <Page padding thin title={[$t.pageTitle, $settingsMessages.commonTitle]}>
     <Stack gap="xl">
       {#if $accounts.status === 'loading'}
         <Loader />
@@ -155,10 +155,12 @@
         </Stack>
       </Stack>
     </Stack>
-  </ThinPage>
+  </Page>
 {:else if $step.type === 'scan'}
-  <ThinPage
+  <Page
     align="center"
+    padding
+    thin
     title={[$t.pageTitle, $settingsMessages.commonTitle]}
   >
     <Stack align="center" gap="xl">
@@ -212,10 +214,12 @@
         {$t.safeDesc({ service: $addMessages[`${$step.service}Loader`] })}
       </Note>
     </Stack>
-  </ThinPage>
+  </Page>
 {:else}
-  <ThinPage
+  <Page
     align="center"
+    padding
+    thin
     title={[$t.pageTitle, $settingsMessages.commonTitle]}
   >
     <Form loading={$submitting} onsubmit={page.submit}>
@@ -317,5 +321,5 @@
         </Note>
       </Stack>
     </Form>
-  </ThinPage>
+  </Page>
 {/if}
