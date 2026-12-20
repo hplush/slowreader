@@ -1,6 +1,6 @@
 <script lang="ts">
   import {
-    mdiBriefcaseUploadOutline,
+    mdiBriefcaseDownloadOutline,
     mdiCheckCircleOutline,
     mdiUpload
   } from '@mdi/js'
@@ -38,13 +38,14 @@
           <Title center>
             {$t.feedsAdded($done)}
           </Title>
-          <Button href={getURL('categories')} size="wide">
+          <Button href={getURL('categories')} size="big">
             {$t.goToFeeds}
           </Button>
         </Stack>
       </PageIcon>
     {:else}
-      <PageIcon align="start" path={mdiBriefcaseUploadOutline}>
+      <Stack align="center" gap="l">
+        <PageIcon path={mdiBriefcaseDownloadOutline} />
         <Stack gap="l">
           <RichText text={$t.description} url={getURL('export')} />
           <File
@@ -55,7 +56,7 @@
               if (file) importFile(file)
               e.currentTarget.value = ''
             }}
-            size="wide"
+            size="big"
             variant="main"
           >
             {$isDemo ? $t.demoSubmit : $t.submit}
@@ -67,7 +68,7 @@
             </Error>
           {/if}
         </Stack>
-      </PageIcon>
+      </Stack>
     {/if}
 
     {#if $feedErrors.length > 0}

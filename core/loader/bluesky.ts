@@ -1402,6 +1402,10 @@ export const bluesky: Loader = {
     return loadSelfReplies(task, createPdsFinder(task), originId)
   },
 
+  getRssUrl(url) {
+    return `${url}/rss`
+  },
+
   getSuggestedLinksFromText() {
     return []
   },

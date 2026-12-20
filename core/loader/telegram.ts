@@ -2631,6 +2631,10 @@ export const telegram: Loader = {
     return loadAlbum(name, Number(chat.id), Number(originId) * MESSAGE_ID_STEP)
   },
 
+  getRssUrl() {
+    return undefined
+  },
+
   getSuggestedLinksFromText() {
     return []
   },

@@ -1226,6 +1226,10 @@ export const mastodon: Loader = {
     ).map(part => ({ ...parseStatus(part), author: toAuthor(part.account) }))
   },
 
+  getRssUrl(url) {
+    return `${url}.rss`
+  },
+
   getSuggestedLinksFromText() {
     return []
   },

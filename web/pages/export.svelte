@@ -1,8 +1,7 @@
 <script lang="ts">
   import {
+    mdiArchiveArrowDownOutline,
     mdiDatabase,
-    mdiDatabaseExport,
-    mdiFormatListBulletedSquare,
     mdiTruckDeliveryOutline
   } from '@mdi/js'
   import {
@@ -13,20 +12,36 @@
 
   import Button from '../ui/button.svelte'
   import PageIcon from '../ui/page-icon.svelte'
+  import Page from '../ui/page.svelte'
   import Stack from '../ui/stack.svelte'
-  import TwoOptionsPage from '../ui/two-options-page.svelte'
+  import Title from '../ui/title.svelte'
 
   let { page }: { page: ExportPage } = $props()
   let { exportingBackup, exportingOpml } = $derived(page)
 </script>
 
-<TwoOptionsPage title={[$organizeMessages.feedsTitle, $t.title]}>
-  {#snippet one()}
-    <PageIcon path={mdiTruckDeliveryOutline}>
-      <Stack gap="l">
-        <div>{$t.descOPML}</div>
+<Page padding thin title={[$organizeMessages.feedsTitle, $t.title]}>
+  <Stack align="center" gap="l">
+    <PageIcon path={mdiArchiveArrowDownOutline} />
+    <Stack gap="xxl">
+      <Stack gap="m">
+        <Title>{$t.backupTitle}</Title>
+        <p>{$t.descBackup}</p>
         <Button
-          icon={mdiFormatListBulletedSquare}
+          icon={mdiDatabase}
+          loader={$exportingBackup}
+          onclick={page.exportBackup}
+          size="big"
+          variant="main"
+        >
+          {$t.submitBackup}
+        </Button>
+      </Stack>
+      <Stack gap="m">
+        <Title>{$t.opmlTitle}</Title>
+        <p>{$t.descOPML}</p>
+        <Button
+          icon={mdiTruckDeliveryOutline}
           loader={$exportingOpml}
           onclick={page.exportOpml}
           size="wide"
@@ -34,21 +49,6 @@
           {$t.submitOPML}
         </Button>
       </Stack>
-    </PageIcon>
-  {/snippet}
-  {#snippet two()}
-    <PageIcon path={mdiDatabaseExport}>
-      <Stack gap="l">
-        <div>{$t.descBackup}</div>
-        <Button
-          icon={mdiDatabase}
-          loader={$exportingBackup}
-          onclick={page.exportBackup}
-          size="wide"
-        >
-          {$t.submitBackup}
-        </Button>
-      </Stack>
-    </PageIcon>
-  {/snippet}
-</TwoOptionsPage>
+    </Stack>
+  </Stack>
+</Page>

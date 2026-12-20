@@ -84,6 +84,10 @@ export const coach: Loader = {
   getPostSource() {
     return Promise.resolve(undefined)
   },
+  getRssUrl() {
+    return undefined
+  },
+
   getSuggestedLinksFromText() {
     return []
   },

@@ -49,6 +49,30 @@ describe('export page', () => {
     await addFeed(
       testFeed({ categoryId: idA, id: COACH_FEED, loader: 'coach', title: '0' })
     )
+    await addFeed(
+      testFeed({
+        categoryId: idB,
+        loader: 'mastodon',
+        title: '5',
+        url: 'https://mastodon.social/@a'
+      })
+    )
+    await addFeed(
+      testFeed({
+        categoryId: idB,
+        loader: 'bluesky',
+        title: '6',
+        url: 'https://bsky.app/profile/b.bsky.social'
+      })
+    )
+    await addFeed(
+      testFeed({
+        categoryId: idB,
+        loader: 'telegram',
+        title: '7',
+        url: 'https://t.me/c'
+      })
+    )
 
     let page = openPage({
       params: {},
@@ -79,6 +103,10 @@ describe('export page', () => {
         '    </outline>\n' +
         '    <outline text="B">\n' +
         '      <outline text="3" type="rss" xmlUrl="http://example.com/3" />\n' +
+        '      <outline text="5" type="rss" ' +
+        'xmlUrl="https://mastodon.social/@a.rss" />\n' +
+        '      <outline text="6" type="rss" ' +
+        'xmlUrl="https://bsky.app/profile/b.bsky.social/rss" />\n' +
         '    </outline>\n' +
         '  </body>\n' +
         '</opml>\n'
@@ -155,7 +183,7 @@ describe('export page', () => {
           refreshedAt: null,
           reader: null,
           title: '1',
-          url: 'http://example.com/6'
+          url: 'http://example.com/9'
         }
       ],
       filters: [

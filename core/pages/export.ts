@@ -9,7 +9,7 @@ import { type FilterValue, loadFilters } from '../filter.ts'
 import { formatCurrentTime } from '../format.ts'
 import { currentTime } from '../lib/date.ts'
 import { escapeXml } from '../lib/html.ts'
-import { COACH_FEED } from '../loader/coach.ts'
+import { loaders } from '../loader/index.ts'
 import { loadPostsForExport, type PostValue } from '../post.ts'
 import {
   loadReactions,
@@ -107,10 +107,12 @@ function createFileWriter(type: string): FileWriter {
 }
 
 function feedOutline(feed: FeedValue, indent: string): string {
-  if (feed.id === COACH_FEED) return ''
+  let loader = loaders[feed.loader]
+  let url = loader.getRssUrl ? loader.getRssUrl(feed.url) : feed.url
+  if (!url) return ''
   return (
     `${indent}<outline text="${escapeXml(feed.title)}" ` +
-    `type="rss" xmlUrl="${escapeXml(feed.url)}" />\n`
+    `type="rss" xmlUrl="${escapeXml(url)}" />\n`
   )
 }
 

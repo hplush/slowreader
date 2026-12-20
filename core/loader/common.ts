@@ -406,6 +406,12 @@ export type Loader = {
   ): Promise<ParsedPost[]>
 
   /**
+   * Feed for other readers in OPML export. `undefined` skips the feed,
+   * if the service has no RSS. Without the method feed’s URL is RSS.
+   */
+  getRssUrl?(url: string): string | undefined
+
+  /**
    * Try to suggest feed for given URL/document.
    *
    * For instance, by parsing <meta> or guessing URLs like `/rss` for RSS.

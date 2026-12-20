@@ -45,7 +45,7 @@
   })
 </script>
 
-<div class="file" class:is-wide={size === 'wide'}>
+<div class="file" class:is-wide={size === 'wide' || size === 'big'}>
   <input
     class="file_input"
     {accept}
