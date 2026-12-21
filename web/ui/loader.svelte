@@ -80,7 +80,7 @@
 
     /* Fast loading finishes before the loader flashes */
     .loader.is-delayed {
-      animation: --loader-delayed 100ms step-end;
+      animation: --loader-delayed 200ms step-end;
     }
 
     @keyframes --loader-delayed {
