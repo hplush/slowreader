@@ -199,7 +199,7 @@ For simple things like client local settings, we use [Nano Store Persistent](htt
 If any mistake happens a few times, we should add an automatic tool to **prevent mistakes** in the future. Possible strategies:
 
 1. Types.
-2. [Scripts](./scripts/), custom ESLint or Stylelint plugins.
+2. [Scripts](./scripts/), custom oxlint or Stylelint plugins.
 3. Tests.
 4. [Pull request checklist](./.github/pull_request_template.md).
 

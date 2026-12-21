@@ -5,5 +5,6 @@ set -e
 
 cd web/
 
-./node_modules/.bin/svelte-check --tsgo --incremental --tsconfig ./tsconfig.svelte-check.json
+./node_modules/.bin/svelte-check --incremental --tsconfig ./tsconfig.svelte-check.json \
+  --compiler-warnings debug_tag_deprecated:error
 cd ..

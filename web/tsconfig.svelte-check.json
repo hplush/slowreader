@@ -1,4 +1,7 @@
 {
   "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUnusedLocals": true
+  },
   "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }]
 }

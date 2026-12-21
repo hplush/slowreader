@@ -1,8 +1,8 @@
 // Use currentTime() instead of Date.now(), so stories can move the time.
 
-import type { ESLint, Rule } from 'eslint'
+import type { Plugin, Rule } from '@oxlint/plugins'
 
-let currentTime: Rule.RuleModule = {
+let currentTime: Rule = {
   create(context) {
     return {
       MemberExpression(node) {
@@ -39,4 +39,4 @@ let currentTime: Rule.RuleModule = {
 export default {
   meta: { name: 'current-time' },
   rules: { 'current-time': currentTime }
-} satisfies ESLint.Plugin
+} satisfies Plugin

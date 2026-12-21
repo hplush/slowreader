@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "FORCE_COLOR=1 pnpm run --parallel -F '*' '/^(test|own):/'",
-    "quick": "nano-staged --unstaged --quiet --bail && nano-staged --unstaged --quiet --bail --config ./nano-staged.slow.json",
+    "quick": "nano-staged --unstaged --quiet --bail",
     "offline": "FORCE_COLOR=1 pnpm run --parallel -F '*' '/:offline:/'",
     "start": "FORCE_COLOR=1 pnpm run --parallel -F server -F web -F landings start",
     "format": "pnpm run --parallel -F '*' /^format:/",
@@ -36,19 +36,16 @@
     "pnpm:devPreinstall": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
-    "@logux/eslint-config": "57.1.0",
     "@logux/oxc-configs": "1.2.0",
     "@logux/stylelint-config": "3.0.1",
+    "@oxlint/plugins": "1.98.0",
     "@playwright/mcp": "0.0.88",
     "@stylistic/stylelint-config": "6.1.0",
     "@stylistic/stylelint-plugin": "6.1.0",
     "@types/chrome": "0.3.10",
     "@types/node": "26.6.12",
     "@types/ws": "8.18.2",
-    "@typescript/native": "npm:typescript@7.1.2",
     "better-node-test": "2.0.0",
-    "eslint": "10.17.0",
-    "eslint-plugin-svelte": "3.24.1",
     "jiti": "2.7.0",
     "multiocular": "0.9.0",
     "nano-staged": "1.0.2",
@@ -71,9 +68,8 @@
     "stylelint": "18.2.0",
     "stylelint-use-logical": "3.0.0",
     "svelte": "5.62.0",
-    "svelte-eslint-parser": "1.13.0",
     "svgo": "4.1.0",
-    "typescript": "6.0.3"
+    "typescript": "7.1.2"
   },
   "packageManager": "pnpm@12.30.1"
 }

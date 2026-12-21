@@ -1,6 +1,5 @@
 <script lang="ts">
   /* HTML is escaped and has XSS tests */
-  /* eslint svelte/no-at-html-tags: "off" */
 
   import {
     downloadedMedia,

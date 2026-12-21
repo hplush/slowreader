@@ -1,11 +1,9 @@
 // Name for a value used in a single place hides it from the reader
 // of that place. Put the value there.
 
-import type { ESLint, Rule } from 'eslint'
+import type { ESTree, Plugin, Rule } from '@oxlint/plugins'
 
-type Declarator = Extract<Rule.Node, { type: 'VariableDeclarator' }>
-
-function isNumberOrString(node: NonNullable<Declarator['init']>): boolean {
+function isNumberOrString(node: ESTree.Expression): boolean {
   if (node.type === 'Literal') {
     return typeof node.value === 'number' || typeof node.value === 'string'
   } else if (node.type === 'TemplateLiteral') {
@@ -23,7 +21,7 @@ function isNumberOrString(node: NonNullable<Declarator['init']>): boolean {
   }
 }
 
-let constant: Rule.RuleModule = {
+let constant: Rule = {
   create(context) {
     return {
       VariableDeclarator(node) {
@@ -49,7 +47,7 @@ let constant: Rule.RuleModule = {
   }
 }
 
-let variable: Rule.RuleModule = {
+let variable: Rule = {
   create(context) {
     return {
       VariableDeclarator(node) {
@@ -84,4 +82,4 @@ let variable: Rule.RuleModule = {
 export default {
   meta: { name: 'single-use' },
   rules: { constant, variable }
-} satisfies ESLint.Plugin
+} satisfies Plugin

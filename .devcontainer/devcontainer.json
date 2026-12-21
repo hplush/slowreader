@@ -25,7 +25,6 @@
     "vscode": {
       "extensions": [
         "connor4312.nodejs-testing",
-        "dbaeumer.vscode-eslint",
         "oxc.oxc-vscode",
         "stylelint.vscode-stylelint",
         "svelte.svelte-vscode",

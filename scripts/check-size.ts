@@ -6,6 +6,13 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { brotliCompressSync } from 'node:zlib'
 
+if (process.env.SKIP_SIZE_LIMIT === '1') {
+  process.stdout.write(
+    'Skipping size limits on commit, since the build is slow\n'
+  )
+  process.exit(0)
+}
+
 const FOLDERS = ['api', 'core', 'landings', 'web']
 const NOT_BUNDLED =
   /(^|\/)(test|stories|scripts|benchmark|demo|\.storybook)\/|\.test\.ts$|\.md$/

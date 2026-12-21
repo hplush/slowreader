@@ -1,14 +1,12 @@
 // Failed assertion skips a cleanup in the last lines of a test or a helper,
 // which breaks next tests or freezes the run.
 
-import type { ESLint, Rule } from 'eslint'
-
-type Block = Extract<Rule.Node, { type: 'BlockStatement' }>
+import type { ESTree, Plugin, Rule } from '@oxlint/plugins'
 
 const CLEANUP_CALLS = /^(?:close|exit|release|set|unbind)/
 const CLEANUP_METHODS = new Set(['close', 'destroy', 'exit', 'set', 'stop'])
 
-function isFunction(node: Rule.Node): boolean {
+function isFunction(node: ESTree.Node): boolean {
   return (
     node.type === 'FunctionDeclaration' ||
     node.type === 'FunctionExpression' ||
@@ -16,7 +14,7 @@ function isFunction(node: Rule.Node): boolean {
   )
 }
 
-function isCleanup(statement: Block['body'][number]): boolean {
+function isCleanup(statement: ESTree.Statement): boolean {
   if (statement.type === 'ForOfStatement') {
     return isCleanup(statement.body)
   } else if (statement.type === 'BlockStatement') {
@@ -41,15 +39,15 @@ function isCleanup(statement: Block['body'][number]): boolean {
   return false
 }
 
-let testCleanup: Rule.RuleModule = {
+let testCleanup: Rule = {
   create(context) {
     let asserts = new Set<string>()
-    let lastAsserts = new Map<Block, Rule.Node>()
+    let lastAsserts = new Map<ESTree.BlockStatement, ESTree.Node>()
     return {
       'CallExpression'(node) {
         if (node.callee.type !== 'Identifier') return
         if (!asserts.has(node.callee.name)) return
-        let statement: Rule.Node = node
+        let statement: ESTree.Node = node
         while (
           statement.parent.type !== 'BlockStatement' ||
           !isFunction(statement.parent.parent)
@@ -69,7 +67,7 @@ let testCleanup: Rule.RuleModule = {
         lastAsserts.set(statement.parent, statement)
       },
       'ImportDeclaration'(node) {
-        if (String(node.source.value).startsWith('node:assert')) {
+        if (node.source.value.startsWith('node:assert')) {
           for (let specifier of node.specifiers) {
             asserts.add(specifier.local.name)
           }
@@ -101,4 +99,4 @@ let testCleanup: Rule.RuleModule = {
 export default {
   meta: { name: 'test-cleanup' },
   rules: { 'test-cleanup': testCleanup }
-} satisfies ESLint.Plugin
+} satisfies Plugin

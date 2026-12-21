@@ -97,7 +97,7 @@ To work with the project, we recommend adding to your IDE or text editor:
 - [EditorConfig](https://editorconfig.org/) extension to sync text editor settings. VS Code automatically takes these settings from the `.vscode/` folder.
 - Svelte syntax support for Web Client. Like [`svelte.svelte-vscode`](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode) for VS Code.
 
-You may also install Prettier, ESLint, Stylelint extensions or just use [`precommit` hook](./nano-staged.json).
+You may also install Oxc and Stylelint extensions or just use [`precommit` hook](./nano-staged.json).
 
 If you write docs, we recommend installing [LanguageTool](https://dev.languagetool.org/software-that-supports-languagetool-as-a-plug-in-or-add-on.html) for grammar check. For VS Code, [`davidlday.languagetool-linter`](https://marketplace.visualstudio.com/items?itemName=davidlday.languagetool-linter).
 
