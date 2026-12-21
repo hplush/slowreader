@@ -1,4 +1,5 @@
 import {
+  chooseKnownMediaCopy,
   chooseMediaCopy,
   getMediaFileName,
   isLoaderMedia,
@@ -511,12 +512,13 @@ export function mediaSrc(
     if (!best || !copies || element.clientWidth === 0) {
       return show(element, best)
     }
+    let media = { copies, url: best }
+    let width = element.clientWidth * devicePixelRatio
+    let known = chooseKnownMediaCopy(media, width)
+    if (known) return show(element, known)
     let left = false
     let hide: (() => void) | undefined
-    void chooseMediaCopy(
-      { copies, url: best },
-      element.clientWidth * devicePixelRatio
-    )
+    void chooseMediaCopy(media, width)
       .catch(() => best)
       .then(url => {
         if (!left) hide = show(element, url)

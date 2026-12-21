@@ -11,6 +11,7 @@ import {
   cacheVideos,
   canDetectNetwork,
   changePost,
+  chooseKnownMediaCopy,
   chooseMediaCopy,
   deleteFeed,
   clearMediaCache,
@@ -440,14 +441,20 @@ describe('media cache', () => {
       ],
       url: 'https://img.com/best.jpg'
     }
+    equal(chooseKnownMediaCopy(media, 512), undefined)
     equal(await chooseMediaCopy(media, 512), 'https://img.com/800.jpg')
+    equal(chooseKnownMediaCopy(media, 512), 'https://img.com/800.jpg')
     equal(await chooseMediaCopy(media, 1024), 'https://img.com/1280.jpg')
     equal(await chooseMediaCopy(media, 2048), media.url)
     equal(await chooseMediaCopy({ url: media.url }, 512), media.url)
 
     expectRequest(media.url).andRespond(200, 'best')
     await cacheMediaOnRequest(media.url)
+    equal(chooseKnownMediaCopy(media, 512), media.url)
     equal(await chooseMediaCopy(media, 512), media.url)
+
+    await clearMediaCache()
+    equal(chooseKnownMediaCopy(media, 512), undefined)
   })
 
   test('falls back to always on unknown network', async () => {

@@ -426,7 +426,7 @@ export async function syncMediaCache(): Promise<void> {
   let cache = getEnvironment().mediaCache
   let cached = new Set(await cache.keys())
   let unused = [...cached].filter(url => !wanted.has(url))
-  if (unused.length > 0) await cache.delete(unused)
+  if (unused.length > 0) await deleteFromCache(unused)
 
   let downloadImages = canUseNetwork(images)
   let downloadVideos = canUseNetwork(videos)
@@ -522,8 +522,45 @@ export async function syncMediaCache(): Promise<void> {
   }
 }
 
-export function isMediaCached(url: string): Promise<boolean> {
-  return getEnvironment().mediaCache.has(url)
+let knownCached = new Map<string, boolean>()
+let cacheWrites = 0
+
+function toCacheKey(url: string): string {
+  try {
+    return new URL(url).href
+  } catch {
+    return url
+  }
+}
+
+function rememberCached(url: string, cached: boolean): void {
+  let key = toCacheKey(url)
+  knownCached.delete(key)
+  knownCached.set(key, cached)
+  if (knownCached.size > 1000) {
+    knownCached.delete(knownCached.keys().next().value!)
+  }
+}
+
+async function putToCache(url: string, file: Response): Promise<CachedMedia> {
+  cacheWrites += 1
+  let real = await getEnvironment().mediaCache.put(url, file)
+  rememberCached(url, true)
+  return real
+}
+
+async function deleteFromCache(urls: string[]): Promise<void> {
+  cacheWrites += 1
+  for (let url of urls) rememberCached(url, false)
+  await getEnvironment().mediaCache.delete(urls)
+}
+
+export async function isMediaCached(url: string): Promise<boolean> {
+  let writes = cacheWrites
+  let cached = await getEnvironment().mediaCache.has(url)
+  // Answer can be old if the cache was changed during the check
+  if (writes === cacheWrites) rememberCached(url, cached)
+  return cached
 }
 
 async function savePageCopy(url: string, blob: Blob): Promise<boolean> {
@@ -542,7 +579,7 @@ async function savePageCopy(url: string, blob: Blob): Promise<boolean> {
     return (file.video ? cacheVideos.get() : cacheImages.get()) !== 'never'
   })
   if (wanted.length === 0) return false
-  let real = await getEnvironment().mediaCache.put(url, new Response(blob))
+  let real = await putToCache(url, new Response(blob))
   let found: [SizeTarget, CachedMedia][] = []
   for (let file of wanted) {
     if (file.field && file.position !== null) {
@@ -701,9 +738,7 @@ function saveShared(
   if (entry.saved || entry.saving) return
   entry.saving = true
   let saving = keep
-    ? getEnvironment()
-        .mediaCache.put(url, new Response(blob))
-        .then(() => true)
+    ? putToCache(url, new Response(blob)).then(() => true)
     : savePageCopy(url, blob)
   saving
     .then(
@@ -786,7 +821,7 @@ export async function cacheMediaOnRequest(
     : await createDownloadTask({ tries: 1 }).request(url, {
         headers: { Accept: video ? 'video/*' : 'image/*' }
       })
-  await getEnvironment().mediaCache.put(url, response)
+  await putToCache(url, response)
   forgetSaved(url)
 }
 
@@ -835,8 +870,32 @@ export async function chooseMediaCopy(
   media: Pick<PostMedia, 'copies' | 'url'>,
   width: number
 ): Promise<string> {
+  return (
+    chooseKnownMediaCopy(media, width) ??
+    pickMediaCopy(media, width, await isMediaCached(media.url))
+  )
+}
+
+/**
+ * Page calls it before `chooseMediaCopy()` to set the image in the same frame
+ * with the post. `undefined` when the cache was not asked about the file yet.
+ */
+export function chooseKnownMediaCopy(
+  media: Pick<PostMedia, 'copies' | 'url'>,
+  width: number
+): string | undefined {
+  let cached = knownCached.get(toCacheKey(media.url))
+  if (cached === undefined && !shared.get(media.url)?.blob) return undefined
+  return pickMediaCopy(media, width, !!cached)
+}
+
+function pickMediaCopy(
+  media: Pick<PostMedia, 'copies' | 'url'>,
+  width: number,
+  cached: boolean
+): string {
   let copies = media.copies ?? []
-  if (shared.get(media.url)?.blob || (await isMediaCached(media.url))) {
+  if (shared.get(media.url)?.blob || cached) {
     for (let copy of copies) forgetUnshown(copy.url)
     return media.url
   }
@@ -916,6 +975,8 @@ export function stopMediaCache(): void {
 }
 
 export async function clearMediaCache(): Promise<void> {
+  cacheWrites += 1
+  knownCached.clear()
   await getEnvironment().mediaCache.clear()
   let db = getDatabase()
   await createMediaTable(db)
@@ -949,7 +1010,7 @@ async function deletePostsMedia(tx: Database, ids: string[]): Promise<void> {
       dropped.add(row.url)
       forgetUnshown(row.url)
     }
-    void getEnvironment().mediaCache.delete(unused.map(row => row.url))
+    void deleteFromCache(unused.map(row => row.url))
   }
 }
 
@@ -995,5 +1056,6 @@ effect(openedDatabase, db => {
     for (let entry of shared.values()) entry.stop.abort()
     shared.clear()
     resting.clear()
+    knownCached.clear()
   }
 })
