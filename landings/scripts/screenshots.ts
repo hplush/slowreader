@@ -40,9 +40,13 @@ const DEVICES = {
 }
 
 interface Frame {
-  end: number
   image: Buffer
   time: number
+}
+
+interface Recording {
+  end: number
+  frames: Frame[]
 }
 
 interface Screenshot {
@@ -58,7 +62,7 @@ interface Screenshot {
   width?: number
   withoutNavbar?: boolean
   prepare?: (page: Page) => Promise<void>
-  record?: (page: Page) => Promise<Frame[]>
+  record?: (page: Page) => Promise<Recording>
 }
 
 async function openFeed(page: Page): Promise<void> {
@@ -117,7 +121,7 @@ async function showFeed(page: Page, feed: Locator): Promise<void> {
   await waitForPage(page)
 }
 
-async function switchFeeds(page: Page): Promise<Frame[]> {
+async function switchFeeds(page: Page): Promise<Recording> {
   let links = await page.locator('.navbar a.navbar-item[href^="/slow/"]').all()
   let feeds: Locator[] = []
   for (let feed of links.slice(0, 7)) {
@@ -166,36 +170,54 @@ async function switchFeeds(page: Page): Promise<Frame[]> {
   )
   await page.mouse.move(targets[0]!.x, targets[0]!.y)
   let frames: Frame[] = []
-  async function shoot(): Promise<void> {
-    let time = Date.now()
-    // PNG takes twice longer and misses the short states of the page
-    let image = await page.screenshot({
-      clip: RECORDED,
-      quality: 95,
-      type: 'jpeg'
+  // Screenshot in a loop takes CPU from the page on CI and slows it down
+  let cdp = await page.context().newCDPSession(page)
+  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    void cdp.send('Page.screencastFrameAck', { sessionId })
+    frames.push({
+      image: Buffer.from(data, 'base64'),
+      time: Math.round(metadata.timestamp! * 1000)
     })
-    frames.push({ end: Date.now(), image, time })
-  }
+  })
+  await cdp.send('Page.startScreencast', {
+    everyNthFrame: 2,
+    format: 'jpeg',
+    quality: 95
+  })
   for (let [index, from] of targets.entries()) {
     // After the last feed cursor opens the first one to loop the animation
     let to = targets[(index + 1) % targets.length]!
     let opened = Date.now()
-    while (Date.now() < opened + 150) {
+    while (Date.now() < opened + 165) {
       // Mouse in a hand slows down at both ends and never goes straight
-      let part = Math.min(1, Math.max(0, (Date.now() - opened - 30) / 120))
+      let part = Math.min(1, Math.max(0, (Date.now() - opened - 33) / 132))
       let eased = part * part * (3 - 2 * part)
       await page.mouse.move(
         from.x + (to.x - from.x) * eased + Math.sin(Math.PI * part) * 8,
         from.y + (to.y - from.y) * eased
       )
-      await shoot()
+      await page.waitForTimeout(16)
     }
     await page.mouse.move(to.x, to.y)
     await page.mouse.down()
-    await shoot()
+    await page.waitForTimeout(16)
     await page.mouse.up()
   }
-  return frames
+  await cdp.send('Page.stopScreencast')
+  let end = Date.now()
+  let scale = DEVICES.laptop.deviceScaleFactor
+  for (let frame of frames) {
+    frame.image = await sharp(frame.image)
+      .extract({
+        height: RECORDED.height * scale,
+        left: RECORDED.x * scale,
+        top: RECORDED.y * scale,
+        width: RECORDED.width * scale
+      })
+      .png()
+      .toBuffer()
+  }
+  return { end, frames }
 }
 
 async function cropSettingsPage(page: Page): Promise<void> {
@@ -375,13 +397,15 @@ async function save(name: string, image: Buffer): Promise<void> {
   await write(name, sharp(image).webp({ effort: 6, lossless: true }))
 }
 
-async function saveAnimation(name: string, frames: Frame[]): Promise<void> {
+async function saveAnimation(
+  name: string,
+  { end, frames }: Recording
+): Promise<void> {
   let changes = frames.filter(
     (frame, index) => !frames[index - 1]?.image.equals(frame.image)
   )
   let delay = changes.map(
-    (frame, index) =>
-      (changes[index + 1]?.time ?? frames.at(-1)!.end) - frame.time
+    (frame, index) => (changes[index + 1]?.time ?? end) - frame.time
   )
   let animation = sharp(
     changes.map(frame => frame.image),
@@ -526,7 +550,8 @@ let server = await createServer({
 })
 await server.listen()
 
-let browser = await launchChromium()
+// Screencast ignores deviceScaleFactor of the context
+let browser = await launchChromium(['--force-device-scale-factor=2'])
 try {
   let code = await browser.newPage({ deviceScaleFactor: 2 })
   await code.setContent(await renderEncryptionCode())
