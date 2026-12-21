@@ -155,13 +155,14 @@
   }
 
   function isSmall(item: ReaderMedia): boolean {
-    let size = natural.get(item.url) ?? item.size
+    let { size } = addNaturalSize(item)
     return (
       !!size?.width && !!size.height && size.width <= 100 && size.height <= 100
     )
   }
 
   function addNaturalSize(item: ReaderMedia): ReaderMedia {
+    if (item.size?.width && item.size.height) return item
     let size = natural.get(item.url)
     return size ? { ...item, size: { ...item.size, ...size } } : item
   }
