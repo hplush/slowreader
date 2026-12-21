@@ -98,7 +98,9 @@ I mode to quickly see the app with some example content. We pre-generate databas
 
 The page writes a plain file from a worker, since Safari has no `createWritable()` on pages, and sets `slowreader:importDemo`. On the next start the app moves the file into the pool and removes the mark.
 
-[Demo Database workflow](../.github/workflows/demo-db.yml) rebuilds the files every Monday and pushes them with landing screenshots and OG image by [`demo/Dockerfile`](./demo/Dockerfile) as `slowreader-demo` image. Run `pnpm update-docker` to pin the latest one in the [main image](../Dockerfile).
+[Demo Database workflow](../.github/workflows/demo-db.yml) rebuilds the files and pushes them with landing screenshots and OG image by [`demo/Dockerfile`](./demo/Dockerfile) as `slowreader-demo` image. It has no schedule: weekly release asks to run it and pins the new image.
+
+To update the demo between releases, click `Run workflow` on the [workflow page](https://github.com/hplush/slowreader/actions/workflows/demo-db.yml), then run `./scripts/update-demo-digest.ts`. It waits for the new image and pins it in the [main `Dockerfile`](../Dockerfile).
 
 ## DevTools Helpers
 

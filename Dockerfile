@@ -88,7 +88,7 @@ WORKDIR /app
 # Run `pnpm update-docker` to take the latest one.
 # Only files are copied from the demo image, so its x64 platform is fine on ARM.
 # ghcr.io/hplush/slowreader-demo:latest
-FROM --platform=linux/amd64 ghcr.io/hplush/slowreader-demo@sha256:b0dd4bc7a1064f6c7356faf4d193b38fab9ccc8367afbc4fbb959de6644faaa2 AS demo
+FROM --platform=linux/amd64 ghcr.io/hplush/slowreader-demo@sha256:665abdd74d08ff7c99e8262c7b32f32007d0ccba6484aa76e877e4cdd64f77da AS demo
 
 FROM native AS client
 COPY api/package.json api/
