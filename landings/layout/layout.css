@@ -390,5 +390,9 @@ body {
 
   &.is-hplush {
     block-size: 3rem;
+
+    @media (--mobile) {
+      object-position: center;
+    }
   }
 }
