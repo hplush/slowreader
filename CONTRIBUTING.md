@@ -4,13 +4,11 @@ We are very welcome for new developers.
 
 We will try to give you **good feedback** in pull requests with explanations and guidance to learn something new.
 
-- [Language](#language)
 - [Where to Ask Questions](#where-to-ask-questions)
 - [How to Start](#how-to-start)
   - [Install Environment](#install-environment)
   - [Run Web Client](#run-web-client)
 - [Learn the Project](#learn-the-project)
-  - [Text Editor Settings](#text-editor-settings)
   - [Learn App Architecture](#learn-app-architecture)
 - [Guidelines](#guidelines)
   - [Commits](#commits)
