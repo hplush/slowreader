@@ -4,8 +4,6 @@ We are very welcome for new developers.
 
 We will try to give you **good feedback** in pull requests with explanations and guidance to learn something new.
 
-Also, feel free to ask any questions about career and development. If you are helping us, we will try to **mentor you**.
-
 - [Language](#language)
 - [Where to Ask Questions](#where-to-ask-questions)
 - [How to Start](#how-to-start)
@@ -18,12 +16,6 @@ Also, feel free to ask any questions about career and development. If you are he
   - [Commits](#commits)
   - [Branches](#branches)
 
-## Language
-
-- In the project, we are using **English**.
-- Most contributors are _not native speaker_. Don’t be afraid of your language if you are not a native English speaker too.
-- Feel free to use _automatic translators_. Use LLMs to create issues in English and the browser’s translation to read docs.
-
 ## Where to Ask Questions
 
 - Don’t know anything and need assistance?
@@ -31,8 +23,6 @@ Also, feel free to ask any questions about career and development. If you are he
 - Don’t know how to contribute?
 
 You can ask any question to the maintainer in Telegram: **[`@sitnik`](https://t.me/sitnik)**. You can ask in _English_, _Russian_, or _Spanish_.
-
-> Our mentoring is a basic payback for your time and contribution to the project. Even a simple question can improve the guide for other beginners.
 
 ## How to Start
 
@@ -71,15 +61,6 @@ pnpm start
 
 It will run a web server and proxy (the website, by default, can make HTTP requests only to its own servers; we need a proxy to send requests to RSS feeds on other servers).
 
-To fill your web clients with real posts:
-
-1. Start web client.
-2. Open [`127.0.0.1:2553/feeds/add`](http://127.0.0.1:2553/feeds/add).
-3. Add feeds from [`loader-tests/feeds.yml`](./loader-tests/feeds.yml).
-4. Open browser DevTools.
-5. Run `await slowreader.moveLastSyncedToPast()` to move feeds to the past.
-6. Press the first “refresh” button in webapp menu.
-
 To run the visual testing tool (Storybook):
 
 ```sh
@@ -89,17 +70,6 @@ pnpm -F web visual
 It will show all UI components and all possible states of pages. It is the best tool to test browser compatibility or change CSS.
 
 ## Learn the Project
-
-### Text Editor Settings
-
-To work with the project, we recommend adding to your IDE or text editor:
-
-- [EditorConfig](https://editorconfig.org/) extension to sync text editor settings. VS Code automatically takes these settings from the `.vscode/` folder.
-- Svelte syntax support for Web Client. Like [`svelte.svelte-vscode`](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode) for VS Code.
-
-You may also install Oxc and Stylelint extensions or just use [`precommit` hook](./nano-staged.json).
-
-If you write docs, we recommend installing [LanguageTool](https://dev.languagetool.org/software-that-supports-languagetool-as-a-plug-in-or-add-on.html) for grammar check. For VS Code, [`davidlday.languagetool-linter`](https://marketplace.visualstudio.com/items?itemName=davidlday.languagetool-linter).
 
 ### Learn App Architecture
 
