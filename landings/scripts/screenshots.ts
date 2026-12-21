@@ -123,10 +123,9 @@ async function showFeed(page: Page, feed: Locator): Promise<void> {
 
 async function switchFeeds(page: Page): Promise<Recording> {
   let links = await page.locator('.navbar a.navbar-item[href^="/slow/"]').all()
-  let feeds: Locator[] = []
-  for (let feed of links.slice(0, 7)) {
+  let feeds = links.slice(0, 7)
+  for (let feed of feeds) {
     await showFeed(page, feed)
-    feeds.push(feed)
     // Browser of the script keeps an image only while the page uses it,
     // and the animation must show the app, not the speed of other servers
     await page.evaluate(() => {
@@ -135,6 +134,32 @@ async function switchFeeds(page: Page): Promise<Recording> {
     })
   }
   await showFeed(page, feeds[0]!)
+  let targets = await Promise.all(
+    feeds.map(async (feed, index) => {
+      let box = (await feed.boundingBox())!
+      // A hand never stops at the same place of every menu item
+      return {
+        x: box.x + box.width * 0.72 + (index % 2) * 10,
+        y: box.y + box.height / 2 + (index % 3) * 2
+      }
+    })
+  )
+  let frames: Frame[] = []
+  // Screenshot in a loop takes CPU from the page on CI and slows it down
+  let cdp = await page.context().newCDPSession(page)
+  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    void cdp.send('Page.screencastFrameAck', { sessionId })
+    frames.push({
+      image: Buffer.from(data, 'base64'),
+      time: Math.round(metadata.timestamp! * 1000)
+    })
+  })
+  await cdp.send('Page.startScreencast', {
+    everyNthFrame: 1,
+    format: 'jpeg',
+    quality: 95
+  })
+  let beforeCursor = Date.now()
   await page.evaluate(() => {
     let cursor = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     cursor.setAttribute('viewBox', '-1.5 -1.5 16 23')
@@ -158,39 +183,18 @@ async function switchFeeds(page: Page): Promise<Recording> {
       cursor.style.scale = '1'
     })
   })
-  let targets = await Promise.all(
-    feeds.map(async (feed, index) => {
-      let box = (await feed.boundingBox())!
-      // A hand never stops at the same place of every menu item
-      return {
-        x: box.x + box.width * 0.72 + (index % 2) * 10,
-        y: box.y + box.height / 2 + (index % 3) * 2
-      }
-    })
-  )
   await page.mouse.move(targets[0]!.x, targets[0]!.y)
-  let frames: Frame[] = []
-  // Screenshot in a loop takes CPU from the page on CI and slows it down
-  let cdp = await page.context().newCDPSession(page)
-  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
-    void cdp.send('Page.screencastFrameAck', { sessionId })
-    frames.push({
-      image: Buffer.from(data, 'base64'),
-      time: Math.round(metadata.timestamp! * 1000)
-    })
-  })
-  await cdp.send('Page.startScreencast', {
-    everyNthFrame: 2,
-    format: 'jpeg',
-    quality: 95
-  })
+  while (!frames.some(frame => frame.time > beforeCursor)) {
+    await page.waitForTimeout(16)
+  }
+  frames = frames.filter(frame => frame.time > beforeCursor)
   for (let [index, from] of targets.entries()) {
     // After the last feed cursor opens the first one to loop the animation
     let to = targets[(index + 1) % targets.length]!
     let opened = Date.now()
-    while (Date.now() < opened + 165) {
+    while (Date.now() < opened + 154) {
       // Mouse in a hand slows down at both ends and never goes straight
-      let part = Math.min(1, Math.max(0, (Date.now() - opened - 33) / 132))
+      let part = Math.min(1, Math.max(0, (Date.now() - opened - 31) / 123))
       let eased = part * part * (3 - 2 * part)
       await page.mouse.move(
         from.x + (to.x - from.x) * eased + Math.sin(Math.PI * part) * 8,
@@ -490,7 +494,12 @@ const LIST: Record<string, Screenshot> = {
     width: 1100,
     withoutNavbar: true
   },
-  'feeds-laptop': { device: 'laptop', path: '/slow', record: switchFeeds },
+  'feeds-laptop': {
+    colorScheme: 'light',
+    device: 'laptop',
+    path: '/slow',
+    record: switchFeeds
+  },
   'coach-phone': {
     area: '.page',
     device: 'phone',
