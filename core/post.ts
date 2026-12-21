@@ -562,6 +562,20 @@ export async function changeRead(
   }
 }
 
+/**
+ * Card and post popup call it on every reaction change and save the result
+ * to both the read state and `readByDislike`. `undefined` keeps both.
+ */
+export function getReadOnDislike(
+  read: boolean,
+  readByDislike: boolean,
+  disliked: boolean
+): boolean | undefined {
+  if (disliked && !read) return true
+  if (!disliked && readByDislike) return false
+  return undefined
+}
+
 export function getPostId(sourceId: string, origin: OriginPost): string {
   return getStableId(
     `${sourceId} ${origin.originId || origin.url || origin.id}`

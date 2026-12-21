@@ -16,10 +16,12 @@
 
   let {
     liked,
+    onreact,
     post,
     variant
   }: {
     liked: boolean | undefined
+    onreact?: (liked: boolean | undefined) => void
     post: ReactedPost
     variant?: ButtonVariant
   } = $props()
@@ -33,6 +35,7 @@
     joined="start"
     onclick={() => {
       togglePostReaction(post, liked, 'like')
+      onreact?.(liked === true ? undefined : true)
     }}
     size="icon"
     {variant}
@@ -46,6 +49,7 @@
     joined="end"
     onclick={() => {
       togglePostReaction(post, liked, 'dislike')
+      onreact?.(liked === false ? undefined : false)
     }}
     size="icon"
     {variant}

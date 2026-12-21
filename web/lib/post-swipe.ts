@@ -16,7 +16,7 @@ export type PostSwipe = {
   height: number
   left: number
   pressed: boolean
-  thumb: 'button' | 'gone' | 'side'
+  thumb: 'button' | 'gone' | 'swiping'
   top: number
   type: 'dislike' | 'like'
   width: number
@@ -131,7 +131,7 @@ export function swipePostReaction(
             shown = {
               ...box,
               pressed,
-              thumb: 'side',
+              thumb: 'swiping',
               type,
               x: type === 'like' ? 40 : box.width - 40,
               y: box.height / 2

@@ -287,6 +287,32 @@ describe('post popup', () => {
     equal((await loadPost(id1))!.read, 0)
     equal((await loadPost(id1))!.readAt! >= now, true)
     equal((await loadPost(id2))!.read, 0)
+
+    checkLoadedPopup(popup).readOnDislike(true)
+    await setTimeout(1)
+    equal((await loadPost(id1))!.read, 1)
+    checkLoadedPopup(popup).readOnDislike(false)
+    await setTimeout(1)
+    equal((await loadPost(id1))!.read, 0)
+
+    checkLoadedPopup(popup).read!.set(true)
+    await setTimeout(1)
+    checkLoadedPopup(popup).readOnDislike(true)
+    checkLoadedPopup(popup).readOnDislike(false)
+    await setTimeout(1)
+    equal((await loadPost(id1))!.read, 1)
+
+    checkLoadedPopup(popup).read!.set(false)
+    await setTimeout(1)
+    checkLoadedPopup(popup).readOnDislike(true)
+    await setTimeout(1)
+    checkLoadedPopup(popup).read!.set(false)
+    await setTimeout(1)
+    checkLoadedPopup(popup).read!.set(true)
+    await setTimeout(1)
+    checkLoadedPopup(popup).readOnDislike(false)
+    await setTimeout(1)
+    equal((await loadPost(id1))!.read, 1)
   })
 
   test('marks post as read when user saw it', async () => {

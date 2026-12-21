@@ -18,6 +18,7 @@
     getPostIntro,
     getPostPopupParam,
     getPostPopupParamStore,
+    getReadOnDislike,
     getViewerItems,
     i18nFormat,
     isOpenedPost,
@@ -96,6 +97,7 @@
   })
   let tracked = $derived('origin' in post ? undefined : reacted)
   let movable = $derived(!('origin' in post) && !post.later)
+  let readable = $derived(movable && !later)
   let moving = $state(false)
 
   let stored = $derived('read' in post && post.read > 0)
@@ -105,14 +107,28 @@
     if (marked === stored) marked = undefined
   })
 
-  async function toggleRead(): Promise<void> {
-    marked = !read
+  let readByDislike = false
+
+  async function changeCardRead(value: boolean): Promise<void> {
+    marked = value
     try {
-      await changeRead([post.id], marked)
+      await changeRead([post.id], value)
     } catch (e) {
       marked = undefined
       throw e
     }
+  }
+
+  function toggleRead(): Promise<void> {
+    readByDislike = false
+    return changeCardRead(!read)
+  }
+
+  async function readOnDislike(disliked: boolean): Promise<void> {
+    let next = getReadOnDislike(read, readByDislike, disliked)
+    if (!readable || next === undefined) return
+    readByDislike = next
+    await changeCardRead(next)
   }
 
   async function toggleLater(): Promise<void> {
@@ -127,7 +143,7 @@
       moving = false
     }
   }
-  let liked = $derived.by(() => {
+  let alreadyLiked = $derived.by(() => {
     if (!post.url) return $likedPosts?.get(post.id)
     if ('origin' in post) return likes?.get(post.url)
     return $likedPosts?.get(post.id) ?? $likedPosts?.get(post.url)
@@ -197,7 +213,16 @@
   {@attach trackPostLinks(tracked)}
   {@attach reacted &&
     !dynamic &&
-    swipePostReaction(reacted, () => liked, onswipe)}
+    swipePostReaction(
+      reacted,
+      () => alreadyLiked,
+      swipe => {
+        onswipe(swipe)
+        if (swipe && swipe.thumb !== 'swiping') {
+          void readOnDislike(swipe.type === 'dislike' && swipe.pressed)
+        }
+      }
+    )}
   oncopy={event => {
     if (post.protected) event.preventDefault()
   }}
@@ -333,11 +358,18 @@
       <footer class="feed-post_actions">
         {#if reacted}
           <div class="feed-post_action">
-            <PostLikes {liked} post={reacted} variant="plain" />
+            <PostLikes
+              liked={alreadyLiked}
+              onreact={liked => {
+                void readOnDislike(liked === false)
+              }}
+              post={reacted}
+              variant="plain"
+            />
           </div>
         {/if}
         <div class="feed-post_fill"></div>
-        {#if movable && !later}
+        {#if readable}
           <div class="feed-post_action">
             <Button
               icon={read ? mdiEyeCheck : mdiEyeCheckOutline}

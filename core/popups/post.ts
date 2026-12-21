@@ -49,6 +49,7 @@ import {
   changePost,
   changeRead,
   getPost,
+  getReadOnDislike,
   loadPost,
   loadPostByUrl,
   loadThreadPosts,
@@ -233,6 +234,7 @@ export const post = definePopup('post', async loader => {
 
   let unbindPost = (): void => {}
   let unbindRead = (): void => {}
+  let readByDislike = false
   if (stored && !stored.later && loader.startsWith('read:')) {
     let id = stored.id
     read = atom(false)
@@ -240,6 +242,7 @@ export const post = definePopup('post', async loader => {
       read!.set('read' in value && value.read > 0)
     })
     unbindRead = read.listen(async value => {
+      readByDislike = false
       let current = $post.get()
       if ('read' in current && current.read > 0 !== value) {
         await changeRead([id], value)
@@ -420,6 +423,14 @@ export const post = definePopup('post', async loader => {
     reacted,
     reaction: $reaction,
     read,
+    readOnDislike(disliked: boolean): void {
+      let current = $post.get()
+      if (!read || ('later' in current && current.later)) return
+      let next = getReadOnDislike(read.get(), readByDislike, disliked)
+      if (next === undefined) return
+      read.set(next)
+      readByDislike = next
+    },
     async remove() {
       $removing.set(true)
       try {

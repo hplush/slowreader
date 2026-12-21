@@ -91,7 +91,7 @@
   let coach = $derived(
     popup.loader === 'coach' && 'reading' in $post ? $post : undefined
   )
-  let liked = $derived(
+  let alreadyLiked = $derived(
     { dislike: false, like: true, none: undefined, open: undefined }[$reaction]
   )
 
@@ -129,7 +129,13 @@
 >
   {#snippet header()}
     {#if reacted}
-      <PostLikes {liked} post={reacted} />
+      <PostLikes
+        liked={alreadyLiked}
+        onreact={liked => {
+          popup.readOnDislike(liked === false)
+        }}
+        post={reacted}
+      />
     {/if}
     {#if popup.read && !$post.later}
       <Toggle
@@ -305,6 +311,7 @@
                 label={$t.reaction}
                 onchange={value => {
                   setPostReaction(reacted, value)
+                  popup.readOnDislike(value === 'dislike')
                 }}
                 size="wide"
                 value={$reaction}
