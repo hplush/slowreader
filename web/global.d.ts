@@ -1,4 +1,3 @@
-/// <reference types="svelte" />
 /// <reference types="vite/client" />
 
 interface FileSystemFileHandle {
@@ -47,6 +46,12 @@ interface StorageEstimate {
         indexedDB?: number
       }
     | undefined
+}
+
+declare module '*.svelte' {
+  import type { Component } from 'svelte'
+  let component: Component
+  export default component
 }
 
 declare module '*.avif'
