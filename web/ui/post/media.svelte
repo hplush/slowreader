@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  import type { MediaSize } from '@slowreader/core'
+  import { SvelteMap } from 'svelte/reactivity'
+
+  let natural = new SvelteMap<string, MediaSize>()
+</script>
+
 <script lang="ts">
   import {
     mdiClose,
@@ -23,7 +30,6 @@
     isSensitiveHidden,
     isSticker,
     layoutType,
-    type MediaSize,
     type ReaderMedia,
     reportLoader,
     revealMedia,
@@ -34,7 +40,7 @@
   } from '@slowreader/core'
   import type { Snippet } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
-  import { SvelteMap, SvelteSet } from 'svelte/reactivity'
+  import { SvelteSet } from 'svelte/reactivity'
 
   import { blurredBackground, waitImageDecoded } from '../../lib/image.ts'
   import {
@@ -116,7 +122,6 @@
   }
 
   let broken = new SvelteSet<string>()
-  let natural = new SvelteMap<string, MediaSize>()
   let loaded = new SvelteSet<string>()
   let declined = new SvelteSet<string>()
   let autoloaded = new Set<string>()
@@ -267,6 +272,7 @@
           height: img.naturalHeight,
           width: img.naturalWidth
         })
+        if (natural.size > 1000) natural.delete(natural.keys().next().value!)
       }
     }}
     title={item.alt}
