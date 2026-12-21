@@ -6,7 +6,7 @@ export const SUBPROTOCOL = 4
 /**
  * Project’s version to use in UI.
  */
-export const VERSION = '0.20261219.0'
+export const VERSION = '0.20261221.0'
 
 export * from './events.ts'
 export * from './http/common.ts'

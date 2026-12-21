@@ -1,5 +1,39 @@
 # Change Log
 
+## 0.20261221.0
+
+_2026-12-21 · +4168 −1151_
+
+### Read button on post card
+
+Post card in the feed reader has a button to mark the post as read or unread without opening it.
+
+### Dislike marks post as read
+
+Disliking a post by the button or a swipe on its card, or in the post popup, marks the post as read. Removing the dislike returns the post to unread, if the dislike was what made it read.
+
+### Hotkeys to switch feeds
+
+Alt+J or Alt+↓ opens the next item of the menu, Alt+K or Alt+↑ the previous one. On Mac, use ⌥ instead of Alt.
+
+### Page for RSS Users
+
+New [slowreader.app/rss](https://slowreader.app/rss) page explains Slow Reader to people who already use an RSS reader: what cloud readers know about you, how we protect the app, and how to run your own server. Docs and release pages got the footer with links from the home page.
+
+### Telegram links in the app
+
+Posts settings have a switch to open `t.me` links in the Telegram app on this device instead of the browser.
+
+### Fixes
+
+- Fixed photo gallery changing its layout on every open of a post without image sizes, like posts from RSS.
+- Fixed Start demo button jumping on the home page when a phone browser hides or shows its address bar.
+- Fixed first links of home page footer being unreachable on small screens.
+- Fixed missing Markdown version of home page, docs, and releases: add `.md` to the URL or request the page with `Accept: text/markdown`.
+- Fixed OPML export: Mastodon and Bluesky feeds now have RSS links, which other readers can open, and Telegram channels are no longer exported as broken links.
+- Fixed slow feed opening: feeds with many images took longer to show, and images of already seen posts appeared with a delay.
+- Fixed autoplayed video pausing on a small mouse wheel scroll.
+
 ## 0.20261219.0
 
 _2026-12-19 · +2109 −689_
