@@ -101,20 +101,23 @@ function isPlaylist(url: string, item: PostMedia): boolean {
   )
 }
 
+function toCacheKey(url: string): string | undefined {
+  try {
+    // Cache returns normalized URLs
+    return new URL(url).href
+  } catch {
+    return undefined
+  }
+}
+
 function addUrl(
   wanted: Map<string, WantedMedia>,
   url: null | string | undefined,
   video: boolean,
   target?: SizeTarget
 ): void {
-  if (!url) return
-  let href: string
-  try {
-    // Cache returns normalized URLs
-    href = new URL(url).href
-  } catch {
-    return
-  }
+  let href = url && toCacheKey(url)
+  if (!href) return
   let item = wanted.get(href) ?? { targets: [], video }
   if (target) item.targets.push(target)
   wanted.set(href, item)
@@ -525,16 +528,8 @@ export async function syncMediaCache(): Promise<void> {
 let knownCached = new Map<string, boolean>()
 let cacheWrites = 0
 
-function toCacheKey(url: string): string {
-  try {
-    return new URL(url).href
-  } catch {
-    return url
-  }
-}
-
 function rememberCached(url: string, cached: boolean): void {
-  let key = toCacheKey(url)
+  let key = toCacheKey(url) ?? url
   knownCached.delete(key)
   knownCached.set(key, cached)
   if (knownCached.size > 1000) {
@@ -884,7 +879,7 @@ export function chooseKnownMediaCopy(
   media: Pick<PostMedia, 'copies' | 'url'>,
   width: number
 ): string | undefined {
-  let cached = knownCached.get(toCacheKey(media.url))
+  let cached = knownCached.get(toCacheKey(media.url) ?? media.url)
   if (cached === undefined && !shared.get(media.url)?.blob) return undefined
   return pickMediaCopy(media, width, !!cached)
 }

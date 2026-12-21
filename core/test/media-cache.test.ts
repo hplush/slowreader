@@ -455,6 +455,12 @@ describe('media cache', () => {
 
     await clearMediaCache()
     equal(chooseKnownMediaCopy(media, 512), undefined)
+
+    await isMediaCached(media.url)
+    for (let i = 1; i <= 1000; i++) {
+      await isMediaCached(`https://img.com/${i}.jpg`)
+    }
+    equal(chooseKnownMediaCopy(media, 512), undefined)
   })
 
   test('falls back to always on unknown network', async () => {
