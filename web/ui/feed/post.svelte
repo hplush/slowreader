@@ -4,10 +4,13 @@
     mdiBookmarkPlusOutline,
     mdiCashLock,
     mdiChevronRight,
+    mdiEyeCheck,
+    mdiEyeCheckOutline,
     mdiOpenInNew,
     mdiPuzzleOutline
   } from '@mdi/js'
   import {
+    changeRead,
     type FeedAuthor,
     formatPublishedDay,
     getMediaOutsideText,
@@ -95,6 +98,23 @@
   let movable = $derived(!('origin' in post) && !post.later)
   let moving = $state(false)
 
+  let stored = $derived('read' in post && post.read > 0)
+  let marked = $state<boolean>()
+  let read = $derived(marked ?? stored)
+  $effect(() => {
+    if (marked === stored) marked = undefined
+  })
+
+  async function toggleRead(): Promise<void> {
+    marked = !read
+    try {
+      await changeRead([post.id], marked)
+    } catch (e) {
+      marked = undefined
+      throw e
+    }
+  }
+
   async function toggleLater(): Promise<void> {
     moving = true
     try {
@@ -173,7 +193,7 @@
   class:is-coach={!!coach}
   class:is-current={current}
   class:is-protected={post.protected}
-  class:is-read={'read' in post && post.read}
+  class:is-read={read}
   {@attach trackPostLinks(tracked)}
   {@attach reacted &&
     !dynamic &&
@@ -317,6 +337,18 @@
           </div>
         {/if}
         <div class="feed-post_fill"></div>
+        {#if movable && !later}
+          <div class="feed-post_action">
+            <Button
+              icon={read ? mdiEyeCheck : mdiEyeCheckOutline}
+              onclick={toggleRead}
+              size="icon"
+              variant="plain"
+            >
+              {read ? $postMessages.unread : $postMessages.read}
+            </Button>
+          </div>
+        {/if}
         {#if movable}
           <div class="feed-post_action">
             <Button
