@@ -54,6 +54,31 @@ observeByHeaderSide(bottom => {
   return observer
 })
 
+observeByHeaderSide(bottom => {
+  let observer = new IntersectionObserver(
+    entries => {
+      for (let entry of entries) {
+        // Image can't be paused, but <source> has its first frame
+        entry.target.previousElementSibling.media =
+          entry.intersectionRatio < 0.99
+            ? ''
+            : '(prefers-reduced-motion: reduce)'
+      }
+    },
+    {
+      rootMargin: bottom
+        ? `0px 0px -${header.offsetHeight}px 0px`
+        : `-${header.offsetHeight}px 0px 0px 0px`,
+      // Image with fractional size never reaches 1
+      threshold: 0.99
+    }
+  )
+  for (let animation of document.querySelectorAll('.features_picture img')) {
+    observer.observe(animation)
+  }
+  return observer
+})
+
 let metas = document.querySelectorAll('meta[name="theme-color"]')
 let footer = document.querySelector('.footer')
 

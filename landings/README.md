@@ -7,8 +7,9 @@ _See the [full architecture guide](../README.md) first._
 ## Project Structure
 
 - [`root/`](./root/): page on `/` with its own CSS and JS. The build renames `root.html` to `index.html`. Open it with `?guest` to see it as a new user and `?dev` to see the development preview note.
+- [`rss/`](./rss/): page on `/rss` for RSS users. It is a copy of `root/` with its own texts and sections, so a design change in one page needs the same change in the other.
 - [`og/`](./og/): page on `/og`, which the build renders to `og.jpg` for social networks.
-- [`layout/`](./layout/): header, styles, and script shared by all pages, and the template for [`docs/`](../docs/) pages. The build renders each `docs/*.md` and [`CHANGELOG.md`](../CHANGELOG.md).
+- [`layout/`](./layout/): header, footer, styles, and script shared by all pages, and the template for [`docs/`](../docs/) pages. The build renders each `docs/*.md` and [`CHANGELOG.md`](../CHANGELOG.md).
 - [`generated-images/`](./generated-images/): AVIF sources for pages and prompts to generate them.
 - [`images/`](./images/): SVG logos of the project authors for the footer.
 - [`vite/`](./vite/): Vite plugins of the build.

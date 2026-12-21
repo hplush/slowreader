@@ -448,6 +448,47 @@
         </div>
       </section>
 
+      <section id="privacy-features" class="section is-under-construction">
+        <div class="construction">
+          <p class="construction_note">Under construction</p>
+          <h2 class="construction_title">Privacy features</h2>
+          <p class="construction_text">
+            Hide some feeds from the interface, so people nearby won’t see them
+            by accident.
+          </p>
+          <p class="construction_eta">ETA: 2027</p>
+        </div>
+      </section>
+
+      <section id="speed" class="section is-features is-instant">
+        <div class="features">
+          <h2 class="features_title">No spinners</h2>
+          <p class="features_lead">
+            Each device keeps all your feeds and posts in its own fast database.
+          </p>
+          <p class="features_lead">
+            The app shows them at once, with no spinner while a server answers.
+          </p>
+          <p class="features_lead">Even when you have a lot of data.</p>
+        </div>
+        <p class="features_note">Real-time recording, not sped up</p>
+        <picture class="features_picture">
+          <source
+            media="(prefers-reduced-motion: reduce)"
+            sizes="(width > 1088px) min(40rem, 50vw - 3rem), (width > 704px) min(40rem, 100vw - 3rem), calc(150vw - 4.5rem)"
+            srcset="../screenshots/feeds-laptop.webp"
+          />
+          <img
+            class="features_screen is-whole"
+            alt="Feeds from the app menu open one after another at once"
+            height="800"
+            loading="lazy"
+            src="../screenshots/feeds-laptop.webp"
+            width="1280"
+          />
+        </picture>
+      </section>
+
       <section id="privacy" class="section is-privacy">
         <div class="privacy">
           <h2 class="privacy_title">
@@ -500,6 +541,15 @@
             </p>
           </div>
         </div>
+        <img
+          class="privacy_code"
+          alt="Code of core/client.ts on GitHub, where the app encrypts your data before the sync"
+          height="730"
+          loading="lazy"
+          sizes="(width > 1088px) min(38.75rem, 50vw - 3rem), (width > 704px) min(38.75rem, 100vw - 3rem), calc(150vw - 4.5rem)"
+          srcset="../screenshots/encryption-code.webp"
+          width="1240"
+        />
       </section>
 
       <section id="eu" class="section is-eu">
@@ -515,69 +565,6 @@
       </section>
     </main>
 
-    <footer class="section footer">
-      <div class="footer_content">
-        <div class="footer_columns">
-          <ul class="footer_links">
-            <li>
-              <a
-                class="footer_link"
-                href="https://github.com/hplush/slowreader"
-              >
-                Source code
-              </a>
-            </li>
-            <li>
-              <a
-                class="footer_link"
-                href="https://hplush.gitlab.io/slowreader-verifier/"
-              >
-                Status &amp; Verification
-              </a>
-            </li>
-            <li>
-              <a class="footer_link" href="/releases">Releases</a>
-            </li>
-            <li>
-              <a class="footer_link" href="/docs/privacy">Privacy Policy</a>
-            </li>
-          </ul>
-          <ul class="footer_links">
-            <li>
-              <a class="footer_link" href="/docs/filters">Filter Syntax</a>
-            </li>
-            <li>
-              <a class="footer_link" href="/docs/branding">Branding</a>
-            </li>
-          </ul>
-        </div>
-        <div class="footer_authors">
-          <a class="footer_author" href="https://hplush.dev/" target="_blank">
-            <img
-              class="footer_logo is-hplush"
-              alt=""
-              height="326"
-              src="../images/hplush.svg"
-              width="326"
-            />
-            <span>Created by <strong>h+h lab</strong></span>
-          </a>
-          <a
-            class="footer_author"
-            href="https://evilmartians.com/"
-            target="_blank"
-          >
-            <img
-              class="footer_logo"
-              alt=""
-              height="202"
-              src="../images/evil-martians.svg"
-              width="294"
-            />
-            <span>Supported by <strong>Evil Martians</strong></span>
-          </a>
-        </div>
-      </div>
-    </footer>
+    {{footer}}
   </body>
 </html>

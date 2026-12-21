@@ -514,6 +514,9 @@ main > .section.is-mobile {
 
 .section.is-privacy {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
   color: oklch(0.25 0.04 70);
   background-color: oklch(0.95 0.06 95);
 }
@@ -601,6 +604,29 @@ main > .section.is-mobile {
   margin: 0;
 }
 
+/* Keep in sync with `sizes` in root.html */
+.privacy_code {
+  flex-shrink: 0;
+  inline-size: min(38.75rem, 100% - 3rem);
+  block-size: auto;
+
+  /* Only the lines around the encryption call to keep the section
+     close to the screen height */
+  max-block-size: 14rem;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 0.375rem 0.375rem 0 0;
+  box-shadow: 0 0 0 1px oklch(0.881 0.013 244.3);
+
+  /* Phone shows the code bigger, and the end of long comments
+     goes off the screen */
+  @media (--mobile) {
+    align-self: flex-start;
+    inline-size: calc(150% - 4.5rem);
+    margin-inline-start: 1.5rem;
+  }
+}
+
 .privacy_link {
   color: inherit;
   text-decoration-thickness: 0.125rem;
@@ -676,8 +702,17 @@ main > .section.is-mobile {
   }
 
   &.is-suggestions {
+    flex-direction: column;
+    align-items: center;
     color: oklch(0.25 0.06 155);
     background: oklch(0.9 0.06 155);
+  }
+
+  &.is-instant {
+    flex-direction: column;
+    align-items: center;
+    color: oklch(0.27 0.06 240);
+    background: oklch(0.91 0.05 220);
   }
 
   &.is-filters {
@@ -727,6 +762,18 @@ main > .section.is-mobile {
   }
 }
 
+/* Margins and line height give zero in sum to keep the card height.
+   Keep the width in sync with `.is-instant .features_screen`. */
+.features_note {
+  inline-size: min(40rem, 100cqi - 3rem);
+  margin: -1.75rem 0 0.5rem 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: color-mix(in oklch, currentcolor 65%, transparent);
+  text-align: end;
+}
+
 .features_list {
   display: flex;
   flex-direction: column;
@@ -736,19 +783,20 @@ main > .section.is-mobile {
   list-style: none;
 }
 
+/* Number is centered on the first line of the text: item moves the text down
+   by half of number’s cap height, text moves itself up by half of its own */
 .features_item {
   display: flex;
   gap: 1.25rem;
-  align-items: center;
+  align-items: flex-start;
+  padding-block-start: 0.5cap;
   counter-increment: list-item;
-  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: 3rem;
 
   &::before {
     flex-shrink: 0;
     inline-size: 2.5rem;
-    font-size: 3rem;
+    margin-block-start: -0.5cap;
     font-weight: 800;
     line-height: 1;
     color: color-mix(in oklch, currentcolor 35%, transparent);
@@ -759,6 +807,10 @@ main > .section.is-mobile {
 }
 
 .features_text {
+  margin-block-start: -0.5cap;
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  font-weight: 600;
+  line-height: 1.3;
   text-box: trim-both cap alphabetic;
 }
 
@@ -805,19 +857,45 @@ main > .section.is-mobile {
     max-block-size: calc(100svh - 8rem);
     margin-inline-end: -4rem;
 
-    &.is-whole {
-      --features-screen-size: min(20rem, 40cqi);
-
-      margin-inline-end: 2.5rem;
+    .is-filters &,
+    .is-instant &,
+    .is-suggestions & {
+      align-self: center;
+      margin-inline-end: 0;
     }
 
     .is-filters & {
       --features-screen-size: 23rem;
-
-      align-self: center;
-      margin-inline-end: 0;
     }
   }
+
+  .is-instant & {
+    --features-screen-size: min(40rem, 100cqi - 3rem);
+
+    /* Animation taller than the screen would never play: it starts only
+       when it is fully on the screen */
+    max-block-size: calc(100svh - 8rem);
+    border-radius: 0.75rem 0.75rem 0 0;
+
+    /* Whole animation is unreadable on a phone, so it shows only the menu.
+       Image is cut by its own box, not by the card, so the script sees
+       when the visible part is fully on the screen. */
+    @media (--mobile) {
+      --features-screen-size: calc(150cqi - 4.5rem);
+
+      align-self: flex-start;
+      inline-size: calc(100cqi - 1.5rem);
+      block-size: calc(var(--features-screen-size) * 800 / 1280);
+      margin-inline-start: 1.5rem;
+      object-position: top left;
+      border-start-end-radius: 0;
+    }
+  }
+}
+
+/* Screenshot itself must be a flex item of the section */
+.features_picture {
+  display: contents;
 }
 
 /* iOS 26 Safari tints its bottom bar by a solid fixed box at the edge,
@@ -1201,136 +1279,4 @@ main > .section.is-mobile {
 .footer {
   position: sticky;
   inset-block-end: 0;
-  display: flex;
-  min-block-size: auto;
-  padding: 6rem 2rem 5rem 2rem;
-  padding-inline: max(2rem, env(safe-area-inset-left))
-    max(2rem, env(safe-area-inset-right));
-  background: oklch(0.3 0 0);
-
-  @media (--no-desktop) {
-    padding-block: 4rem calc(5.9rem + max(0.5rem, env(safe-area-inset-bottom)));
-  }
-}
-
-.footer_content {
-  display: grid;
-  flex: 1;
-  grid-template-columns: max-content;
-  gap: 5.25rem 6rem;
-  max-inline-size: 56rem;
-  margin-inline: auto;
-
-  @media (--mobile) {
-    row-gap: 7.875rem;
-  }
-
-  @media (--no-mobile) {
-    grid-template-columns: repeat(2, max-content);
-  }
-
-  @media (--desktop) {
-    row-gap: 10.5rem;
-  }
-}
-
-.footer_columns,
-.footer_authors {
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-column: 1 / -1;
-}
-
-.footer_columns {
-  row-gap: 3rem;
-}
-
-.footer_links {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.footer_link {
-  display: inline-block;
-  font-size: 1rem;
-  font-weight: 600;
-  color: oklch(0.9 0 0);
-  text-decoration-color: oklch(0.9 0 0 / 40%);
-  text-underline-offset: 0.2rem;
-  padding: 0.25rem 1rem;
-  margin: -0.25rem -1rem;
-  border-radius: 0.5rem;
-
-  @media (--mobile) {
-    font-size: 1.3rem;
-  }
-
-  &:hover,
-  &:focus-visible {
-    text-decoration-color: currentcolor;
-    background: oklch(0.27 0 0);
-  }
-
-  &:active {
-    translate: 0 1px;
-    background: oklch(0.24 0 0);
-    box-shadow: inset 0 0.0625rem 0.25rem oklch(0 0 0 / 60%);
-  }
-}
-
-.footer_authors {
-  row-gap: 1.5rem;
-}
-
-.footer_author {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  padding: 0.5rem 1.25rem 0.5rem 0.75rem;
-  margin: -0.75rem -1.25rem -0.75rem -0.75rem;
-  line-height: 1.3;
-  color: oklch(0.75 0 0);
-  text-decoration: none;
-  border-radius: 0.75rem;
-
-  strong {
-    display: block;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    color: oklch(0.9 0 0);
-    text-underline-offset: 0.2rem;
-  }
-
-  &:hover,
-  &:focus-visible {
-    background: oklch(0.27 0 0);
-
-    strong {
-      text-decoration: underline;
-    }
-  }
-
-  &:active {
-    translate: 0 1px;
-    background: oklch(0.24 0 0);
-    box-shadow: inset 0 0.0625rem 0.25rem oklch(0 0 0 / 60%);
-  }
-}
-
-.footer_logo {
-  flex-shrink: 0;
-  inline-size: 4.5rem;
-  block-size: 4.5rem;
-  object-fit: contain;
-  object-position: left center;
-  filter: invert(52%);
-
-  &.is-hplush {
-    block-size: 3rem;
-  }
 }

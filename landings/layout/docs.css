@@ -109,6 +109,12 @@ body {
   }
 }
 
+.footer {
+  @media (--no-desktop) {
+    padding-block-end: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Content box is as wide as the header content */
 .doc {
   box-sizing: content-box;
@@ -117,7 +123,13 @@ body {
   margin-inline: auto;
   font-size: 1.15rem;
 
+  /* Footer starts below the first screen even on a short page */
+  min-block-size: calc(100svh - 10rem);
+
   @media (--no-desktop) {
+    min-block-size: calc(
+      100svh - 10rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
     padding-block: calc(6rem + env(safe-area-inset-top))
       calc(4rem + env(safe-area-inset-bottom));
     padding-inline: max(1rem, env(safe-area-inset-left))

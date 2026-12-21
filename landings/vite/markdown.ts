@@ -2,7 +2,12 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
-const ROOT = join(import.meta.dirname, '..', 'root', 'root.html')
+import { insertFooter } from './footer.ts'
+
+const LANDINGS = {
+  'index.md': join(import.meta.dirname, '..', 'root', 'root.html'),
+  'rss.md': join(import.meta.dirname, '..', 'rss', 'rss.html')
+}
 
 // Header repeats the hero buttons and images have no Markdown URL yet
 const SKIP = new Set(['header', 'picture', 'script', 'style', 'svg'])
@@ -128,16 +133,19 @@ export function htmlToMarkdown(html: string): string {
   )
 }
 
-export function rootMarkdown(): Plugin {
+export function landingsMarkdown(): Plugin {
   return {
     async generateBundle() {
-      this.emitFile({
-        fileName: 'index.md',
-        source: htmlToMarkdown(await readFile(ROOT, 'utf8')),
-        type: 'asset'
-      })
+      for (let [fileName, page] of Object.entries(LANDINGS)) {
+        let html = await insertFooter(await readFile(page, 'utf8'))
+        this.emitFile({
+          fileName,
+          source: htmlToMarkdown(html),
+          type: 'asset'
+        })
+      }
     },
 
-    name: 'root-markdown'
+    name: 'landings-markdown'
   }
 }

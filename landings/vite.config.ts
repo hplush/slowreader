@@ -3,9 +3,10 @@ import { defineConfig } from 'vite'
 import { allFeatures } from '../web/vite/lightningcss.ts'
 import { sbom } from '../web/vite/sbom.ts'
 import { docPages, docs } from './vite/docs.ts'
+import { footer } from './vite/footer.ts'
 import { images } from './vite/images.ts'
 import { inlineCss } from './vite/inline-css.ts'
-import { rootMarkdown } from './vite/markdown.ts'
+import { landingsMarkdown } from './vite/markdown.ts'
 import { og } from './vite/og.ts'
 import { releasePages, releases } from './vite/releases.ts'
 
@@ -16,7 +17,13 @@ export default defineConfig({
     emptyOutDir: true,
     outDir: 'dist',
     rolldownOptions: {
-      input: ['root/root.html', 'og/og.html', ...docPages, ...releasePages],
+      input: [
+        'root/root.html',
+        'rss/rss.html',
+        'og/og.html',
+        ...docPages,
+        ...releasePages
+      ],
       output: {
         // Every orientation has its own size budget, see web/.size-limit.jsonc,
         // and only its biggest image is in it. OG page is only to render og.jpg
@@ -46,11 +53,12 @@ export default defineConfig({
   },
   plugins: [
     docs(),
+    footer(),
     images(),
     inlineCss(),
+    landingsMarkdown(),
     og(),
     releases(),
-    rootMarkdown(),
     sbom('landing/sbom.cdx.json'),
     {
       enforce: 'post',
@@ -61,6 +69,8 @@ export default defineConfig({
             file.fileName = 'index.html'
           } else if (file.fileName === 'og/og.html') {
             file.fileName = 'og/index.html'
+          } else if (file.fileName === 'rss/rss.html') {
+            file.fileName = 'rss/index.html'
           } else if (
             /^(docs|releases)\//.test(file.fileName) &&
             !file.fileName.endsWith('/index.html')

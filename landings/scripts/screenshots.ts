@@ -1,18 +1,33 @@
 // Script to make screenshots of the web client with the demo database
-// for the landing pages.
+// and of its source code for the landing pages.
 
 import { existsSync } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { styleText } from 'node:util'
-import type { Page } from 'playwright'
-import sharp from 'sharp'
+import type { Locator, Page } from 'playwright'
+import sharp, { type Sharp } from 'sharp'
 import { createServer } from 'vite'
 
 import { launchChromium } from '../chromium.ts'
 
 const WEB = join(import.meta.dirname, '..', '..', 'web')
 const SCREENSHOTS = join(import.meta.dirname, '..', 'screenshots')
+const CLIENT = join(WEB, '..', 'core', 'client.ts')
+const MONO_FONT = join(
+  WEB,
+  'node_modules',
+  '@fontsource-variable',
+  'noto-sans-mono',
+  'files',
+  'noto-sans-mono-latin-wght-normal.woff2'
+)
+
+// Code is escaped for HTML before, so the arrow function is `=&gt;` here
+const CODE_TOKENS =
+  /(?<comment>\/\/.*|\/\*.*?\*\/)|(?<string>'[^']*'|`[^`]*`)|(?<keyword>\b(?:async|await|catch|const|else|export|for|function|if|import|let|new|of|return|throw|try|void)\b|=&gt;|[!=]==)|(?<constant>\b(?:true|false|null|undefined|\d+|[A-Z][A-Z_\d]+)\b)|(?<entity>\b\w+(?=\())/g
+
+const RECORDED = { height: 400, width: 640, x: 0, y: 0 }
 
 const DEVICES = {
   laptop: { deviceScaleFactor: 2, viewport: { height: 860, width: 1290 } },
@@ -22,6 +37,12 @@ const DEVICES = {
     isMobile: true,
     viewport: { height: 915, width: 412 }
   }
+}
+
+interface Frame {
+  end: number
+  image: Buffer
+  time: number
 }
 
 interface Screenshot {
@@ -35,7 +56,9 @@ interface Screenshot {
   path: string
   textSize?: number
   width?: number
+  withoutNavbar?: boolean
   prepare?: (page: Page) => Promise<void>
+  record?: (page: Page) => Promise<Frame[]>
 }
 
 async function openFeed(page: Page): Promise<void> {
@@ -47,8 +70,19 @@ async function waitForPage(page: Page): Promise<void> {
   await page.waitForFunction(
     () => !document.querySelector('progress, [role="progressbar"]')
   )
+  // Lazy images outside of the screen never load
   await page.waitForFunction(() =>
-    [...document.images].every(image => image.complete)
+    [...document.images].every(image => {
+      let { bottom, height, left, right, top } = image.getBoundingClientRect()
+      return (
+        image.complete ||
+        height === 0 ||
+        bottom < 0 ||
+        right < 0 ||
+        top > innerHeight ||
+        left > innerWidth
+      )
+    })
   )
   await page.evaluate(() => document.fonts.ready)
 }
@@ -71,6 +105,97 @@ async function holdLikeSwipe(page: Page): Promise<void> {
     })
     await page.waitForTimeout(16)
   }
+}
+
+async function showFeed(page: Page, feed: Locator): Promise<void> {
+  let previous = await page.locator('.page').innerText()
+  await feed.click()
+  await page.waitForFunction(
+    text => document.querySelector<HTMLElement>('.page')!.innerText !== text,
+    previous
+  )
+  await waitForPage(page)
+}
+
+async function switchFeeds(page: Page): Promise<Frame[]> {
+  let links = await page.locator('.navbar a.navbar-item[href^="/slow/"]').all()
+  let feeds: Locator[] = []
+  for (let feed of links.slice(0, 7)) {
+    await showFeed(page, feed)
+    feeds.push(feed)
+    // Browser of the script keeps an image only while the page uses it,
+    // and the animation must show the app, not the speed of other servers
+    await page.evaluate(() => {
+      let memory = window as unknown as { images?: HTMLImageElement[] }
+      memory.images = [...(memory.images ?? []), ...document.images]
+    })
+  }
+  await showFeed(page, feeds[0]!)
+  await page.evaluate(() => {
+    let cursor = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    cursor.setAttribute('viewBox', '-1.5 -1.5 16 23')
+    cursor.style.cssText =
+      'position: fixed; inset: 0 auto auto 0; z-index: 1000; width: 14px; ' +
+      'height: 20px; pointer-events: none; transform-origin: 0 0'
+    let arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    arrow.setAttribute('d', 'M0 0v17l4.5-4 3 7 2.5-1-3-7h6z')
+    arrow.setAttribute('stroke', 'white')
+    arrow.setAttribute('stroke-linejoin', 'round')
+    arrow.setAttribute('stroke-width', '1.5')
+    cursor.append(arrow)
+    document.body.append(cursor)
+    document.addEventListener('mousemove', event => {
+      cursor.style.translate = `${event.clientX}px ${event.clientY}px`
+    })
+    document.addEventListener('mousedown', () => {
+      cursor.style.scale = '0.8'
+    })
+    document.addEventListener('mouseup', () => {
+      cursor.style.scale = '1'
+    })
+  })
+  let targets = await Promise.all(
+    feeds.map(async (feed, index) => {
+      let box = (await feed.boundingBox())!
+      // A hand never stops at the same place of every menu item
+      return {
+        x: box.x + box.width * 0.72 + (index % 2) * 10,
+        y: box.y + box.height / 2 + (index % 3) * 2
+      }
+    })
+  )
+  await page.mouse.move(targets[0]!.x, targets[0]!.y)
+  let frames: Frame[] = []
+  async function shoot(): Promise<void> {
+    let time = Date.now()
+    // PNG takes twice longer and misses the short states of the page
+    let image = await page.screenshot({
+      clip: RECORDED,
+      quality: 95,
+      type: 'jpeg'
+    })
+    frames.push({ end: Date.now(), image, time })
+  }
+  for (let [index, from] of targets.entries()) {
+    // After the last feed cursor opens the first one to loop the animation
+    let to = targets[(index + 1) % targets.length]!
+    let opened = Date.now()
+    while (Date.now() < opened + 150) {
+      // Mouse in a hand slows down at both ends and never goes straight
+      let part = Math.min(1, Math.max(0, (Date.now() - opened - 30) / 120))
+      let eased = part * part * (3 - 2 * part)
+      await page.mouse.move(
+        from.x + (to.x - from.x) * eased + Math.sin(Math.PI * part) * 8,
+        from.y + (to.y - from.y) * eased
+      )
+      await shoot()
+    }
+    await page.mouse.move(to.x, to.y)
+    await page.mouse.down()
+    await shoot()
+    await page.mouse.up()
+  }
+  return frames
 }
 
 async function cropSettingsPage(page: Page): Promise<void> {
@@ -146,6 +271,66 @@ async function checkRepostFilter(page: Page): Promise<void> {
   await page.getByText('liked post').first().waitFor()
 }
 
+async function openMastodonAccount(page: Page): Promise<void> {
+  // Account popup updates the name and avatar from the service,
+  // so the shot would depend on its answer to the fake token
+  await page.route(
+    url => url.hostname !== 'localhost',
+    route => route.abort()
+  )
+  await page.evaluate(
+    async core => {
+      let { addAccount, deviceSessions, hasTelegram } = (await import(
+        core
+      )) as {
+        addAccount(fields: Record<string, unknown>): Promise<string>
+        deviceSessions: {
+          set(
+            sessions: Record<string, { device: string; service: string }>
+          ): void
+        }
+        hasTelegram: { set(value: boolean): void }
+      }
+      let credentials = {
+        accessToken: 'token',
+        clientId: 'client',
+        tokenUrl: 'https://mastodon.social/oauth/token'
+      }
+      await addAccount({
+        credentials,
+        handle: '@sitnik_en@mastodon.social',
+        server: 'https://mastodon.social',
+        service: 'mastodon',
+        title: 'Andrey Sitnik',
+        url: 'https://mastodon.social/@sitnik_en'
+      })
+      await addAccount({
+        credentials,
+        handle: '@en.sitnik.es',
+        server: 'https://bsky.social',
+        service: 'bluesky',
+        title: 'Andrey Sitnik',
+        url: 'https://bsky.app/profile/en.sitnik.es'
+      })
+      let telegram = await addAccount({
+        handle: '@sitnik',
+        server: 'https://t.me',
+        service: 'telegram',
+        title: 'Andrey Sitnik',
+        url: 'https://t.me/sitnik'
+      })
+      // Without a device session the list asks to sign in to Telegram again
+      deviceSessions.set({
+        [telegram]: { device: 'device', service: 'telegram' }
+      })
+      // Add Telegram button is hidden without Slow Reader server
+      hasTelegram.set(true)
+    },
+    `/@fs${join(WEB, '..', 'core', 'index.ts')}`
+  )
+  await page.locator('a', { hasText: '@sitnik_en@mastodon.social' }).click()
+}
+
 async function enableCoach(page: Page): Promise<void> {
   await cropSettingsPage(page)
   await page.evaluate(
@@ -179,7 +364,109 @@ async function enableCoach(page: Page): Promise<void> {
   await page.locator('label', { hasText: 'Lock Fun at night' }).click()
 }
 
+async function write(name: string, webp: Sharp): Promise<void> {
+  let { size } = await webp.toFile(join(SCREENSHOTS, `${name}.webp`))
+  process.stderr.write(
+    `${name}.webp ${styleText('green', `${Math.round(size / 1024)} KB`)}\n`
+  )
+}
+
+async function save(name: string, image: Buffer): Promise<void> {
+  await write(name, sharp(image).webp({ effort: 6, lossless: true }))
+}
+
+async function saveAnimation(name: string, frames: Frame[]): Promise<void> {
+  let changes = frames.filter(
+    (frame, index) => !frames[index - 1]?.image.equals(frame.image)
+  )
+  let delay = changes.map(
+    (frame, index) =>
+      (changes[index + 1]?.time ?? frames.at(-1)!.end) - frame.time
+  )
+  let animation = sharp(
+    changes.map(frame => frame.image),
+    { join: { animated: true } }
+  )
+  await write(name, animation.webp({ delay, effort: 6, loop: 0, quality: 50 }))
+}
+
+function highlight(line: string): string {
+  return line
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replace(CODE_TOKENS, (...args) => {
+      let groups = args.at(-1) as Record<string, string | undefined>
+      let type = Object.keys(groups).find(i => groups[i] !== undefined)!
+      return `<span class="${type}">${args[0]}</span>`
+    })
+}
+
+async function renderEncryptionCode(): Promise<string> {
+  let lines = (await readFile(CLIENT, 'utf8')).split('\n')
+  let call = lines.findIndex(line => line.includes('encryptActions('))
+  if (call === -1) {
+    throw new Error('No encryptActions() call in core/client.ts')
+  }
+  let start = call
+  while (lines[start - 1]!.trim().startsWith('//')) start--
+  let end = call
+  for (let depth = 0; ; end++) {
+    depth += lines[end]!.split('(').length - lines[end]!.split(')').length
+    if (depth <= 0) break
+  }
+  let indent = lines[start]!.search(/\S/)
+  let font = await readFile(MONO_FONT, 'base64')
+  return (
+    '<style>' +
+    '@font-face { font-family: Mono; font-weight: 100 900; ' +
+    `src: url(data:font/woff2;base64,${font}) } ` +
+    'body { margin: 0 } ' +
+    '.code { width: 620px; font: 12px/20px Mono; white-space: pre; ' +
+    'color: oklch(0.254 0.011 254); background: oklch(1 0 0) } ' +
+    '.file { padding: 8px 16px; margin-bottom: 8px; font-weight: 600; ' +
+    'background: oklch(0.978 0.003 247.9); ' +
+    'border-bottom: 1px solid oklch(0.881 0.013 244.3) } ' +
+    '.is-selected { background: oklch(0.972 0.066 101) } ' +
+    '.number { display: inline-block; width: 40px; padding-right: 16px; ' +
+    'text-align: right; color: oklch(0.495 0.022 250.8) } ' +
+    '.comment { color: oklch(0.495 0.022 250.8) } ' +
+    '.constant { color: oklch(0.451 0.164 258.2) } ' +
+    '.entity { color: oklch(0.474 0.191 293.8) } ' +
+    '.keyword { color: oklch(0.552 0.205 24.5) } ' +
+    '.string { color: oklch(0.321 0.108 259.1) }' +
+    '</style>' +
+    '<div class="code"><div class="file">core/client.ts</div>' +
+    lines
+      .slice(start, start + 16)
+      .map((line, index) => {
+        let number = start + index
+        // GitHub marks lines from a link like #L207-L210 this way
+        let selected =
+          number >= call && number <= end ? ' class="is-selected"' : ''
+        return (
+          `<div${selected}><span class="number">${number + 1}</span>` +
+          `${highlight(line.slice(indent))}</div>`
+        )
+      })
+      .join('') +
+    '</div>'
+  )
+}
+
 const LIST: Record<string, Screenshot> = {
+  'accounts-laptop': {
+    colorScheme: 'light',
+    device: 'laptop',
+    height: 440,
+    path: '/settings/accounts',
+    prepare: openMastodonAccount,
+    // Desktop layout starts after 1088px, and a narrow shot keeps the text
+    // big on the landing
+    width: 1100,
+    withoutNavbar: true
+  },
+  'feeds-laptop': { device: 'laptop', path: '/slow', record: switchFeeds },
   'coach-phone': {
     area: '.thin-page',
     device: 'phone',
@@ -241,6 +528,12 @@ await server.listen()
 
 let browser = await launchChromium()
 try {
+  let code = await browser.newPage({ deviceScaleFactor: 2 })
+  await code.setContent(await renderEncryptionCode())
+  await code.evaluate(() => document.fonts.ready)
+  await save('encryption-code', await code.locator('.code').screenshot())
+  await code.close()
+
   for (let [name, screenshot] of Object.entries(LIST)) {
     let device = DEVICES[screenshot.device]
     let context = await browser.newContext({
@@ -274,17 +567,23 @@ try {
       },
       `/@fs${join(WEB, '..', 'core', 'client.ts')}`
     )
-    let { size } = await sharp(
-      screenshot.area
-        ? await page.locator(screenshot.area).screenshot()
-        : await page.screenshot()
-    )
-      .webp({ effort: 6, lossless: true })
-      .toFile(join(SCREENSHOTS, `${name}.webp`))
+    if (screenshot.record) {
+      await saveAnimation(name, await screenshot.record(page))
+    } else {
+      let clip
+      if (screenshot.withoutNavbar) {
+        let { height, width } = page.viewportSize()!
+        let { x } = (await page.locator('.page').boundingBox())!
+        clip = { height, width: width - x, x, y: 0 }
+      }
+      await save(
+        name,
+        screenshot.area
+          ? await page.locator(screenshot.area).screenshot()
+          : await page.screenshot({ clip })
+      )
+    }
     await context.close()
-    process.stderr.write(
-      `${name}.webp ${styleText('green', `${Math.round(size / 1024)} KB`)}\n`
-    )
   }
 } finally {
   await browser.close()

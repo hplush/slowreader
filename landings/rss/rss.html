@@ -1,0 +1,526 @@
+<!doctype html>
+<html class="is-guest is-top" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // `?guest` shows pages as for a new user to demo or debug them
+      if (
+        !new URLSearchParams(location.search).has('guest') &&
+        localStorage.getItem('slowreader:userId')
+      ) {
+        document.documentElement.classList.replace('is-guest', 'is-user')
+      }
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="text-scale" content="scale" />
+    <meta
+      name="theme-color"
+      media="(aspect-ratio <= 3/4)"
+      content="--top-color('../generated/main-portrait.avif')"
+    />
+    <meta
+      name="theme-color"
+      content="--top-color('../generated-images/main/main.avif')"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="../node_modules/@fontsource-variable/catamaran/files/catamaran-latin-wght-normal.woff2"
+    />
+    <title>Local-first RSS reader › Slow Reader</title>
+    <meta
+      name="description"
+      content="A local-first RSS reader, which cares about your privacy and helps you cultivate your feed collection"
+    />
+    <meta property="og:title" content="Local-first RSS reader › Slow Reader" />
+    <meta
+      property="og:description"
+      content="A local-first RSS reader, which cares about your privacy and helps you cultivate your feed collection"
+    />
+    <meta property="og:image" content="https://slowreader.app/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="text/markdown" href="/rss.md" />
+    <link
+      rel="alternate"
+      type="application/atom+xml"
+      title="Slow Reader releases"
+      href="/releases.atom"
+    />
+    <link rel="stylesheet" href="./rss.css" />
+    <script type="module" src="./rss.js"></script>
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="header_content">
+        <span class="header_logo">
+          <img
+            class="header_logo_image"
+            alt=""
+            height="32"
+            src="../generated/logo-64.avif"
+            width="32"
+          />
+        </span>
+        <h1 class="header_name">Slow Reader</h1>
+        <span class="header_dock">
+          <a class="button is-app" href="/app"
+            ><span class="button_text">Open app</span></a
+          >
+          <a
+            class="button is-demo"
+            aria-label="Start demo"
+            href="/copy-demo-db"
+          >
+            <span class="button_long">Start demo</span>
+            <span class="button_short">Demo</span>
+          </a>
+        </span>
+        <a class="button is-login" href="/app"
+          ><span class="button_text">Log in</span></a
+        >
+      </div>
+    </header>
+    <div class="safari-bar" aria-hidden="true"></div>
+
+    <main>
+      <section class="section is-hero">
+        <picture>
+          <source
+            media="(aspect-ratio <= 3/4)"
+            srcset="../generated-images/main/main-portrait.avif"
+          />
+          <img
+            class="section_image"
+            alt=""
+            fetchpriority="high"
+            src="../generated-images/main/main.avif"
+          />
+        </picture>
+        <div class="section_content">
+          <div class="section_intro">
+            <div class="section_brand" aria-hidden="true">
+              <span class="header_logo">
+                <img
+                  class="header_logo_image"
+                  alt=""
+                  height="48"
+                  src="../generated/logo-128.avif"
+                  width="48"
+                />
+              </span>
+              Slow Reader
+            </div>
+            <h2 class="section_title">Local-first RSS reader</h2>
+            <p class="section_subtitle">
+              Cares about your privacy and helps you cultivate your feed
+              collection
+            </p>
+            <div class="section_actions">
+              <a class="button is-app is-big" href="/app"
+                ><span class="button_text">Open app</span></a
+              >
+              <a class="button is-demo is-big" href="/copy-demo-db"
+                ><span class="button_text">Start demo</span></a
+              >
+            </div>
+          </div>
+          <div class="devices">
+            <picture class="phone">
+              <source
+                media="(width > 64rem) and (aspect-ratio > 1)"
+                sizes="calc(min(38vw, 100vh - 13rem) * 0.436)"
+                srcset="../screenshots/slow-phone.webp"
+              />
+              <img
+                class="phone_screen"
+                alt="Slow Reader on a phone with a post liked by swipe"
+                height="915"
+                width="412"
+              />
+            </picture>
+            <picture class="laptop">
+              <source
+                media="(width > 64rem) and (aspect-ratio > 1)"
+                sizes="calc(min(38vw, 100vh - 13rem) * 1.31)"
+                srcset="../screenshots/suggestions-laptop.webp"
+              />
+              <img
+                class="laptop_screen"
+                alt="Slow Reader on a laptop with suggestions to move feeds between Useful and Fun"
+                height="860"
+                width="1290"
+              />
+            </picture>
+          </div>
+        </div>
+      </section>
+
+      <section class="section is-mobile is-screenshots">
+        <div class="collage">
+          <div class="collage_box">
+            <picture class="laptop">
+              <source
+                media="(width <= 64rem), (aspect-ratio <= 1)"
+                sizes="calc(min(100vw - 0.5rem, (100vh - 7rem) * 0.6) * 1.23)"
+                srcset="../screenshots/suggestions-laptop.webp"
+              />
+              <img
+                class="laptop_screen"
+                alt="Slow Reader on a laptop with suggestions to move feeds between Useful and Fun"
+                height="860"
+                loading="lazy"
+                width="1290"
+              />
+            </picture>
+            <picture class="phone">
+              <source
+                media="(width <= 64rem), (aspect-ratio <= 1)"
+                sizes="calc(min(100vw - 0.5rem, (100vh - 7rem) * 0.6) * 0.51)"
+                srcset="../screenshots/slow-phone.webp"
+              />
+              <img
+                class="phone_screen"
+                alt="Slow Reader on a phone with a post liked by swipe"
+                height="915"
+                loading="lazy"
+                width="412"
+              />
+            </picture>
+          </div>
+        </div>
+      </section>
+
+      <section id="networks" class="section is-networks">
+        <div class="networks">
+          <h2 class="networks_title">More than just RSS</h2>
+          <p class="networks_text">
+            Import your RSS feeds from OPML and add social networks:
+          </p>
+          <ul class="networks_list">
+            <li class="networks_item is-rss">
+              <svg class="networks_logo" aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M6.18,15.64A2.18,2.18 0 0,1 8.36,17.82C8.36,19 7.38,20 6.18,20C5,20 4,19 4,17.82A2.18,2.18 0 0,1 6.18,15.64M4,4.44A15.56,15.56 0 0,1 19.56,20H16.73A12.73,12.73 0 0,0 4,7.27V4.44M4,10.1A9.9,9.9 0 0,1 13.9,20H11.07A7.07,7.07 0 0,0 4,12.93V10.1Z"
+                />
+              </svg>
+              <span class="networks_name">RSS</span>
+            </li>
+            <li class="networks_item is-bluesky">
+              <svg class="networks_logo" aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"
+                />
+              </svg>
+              <span class="networks_name">Bluesky</span>
+            </li>
+            <li class="networks_item is-mastodon">
+              <svg class="networks_logo" aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38q.398-.092.786-.213c.585-.184 1.27-.39 1.774-.753a.06.06 0 0 0 .023-.043v-1.809a.05.05 0 0 0-.02-.041.05.05 0 0 0-.046-.01 20.3 20.3 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.6 5.6 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422q.059-.011.11-.024c2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545m-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102q0-1.965 1.011-3.12c.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164q1.012 1.155 1.012 3.12z"
+                />
+              </svg>
+              <span class="networks_name">Mastodon</span>
+            </li>
+            <li class="networks_item is-telegram">
+              <svg class="networks_logo" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z" />
+              </svg>
+              <span class="networks_name">Telegram</span>
+            </li>
+          </ul>
+          <p class="networks_note">
+            Follow public accounts and channels even without signing in
+          </p>
+          <p class="networks_text is-soon">
+            More networks are coming as plugins
+          </p>
+        </div>
+      </section>
+
+      <section id="privacy" class="section is-features">
+        <div class="features">
+          <h2 class="features_title is-wide">
+            Unlike cloud RSS readers, we don’t know what you read
+          </h2>
+          <p class="features_lead">
+            Cloud readers load feeds on their servers, so they see every feed
+            you follow.
+          </p>
+          <p class="features_lead">
+            Slow Reader is local‑first: it loads feeds on your device. Our cloud
+            only syncs your devices, end‑to‑end encrypted.
+          </p>
+          <p class="features_lead">
+            Don’t even trust a cloud with E2EE? Don’t use the cloud or
+            <a class="features_link" href="#self-hosted">self‑host</a> it.
+          </p>
+        </div>
+      </section>
+
+      <section id="accounts" class="section is-features is-accounts">
+        <div class="features">
+          <h2 class="features_title">
+            Use your Mastodon, Bluesky, and Telegram accounts
+          </h2>
+          <p class="features_lead">
+            Not an RSS bridge: the app speaks each network’s own protocol and
+            supports all post features, like reposts, quotes, and threads.
+          </p>
+          <p class="features_lead">
+            Sign in, and the app loads everyone you follow there, including
+            private accounts. Follows sync both ways.
+          </p>
+          <p class="features_lead">
+            Our server can’t use your account: the sign‑in stays on your
+            devices.
+          </p>
+        </div>
+        <img
+          class="features_screen"
+          alt="Social Accounts settings with Mastodon, Bluesky, and Telegram accounts and the opened Mastodon account"
+          height="880"
+          loading="lazy"
+          sizes="(width > 1088px) min(42rem, 50vw - 3rem), (width > 704px) min(42rem, 100vw - 3rem), calc(200vw - 6rem)"
+          srcset="../screenshots/accounts-laptop.webp"
+          width="1688"
+        />
+      </section>
+
+      <section id="open-source" class="section is-features is-source">
+        <div class="features">
+          <h2 class="features_title">Open source</h2>
+          <p class="features_lead">
+            Any developer or LLM can check our promises by reading the source
+            code of the app, the cloud, and even our server infrastructure.
+          </p>
+          <p class="features_lead">
+            See
+            <a class="features_link" href="https://github.com/hplush/slowreader"
+              >the app code</a
+            >
+            and
+            <a
+              class="features_link"
+              href="https://github.com/hplush/slowreader/tree/main/infra"
+              >the infrastructure code</a
+            >
+            on GitHub.
+          </p>
+        </div>
+        <img
+          class="features_screen"
+          alt="Code of core/client.ts on GitHub, where the app encrypts your data before the sync"
+          height="730"
+          loading="lazy"
+          sizes="(width > 1088px) min(38.75rem, 50vw - 3rem), (width > 704px) min(38.75rem, 100vw - 3rem), calc(150vw - 4.5rem)"
+          srcset="../screenshots/encryption-code.webp"
+          width="1240"
+        />
+      </section>
+
+      <section id="filters" class="section is-features is-filters">
+        <div class="features">
+          <h2 class="features_title">Rich filters tested on your likes</h2>
+          <p class="features_lead">
+            Not just muted words: a query language with more than 20 conditions
+            you can combine.
+          </p>
+          <p class="features_lead">
+            A new filter shows right away if it hides posts you liked or misses
+            ones you disliked.
+          </p>
+        </div>
+        <img
+          class="features_screen"
+          alt="Filter editor showing that a filter for reposts without photos moves 1 liked and 1 disliked post to Fun"
+          height="510"
+          loading="lazy"
+          sizes="(width > 1088px) 23rem, min(22rem, 100vw - 3rem)"
+          srcset="../screenshots/filter-phone.webp"
+          width="470"
+        />
+      </section>
+
+      <section id="offline" class="section is-offline">
+        <img
+          class="offline_image"
+          alt=""
+          loading="lazy"
+          sizes="(width > 1088px) 50vw, 100vw"
+          src="../generated-images/metro/metro.avif"
+        />
+        <div class="offline">
+          <h2 class="offline_title">Offline support for your feeds</h2>
+          <p class="offline_text">
+            Read during a boring flight, on the subway, or anywhere with a bad
+            connection.
+          </p>
+        </div>
+      </section>
+
+      <section id="security" class="section is-security">
+        <div class="security">
+          <h2 class="security_title">
+            <span class="security_lead">Security-first</span>
+            we protect your data at every step
+          </h2>
+          <ol class="features_list">
+            <li class="features_item">
+              <span class="features_text"
+                >Reproducible build: anyone can check what we run</span
+              >
+            </li>
+            <li class="features_item">
+              <span class="features_text"
+                ><a
+                  class="security_link"
+                  href="https://hplush.gitlab.io/slowreader-verifier/"
+                  >Independent verifier</a
+                >
+                compares slowreader.app with the public source code every
+                hour</span
+              >
+            </li>
+            <li class="features_item">
+              <span class="features_text"
+                >Servers deploy only releases signed by the verifier: a stolen
+                deploy key is not enough</span
+              >
+            </li>
+            <li class="features_item">
+              <span class="features_text"
+                >Advanced
+                <a
+                  class="security_link"
+                  href="https://github.com/hplush/slowreader/blob/main/docs/development/supply-chain.md"
+                  >protection from supply chain attacks</a
+                >
+                with more than 40 measures</span
+              >
+            </li>
+            <li class="features_item">
+              <span class="features_text"
+                >Browser keeps the encryption key non‑extractable: scripts use
+                it, but can’t read it</span
+              >
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="suggestions" class="section is-features is-suggestions">
+        <div class="features">
+          <h2 class="features_title">
+            The app learns from likes which feeds are useful for you
+          </h2>
+          <p class="features_lead">
+            Then it suggests unfollowing the rest or moving them to Fun, a light
+            feed you can skip any day.
+          </p>
+        </div>
+        <img
+          class="features_screen"
+          alt="Suggestions to move feeds to Useful or Fun by likes and dislikes"
+          height="669"
+          loading="lazy"
+          sizes="(width > 1088px) 20rem, min(22rem, 100vw - 3rem)"
+          srcset="../screenshots/suggestions-phone.webp"
+          width="412"
+        />
+      </section>
+
+      <section id="privacy-features" class="section is-under-construction">
+        <div class="construction">
+          <p class="construction_note">Under construction</p>
+          <h2 class="construction_title">Privacy features</h2>
+          <p class="construction_text">
+            Hide some feeds from the interface, so people nearby won’t see them
+            by accident.
+          </p>
+          <p class="construction_eta">ETA: 2027</p>
+        </div>
+      </section>
+
+      <section id="speed" class="section is-features is-instant">
+        <div class="features">
+          <h2 class="features_title">No spinners</h2>
+          <p class="features_lead">
+            Each device keeps all your feeds and posts in its own fast database.
+          </p>
+          <p class="features_lead">
+            The app shows them at once, with no spinner while a server answers.
+          </p>
+          <p class="features_lead">Even when you have a lot of data.</p>
+        </div>
+        <p class="features_note">Real-time recording, not sped up</p>
+        <picture class="features_picture">
+          <source
+            media="(prefers-reduced-motion: reduce)"
+            sizes="(width > 1088px) min(40rem, 50vw - 3rem), (width > 704px) min(40rem, 100vw - 3rem), calc(150vw - 4.5rem)"
+            srcset="../screenshots/feeds-laptop.webp"
+          />
+          <img
+            class="features_screen"
+            alt="Feeds from the app menu open one after another at once"
+            height="800"
+            loading="lazy"
+            src="../screenshots/feeds-laptop.webp"
+            width="1280"
+          />
+        </picture>
+      </section>
+
+      <section id="self-hosted" class="section is-hosting">
+        <img
+          class="hosting_image"
+          alt=""
+          loading="lazy"
+          src="../generated-images/sleep/sleep.avif"
+        />
+        <div class="hosting">
+          <h2 class="hosting_title">Self-hosted option</h2>
+          <p class="hosting_text">
+            Don’t want to trust our cloud? Run your own: web app and sync come
+            in a single Docker image.
+          </p>
+          <p class="hosting_text">
+            It is the same image that runs slowreader.app.
+          </p>
+          <p class="hosting_text">
+            See
+            <a
+              class="hosting_link"
+              href="https://github.com/hplush/slowreader#self-hosted"
+              >how to run your server</a
+            >.
+          </p>
+        </div>
+      </section>
+
+      <section id="eu" class="section is-eu">
+        <div class="eu">
+          <h2 class="eu_title">
+            <span class="eu_word"><strong>EU</strong>-based</span> project
+            without VC funding
+          </h2>
+          <p class="eu_text">
+            No investors pushing us to add features just for their AI adoption
+            report
+          </p>
+        </div>
+      </section>
+    </main>
+
+    {{footer}}
+  </body>
+</html>
