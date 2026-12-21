@@ -419,6 +419,21 @@ function watchPlace(
  * for the element, is shown, if the device has no file from `url` yet.
  * `published` is the post’s date for the file name on saving.
  */
+let measuring: [HTMLElement, (width: number) => void][] = []
+
+function measureWidthsInOneLayout(
+  element: HTMLElement,
+  callback: (width: number) => void
+): void {
+  if (measuring.push([element, callback]) > 1) return
+  queueMicrotask(() => {
+    let batch = measuring
+    measuring = []
+    let widths = batch.map(([measured]) => measured.clientWidth)
+    for (let [index, [, measured]] of batch.entries()) measured(widths[index]!)
+  })
+}
+
 export function mediaSrc(
   best: null | string | undefined,
   {
@@ -508,21 +523,29 @@ export function mediaSrc(
   }
 
   return element => {
-    // Element without known size has no width before the file is loaded
-    if (!best || !copies || element.clientWidth === 0) {
-      return show(element, best)
-    }
-    let media = { copies, url: best }
-    let width = element.clientWidth * devicePixelRatio
-    let known = chooseKnownMediaCopy(media, width)
-    if (known) return show(element, known)
+    if (!best || !copies) return show(element, best)
     let left = false
     let hide: (() => void) | undefined
-    void chooseMediaCopy(media, width)
-      .catch(() => best)
-      .then(url => {
-        if (!left) hide = show(element, url)
-      })
+    measureWidthsInOneLayout(element, clientWidth => {
+      if (left) return
+      // Element without known size has no width before the file is loaded
+      if (clientWidth === 0) {
+        hide = show(element, best)
+        return
+      }
+      let media = { copies, url: best }
+      let width = clientWidth * devicePixelRatio
+      let known = chooseKnownMediaCopy(media, width)
+      if (known) {
+        hide = show(element, known)
+        return
+      }
+      void chooseMediaCopy(media, width)
+        .catch(() => best)
+        .then(url => {
+          if (!left) hide = show(element, url)
+        })
+    })
     return () => {
       left = true
       hide?.()
