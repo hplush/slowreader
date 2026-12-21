@@ -770,7 +770,7 @@ main > .section.is-mobile {
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25rem;
-  color: color-mix(in oklch, currentcolor 65%, transparent);
+  color: color-mix(in oklch, currentcolor 70%, transparent);
   text-align: end;
 }
 
