@@ -202,16 +202,16 @@ async function cropSettingsPage(page: Page): Promise<void> {
   await page.addStyleTag({
     content:
       '.navbar { display: none } ' +
-      '.thin-page { flex-grow: 0 !important; min-height: auto !important; ' +
+      '.page { min-height: auto !important; padding-block: 0 2rem !important; ' +
       'padding-inline: calc(var(--page-padding) + 0.5rem) !important } ' +
-      '.thin-page_center { margin-top: 0.5rem !important }'
+      '.page_center { margin-top: 0.5rem !important }'
   })
 }
 
 async function showOnlyFontSettings(page: Page): Promise<void> {
   await cropSettingsPage(page)
   await page.addStyleTag({
-    content: '.thin-page_center { margin-top: 1.25rem !important }'
+    content: '.page_center { margin-top: 1.25rem !important }'
   })
   await page
     .locator('.title', { hasText: 'Application' })
@@ -225,7 +225,7 @@ async function cropSuggestionsPage(page: Page): Promise<void> {
   await page.addStyleTag({
     content:
       '.navbar { display: none } ' +
-      '.popupable-page { min-height: auto !important; ' +
+      '.page { min-height: auto !important; ' +
       'padding-block: 1.25rem 1.5rem !important }'
   })
 }
@@ -468,7 +468,7 @@ const LIST: Record<string, Screenshot> = {
   },
   'feeds-laptop': { device: 'laptop', path: '/slow', record: switchFeeds },
   'coach-phone': {
-    area: '.thin-page',
+    area: '.page',
     device: 'phone',
     height: 2400,
     path: '/settings/coach',
@@ -483,7 +483,7 @@ const LIST: Record<string, Screenshot> = {
     width: 470
   },
   'fonts-phone': {
-    area: '.thin-page',
+    area: '.page',
     colorScheme: 'light',
     device: 'phone',
     height: 2400,
@@ -492,7 +492,7 @@ const LIST: Record<string, Screenshot> = {
   },
   'slow-phone': { device: 'phone', path: '/slow', prepare: holdLikeSwipe },
   'suggestions-phone': {
-    area: '.popupable-page',
+    area: '.page',
     colorScheme: 'light',
     device: 'phone',
     height: 2400,
