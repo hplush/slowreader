@@ -41,10 +41,12 @@ import {
   menuLoading,
   menuSlider,
   navbarMessages,
+  nextMenuRoute,
   nextUnreadRoute,
   openableMenu,
   openCategory,
   pageNames,
+  previousMenuRoute,
   setLayoutType,
   setupEnvironment,
   showReadFeeds,
@@ -346,6 +348,48 @@ describe('menu', () => {
       [{ id: idB, title: 'B' }, [[{ id: read, title: '1' }, 0]]]
     ])
     deepEqual(openableMenu.get(), { fast: false, slow: false })
+
+    keepMount(nextMenuRoute)
+    keepMount(previousMenuRoute)
+    let later = { params: {}, route: 'later' }
+    openRoute({ params: {}, route: 'slow' })
+    deepEqual(nextMenuRoute.get(), later)
+    deepEqual(previousMenuRoute.get(), {
+      params: { feed: read },
+      route: 'slow'
+    })
+    openRoute({ params: { feed: unread }, route: 'slow' })
+    deepEqual(nextMenuRoute.get(), {
+      params: { feed: filtered },
+      route: 'slow'
+    })
+    deepEqual(previousMenuRoute.get(), later)
+    openRoute({ params: { feed: read }, route: 'slow' })
+    deepEqual(nextMenuRoute.get(), later)
+    openRoute({ params: { category: idB }, route: 'slow' })
+    deepEqual(nextMenuRoute.get(), { params: { feed: read }, route: 'slow' })
+    deepEqual(previousMenuRoute.get(), {
+      params: { feed: filtered },
+      route: 'slow'
+    })
+    toggleCategory(idB)
+    t.after(() => {
+      openCategory(idB)
+    })
+    openRoute({ params: {}, route: 'later' })
+    deepEqual(previousMenuRoute.get(), {
+      params: { category: idB },
+      route: 'slow'
+    })
+    openRoute({ params: { feed: read }, route: 'slow' })
+    deepEqual(nextMenuRoute.get(), later)
+    openRoute({ params: { category: GENERAL_CATEGORY }, route: 'fast' })
+    deepEqual(nextMenuRoute.get(), {
+      params: { category: GENERAL_CATEGORY },
+      route: 'fast'
+    })
+    openRoute({ params: {}, route: 'add' })
+    equal(nextMenuRoute.get(), undefined)
 
     await addPost(testPost({ feedId: unread, reading: 'slow' }))
     deepEqual(visibleSlowMenu.get(), [

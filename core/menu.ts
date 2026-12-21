@@ -5,7 +5,13 @@ import {
 } from '@logux/client'
 import { parseCrdtRows } from '@logux/client/db'
 import { persistentAtom } from '@nanostores/persistent'
-import { atom, computed, effect, keepMount } from 'nanostores'
+import {
+  atom,
+  computed,
+  effect,
+  keepMount,
+  type ReadableAtom
+} from 'nanostores'
 
 import { busyDuring } from './busy.ts'
 import { client, onClient } from './client.ts'
@@ -641,14 +647,15 @@ export const visibleFastMenu = computed(
   }
 )
 
-export function nextUnreadRoute(
-  reading: 'fast' | 'slow',
-  current: { categoryId?: string; feedId?: string }
-):
+type MenuRoute =
   | { params: { category: string }; route: 'fast' | 'slow' }
   | { params: { feed: string }; route: 'slow' }
   | { params: Routes['later']; route: 'later' }
-  | undefined {
+
+export function nextUnreadRoute(
+  reading: 'fast' | 'slow',
+  current: { categoryId?: string; feedId?: string }
+): MenuRoute | undefined {
   let tree = $tree.get()
   if (reading === 'fast') {
     let unread = unreadFastMenu.get()
@@ -757,6 +764,62 @@ export function toggleCategory(id: string): void {
   }
   closedCategories.set(clone)
 }
+
+let $menuRoutes = computed(
+  [router, visibleSlowMenu, visibleFastMenu, closedCategories],
+  (route, slow, fast, closed) => {
+    let routes: MenuRoute[] = []
+    // Opened category without own menu item is between the item above and
+    // its first feed
+    let position = -0.5
+    if (route.route === 'fast') {
+      for (let category of fast) {
+        if (category.id === route.params.category) position = routes.length
+        routes.push({ params: { category: category.id }, route: 'fast' })
+      }
+    } else if (route.route === 'slow' || route.route === 'later') {
+      if (route.route === 'later') position = 0
+      routes.push({ params: {}, route: 'later' })
+      let { category: openedCategory, feed: openedFeed } =
+        route.route === 'slow' ? route.params : {}
+      for (let [category, feeds] of slow) {
+        if (closed.has(category.id)) {
+          if (
+            openedCategory === category.id ||
+            feeds.some(([feed]) => feed.id === openedFeed)
+          ) {
+            position = routes.length
+          }
+          routes.push({ params: { category: category.id }, route: 'slow' })
+        } else {
+          if (openedCategory === category.id) position = routes.length - 0.5
+          for (let [feed] of feeds) {
+            if (feed.id === openedFeed) position = routes.length
+            routes.push({ params: { feed: feed.id }, route: 'slow' })
+          }
+        }
+      }
+    }
+    return { position, routes }
+  }
+)
+
+function nearMenuRoute(step: -1 | 1): ReadableAtom<MenuRoute | undefined> {
+  return computed($menuRoutes, ({ position, routes }) => {
+    let index = step === 1 ? Math.floor(position) + 1 : Math.ceil(position) - 1
+    return routes.at(index % routes.length)
+  })
+}
+
+/**
+ * Navbar opens it by Alt+J and Alt+↓. After the last item it is the first one.
+ */
+export const nextMenuRoute = nearMenuRoute(1)
+
+/**
+ * Navbar opens it by Alt+K and Alt+↑. Before the first item it is the last one.
+ */
+export const previousMenuRoute = nearMenuRoute(-1)
 
 export function busyUntilMenuLoader(): Promise<void> {
   if (client.get()) {

@@ -13,6 +13,8 @@
     isRefreshing,
     layoutType,
     menuSlider,
+    nextMenuRoute,
+    previousMenuRoute,
     refreshOrOpenPopup,
     refreshStatus,
     refreshTotalProgress,
@@ -22,7 +24,7 @@
   } from '@slowreader/core'
   import { onMount } from 'svelte'
 
-  import { getPopupHash, getURL } from '../../stores/url-router.ts'
+  import { getPopupHash, getURL, openRoute } from '../../stores/url-router.ts'
   import Announce from '../announce.svelte'
   import Icon from '../icon.svelte'
   import NavbarBalance from '../navbar/balance.svelte'
@@ -45,7 +47,35 @@
   let nothingCurrent = $derived(
     !isOtherRoute($router) && !useful && $router.route !== 'fast'
   )
+
+  function openNearFeed(e: KeyboardEvent): void {
+    if (
+      !e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      e.isComposing ||
+      (e.target instanceof Element &&
+        e.target.matches('input, select, textarea, [contenteditable]'))
+    ) {
+      return
+    }
+    // Mac’s Alt types a symbol instead of a letter
+    let key = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code
+    let route
+    if (key === 'j' || key === 'KeyJ' || key === 'ArrowDown') {
+      route = $nextMenuRoute
+    } else if (key === 'k' || key === 'KeyK' || key === 'ArrowUp') {
+      route = $previousMenuRoute
+    }
+    if (route) {
+      e.preventDefault()
+      openRoute({ ...route, popups: [] }, 'push')
+    }
+  }
 </script>
+
+<svelte:window onkeydown={openNearFeed} />
 
 <nav
   class="navbar"
