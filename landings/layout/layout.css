@@ -261,14 +261,10 @@ body {
 
 .footer {
   display: flex;
-  padding: 6rem 2rem 5rem 2rem;
+  align-items: flex-start;
   padding-inline: max(2rem, env(safe-area-inset-left))
     max(2rem, env(safe-area-inset-right));
   background: oklch(0.3 0 0);
-
-  @media (--no-desktop) {
-    padding-block: 4rem calc(5.9rem + max(0.5rem, env(safe-area-inset-bottom)));
-  }
 }
 
 .footer_content {
@@ -277,7 +273,12 @@ body {
   grid-template-columns: max-content;
   gap: 5.25rem 6rem;
   max-inline-size: 56rem;
+  padding-block: 6rem 5rem;
   margin-inline: auto;
+
+  @media (--no-desktop) {
+    padding-block: 4rem calc(5.9rem + max(0.5rem, env(safe-area-inset-bottom)));
+  }
 
   @media (--mobile) {
     row-gap: 7.875rem;

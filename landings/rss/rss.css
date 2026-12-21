@@ -1140,4 +1140,7 @@ main > .section.is-mobile {
 .footer {
   position: sticky;
   inset-block-end: 0;
+
+  /* Sticky block taller than the screen never shows its top */
+  max-block-size: 100dvh;
 }

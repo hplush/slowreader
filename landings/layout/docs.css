@@ -109,7 +109,7 @@ body {
   }
 }
 
-.footer {
+.footer_content {
   @media (--no-desktop) {
     padding-block-end: calc(4rem + env(safe-area-inset-bottom));
   }
