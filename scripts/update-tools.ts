@@ -1,229 +1,229 @@
 #!/usr/bin/env node
-// Script to update Node.js and pnpm everywhere.
+// Script to update Node.js, pnpm, Gradle, and Android SDK everywhere.
 //
-// By default it will keep Node.js and pnpm major versions, but can update
-// to the next major by `pnpm update-tools --major-node` and `--major-pnpm`
-// arguments. You can specify version `--major-node 22`.
+// By default it will keep major versions, but can update to the next major
+// by `pnpm update-tools --major-node`, `--major-pnpm`, `--major-gradle`,
+// and `--major-android` arguments. You can specify version `--major-node 22`.
 //
 // If you change script and need to update result without new Node.js version
 // run it with `pnpm update-tools --force` argument.
 
+import { createHash } from 'node:crypto'
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { styleText } from 'node:util'
 
 const FORCE = process.argv.includes('--force')
 
-function getMajor(arg: string, current: string): string | undefined {
-  for (let i = 0; i < process.argv.length; i++) {
-    if (process.argv[i] === arg) {
-      let next = process.argv[i + 1]
-      if (next && /^[\d+.]+$/.test(next)) {
-        return next
-      } else {
-        return undefined
-      }
-    }
-  }
-  return current
-}
-
 const ROOT = join(import.meta.dirname, '..')
 
-interface Release {
-  version: string
+const GOOGLE = 'https://dl.google.com/android'
+
+const GRADLE_CONFIG = 'android/build.gradle.kts'
+
+const GRADLE_PLUGIN = /(?<=application"\) version ")[^"]+/
+
+interface Tool {
+  current: string
+  major: 'android' | 'gradle' | 'node' | 'pnpm'
+  name: string
+  update: (latest: string) => Promise<void> | void
+  versions: string[]
 }
 
-interface GitHubReleases {
-  assets: { digest: string; name: string }[]
-  prerelease: boolean
-  tag_name: string
+async function fetchJson<Data>(url: string): Promise<Data> {
+  let response = await fetch(url)
+  return (await response.json()) as Data
 }
 
-type Architectures = { arm64: string; x64: string }
-
-async function getLatestNodeVersion(
-  major: string | undefined
-): Promise<string> {
-  let response = await fetch('https://nodejs.org/dist/index.json')
-  let data = (await response.json()) as Release[]
-  let filtered = major
-    ? data.filter(i => i.version.startsWith(`v${major}.`))
-    : data
-  return filtered[0]!.version.slice(1)
+async function fetchText(url: string): Promise<string> {
+  let response = await fetch(url)
+  return response.text()
 }
 
-function getVersionNumbers(tag: string): number[] {
-  return tag
-    .slice(1)
-    .split('.')
-    .map(i => parseInt(i))
-}
-
-// GitHub’s latest release is the last published one, which can be a fix
-// for the older branch, since pnpm releases several branches
-function findNewestRelease(
-  releases: GitHubReleases[],
-  prefix: string
-): GitHubReleases {
-  return releases
-    .filter(i => i.tag_name.startsWith(prefix))
-    .toSorted((a, b) => {
-      let first = getVersionNumbers(a.tag_name)
-      let second = getVersionNumbers(b.tag_name)
-      return (
-        second[0]! - first[0]! ||
-        second[1]! - first[1]! ||
-        second[2]! - first[2]!
-      )
-    })[0]!
-}
-
-function getAssetSha256(release: GitHubReleases, name: string): string {
-  return release.assets
-    .find(i => i.name === name)!
-    .digest.replace(/^sha256:/, '')
-}
-
-async function getLatestPnpm(
-  major: string | undefined
-): Promise<[string, Architectures]> {
-  let response = await fetch(
-    'https://api.github.com/repos/pnpm/pnpm/releases?per_page=100'
-  )
-  let releases = (await response.json()) as GitHubReleases[]
-  let release = findNewestRelease(releases, major ? `v${major}.` : 'v')
-  return [
-    release.tag_name.slice(1),
-    {
-      arm64: getAssetSha256(release, 'pnpm-linux-arm64.tar.gz'),
-      x64: getAssetSha256(release, 'pnpm-linux-x64.tar.gz')
-    }
-  ]
-}
-
-async function getNodeSha256(version: string): Promise<Architectures> {
-  let data = await fetch(`https://nodejs.org/dist/v${version}/SHASUMS256.txt`)
-  let text = await data.text()
-  let lines = text.split('\n')
-  return {
-    arm64: lines.find(i => i.endsWith('-linux-arm64.tar.xz'))!.split(' ')[0]!,
-    x64: lines.find(i => i.endsWith('-linux-x64.tar.xz'))!.split(' ')[0]!
-  }
+async function fetchSha256(url: string): Promise<string> {
+  let response = await fetch(url)
+  return createHash('sha256')
+    .update(await response.bytes())
+    .digest('hex')
 }
 
 function read(file: string): string {
-  return readFileSync(file, 'utf-8')
+  return readFileSync(join(ROOT, file), 'utf-8')
 }
 
-function updatePackages(cb: (content: string) => string): void {
-  let files = globSync('**/package.json')
-  for (let file of files) {
-    let content = read(file)
-    let updated = cb(content)
-    writeFileSync(file, updated)
+function replace(files: string[], pattern: RegExp, value: string): void {
+  for (let file of globSync(files, { cwd: ROOT })) {
+    writeFileSync(join(ROOT, file), read(file).replace(pattern, value))
   }
 }
 
-function updateProjectDockerfiles(cb: (content: string) => string): void {
-  let files = globSync(['**/Dockerfile', '.devcontainer/Dockerfile'])
-  for (let file of files) {
-    let content = read(file)
-    let updated = cb(content)
-    writeFileSync(file, updated)
+function envPattern(name: string): RegExp {
+  return new RegExp(`(?<= ${name}=)\\S+`)
+}
+
+function getEnv(name: string): string {
+  return read('.devcontainer/Dockerfile').match(envPattern(name))![0]
+}
+
+function setEnv(values: Record<string, string>): void {
+  for (let name in values) {
+    replace(
+      ['**/Dockerfile', '.devcontainer/Dockerfile'],
+      envPattern(name),
+      values[name]!
+    )
   }
 }
 
-function printUpdate(tool: string, prev: string, next: string): void {
+function setPackageKey(key: string, value: string): void {
+  replace(['**/package.json'], new RegExp(`(?<="${key}": ")[^"]+`), value)
+}
+
+function findLatest({ current, major, versions }: Tool): string {
+  let prefix = current.split('.')[0]
+  let arg = process.argv.indexOf(`--major-${major}`)
+  if (arg !== -1) prefix = process.argv[arg + 1]?.match(/^[\d.]+$/)?.[0]
+  return versions
+    .filter(i => !prefix || i.startsWith(`${prefix}.`))
+    .toSorted((a, b) => {
+      // By full version 12.0.0-rc.1 is newer than 12.0.0
+      return b
+        .split('-')[0]!
+        .localeCompare(a.split('-')[0]!, 'en', { numeric: true })
+    })[0]!
+}
+
+let updated = false
+
+async function updateTool(tool: Tool): Promise<void> {
+  let latest = findLatest(tool)
+  if (tool.current === latest && !FORCE) return
+  updated = true
   process.stderr.write(
-    `${tool}: ${styleText('red', prev)} → ${styleText('green', next)}\n`
+    `${tool.name}: ${styleText('red', tool.current)} → ` +
+      `${styleText('green', latest)}\n`
   )
+  await tool.update(latest)
 }
 
-function replaceEnv(file: string, key: string, value: string): string {
-  return file.replace(new RegExp(` ${key}=[^\\s]+`, 'g'), ` ${key}=${value}`)
-}
-
-function replaceVersionEnv(
-  content: string,
-  tool: string,
-  version: string,
-  checksums: Architectures
-): string {
-  let fixed = replaceEnv(content, `${tool}_VERSION`, version)
-  if (content.includes('_CHECKSUM_')) {
-    for (let [arch, checksum] of Object.entries(checksums)) {
-      let name = `${tool}_CHECKSUM_${arch.toUpperCase()}`
-      fixed = replaceEnv(fixed, name, checksum)
-    }
-  } else if (content.includes('_CHECKSUM ') && checksums.x64) {
-    fixed = replaceEnv(fixed, `${tool}_CHECKSUM`, 'sha256:' + checksums.x64)
-  }
-  return fixed
-}
-
-// Pre-release versions do not match `^12.0.0` range
-function getPnpmRange(version: string): string {
-  if (version.includes('-')) {
-    return `^${version}`
-  } else {
-    return `^${version.split('.')[0]}.0.0`
-  }
-}
-
-function replaceKey(file: string, key: string, value: string): string {
-  return file.replace(
-    new RegExp(`"${key}": "[^"]+"`, 'g'),
-    `"${key}": "${value}"`
-  )
-}
-
-let dockerfile = read(join(ROOT, '.devcontainer', 'Dockerfile'))
-let currentNode = dockerfile.match(/NODE_VERSION=(\S+)/)![1]!
-let currentPnpm = dockerfile.match(/PNPM_VERSION=(\S+)/)![1]!
-
-let latestNode = await getLatestNodeVersion(
-  getMajor('--major-node', currentNode.split('.')[0]!)
+let nodeReleases = await fetchJson<{ version: string }[]>(
+  'https://nodejs.org/dist/index.json'
 )
-let [latestPnpm, pnpmChecksums] = await getLatestPnpm(
-  getMajor('--major-pnpm', currentPnpm.split('.')[0]!)
+await updateTool({
+  current: getEnv('NODE_VERSION'),
+  major: 'node',
+  name: 'Node.js',
+  async update(latest) {
+    let checksums = await fetchText(
+      `https://nodejs.org/dist/v${latest}/SHASUMS256.txt`
+    )
+    setEnv({
+      NODE_CHECKSUM_ARM64: checksums.match(
+        /\w+(?=.*-linux-arm64\.tar\.xz)/
+      )![0],
+      NODE_CHECKSUM_X64: checksums.match(/\w+(?=.*-linux-x64\.tar\.xz)/)![0],
+      NODE_VERSION: latest
+    })
+    replace(['.node-version'], /\S+/, latest)
+    setPackageKey('node', latest.replace(/^(\d+\.\d+).*/, '^$1.0'))
+  },
+  versions: nodeReleases
+    .map(i => i.version.slice(1))
+    .filter(i => !i.includes('-'))
+})
+
+// GitHub’s latest release is the last published one, which can be a fix
+// for the older branch, since pnpm releases several branches
+let pnpmReleases = await fetchJson<
+  { assets: { digest: string; name: string }[]; tag_name: string }[]
+>('https://api.github.com/repos/pnpm/pnpm/releases?per_page=100')
+await updateTool({
+  current: getEnv('PNPM_VERSION'),
+  major: 'pnpm',
+  name: 'pnpm',
+  update(latest) {
+    let { assets } = pnpmReleases.find(i => i.tag_name === `v${latest}`)!
+    let checksums = Object.fromEntries(
+      assets.map(i => [i.name, i.digest.replace('sha256:', '')])
+    )
+    setEnv({
+      PNPM_CHECKSUM_ARM64: checksums['pnpm-linux-arm64.tar.gz']!,
+      PNPM_CHECKSUM_X64: checksums['pnpm-linux-x64.tar.gz']!,
+      PNPM_VERSION: latest
+    })
+    setPackageKey('packageManager', `pnpm@${latest}`)
+  },
+  versions: pnpmReleases
+    .filter(i => i.tag_name.startsWith('v'))
+    .map(i => i.tag_name.slice(1))
+})
+
+let gradleReleases = await fetchJson<
+  { broken: boolean; checksum: string; final: boolean; version: string }[]
+>('https://services.gradle.org/versions/all')
+await updateTool({
+  current: getEnv('GRADLE_VERSION'),
+  major: 'gradle',
+  name: 'Gradle',
+  update(latest) {
+    setEnv({
+      GRADLE_CHECKSUM: gradleReleases.find(i => i.version === latest)!.checksum,
+      GRADLE_VERSION: latest
+    })
+  },
+  versions: gradleReleases.filter(i => i.final && !i.broken).map(i => i.version)
+})
+
+let gradlePlugin = await fetchText(
+  `${GOOGLE}/maven2/com/android/application/com.android.application.gradle.plugin/maven-metadata.xml`
 )
+await updateTool({
+  current: read(GRADLE_CONFIG).match(GRADLE_PLUGIN)![0],
+  // Android plugin has the same major version as Gradle, which it supports
+  major: 'gradle',
+  name: 'Android Gradle plugin',
+  update(latest) {
+    replace([GRADLE_CONFIG], GRADLE_PLUGIN, latest)
+  },
+  versions: gradlePlugin.match(/(?<=<version>)\d+\.\d+\.\d+(?=<)/g)!
+})
 
-if (currentNode !== latestNode || FORCE) {
-  printUpdate('Node.js', currentNode, latestNode)
-  let checksums = await getNodeSha256(latestNode)
-  dockerfile = replaceVersionEnv(dockerfile, 'NODE', latestNode, checksums)
+let androidSdk = await fetchText(`${GOOGLE}/repository/repository2-3.xml`)
+await updateTool({
+  current: getEnv('ANDROID_PLATFORM_VERSION'),
+  major: 'android',
+  name: 'Android platform',
+  async update(latest) {
+    setEnv({
+      ANDROID_PLATFORM_CHECKSUM: await fetchSha256(
+        `${GOOGLE}/repository/platform-${latest}.zip`
+      ),
+      ANDROID_PLATFORM_VERSION: latest
+    })
+    let [major, minor] = latest.split(/[._]/)
+    replace([GRADLE_CONFIG], /(?<=release\()\d+/, major!)
+    replace([GRADLE_CONFIG], /(?<=minorApiLevel = )\d+/, minor!)
+  },
+  versions: androidSdk.match(/(?<=<url>platform-)\d+\.\d+_r\d+(?=\.zip)/g)!
+})
+await updateTool({
+  current: getEnv('ANDROID_BUILD_TOOLS_VERSION'),
+  major: 'android',
+  name: 'Android build tools',
+  async update(latest) {
+    let archive = latest.replace(/(\.0){1,2}$/, '')
+    setEnv({
+      ANDROID_BUILD_TOOLS_CHECKSUM: await fetchSha256(
+        `${GOOGLE}/repository/build-tools_r${archive}_linux.zip`
+      ),
+      ANDROID_BUILD_TOOLS_VERSION: latest
+    })
+    replace([GRADLE_CONFIG], /(?<=buildToolsVersion = ")[^"]+/, latest)
+  },
+  versions: androidSdk.match(/(?<=path="build-tools;)\d+\.\d+\.\d+(?=")/g)!
+})
 
-  writeFileSync(join(ROOT, '.devcontainer', 'Dockerfile'), dockerfile)
-  writeFileSync(join(ROOT, '.node-version'), latestNode + '\n')
-
-  updateProjectDockerfiles(projectDocker =>
-    replaceVersionEnv(projectDocker, 'NODE', latestNode, checksums)
-  )
-
-  let minor = latestNode.split('.').slice(0, 2).join('.')
-  if (currentNode.split('.').slice(0, 2).join('.') !== minor) {
-    updatePackages(pkg => replaceKey(pkg, 'node', `^${minor}.0`))
-  }
-}
-
-let updatePnpm = currentPnpm !== latestPnpm || FORCE
-if (updatePnpm) {
-  printUpdate('pnpm', currentPnpm, latestPnpm)
-  dockerfile = replaceVersionEnv(dockerfile, 'PNPM', latestPnpm, pnpmChecksums)
-  writeFileSync(join(ROOT, '.devcontainer', 'Dockerfile'), dockerfile)
-  updateProjectDockerfiles(projectDocker =>
-    replaceVersionEnv(projectDocker, 'PNPM', latestPnpm, pnpmChecksums)
-  )
-
-  updatePackages(pkg => {
-    pkg = replaceKey(pkg, 'packageManager', `pnpm@${latestPnpm}`)
-    return replaceKey(pkg, 'pnpm', getPnpmRange(latestPnpm))
-  })
-}
-
-if (currentNode === latestNode && !updatePnpm) {
-  process.stderr.write(
-    styleText('gray', 'No Node.js or pnpm updates available\n')
-  )
+if (!updated) {
+  process.stderr.write(styleText('gray', 'No updates available\n'))
 }
