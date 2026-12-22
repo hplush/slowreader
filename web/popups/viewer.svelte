@@ -752,11 +752,23 @@
     }
   }
 
+  let escPressed = false
+
+  function toggleFullscreen(): void {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen()
+    } else if (document.fullscreenEnabled) {
+      // Browsers forbid fullscreen for <dialog>
+      document.documentElement.requestFullscreen().catch(() => {})
+    }
+  }
+
   function onKeyDown(event: KeyboardEvent): void {
     if (event.ctrlKey || event.metaKey || event.altKey) return
     if (event.key === 'Escape') {
       // keyux blurs the viewer, so keyup closes it without animation
       event.stopPropagation()
+      escPressed = true
       return
     }
     let arrow = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
@@ -776,6 +788,14 @@
       } else {
         video.pause()
       }
+      return
+    }
+    if (
+      event.key.toLowerCase() === 'f' ||
+      (event.code === 'KeyF' && !/^[a-z]$/i.test(event.key))
+    ) {
+      event.preventDefault()
+      if (!event.repeat) toggleFullscreen()
       return
     }
     if (arrow && video && (event.shiftKey || items.length === 1)) {
@@ -832,6 +852,7 @@
     }
     return () => {
       clearTimeout(closing)
+      if (document.fullscreenElement) void document.exitFullscreen()
       // Page is inert until the viewer’s removal is rendered
       void tick().then(() => {
         if (opener?.isConnected) opener.focus({ preventScroll: true })
@@ -1005,7 +1026,9 @@
     if (event.key === 'Escape') {
       // Esc of the app would close the popup under the viewer too
       event.stopPropagation()
-      close()
+      // Safari sends only keyup for Esc, which closed fullscreen
+      if (escPressed) close()
+      escPressed = false
     }
   }}
   open
