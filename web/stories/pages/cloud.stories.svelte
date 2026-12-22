@@ -8,6 +8,7 @@
     pages,
     type PasskeyItem,
     passkeyOnly,
+    serverInfo,
     type SessionItem,
     syncStatus
   } from '@slowreader/core'
@@ -247,6 +248,18 @@
     oninit={() => {
       hasCloud.set(false)
       isDemo.set(true)
+    }}
+    route="cloud"
+  >
+    <CloudPageComponent page={pages.cloud()} />
+  </Scene>
+</Story>
+
+<Story name="Sign Up Disabled" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene
+    oninit={() => {
+      hasCloud.set(false)
+      serverInfo.set({ signUpDisabled: true })
     }}
     route="cloud"
   >

@@ -140,6 +140,9 @@ export default (server: AppServer): void => {
   })
 
   jsonApi(server, passkeyChallengeEndpoint, async (params, res, req) => {
+    if (params.type === 'signUp' && config.disableSignUp) {
+      return new ErrorResponse(SIGN_UP_ERRORS.signUpDisabled)
+    }
     let userId: null | string = null
     if (params.type === 'add' || params.type === 'reauth') {
       let session = await getSessionUser(req, params)
@@ -239,6 +242,9 @@ export default (server: AppServer): void => {
   })
 
   jsonApi(server, signUpEndpoint, async (params, res, req) => {
+    if (config.disableSignUp) {
+      return new ErrorResponse(SIGN_UP_ERRORS.signUpDisabled)
+    }
     let userId = params.userId
 
     let passkey = params.passkey

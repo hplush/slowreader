@@ -68,6 +68,7 @@ export const authMessages = i18n('auth', {
   userId: 'User ID',
   paperUser: 'User',
   invalidPasskey: 'Server did not accept the passkey. Try again.',
+  signUpDisabled: 'Sign-up is disabled by DISABLE_SIGN_UP on this server',
   userIdTaken: 'This User ID is already taken',
   wrongCredentials: 'Your session was removed from the server'
 })

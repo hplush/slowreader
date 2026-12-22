@@ -6,6 +6,7 @@ export type Config = {
   db: string
   dbCa: string | undefined
   debug: boolean
+  disableSignUp: boolean
   env: 'development' | 'production' | 'test'
   proxyMaxMediaSize: number
   proxyOrigin: string | undefined
@@ -66,6 +67,7 @@ export function getConfig(from: Record<string, string | undefined>): Config {
     db: from.DATABASE_URL ?? getDefaultDatabase(env),
     dbCa: from.DATABASE_CA,
     debug: !!from.DEBUG,
+    disableSignUp: !!from.DISABLE_SIGN_UP,
     env,
     proxyMaxMediaSize: from.PROXY_MAX_MEDIA_SIZE
       ? Number(from.PROXY_MAX_MEDIA_SIZE) * 1024 * 1024

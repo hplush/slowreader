@@ -102,5 +102,6 @@ export const signUpEndpoint: Endpoint<
 
 export const SIGN_UP_ERRORS = {
   invalidPasskey: 'Invalid passkey',
+  signUpDisabled: 'Sign-up is disabled',
   userIdTaken: 'User ID was already taken'
 }

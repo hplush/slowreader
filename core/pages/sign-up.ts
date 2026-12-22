@@ -14,6 +14,7 @@ import { navigate } from '../router.ts'
 import { hasCloud, userId } from '../settings.ts'
 import { createPage } from './common.ts'
 import { createFormSubmit } from './mixins/form.ts'
+import { injectServerInfo } from './mixins/server-info.ts'
 
 /**
  * Synced passkey skips the password step, because the account has
@@ -91,6 +92,7 @@ export const signUpPage = createPage('signUp', () => {
   }
 
   return {
+    ...injectServerInfo(),
     /**
      * Second passkey on another device replaces the backup password
      * for a device-bound passkey.

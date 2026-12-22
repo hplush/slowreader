@@ -3,6 +3,7 @@
     mdiArrowRight,
     mdiCellphoneKey,
     mdiCheckCircleOutline,
+    mdiChevronLeft,
     mdiDiceMultipleOutline,
     mdiEmailFast,
     mdiEyeOff,
@@ -14,10 +15,16 @@
     mdiRestartOff,
     mdiScriptTextOutline,
     mdiShieldCheckOutline,
+    mdiShieldLockOutline,
     mdiStickerCheckOutline
   } from '@mdi/js'
-  import { type SignUpPage, authMessages as t } from '@slowreader/core'
+  import {
+    type SignUpPage,
+    authMessages as t,
+    userId as currentUserId
+  } from '@slowreader/core'
 
+  import { getURL } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import Card from '../ui/card.svelte'
   import Error from '../ui/error.svelte'
@@ -33,8 +40,17 @@
   import TwoOptionsPage from '../ui/two-options-page.svelte'
 
   let { page }: { page: SignUpPage } = $props()
-  let { error, mailTo, password, saved, signingUp, step, usePassword, userId } =
-    $derived(page)
+  let {
+    error,
+    mailTo,
+    password,
+    saved,
+    serverInfo,
+    signingUp,
+    step,
+    usePassword,
+    userId
+  } = $derived(page)
 </script>
 
 <HomeButton />
@@ -123,6 +139,25 @@
           </Button>
         {/if}
       </Stack>
+    </Stack>
+  </Page>
+{:else if $serverInfo?.signUpDisabled}
+  <Page align="center" padding thin title={$t.signupTitle}>
+    <Stack align="center" gap="xl">
+      <Title center>{$t.signupTitle}</Title>
+      <Note icon={mdiShieldLockOutline} variant="good">
+        {$t.signUpDisabled}
+      </Note>
+      {#if !$currentUserId}
+        <Button
+          href={getURL('start')}
+          icon={mdiChevronLeft}
+          size="wide"
+          variant="secondary"
+        >
+          {$t.backToSignIn}
+        </Button>
+      {/if}
     </Stack>
   </Page>
 {:else}

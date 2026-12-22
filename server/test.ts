@@ -13,6 +13,7 @@ import eventsModule from './modules/events.ts'
 import healthModule from './modules/health.ts'
 import passkeysModule from './modules/passkeys.ts'
 import refreshModule from './modules/refresh.ts'
+import serverInfoModule from './modules/server-info.ts'
 import sessionsModule from './modules/sessions.ts'
 import syncModule from './modules/sync.ts'
 import usersModule from './modules/users.ts'
@@ -22,6 +23,8 @@ export { FakeAuthenticator } from './test/authenticator.ts'
 // Test file must call it in `after()`: opened database keeps the process
 // alive for 10 seconds after the last test
 export { closeDb } from './db/index.ts'
+
+export { config } from './lib/config.ts'
 
 // Cleaning would wipe the development database
 if (config.env !== 'test') {
@@ -87,6 +90,7 @@ export function buildTestServer(
   usersModule(server)
   passkeysModule(server)
   refreshModule(server)
+  serverInfoModule(server)
   sessionsModule(server)
   syncModule(server)
   eventsModule(server, 'T'.repeat(32))

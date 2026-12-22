@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { authMessages, pages } from '@slowreader/core'
+  import { authMessages, pages, serverInfo } from '@slowreader/core'
   import { testCredentials } from '@slowreader/core/test'
   import { defineMeta } from '@storybook/svelte'
 
@@ -110,6 +110,18 @@
     oninit={() => {
       pages.signUp().credentials.set(testCredentials())
       pages.signUp().error.set(authMessages.get().passkeyNoPrf)
+    }}
+    route="signUp"
+    user={false}
+  >
+    <SignupPage page={pages.signUp()} />
+  </Scene>
+</Story>
+
+<Story name="Disabled" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene
+    oninit={() => {
+      serverInfo.set({ signUpDisabled: true })
     }}
     route="signUp"
     user={false}

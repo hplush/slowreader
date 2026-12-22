@@ -2,6 +2,7 @@ import {
   COMMON_ERRORS,
   newPassword,
   passwordLockedKey,
+  serverInfo,
   signIn,
   signOut,
   signUp
@@ -424,7 +425,7 @@ describe('server auth', () => {
     equal(counter.isOver('a'), true)
   })
 
-  test('signs up and signs in with passkey', async () => {
+  test('signs up and signs in with passkey', async t => {
     await using server = buildTestServer()
     let passkey = new FakeAuthenticator({ synced: false })
     let challenge1 = await getChallenge(server, 'signUp')
@@ -443,6 +444,25 @@ describe('server auth', () => {
     equal(stored!.userId, '0000000000000000')
     let session1 = await db.query.sessions.findFirst()
     equal(session1!.passkeyId, created.response.id)
+
+    deepEqual(await testRequest(server, serverInfo, {}), {
+      signUpDisabled: false
+    })
+    config.disableSignUp = true
+    t.after(() => {
+      config.disableSignUp = false
+    })
+    deepEqual(await testRequest(server, serverInfo, {}), {
+      signUpDisabled: true
+    })
+    await throws(async () => {
+      await getChallenge(server, 'signUp')
+    }, 'Sign-up is disabled')
+    await throws(async () => {
+      await signUpUser(server, '0000000000000001')
+    }, 'Sign-up is disabled')
+    equal((await db.query.users.findMany()).length, 1)
+    await getChallenge(server, 'add', user.session)
 
     let challenge2 = await getChallenge(server, 'signIn')
     let assertion = passkey.get({ challenge: challenge2 })

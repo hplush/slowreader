@@ -18,6 +18,7 @@ import {
   hasCloud,
   NetworkError,
   router,
+  serverInfo,
   signInByPassword,
   type CloudPage,
   signOut,
@@ -398,14 +399,23 @@ describe('cloud page', () => {
     equal(localSession.notFound, true)
   })
 
-  test('warns about staging server', t => {
-    equal(openPage({ params: {}, route: 'cloud' }).stagingServer, false)
+  test('warns about staging server', async t => {
+    let page = openPage({ params: {}, route: 'cloud' })
+    equal(page.stagingServer, false)
+    await waitFor(page.loading, loading => !loading)
+    deepEqual(page.serverInfo.get(), { signUpDisabled: false })
     openRoute({ params: {}, route: 'fatal' })
     let original = getEnvironment().server
     t.after(() => {
       getEnvironment().server = original
     })
+    serverInfo.set(undefined)
     getEnvironment().server = 'dev.slowreader.app'
-    equal(openPage({ params: {}, route: 'cloud' }).stagingServer, true)
+    page = openPage({ params: {}, route: 'cloud' })
+    equal(page.stagingServer, true)
+    equal(page.loading.get(), false)
+    openRoute({ params: {}, route: 'fatal' })
+    getEnvironment().server = 'slowreader.app'
+    equal(openPage({ params: {}, route: 'cloud' }).loading.get(), false)
   })
 })

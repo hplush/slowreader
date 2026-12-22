@@ -3,9 +3,10 @@ import { COMMON_ERRORS } from '@slowreader/api'
 import {
   buildTestServer,
   cleanAllTables,
-  closeDb
+  closeDb,
+  config
 } from '@slowreader/server/test'
-import { equal, match, notEqual, ok } from 'node:assert/strict'
+import { deepEqual, equal, match, notEqual, ok } from 'node:assert/strict'
 import { after, afterEach, beforeEach, describe, test } from 'node:test'
 
 import {
@@ -49,11 +50,20 @@ describe('start page', () => {
     await cleanAllTables()
   })
 
-  test('starts local mode', async () => {
+  test('starts local mode', async t => {
+    config.disableSignUp = true
+    t.after(() => {
+      config.disableSignUp = false
+    })
     let page = openPage({
       params: {},
       route: 'start'
     })
+    equal(page.loading.get(), true)
+    await waitFor(page.loading, loading => !loading)
+    deepEqual(page.serverInfo.get(), { signUpDisabled: true })
+    equal(openPage({ params: {}, route: 'signUp' }).loading.get(), false)
+    page = openPage({ params: {}, route: 'start' })
 
     await page.startLocal()
     ok(client.get()?.clientId.startsWith(userId.get() + ':'))

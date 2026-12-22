@@ -218,6 +218,8 @@ describe('signup page', () => {
       params: {},
       route: 'signUp'
     })
+    await waitFor(page.loading, loading => !loading)
+    equal(page.serverInfo.get(), undefined)
     equal(page.error.get(), undefined)
 
     await expectWarning(async () => {

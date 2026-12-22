@@ -77,6 +77,7 @@ describe('server config', () => {
         DATABASE_CA: 'PEM',
         DATABASE_URL,
         DEBUG: '1',
+        DISABLE_SIGN_UP: '1',
         NODE_ENV: 'production',
         PROXY_MAX_MEDIA_SIZE: '50',
         PROXY_ORIGIN: '^http:\\/\\/slowreader.app$',
@@ -87,6 +88,7 @@ describe('server config', () => {
         db: DATABASE_URL,
         dbCa: 'PEM',
         debug: true,
+        disableSignUp: true,
         env: 'production',
         proxyMaxMediaSize: 50 * 1024 * 1024,
         proxyOrigin: '^http:\\/\\/slowreader.app$',
@@ -135,5 +137,6 @@ describe('server config', () => {
   test('has predefined config', () => {
     equal(config.env, 'test')
     equal(config.debug, false)
+    equal(config.disableSignUp, false)
   })
 })

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { pages, commonMessages as t } from '@slowreader/core'
+  import { pages, serverInfo, commonMessages as t } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import StartPage from '../../pages/start.svelte'
@@ -83,6 +83,18 @@
   parameters={{ layout: 'fullscreen' }}
 >
   <Scene route="start" user={false}>
+    <StartPage page={pages.start()} />
+  </Scene>
+</Story>
+
+<Story name="Sign Up Disabled" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene
+    oninit={() => {
+      serverInfo.set({ signUpDisabled: true })
+    }}
+    route="start"
+    user={false}
+  >
     <StartPage page={pages.start()} />
   </Scene>
 </Story>

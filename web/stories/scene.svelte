@@ -57,6 +57,7 @@
     requestMethod,
     saveDataMode,
     seenBuffer,
+    serverInfo,
     showReadFeeds,
     showSensitiveMedia,
     showUsageBalance,
@@ -223,6 +224,7 @@
     prepareResponses(responses)
     isDemo.set(false)
     passkeyOnly.set(false)
+    serverInfo.set(undefined)
     extensionState.set(false)
     wrapperState.set(false)
     installingExtension.set(false)

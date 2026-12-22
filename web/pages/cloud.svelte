@@ -15,6 +15,7 @@
     mdiLogout,
     mdiRestartOff,
     mdiServer,
+    mdiShieldLockOutline,
     mdiStickerCheckOutline,
     mdiTrashCanOutline
   } from '@mdi/js'
@@ -68,6 +69,7 @@
     reauthError,
     reauthing,
     reauthPassword,
+    serverInfo,
     sessions,
     suggestSecondPasskey,
     unsavedData,
@@ -411,6 +413,16 @@
           {$t.deleteAccount}
         </Button>
       </Stack>
+    {:else if $serverInfo?.signUpDisabled}
+      <Card>
+        <Stack>
+          <Title>{$t.noCloudTitle}</Title>
+          <p>{$t.noCloudDesc1}</p>
+        </Stack>
+      </Card>
+      <Note icon={mdiShieldLockOutline} variant="good">
+        {$authMessages.signUpDisabled}
+      </Note>
     {:else if $isDemo}
       <DemoNote type="cloud" />
     {:else}

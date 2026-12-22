@@ -332,6 +332,7 @@ The build is reproducible: anyone can build the same image from the same commit 
 - `PROXY_ORIGIN`: RegExp to check `Origin` header in CORS proxy. Without `ROLE` it enables built-in proxy. You must set it with `ROLE=proxy`.
 - `PROXY_MAX_MEDIA_SIZE`: max size in MB of images and videos, which the proxy loads for offline reading. 100 by default.
 - `PORT`: HTTP port to listen.
+- `DISABLE_SIGN_UP`: closes [sign-up](#self-hosted) for new users.
 - `ANALYTICS_TOKEN`: at least 32 symbols to enable [usage metrics](./server/README.md#metrics).
 - `TELEGRAM_API_ID` and `TELEGRAM_API_HASH`: your own app ID from [my.telegram.org](https://my.telegram.org) to enable Telegram accounts. Without them the web client hides Telegram.
 
@@ -369,17 +370,33 @@ We release every week. Version is `MAJOR.DATE.PATCH` like `0.20261012.1`: `DATE`
 
 ### Self-Hosted
 
-Run the image without `ROLE` and keep the database in the pglite folder.
+1. Run the image without `ROLE`. It keeps the database in the `slowreader` volume:
 
-Releases have `amd64` and `arm64` images.
+   ```sh
+   docker run --name slowreader -p 2553:2553 -v slowreader:/data -e DATABASE_URL=file:///data -e WEB_ORIGIN=http://127.0.0.1:2553 -e 'PROXY_ORIGIN=^http://127\.0\.0\.1:2553$' ghcr.io/hplush/slowreader:dev
+   ```
+
+   Replace `127.0.0.1:2553` in `WEB_ORIGIN` and `PROXY_ORIGIN` if you use your own domain.
+
+2. Open the app and create cloud accounts for yourself and everyone who will use your server.
+
+3. Close sign-up. Until this step, anyone who can open your server can create an account there. Restart the server with `DISABLE_SIGN_UP`. Accounts stay in the volume:
+
+   ```sh
+   docker stop slowreader && docker rm slowreader
+   ```
+
+   ```sh
+   docker run --name slowreader -p 2553:2553 -v slowreader:/data -e DATABASE_URL=file:///data -e WEB_ORIGIN=http://127.0.0.1:2553 -e 'PROXY_ORIGIN=^http://127\.0\.0\.1:2553$' -e DISABLE_SIGN_UP=1 ghcr.io/hplush/slowreader:dev
+   ```
+
+To add another user later, restart the server without `DISABLE_SIGN_UP` until they create an account.
 
 The browser extension works only on `slowreader.app` domains, so the server downloads feeds by own CORS proxy.
 
-```sh
-docker run -p 2553:2553 -v slowreader:/data -e DATABASE_URL=file:///data -e WEB_ORIGIN=http://127.0.0.1:2553 -e 'PROXY_ORIGIN=^http://127\.0\.0\.1:2553$' ghcr.io/hplush/slowreader:dev
-```
-
 See [environment variables](#environment-variables) for other options.
+
+Releases have `amd64` and `arm64` images.
 
 Every release has `sbom.cdx.json` CycloneDX SBOM with system packages, health check tool, Node.js, server’s production npm packages, and npm packages inside web client and landing assets (not build tools like Vite). Servers also give it on `/.well-known/sbom`. The image also has SPDX SBOM attestation with system packages.
 

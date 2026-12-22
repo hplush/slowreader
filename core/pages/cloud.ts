@@ -17,6 +17,7 @@ import { sessionsList, signOutOtherDevices } from '../sessions.ts'
 import { hasCloud, passkeyOnly, userId } from '../settings.ts'
 import { createPage } from './common.ts'
 import { injectReauth } from './mixins/reauth.ts'
+import { injectServerInfo } from './mixins/server-info.ts'
 
 export type CloudRequest =
   | { passkeyId: string; passwordOnly: boolean; type: 'deletePasskey' }
@@ -67,6 +68,7 @@ export const cloudPage = createPage('cloud', () => {
 
   return {
     ...reauth,
+    ...injectServerInfo(),
     addPasskey(): void {
       reauth.askReauth({ passwordOnly: false, type: 'addPasskey' })
     },

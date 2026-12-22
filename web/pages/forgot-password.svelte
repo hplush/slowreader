@@ -22,6 +22,7 @@
   import Title from '../ui/title.svelte'
 
   let { page }: { page: ForgotPasswordPage } = $props()
+  let { serverInfo } = $derived(page)
 </script>
 
 <HomeButton />
@@ -50,19 +51,21 @@
           value={page.recoverySubject}
         />
       </Note>
-      <Note icon={mdiRss} variant="good">
-        {$t.forgotAgainDesc}
-        {#if !$userId}
-          <Button
-            icon={mdiHome}
-            onclick={page.startLocal}
-            size="pill"
-            variant="secondary"
-          >
-            {$t.forgotAgain}
-          </Button>
-        {/if}
-      </Note>
+      {#if !$serverInfo?.signUpDisabled}
+        <Note icon={mdiRss} variant="good">
+          {$t.forgotAgainDesc}
+          {#if !$userId}
+            <Button
+              icon={mdiHome}
+              onclick={page.startLocal}
+              size="pill"
+              variant="secondary"
+            >
+              {$t.forgotAgain}
+            </Button>
+          {/if}
+        </Note>
+      {/if}
     </Stack>
     <Button
       href={getURL('start')}

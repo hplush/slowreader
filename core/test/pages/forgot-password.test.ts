@@ -1,6 +1,6 @@
 import type { TestServer } from '@logux/server'
 import { buildTestServer, closeDb } from '@slowreader/server/test'
-import { equal, ok } from 'node:assert/strict'
+import { deepEqual, equal, ok } from 'node:assert/strict'
 import { after, afterEach, beforeEach, describe, test } from 'node:test'
 
 import {
@@ -40,6 +40,8 @@ describe('forgot password page', () => {
       params: {},
       route: 'forgotPassword'
     })
+    await waitFor(page.loading, loading => !loading)
+    deepEqual(page.serverInfo.get(), { signUpDisabled: false })
 
     await page.startLocal()
     ok(client.get()?.clientId.startsWith(userId.get() + ':'))
