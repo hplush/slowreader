@@ -4,7 +4,12 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { after, describe, test } from 'node:test'
 
-import { proxyDebug, request, setProxyAsRequestMethod } from '../request.ts'
+import {
+  createResponse,
+  proxyDebug,
+  request,
+  setProxyAsRequestMethod
+} from '../request.ts'
 
 function getURL(server: Server): string {
   let port = (server.address() as AddressInfo).port
@@ -99,4 +104,23 @@ describe('proxy', () => {
     equal(response.status, 200)
     deepEqual(captured!.get('content-type'), 'text/plain')
   })
+})
+
+test('creates response from the data of another process', async () => {
+  let answer = {
+    headers: [['etag', '1']] as [string, string][],
+    redirected: true,
+    status: 200,
+    url: 'https://example.com/new'
+  }
+  let response = createResponse('hello', answer)
+  equal(response.status, 200)
+  equal(response.url, 'https://example.com/new')
+  equal(response.redirected, true)
+  equal(response.headers.get('etag'), '1')
+  equal(await response.text(), 'hello')
+
+  let cached = createResponse('', { ...answer, status: 304 })
+  equal(cached.status, 304)
+  equal(cached.body, null)
 })

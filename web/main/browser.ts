@@ -21,7 +21,8 @@ import {
   themeMode,
   themeWarmth,
   useQuietCursor,
-  useReducedMotion
+  useReducedMotion,
+  wrapperState
 } from '@slowreader/core'
 import { focusGroupKeyUX, jumpKeyUX, pressKeyUX, startKeyUX } from 'keyux'
 import { effect } from 'nanostores'
@@ -34,6 +35,7 @@ import {
 import { locale } from '../stores/locale.ts'
 import { onlyTouch, pageTheme } from '../stores/media-queries.ts'
 import { restarting } from '../stores/restart.ts'
+import { toWrapperIntent } from './wrapper.ts'
 
 let root = document.documentElement
 let themeTag = document.querySelector('meta[name="theme-color"]')
@@ -240,7 +242,13 @@ effect(busy, task => {
   }
 })
 
-function openInOtherApp(event: MouseEvent): void {
+function openInOtherApp(url: string): void {
+  openingOtherApp = true
+  location.href = url
+  openingOtherApp = false
+}
+
+function onLinkClick(event: MouseEvent): void {
   if (event.defaultPrevented) return
   if (!(event.target instanceof Element)) return
   let link = event.target.closest('a')
@@ -256,18 +264,22 @@ function openInOtherApp(event: MouseEvent): void {
   let browser = hasInAppBrowser.get() && openLinksInBrowser.get()
   if (!appLink && !browser) return
   event.preventDefault()
-  openingOtherApp = true
-  location.href = appLink ?? toBrowserIntent(new URL(link.href))
-  openingOtherApp = false
+  if (appLink) {
+    openInOtherApp(appLink)
+  } else if (wrapperState.get()) {
+    openInOtherApp(toWrapperIntent(link.href))
+  } else {
+    openInOtherApp(toBrowserIntent(new URL(link.href)))
+  }
 }
 
 effect(
   [hasInAppBrowser, openLinksInBrowser, openLinksInApp],
   (has, browser, apps) => {
     if (apps.length === 0 && (!has || !browser)) return
-    document.addEventListener('click', openInOtherApp)
+    document.addEventListener('click', onLinkClick)
     return () => {
-      document.removeEventListener('click', openInOtherApp)
+      document.removeEventListener('click', onLinkClick)
     }
   }
 )

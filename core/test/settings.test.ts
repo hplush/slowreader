@@ -8,6 +8,7 @@ import {
   cacheVideos,
   canAutoplayVideos,
   customPostFont,
+  extensionState,
   fastPostsMaxAge,
   markReadOn,
   requestMethod,
@@ -22,8 +23,10 @@ import {
   showUsageBalance,
   trackUsage,
   textSize,
+  usedRequestMethod,
   useQuietCursor,
-  useReducedMotion
+  useReducedMotion,
+  wrapperState
 } from '../index.ts'
 
 describe('settings', () => {
@@ -42,8 +45,23 @@ describe('settings', () => {
     equal(canAutoplayVideos.get(), true)
   })
 
-  test('has store for request method', () => {
+  test('uses the best available request method', t => {
+    t.after(() => {
+      requestMethod.set(undefined)
+      extensionState.set(false)
+      wrapperState.set(false)
+    })
     equal(requestMethod.get(), undefined)
+    equal(usedRequestMethod.get(), 'proxy')
+    extensionState.set('granted')
+    equal(usedRequestMethod.get(), 'extension')
+    extensionState.set(false)
+    wrapperState.set('connecting')
+    equal(usedRequestMethod.get(), 'wrapper')
+    wrapperState.set('connected')
+    equal(usedRequestMethod.get(), 'wrapper')
+    requestMethod.set('proxy')
+    equal(usedRequestMethod.get(), 'proxy')
   })
 
   test('has store for animations settings', () => {

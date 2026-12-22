@@ -101,6 +101,7 @@ COPY server/package.json server/
 RUN pnpm install --frozen-lockfile --ignore-scripts --prod -F web... -F landings
 COPY docs/ docs/
 COPY CHANGELOG.md ./
+COPY android/ android/
 COPY api/ api/
 COPY core/ core/
 COPY extension/ extension/

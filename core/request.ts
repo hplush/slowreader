@@ -10,9 +10,24 @@ export interface RequestMethod {
 
 export let request: RequestMethod
 
-export type ExtensionState = 'granted' | 'missing' | 'restricted'
+export type ExtensionState = 'granted' | 'restricted' | false
 
-export const extensionState = atom<ExtensionState>('missing')
+export const extensionState = atom<ExtensionState>(false)
+
+export type WrapperState = 'connected' | 'connecting' | false
+
+/**
+ * Network page and `usedRequestMethod` check it to send requests through
+ * the Android app around the web client.
+ */
+export const wrapperState = atom<WrapperState>(false)
+
+export type WrapperFailure = {
+  time: string
+  visible: boolean
+} & ({ reason: string; type: 'restarted' } | { type: 'lost' })
+
+export const wrapperFailure = atom<WrapperFailure | undefined>()
 
 export function setRequestMethod(method: RequestMethod): void {
   request = method
@@ -41,4 +56,27 @@ export function setProxyAsRequestMethod(
     Object.defineProperty(response, 'redirected', { value: !!final })
     return response
   })
+}
+
+/**
+ * Web client’s request methods use it to return messages from the extension
+ * and the Android app as a `fetch()` result.
+ */
+export function createResponse(
+  body: BodyInit,
+  answer: {
+    headers: [string, string][]
+    redirected: boolean
+    status: number
+    url: string
+  }
+): Response {
+  let response = new Response(
+    // Feeds answer 304 on `if-none-match`, and these statuses forbid a body
+    [101, 103, 204, 205, 304].includes(answer.status) ? null : body,
+    { headers: answer.headers, status: answer.status }
+  )
+  Object.defineProperty(response, 'redirected', { value: answer.redirected })
+  Object.defineProperty(response, 'url', { value: answer.url })
+  return response
 }

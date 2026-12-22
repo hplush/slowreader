@@ -11,6 +11,7 @@
 
 !api/
 !core/
+!android/api.ts
 !extension/*.ts
 !proxy/*.ts
 !scripts/*.ts

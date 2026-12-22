@@ -28,7 +28,8 @@
     settingsMessages,
     switchOf,
     networkMessages as t,
-    usedRequestMethod
+    usedRequestMethod,
+    wrapperState
   } from '@slowreader/core'
 
   import {
@@ -89,7 +90,7 @@
 
 <Page padding thin title={[$t.pageTitle, $settingsMessages.commonTitle]}>
   <Stack gap="xxl">
-    {#if !$selfHosted}
+    {#if !$selfHosted || $wrapperState}
       <Stack gap="m">
         <Title>{$t.requestsGroup}</Title>
         <RadioList
@@ -99,20 +100,33 @@
           }}
           value={$usedRequestMethod}
           values={[
+            ...($wrapperState
+              ? [
+                  {
+                    description: $t.wrapperDesc,
+                    name: $t.wrapper,
+                    value: 'wrapper' as const
+                  }
+                ]
+              : []),
             {
               description: $t.proxyDesc,
               name: $t.proxy,
               value: 'proxy'
             },
-            {
-              description: $t.extensionDesc,
-              disabled: $extensionState !== 'granted',
-              name: $t.extension,
-              value: 'extension'
-            }
+            ...($wrapperState
+              ? []
+              : [
+                  {
+                    description: $t.extensionDesc,
+                    disabled: $extensionState !== 'granted',
+                    name: $t.extension,
+                    value: 'extension' as const
+                  }
+                ])
           ]}
         />
-        {#if $extensionState === 'restricted'}
+        {#if !$wrapperState && $extensionState === 'restricted'}
           <Note icon={mdiPuzzle} variant="dangerous">
             {$t.restrictedExtension}
             <Button
@@ -123,7 +137,7 @@
               {$t.allowExtension}
             </Button>
           </Note>
-        {:else if $extensionState === 'missing'}
+        {:else if !$wrapperState && !$extensionState}
           {#if $layoutType === 'mobile'}
             <Note icon={mdiPuzzle} variant="warning">
               {$t.mobileProxy}

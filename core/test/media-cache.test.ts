@@ -496,7 +496,7 @@ describe('media cache', () => {
 
   test('hides proxy size limit from errors', async t => {
     t.after(() => {
-      extensionState.set('missing')
+      extensionState.set(false)
     })
     await addPost(
       testPost({ media: [{ type: 'image', url: 'https://img.com/1.jpg' }] })

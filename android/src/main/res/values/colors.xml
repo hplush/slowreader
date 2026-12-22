@@ -3,4 +3,6 @@
   <!-- Mobile navbar in warm theme from web/main/colors.css -->
   <color name="bar_light">#fef5ec</color>
   <color name="bar_dark">#382b1d</color>
+  <!-- Page background in warm theme from web/main/colors.css -->
+  <color name="background">#fcecd9</color>
 </resources>

@@ -3,6 +3,7 @@
     mdiArrowLeft,
     mdiBookOpenPageVariant,
     mdiBug,
+    mdiCellphoneOff,
     mdiCloudAlert,
     mdiCloudDownloadOutline,
     mdiDatabaseAlert,
@@ -38,9 +39,11 @@
   const ICONS = {
     brokenDatabase: mdiDatabaseAlert,
     crash: mdiBug,
+    lostWrapper: mdiCellphoneOff,
     noDb: mdiDatabaseOff,
     notFound: mdiBookOpenPageVariant,
     outdated: mdiTimerSandComplete,
+    outdatedWrapper: mdiTimerSandComplete,
     rejected: mdiCloudAlert
   }
 
@@ -196,6 +199,27 @@
           variant="main"
         >
           {$t.updateButton}
+        </Button>
+      {:else if $reason.type === 'lostWrapper'}
+        <p>{$t.lostWrapperDescription}</p>
+        {@render debugInfo($reason.error)}
+        <Button
+          icon={mdiReload}
+          onclick={getEnvironment().restartApp}
+          size="big"
+          variant="main"
+        >
+          {$t.reloadButton}
+        </Button>
+      {:else if $reason.type === 'outdatedWrapper'}
+        <Button
+          href="https://github.com/hplush/slowreader/releases"
+          icon={mdiUpdate}
+          size="big"
+          target="_blank"
+          variant="main"
+        >
+          {$t.newVersionButton}
         </Button>
       {:else}
         <Button

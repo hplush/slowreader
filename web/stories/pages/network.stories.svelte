@@ -5,7 +5,8 @@
     cacheVideos,
     extensionState,
     requestMethod,
-    saveDataMode
+    saveDataMode,
+    wrapperState
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
@@ -93,6 +94,23 @@
   <Scene
     oninit={() => {
       extensionStore.set(undefined)
+    }}
+    route="network"
+  >
+    <NetworkPage />
+  </Scene>
+</Story>
+
+<Story
+  name="Wrapper"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene
+    oninit={() => {
+      selfHosted.set(true)
+      wrapperState.set('connected')
     }}
     route="network"
   >

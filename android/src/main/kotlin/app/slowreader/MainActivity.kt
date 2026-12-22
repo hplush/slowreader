@@ -2,7 +2,6 @@ package app.slowreader
 
 import android.app.Activity
 import android.content.ComponentName
-import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabColorSchemeParams
@@ -39,23 +38,22 @@ class MainActivity : Activity() {
   }
 
   private fun open(browser: String) {
-    val url = Uri.parse(getString(R.string.start_url))
     val opening = object : CustomTabsServiceConnection() {
       override fun onCustomTabsServiceConnected(
         name: ComponentName,
         client: CustomTabsClient
       ) {
         client.warmup(0)
-        val bridge = Bridge(applicationContext, url)
-        val session = client.newSession(bridge) ?: return finish()
-        bridge.session = session
-        TrustedWebActivityIntentBuilder(url)
+        val id = SavedSession.create(applicationContext, browser).id
+        val bridge = Bridge.connect(applicationContext, client, id)
+          ?: return finish()
+        TrustedWebActivityIntentBuilder(bridge.site)
           .setDefaultColorSchemeParams(barColor(R.color.bar_light))
           .setColorSchemeParams(
             CustomTabsIntent.COLOR_SCHEME_DARK,
             barColor(R.color.bar_dark)
           )
-          .build(session)
+          .build(bridge.session)
           .launchTrustedWebActivity(this@MainActivity)
       }
 

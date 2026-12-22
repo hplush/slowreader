@@ -3,7 +3,8 @@
     pageNames,
     welcomeMessages as t,
     type WelcomePage,
-    welcomeTodo
+    welcomeTodo,
+    wrapperState
   } from '@slowreader/core'
 
   import { extensionStore } from '../main/extension.ts'
@@ -24,7 +25,7 @@
   <Stack gap="xl">
     <Title>{$t.title}</Title>
     <WelcomeTodo
-      extension={$tabletMedia ? undefined : $extensionStore}
+      extension={$tabletMedia || $wrapperState ? undefined : $extensionStore}
       install={$mobileInstall}
       services={$services}
       todo={$welcomeTodo}

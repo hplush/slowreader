@@ -37,6 +37,7 @@ import { storage } from './check-storage.ts'
 import { createDatabase, deleteLocalData, dumpDatabase } from './database.ts'
 import { detectExtension, extensionRequest } from './extension.ts'
 import { createTelegram } from './telegram.ts'
+import { detectWrapper, wrapperRequest } from './wrapper.ts'
 
 let server = location.hostname
 let proxy = '/proxy/'
@@ -50,10 +51,13 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) {
 }
 
 detectExtension()
+detectWrapper()
 
 effect(usedRequestMethod, method => {
   if (method === 'extension') {
     setRequestMethod(extensionRequest)
+  } else if (method === 'wrapper') {
+    setRequestMethod(wrapperRequest)
   } else {
     setProxyAsRequestMethod(proxy)
   }

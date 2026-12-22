@@ -51,6 +51,34 @@
 </Story>
 
 <Story
+  name="Outdated Wrapper"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene
+    route={{ params: { reason: 'outdatedWrapper' }, route: 'fatal' }}
+    user={false}
+  >
+    <FatalPage page={pages.fatal()} />
+  </Scene>
+</Story>
+
+<Story
+  name="Lost Wrapper"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene
+    route={{ params: { reason: 'lostWrapper' }, route: 'fatal' }}
+    user={false}
+  >
+    <FatalPage page={pages.fatal()} />
+  </Scene>
+</Story>
+
+<Story
   name="Broken Database"
   asChild
   globals={{ viewport: { value: 'mobile2' } }}

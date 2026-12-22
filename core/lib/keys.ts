@@ -16,7 +16,7 @@ export function toBase64(bytes: Uint8Array): string {
     .replace(/=+$/, '')
 }
 
-function fromBase64(text: string): Uint8Array<ArrayBuffer> {
+export function fromBase64(text: string): Uint8Array<ArrayBuffer> {
   let binary = atob(text.replaceAll('-', '+').replaceAll('_', '/'))
   let bytes = new Uint8Array(binary.length)
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)

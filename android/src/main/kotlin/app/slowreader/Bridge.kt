@@ -1,7 +1,7 @@
 package app.slowreader
 
+import android.app.ActivityManager
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.net.http.HttpEngine
 import android.net.http.HttpException
@@ -15,6 +15,7 @@ import android.os.VibrationEffect.Composition
 import android.os.VibratorManager
 import android.util.Base64
 import androidx.browser.customtabs.CustomTabsCallback
+import androidx.browser.customtabs.CustomTabsClient
 import androidx.browser.customtabs.CustomTabsService
 import androidx.browser.customtabs.CustomTabsSession
 import java.nio.ByteBuffer
@@ -27,7 +28,7 @@ private const val VERSION = 1
 // Android limits a message to 1 MB and base64 in UTF-16 is 2.7 times bigger
 private const val CHUNK = 96 * 1024
 
-private val SCHEMES = setOf("http", "https")
+val SCHEMES = setOf("http", "https")
 
 private val METHODS = setOf("GET", "HEAD")
 
@@ -49,11 +50,26 @@ private val PRIMITIVES = mapOf(
   "tick" to Composition.PRIMITIVE_TICK
 )
 
-class Bridge(
-  private val context: Context,
-  private val site: Uri
+class Bridge private constructor(
+  private val context: Context
 ) : CustomTabsCallback() {
+  companion object {
+    @Volatile
+    var current: Bridge? = null
+      private set
+
+    fun connect(context: Context, client: CustomTabsClient, id: Int): Bridge? {
+      val bridge = Bridge(context)
+      bridge.session = client.newSession(bridge, id) ?: return null
+      current = bridge
+      return bridge
+    }
+  }
+
+  val site: Uri = Uri.parse(context.getString(R.string.start_url))
+
   lateinit var session: CustomTabsSession
+    private set
 
   private val engine = HttpEngine.Builder(context).setEnableBrotli(true).build()
   private val executor = Executors.newSingleThreadExecutor()
@@ -63,13 +79,36 @@ class Bridge(
     .defaultVibrator
 
   override fun onNavigationEvent(event: Int, extras: Bundle?) {
-    if (event == NAVIGATION_FINISHED) {
-      session.requestPostMessageChannel(site, site, Bundle())
+    if (event == NAVIGATION_FINISHED) openChannel()
+  }
+
+  fun take(message: String) {
+    executor.execute { receive(JSONObject(message)) }
+  }
+
+  fun resume() {
+    executor.execute {
+      context.getSystemService(ActivityManager::class.java)
+        .getHistoricalProcessExitReasons(null, 0, 1)
+        .firstOrNull()
+        ?.let { send("stopped", "reason" to it.toString()) }
+      // Page was reloaded while the app was stopped
+      if (!hello()) openChannel()
     }
   }
 
-  override fun onPostMessage(message: String, extras: Bundle?) {
-    executor.execute { receive(JSONObject(message)) }
+  private fun openChannel() {
+    session.requestPostMessageChannel(site, site, Bundle())
+  }
+
+  private fun hello(): Boolean {
+    return send(
+      "hello",
+      "bridge" to VERSION,
+      "primitives" to JSONArray(
+        PRIMITIVES.filterValues { vibrator.areAllPrimitivesSupported(it) }.keys
+      )
+    )
   }
 
   private fun receive(message: JSONObject) {
@@ -78,18 +117,12 @@ class Bridge(
         // Page was reloaded and will use the same IDs again
         requests.values.forEach { it.cancel() }
         requests.clear()
-        send(
-          "hello",
-          "bridge" to VERSION,
-          "primitives" to JSONArray(
-            PRIMITIVES.filterValues { vibrator.areAllPrimitivesSupported(it) }.keys
-          )
-        )
+        hello()
       }
       "haptic" -> vibrate(message.getJSONArray("steps"))
       "fetch" -> fetch(message.getInt("id"), message.getJSONObject("request"))
-      "open" -> open(Uri.parse(message.getString("url")))
       "abort" -> requests.remove(message.getInt("id"))?.cancel()
+      "ping" -> send("pong")
     }
   }
 
@@ -111,16 +144,6 @@ class Bridge(
     vibrator.vibrate(
       composition.compose(),
       VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH)
-    )
-  }
-
-  // Page can’t do it: Chrome always shows a dialog before opening another browser
-  private fun open(url: Uri) {
-    if (url.scheme !in SCHEMES) return
-    context.startActivity(
-      Intent(Intent.ACTION_VIEW, url)
-        .setPackage(findLinkBrowser(context))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
   }
 

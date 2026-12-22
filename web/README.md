@@ -29,6 +29,7 @@ We use **Svelte** as the UI framework and **Vite** as the builder.
   - [`database.ts`](./main/database.ts): page side of the database: starts the worker and connects core to it.
   - [`browser.ts`](./main/browser.ts): connect core stores to global browser settings like `document.title`.
   - [`extension.ts`](./main/extension.ts): make network request through the browser extension.
+  - [`wrapper.ts`](./main/wrapper.ts): make network request and open links through the [Android app](../android/).
   - [`telegram.ts`](./main/telegram.ts): start and stop Telegram’s library in its worker and pass requests to it.
 - [`workers/`](./workers/): code which runs in workers outside of the page: SQLite, Telegram’s library, and the service worker.
 - [`benchmark/`](./benchmark/): UI performance benchmark, which is loaded only by `?benchmark` in URL on local server, `dev.slowreader.app`, and PR previews. See [benchmark guide](../docs/development/benchmark.md).

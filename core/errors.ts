@@ -7,19 +7,21 @@ import { commonMessages } from './messages/index.ts'
 export const fatalReasons = [
   'brokenDatabase',
   'crash',
+  'lostWrapper',
   'noDb',
   'notFound',
   'outdated',
+  'outdatedWrapper',
   'rejected'
 ] as const
 
 export type Fatal =
   | { error: string | undefined; type: 'brokenDatabase' | 'noDb' }
-  | { error: string; type: 'crash' | 'rejected' }
+  | { error: string; type: 'crash' | 'lostWrapper' | 'rejected' }
   | {
       type: Exclude<
         (typeof fatalReasons)[number],
-        'brokenDatabase' | 'crash' | 'noDb' | 'rejected'
+        'brokenDatabase' | 'crash' | 'lostWrapper' | 'noDb' | 'rejected'
       >
     }
 

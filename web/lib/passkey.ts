@@ -1,6 +1,7 @@
 import {
   commonMessages,
   type Environment,
+  fromBase64,
   type PasskeyCreation,
   type PasskeyCredential,
   type PasskeyRequest,
@@ -19,13 +20,6 @@ function toBase64(buffer: ArrayBuffer): string {
     .replaceAll('+', '-')
     .replaceAll('/', '_')
     .replace(/=+$/, '')
-}
-
-function fromBase64(text: string): Uint8Array<ArrayBuffer> {
-  let binary = atob(text.replaceAll('-', '+').replaceAll('_', '/'))
-  let bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
-  return bytes
 }
 
 function toUserHandle(userId: string): string {

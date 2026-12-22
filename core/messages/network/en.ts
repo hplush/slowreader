@@ -14,7 +14,7 @@ export const networkMessages = i18n('network', {
   cacheVideos: 'Save small videos for offline',
   extension: 'Extension',
   extensionDesc:
-    'The browser makes the requests itself. It is the fastest way, ' +
+    'The browser makes the requests itself. It is the fastest way, ' +
     'and nobody in the middle knows what you read.',
   method: 'Network requests',
   mobileProxy:
@@ -41,9 +41,13 @@ export const networkMessages = i18n('network', {
   reloadApp: 'Reload the app',
   proxy: 'Proxy',
   proxyDesc:
-    'Our server makes the requests for you. Use it if the sites ' +
-    'are blocked in your country.',
+    'Our server makes the requests for you. Use it if the sites ' +
+    'are blocked in your country or you don’t trust your operator.',
   restrictedExtension:
     'The extension has no permission to send requests to the sites ' +
-    'with your feeds.'
+    'with your feeds.',
+  wrapper: 'App',
+  wrapperDesc:
+    'Your phone makes the requests itself. It is the fastest way, ' +
+    'and nobody in the middle knows what you read.'
 })

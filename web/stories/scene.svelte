@@ -77,7 +77,8 @@
     updateMaxSeen,
     useReducedMotion,
     waitLoading,
-    welcomeSteps
+    welcomeSteps,
+    wrapperState
   } from '@slowreader/core'
   import { testCredentials } from '@slowreader/core/test'
   import { onDestroy, type Snippet } from 'svelte'
@@ -222,7 +223,8 @@
     prepareResponses(responses)
     isDemo.set(false)
     passkeyOnly.set(false)
-    extensionState.set('missing')
+    extensionState.set(false)
+    wrapperState.set(false)
     installingExtension.set(false)
     selfHosted.set(false)
     extensionStore.set('https://chromewebstore.google.com/')

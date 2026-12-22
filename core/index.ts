@@ -25,6 +25,7 @@ export * from './lib/download.ts'
 export * from './lib/feed-query.ts'
 export * from './lib/filter-query.ts'
 export * from './lib/html.ts'
+export { fromBase64 } from './lib/keys.ts'
 export * from './lib/network.ts'
 export * from './lib/pagination.ts'
 export {

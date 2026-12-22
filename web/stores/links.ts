@@ -1,10 +1,22 @@
-import { persistentBoolean } from '@nanostores/persistent'
-import { atom } from 'nanostores'
+import { persistentAtom } from '@nanostores/persistent'
+import { viewOf, wrapperState } from '@slowreader/core'
+import { atom, computed, effect } from 'nanostores'
 
 import { installation } from './install.ts'
 
-export const openLinksInBrowser = persistentBoolean(
+let browserChoice = persistentAtom<'' | 'yes' | undefined>(
   'slowreader:links-in-browser'
+)
+
+export const openLinksInBrowser = viewOf(
+  computed([browserChoice, wrapperState], (choice, wrapper) => {
+    // Chrome asks before opening the browser from PWA, but not from the wrapper
+    return choice === undefined ? !!wrapper : choice === 'yes'
+  }),
+  value => value,
+  value => {
+    browserChoice.set(value ? 'yes' : '')
+  }
 )
 
 let chromeAndroid =
@@ -13,8 +25,8 @@ let chromeAndroid =
 
 export const hasInAppBrowser = atom(false)
 
-installation.subscribe(value => {
-  hasInAppBrowser.set(chromeAndroid && value === 'installed')
+effect([installation, wrapperState], (value, wrapper) => {
+  hasInAppBrowser.set(!!wrapper || (chromeAndroid && value === 'installed'))
 })
 
 export function toBrowserIntent(url: URL): string {

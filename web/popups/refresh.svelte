@@ -21,7 +21,8 @@
     router,
     stoppableRefreshing,
     stopRefreshing,
-    refreshMessages as t
+    refreshMessages as t,
+    wrapperState
   } from '@slowreader/core'
 
   import { extensionStore } from '../main/extension.ts'
@@ -132,7 +133,7 @@
       {#if $refreshErrors.length > 0 || $mediaErrors.length > 0}
         <Stack>
           <Title>{$t.errors}</Title>
-          {#if $extensionStore && $refreshErrors.length + $mediaErrors.length > 1 && $extensionState === 'missing' && $layoutType !== 'mobile'}
+          {#if $extensionStore && $refreshErrors.length + $mediaErrors.length > 1 && !$extensionState && !$wrapperState && $layoutType !== 'mobile'}
             <InstallExtension text={$t.extension} />
           {/if}
           <ErrorList

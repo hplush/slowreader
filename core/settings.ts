@@ -14,7 +14,7 @@ import { viewOf, waitLoading } from './lib/stores.ts'
 import { createSyncedSetting, syncSettings } from './lib/synced-setting.ts'
 import type { LoaderName } from './loader/index.ts'
 import { commonMessages } from './messages/index.ts'
-import { extensionState } from './request.ts'
+import { extensionState, wrapperState } from './request.ts'
 import { getTables, openedDatabase, type SettingsValue } from './schema.ts'
 
 export const userId = persistentAtom<string | undefined>('slowreader:userId')
@@ -137,17 +137,22 @@ export const cacheMediaReading = persistentAtom<MediaReading>(
   'all'
 )
 
+export type RequestMethodName = 'extension' | 'proxy' | 'wrapper'
+
 /**
  * How to download feeds and files.
  */
-export const requestMethod = persistentAtom<'extension' | 'proxy' | undefined>(
+export const requestMethod = persistentAtom<RequestMethodName | undefined>(
   'slowreader:requestMethod'
 )
 
 export const usedRequestMethod = computed(
-  [requestMethod, extensionState],
-  (method, extension): 'extension' | 'proxy' => {
-    return method !== 'proxy' && extension === 'granted' ? 'extension' : 'proxy'
+  [requestMethod, extensionState, wrapperState],
+  (method, extension, wrapper): RequestMethodName => {
+    if (method === 'proxy') return 'proxy'
+    if (wrapper) return 'wrapper'
+    if (extension === 'granted') return 'extension'
+    return 'proxy'
   }
 )
 

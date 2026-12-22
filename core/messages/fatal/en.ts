@@ -15,6 +15,9 @@ export const fatalMessages = i18n('fatal', {
   downloadButton: 'Download data from the cloud',
   error: 'Send this error to the developers',
   home: 'Home',
+  lostWrapperDescription: 'Close Slow Reader and open it again.',
+  lostWrapperText: 'Android stopped the app',
+  lostWrapperTitle: 'Stopped',
   noDbDescription:
     'This browser doesn’t allow Slow Reader to use local database.',
   noDbText: 'Your feeds can not be saved',
@@ -23,6 +26,8 @@ export const fatalMessages = i18n('fatal', {
   notFoundTitle: '404',
   outdatedText: 'Your client is too old',
   outdatedTitle: 'Outdated',
+  outdatedWrapperText: 'Your Android app is too old',
+  outdatedWrapperTitle: 'Outdated',
   rejectedText: 'Cloud communication error',
   rejectedTitle: 'Rejected',
   newVersionButton: 'Update to new version',

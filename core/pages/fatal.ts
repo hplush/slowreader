@@ -12,6 +12,7 @@ export const fatalPage = createPage('fatal', () => {
     if (
       name === 'brokenDatabase' ||
       name === 'crash' ||
+      name === 'lostWrapper' ||
       name === 'noDb' ||
       name === 'rejected'
     ) {

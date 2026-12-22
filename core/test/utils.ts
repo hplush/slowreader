@@ -135,7 +135,7 @@ export function setTestUser(enable = true): void {
   lastUsage.set(undefined)
   seenBuffer.set(null)
   welcomeSteps.set(undefined)
-  extensionState.set('missing')
+  extensionState.set(false)
   encryptionKeyLost.set(false)
   textSize.set(100)
   postFont.set('default')

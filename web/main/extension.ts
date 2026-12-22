@@ -1,7 +1,12 @@
 // Downloading feeds by the browser extension: it goes to the feed directly,
 // so no proxy sees which feeds the user reads.
 
-import { extensionState, type RequestMethod } from '@slowreader/core'
+import {
+  createResponse,
+  extensionState,
+  fromBase64,
+  type RequestMethod
+} from '@slowreader/core'
 import type {
   AppMessage,
   ExtensionMessage,
@@ -44,13 +49,6 @@ function post(message: AppMessage): void {
   window.postMessage(message, location.origin)
 }
 
-function fromBase64(base64: string): ArrayBuffer {
-  let binary = atob(base64)
-  let bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
-  return bytes.buffer
-}
-
 window.addEventListener('message', event => {
   if (event.source !== window || event.origin !== location.origin) return
   let message = event.data as ExtensionMessage | undefined
@@ -84,18 +82,7 @@ export const extensionRequest: RequestMethod = (
       } else if (answer.type === 'error') {
         reject(new Error(`${answer.error} ${url}`))
       } else {
-        // Feeds answer 304 on `if-none-match`, and these statuses forbid a body
-        let response = new Response(
-          [101, 103, 204, 205, 304].includes(answer.status)
-            ? null
-            : fromBase64(answer.body),
-          { headers: answer.headers, status: answer.status }
-        )
-        Object.defineProperty(response, 'redirected', {
-          value: answer.redirected
-        })
-        Object.defineProperty(response, 'url', { value: answer.url })
-        resolve(response)
+        resolve(createResponse(fromBase64(answer.body), answer))
       }
     })
     opts.signal?.addEventListener('abort', () => {
