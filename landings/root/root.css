@@ -998,8 +998,7 @@ main > .section.is-mobile {
   }
 
   @media (--no-desktop) {
-    padding-block: max(2rem, env(safe-area-inset-top))
-      calc(5rem + env(safe-area-inset-bottom));
+    padding-block: max(2rem, env(safe-area-inset-top)) 5rem;
   }
 
   @media (width <= 40rem), (aspect-ratio <= 1) {

@@ -738,13 +738,10 @@ main > .section.is-mobile {
 
     border-radius: 0.75rem 0.75rem 0 0;
 
-    /* Whole screenshot is unreadable on a phone, so it shows only the list
-       and the popup goes off the screen */
     @media (--mobile) {
-      --features-screen-size: calc(200cqi - 6rem);
+      --features-screen-size: 100cqi;
 
-      align-self: flex-start;
-      margin-inline-start: 1.5rem;
+      border-radius: 0;
     }
   }
 
@@ -837,8 +834,7 @@ main > .section.is-mobile {
   }
 
   @media (--no-desktop) {
-    padding-block: max(2rem, env(safe-area-inset-top))
-      calc(5rem + env(safe-area-inset-bottom));
+    padding-block: max(2rem, env(safe-area-inset-top)) 5rem;
   }
 
   @media (width <= 40rem), (aspect-ratio <= 1) {
