@@ -1,6 +1,9 @@
 import { encodeTelegramApp } from '@slowreader/api'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
+import { execSync } from 'node:child_process'
+import { X509Certificate } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
+import type { ServerResponse } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 import sharp from 'sharp'
 import {
@@ -121,6 +124,11 @@ function landing(server: ViteDevServer): void {
   })
 }
 
+function sendJson(res: ServerResponse, data: unknown): void {
+  res.setHeader('Content-Type', 'application/json')
+  res.end(JSON.stringify(data))
+}
+
 // Production server gives Telegram app ID by server/entrypoint.ts
 function telegramApp(server: ViteDevServer): void {
   let env = loadEnv('development', join(import.meta.dirname, '..'), 'TELEGRAM_')
@@ -132,19 +140,43 @@ function telegramApp(server: ViteDevServer): void {
       env.TELEGRAM_API_HASH &&
       req.headers['sec-fetch-site'] === 'same-origin'
     ) {
-      res.setHeader('Content-Type', 'application/json')
-      res.end(
-        JSON.stringify(
-          encodeTelegramApp({
-            apiHash: env.TELEGRAM_API_HASH,
-            apiId: Number(env.TELEGRAM_API_ID)
-          })
-        )
+      sendJson(
+        res,
+        encodeTelegramApp({
+          apiHash: env.TELEGRAM_API_HASH,
+          apiId: Number(env.TELEGRAM_API_ID)
+        })
       )
     } else {
       res.statusCode = 404
       res.end()
     }
+  })
+}
+
+function getDebugFingerprint(): string {
+  let cert = execSync(
+    'keytool -exportcert -alias androiddebugkey -storepass android ' +
+      '-keystore ~/.android/debug.keystore'
+  )
+  return new X509Certificate(cert).fingerprint256
+}
+
+function trustDebugApk(server: ViteDevServer): void {
+  server.middlewares.use('/.well-known/assetlinks.json', (req, res) => {
+    sendJson(res, [
+      {
+        relation: [
+          'delegate_permission/common.handle_all_urls',
+          'delegate_permission/common.use_as_origin'
+        ],
+        target: {
+          namespace: 'android_app',
+          package_name: 'app.slowreader.debug',
+          sha256_cert_fingerprints: [getDebugFingerprint()]
+        }
+      }
+    ])
   })
 }
 
@@ -247,6 +279,10 @@ export default defineConfig(() => ({
     {
       configureServer: telegramApp,
       name: 'telegram-app'
+    },
+    {
+      configureServer: trustDebugApk,
+      name: 'trust-debug-apk'
     },
     {
       configureServer: landing,

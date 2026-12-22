@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Mobile navbar in warm theme from web/main/colors.css -->
+  <color name="bar_light">#fef5ec</color>
+  <color name="bar_dark">#382b1d</color>
+</resources>
