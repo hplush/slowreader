@@ -3550,7 +3550,7 @@
 			"dependencies": {
 				"baseline-browser-mapping": "2.11.46",
 				"caniuse-lite": "1.0.30001835",
-				"electron-to-chromium": "1.5.513",
+				"electron-to-chromium": "1.5.514",
 				"node-releases": "2.0.70",
 				"update-browserslist-db": "1.4.0",
 			},
@@ -4131,8 +4131,8 @@
 			"integrity": "sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==",
 		},
 
-		"electron-to-chromium@1.5.513": {
-			"integrity": "sha512-JVZ/CPo464h3W7kSoNzxEa4ddkBcHN+7g7Fb0TggXL/pWBDrAVqs01AH3eYrvUIsRxARl05Y2C42QYVVqFgYvA==",
+		"electron-to-chromium@1.5.514": {
+			"integrity": "sha512-RXFaN3odEsS5dAlmZ2k3HJ506RnVpTNBDobgViNgEQ5oz2OFAgOvB1DNgbdz/uff65MD5ngGKF8s3m3anj9uSw==",
 		},
 
 		"emoji-regex@10.6.0": {
