@@ -12,7 +12,6 @@ import { join } from 'node:path'
 import postgres from 'postgres'
 
 import { config } from '../lib/config.ts'
-import { convertPg18, inPgMigration } from './pg18.ts'
 import * as schema from './schema.ts'
 export * from './schema.ts'
 
@@ -32,9 +31,7 @@ if (config.db.startsWith('file://')) {
   let major = existsSync(versionFile)
     ? (await readFile(versionFile, 'utf8')).trim()
     : PG_MAJOR
-  if (major === '18' || inPgMigration(path)) {
-    await convertPg18(path)
-  } else if (major !== PG_MAJOR) {
+  if (major !== PG_MAJOR) {
     throw new Error(
       `Database in ${path} is PostgreSQL ${major}, ` +
         `but this Slow Reader version works only with PostgreSQL ${PG_MAJOR}`

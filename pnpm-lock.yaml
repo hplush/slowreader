@@ -132,7 +132,6 @@
 			"name": "@slowreader/server",
 			"dependencies": {
 				"@electric-sql/pglite": "0.6.4",
-				"@electric-sql/pglite-tools": "0.4.17",
 				"@logux/actions": "0.8.1",
 				"@logux/core": "0.12.4",
 				"@logux/server": "0.17.3",
@@ -142,7 +141,6 @@
 				"cookie": "2.0.2",
 				"drizzle-orm": "1.0.0-rc.4",
 				"nanoid": "6.0.2",
-				"pglite-pg18": "npm:@electric-sql/pglite@0.5.17",
 				"postgres": "4.3.0",
 				"ua-parser-js": "2.0.11",
 			},
@@ -356,20 +354,6 @@
 
 		"@drizzle-team/brocli@0.12.1": {
 			"integrity": "sha512-yHwomvolVafvUXhy5TdiJVkuNCxXn+bKOs2aWiWEQh/5YaV97Oa/abJz3dmx7lxgIUsUlS1Jl4mEfvJPo3YsVw==",
-		},
-
-		"@electric-sql/pglite-tools@0.4.17": {
-			"integrity": "sha512-KMmpvgknDQVyepbqiPuXTgRsTVOv+V1gc4wdO4OuuMmuKB7fUKiihw/P9+70YyohIwz3YAPnd+1slQfKwauiHw==",
-			"peerDependencies": {
-				"@electric-sql/pglite": {
-					"specifier": "0.5.17",
-					"version": "0.6.4",
-				},
-			},
-		},
-
-		"@electric-sql/pglite@0.5.17": {
-			"integrity": "sha512-8SvKjiUjaU+0O0dbxjOfN+jXz14TEqDWbwDkYOW1aQ11y/ph2JvFVI27ABBo5nfw+ZfSqy4hKCNlbnbB1TDE+g==",
 		},
 
 		"@electric-sql/pglite@0.6.4": {

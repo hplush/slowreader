@@ -13,11 +13,10 @@
     "migration": "drizzle-kit generate && oxfmt ./db/**/*.json",
     "database": "drizzle-kit studio --host 0.0.0.0 --port 2557",
     "aaguids": "rm -f aaguids/names.json && node aaguids/download.ts",
-    "test:offline:coverage": "bnt --test-force-exit --coverage 100 --coverage-exclude '{db/index.ts,db/pg18.ts,aaguids/utils.ts,../api/**,../proxy/**,test.ts,test/**}'"
+    "test:offline:coverage": "bnt --test-force-exit --coverage 100 --coverage-exclude '{db/index.ts,aaguids/utils.ts,../api/**,../proxy/**,test.ts,test/**}'"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.4",
-    "@electric-sql/pglite-tools": "0.4.17",
     "@logux/actions": "0.8.1",
     "@logux/core": "0.12.4",
     "@logux/server": "0.17.3",
@@ -27,7 +26,6 @@
     "cookie": "2.0.2",
     "drizzle-orm": "1.0.0-rc.4",
     "nanoid": "6.0.2",
-    "pglite-pg18": "npm:@electric-sql/pglite@0.5.17",
     "postgres": "4.3.0",
     "ua-parser-js": "2.0.11"
   },
