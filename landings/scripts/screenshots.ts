@@ -144,22 +144,6 @@ async function switchFeeds(page: Page): Promise<Recording> {
       }
     })
   )
-  let frames: Frame[] = []
-  // Screenshot in a loop takes CPU from the page on CI and slows it down
-  let cdp = await page.context().newCDPSession(page)
-  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
-    void cdp.send('Page.screencastFrameAck', { sessionId })
-    frames.push({
-      image: Buffer.from(data, 'base64'),
-      time: Math.round(metadata.timestamp! * 1000)
-    })
-  })
-  await cdp.send('Page.startScreencast', {
-    everyNthFrame: 1,
-    format: 'jpeg',
-    quality: 95
-  })
-  let beforeCursor = Date.now()
   await page.evaluate(() => {
     let cursor = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     cursor.setAttribute('viewBox', '-1.5 -1.5 16 23')
@@ -184,10 +168,28 @@ async function switchFeeds(page: Page): Promise<Recording> {
     })
   })
   await page.mouse.move(targets[0]!.x, targets[0]!.y)
-  while (!frames.some(frame => frame.time > beforeCursor)) {
-    await page.waitForTimeout(16)
-  }
-  frames = frames.filter(frame => frame.time > beforeCursor)
+  await page.evaluate(
+    () =>
+      new Promise(painted => {
+        requestAnimationFrame(() => requestAnimationFrame(painted))
+      })
+  )
+  let frames: Frame[] = []
+  // Screenshot in a loop takes CPU from the page on CI and slows it down
+  let cdp = await page.context().newCDPSession(page)
+  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    void cdp.send('Page.screencastFrameAck', { sessionId })
+    frames.push({
+      image: Buffer.from(data, 'base64'),
+      time: Math.round(metadata.timestamp! * 1000)
+    })
+  })
+  await cdp.send('Page.startScreencast', {
+    everyNthFrame: 1,
+    format: 'jpeg',
+    quality: 95
+  })
+  while (frames.length === 0) await page.waitForTimeout(16)
   for (let [index, from] of targets.entries()) {
     // After the last feed cursor opens the first one to loop the animation
     let to = targets[(index + 1) % targets.length]!
