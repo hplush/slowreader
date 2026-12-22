@@ -39,18 +39,22 @@
         aria-controls={`navbar-${id}-submenu`}
         aria-expanded={!closed}
         aria-label={$t.categoryFeeds({ name })}
-        onclick={(e => {
-          // Keyboard click has zero detail and is handled in onkeydown
-          if (e.detail) toggleCategory(id)
-        }) as MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>}
-        onkeydown={(e => {
-          if (e.key === 'Enter') {
-            // KeyUX moves focus into the submenu on Enter, so it only opens
-            openCategory(id)
-          } else if (e.key === ' ') {
-            toggleCategory(id)
-          }
-        }) as KeyboardEventHandler<HTMLAnchorElement | HTMLButtonElement>}
+        onclick={
+          (e => {
+            // Keyboard click has zero detail and is handled in onkeydown
+            if (e.detail) toggleCategory(id)
+          }) as MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>
+        }
+        onkeydown={
+          (e => {
+            if (e.key === 'Enter') {
+              // KeyUX moves focus into the submenu on Enter, so it only opens
+              openCategory(id)
+            } else if (e.key === ' ') {
+              toggleCategory(id)
+            }
+          }) as KeyboardEventHandler<HTMLAnchorElement | HTMLButtonElement>
+        }
         role="menuitem"
         tabindex={-1}
       >
@@ -63,14 +67,16 @@
         aria-controls="page"
         aria-current={current ? 'page' : null}
         {href}
-        onkeydown={(e => {
-          if (e.key === 'Enter') {
-            let link = e.currentTarget
-            setTimeout(() => {
-              link.tabIndex = -1
-            }, 10)
-          }
-        }) as KeyboardEventHandler<HTMLAnchorElement | HTMLButtonElement>}
+        onkeydown={
+          (e => {
+            if (e.key === 'Enter') {
+              let link = e.currentTarget
+              setTimeout(() => {
+                link.tabIndex = -1
+              }, 10)
+            }
+          }) as KeyboardEventHandler<HTMLAnchorElement | HTMLButtonElement>
+        }
         role="menuitem"
         tabindex={-1}
       >

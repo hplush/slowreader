@@ -25,6 +25,11 @@
 
   let { expanded, groups, opened, readings, scrollTarget, stats, sync, usage } =
     $derived(page)
+
+  function scrollHere(element: HTMLDivElement): void {
+    element.scrollIntoView()
+    page.scrolled()
+  }
 </script>
 
 <Page padding title={[$t.categoriesTitle, $t.feedsTitle]}>
@@ -83,11 +88,7 @@
           {/snippet}
           <Foldable
             id={`${category.id}-feeds`}
-            {@attach category.id === $scrollTarget &&
-              ((element: HTMLDivElement) => {
-                element.scrollIntoView()
-                page.scrolled()
-              })}
+            {@attach category.id === $scrollTarget && scrollHere}
             {actions}
             disabled={feeds.length === 0}
             extra={$usage.has(category.id) ? extra : undefined}

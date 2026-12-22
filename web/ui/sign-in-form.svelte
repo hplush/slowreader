@@ -67,9 +67,11 @@
         name="username"
         autocomplete="username webauthn"
         disabled={$signingIn}
-        errorId={$signError === commonMessages.get().invalidCredentials
-          ? 'start-server-error'
-          : undefined}
+        errorId={
+          $signError === commonMessages.get().invalidCredentials
+            ? 'start-server-error'
+            : undefined
+        }
         font="mono"
         inputmode="numeric"
         label={$t.userId}
@@ -89,9 +91,11 @@
           name="password"
           autocomplete="current-password"
           disabled={$signingIn}
-          errorId={$signError === commonMessages.get().invalidCredentials
-            ? 'start-server-error'
-            : undefined}
+          errorId={
+            $signError === commonMessages.get().invalidCredentials
+              ? 'start-server-error'
+              : undefined
+          }
           font="mono"
           label={$t.password}
           required={$usePassword}

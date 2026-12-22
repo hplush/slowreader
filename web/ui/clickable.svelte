@@ -28,11 +28,13 @@
     {...props}
     aria-disabled={disabled}
     href={props.href}
-    onclick={onclick
-      ? e => {
-          if (!disabled) onclick(e)
-        }
-      : null}
+    onclick={
+      onclick
+        ? e => {
+            if (!disabled) onclick(e)
+          }
+        : null
+    }
   >
     {@render children?.()}
   </a>
@@ -40,11 +42,13 @@
   <button
     {...props}
     aria-disabled={disabled}
-    onclick={onclick
-      ? e => {
-          if (!disabled) onclick(e)
-        }
-      : null}
+    onclick={
+      onclick
+        ? e => {
+            if (!disabled) onclick(e)
+          }
+        : null
+    }
     type={props.type || 'button'}
   >
     {@render children?.()}

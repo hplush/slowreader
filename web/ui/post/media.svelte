@@ -237,14 +237,20 @@
 {#snippet image(item: ReaderMedia)}
   <!-- Firefox makes loader’s image square until it gets src -->
   <img
-    style:aspect-ratio={!loaded.has(item.url) &&
-    item.size?.width &&
-    item.size.height
-      ? `${item.size.width} / ${item.size.height}`
-      : undefined}
-    style:background-image={item.placeholder && !loaded.has(item.url)
-      ? blurredBackground(item.placeholder, item.size?.width, item.size?.height)
-      : undefined}
+    style:aspect-ratio={
+      !loaded.has(item.url) && item.size?.width && item.size.height
+        ? `${item.size.width} / ${item.size.height}`
+        : undefined
+    }
+    style:background-image={
+      item.placeholder && !loaded.has(item.url)
+        ? blurredBackground(
+            item.placeholder,
+            item.size?.width,
+            item.size?.height
+          )
+        : undefined
+    }
     class="post-media_item"
     class:is-loading={!loaded.has(item.url)}
     class:is-sticker={isSticker(item)}
@@ -412,9 +418,11 @@
     {onload}
     placeholder={isHidden(item) ? undefined : item.placeholder}
     play={item.type.startsWith('video') && !item.type.endsWith(';mode=gif')}
-    poster={isHidden(item)
-      ? undefined
-      : getMediaPreview(item, $saveData, $downloadedMedia)}
+    poster={
+      isHidden(item)
+        ? undefined
+        : getMediaPreview(item, $saveData, $downloadedMedia)
+    }
     round={isRoundVideo(item)}
     sensitive={isHidden(item)}
     url={item.url}
@@ -485,12 +493,14 @@
     })}
   {:else if item.type.startsWith('image') && broken.has(item.url)}
     <span
-      style:width={!cell && item.size?.width
-        ? `${item.size.width}px`
-        : undefined}
-      style:aspect-ratio={!cell && item.size?.width && item.size.height
-        ? `${item.size.width} / ${item.size.height}`
-        : undefined}
+      style:width={
+        !cell && item.size?.width ? `${item.size.width}px` : undefined
+      }
+      style:aspect-ratio={
+        !cell && item.size?.width && item.size.height
+          ? `${item.size.width} / ${item.size.height}`
+          : undefined
+      }
       class="post-media_item is-broken"
       class:is-sticker={isSticker(item)}
     >
@@ -541,10 +551,12 @@
       class="post-media_open"
       aria-controls={VIEWER_ID}
       aria-haspopup="dialog"
-      aria-label={item.alt ||
+      aria-label={
+        item.alt ||
         (item.type.startsWith('video') && !item.type.endsWith(';mode=gif')
           ? $t.openVideo
-          : $t.openImage)}
+          : $t.openImage)
+      }
       data-viewer-url={item.url}
       onclick={event => {
         onopen(item.url, event.currentTarget)
@@ -618,7 +630,11 @@
         <div class="post-media_collage">
           {#each layout.rows as row, rowIndex (rowIndex)}
             <div style:aspect-ratio={row.shape} class="post-media_row">
-              {#each row.blocks as block (block.type === 'column' ? `column${block.cells[0]!.index}` : block.index)}
+              {#each
+                row.blocks as block (block.type === 'column'
+                  ? `column${block.cells[0]!.index}`
+                  : block.index)
+              }
                 {#if block.type === 'column'}
                   <div style:flex-grow={block.shape} class="post-media_column">
                     {#each block.cells as cell (cell.index)}

@@ -892,7 +892,7 @@
       }}
       playsinline
     >
-      {#each entry.sources ?? [] as source, sourceIndex (`${source.url}${sourceIndex}`)}
+      {#each entry.sources as source, i (`${source.url}${i}`)}
         <source src={source.url} type={source.type} />
       {/each}
       {#if !isLoaderMedia(entry.url)}
@@ -932,7 +932,7 @@
       playsinline
       preload={slideIndex === index ? 'auto' : 'none'}
     >
-      {#each entry.sources ?? [] as source, sourceIndex (`${source.url}${sourceIndex}`)}
+      {#each entry.sources as source, i (`${source.url}${i}`)}
         <source src={source.url} type={source.type} />
       {/each}
       {#if !isLoaderMedia(entry.url)}
@@ -1062,13 +1062,15 @@
             style:left={`${box.left}px`}
             style:width={`${box.width}px`}
             style:height={`${box.height}px`}
-            style:transform={slideIndex === index && pinchView
-              ? `translate(${pinchView.x}px, ${pinchView.y}px) ` +
-                `scale(${pinchView.scale})`
-              : undefined}
-            style:translate={slideIndex === index && dragY
-              ? `0 ${dragY}px`
-              : undefined}
+            style:transform={
+              slideIndex === index && pinchView
+                ? `translate(${pinchView.x}px, ${pinchView.y}px) ` +
+                  `scale(${pinchView.scale})`
+                : undefined
+            }
+            style:translate={
+              slideIndex === index && dragY ? `0 ${dragY}px` : undefined
+            }
             class="viewer_photo"
             class:is-blurred={$isSensitiveHidden(entry)}
             class:is-dragging={dragging}
@@ -1119,11 +1121,13 @@
             style:aspect-ratio={getThumbnailRatio(entry)}
             class="viewer_thumbnail"
             aria-current={thumbnailIndex === visible ? 'true' : undefined}
-            aria-label={entry.alt ||
+            aria-label={
+              entry.alt ||
               $t.imagePosition({
                 current: $i18nFormat.number(thumbnailIndex + 1),
                 total: $i18nFormat.number(items.length)
-              })}
+              })
+            }
             onclick={() => {
               current.set(thumbnailIndex)
             }}
@@ -1219,7 +1223,9 @@
     {#if items.length > 1}
       <span class="sr-only" aria-live="polite">{position}</span>
     {/if}
-    {#if (hasAlt || !album.protect) && !($thumbnails && $layoutType === 'mobile')}
+    {#if
+      (hasAlt || !album.protect) && !($thumbnails && $layoutType === 'mobile')
+    }
       <div class="viewer_actions">
         {#if hasAlt}
           <Clickable

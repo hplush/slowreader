@@ -96,8 +96,9 @@
         <NavbarButton
           name={$t.refresh}
           anchor="refresh"
-          dot={$refreshStatus === 'error' ||
-            $refreshStatus === 'refreshingError'}
+          dot={
+            $refreshStatus === 'error' || $refreshStatus === 'refreshingError'
+          }
           href={getPopupHash($router, 'refresh', '1')}
           onclick={e => {
             e.preventDefault()
@@ -109,9 +110,9 @@
             <NavbarProgress {...$refreshTotalProgress} />
           {:else}
             <Icon
-              path={$refreshStatus === 'done'
-                ? mdiCheckCircleOutline
-                : mdiRefresh}
+              path={
+                $refreshStatus === 'done' ? mdiCheckCircleOutline : mdiRefresh
+              }
             />
           {/if}
         </NavbarButton>

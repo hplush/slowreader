@@ -18,11 +18,12 @@
 {#each $visibleSlowMenu as [category, feeds] (category.id)}
   <NavbarCategory
     id={category.id}
-    name={category.id === GENERAL_CATEGORY
-      ? $t.generalCategory
-      : category.title}
-    current={$router.route === 'slow' &&
-      $router.params.category === category.id}
+    name={
+      category.id === GENERAL_CATEGORY ? $t.generalCategory : category.title
+    }
+    current={
+      $router.route === 'slow' && $router.params.category === category.id
+    }
     href={getURL({ params: { category: category.id }, route: 'slow' })}
     number={feeds.reduce((sum, [, unread]) => sum + unread, 0)}
   >

@@ -116,9 +116,11 @@
           <Loader
             size="wide"
             track="refresh-media"
-            value={!$isRefreshing && $mediaStatistics.total === 0
-              ? 1
-              : $mediaProgress}
+            value={
+              !$isRefreshing && $mediaStatistics.total === 0
+                ? 1
+                : $mediaProgress
+            }
           />
         </Stack>
       {/if}
@@ -133,7 +135,13 @@
       {#if $refreshErrors.length > 0 || $mediaErrors.length > 0}
         <Stack>
           <Title>{$t.errors}</Title>
-          {#if $extensionStore && $refreshErrors.length + $mediaErrors.length > 1 && !$extensionState && !$wrapperState && $layoutType !== 'mobile'}
+          {#if
+            $extensionStore &&
+            $refreshErrors.length + $mediaErrors.length > 1 &&
+            !$extensionState &&
+            !$wrapperState &&
+            $layoutType !== 'mobile'
+          }
             <InstallExtension text={$t.extension} />
           {/if}
           <ErrorList

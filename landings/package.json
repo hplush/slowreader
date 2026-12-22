@@ -18,6 +18,6 @@
     "postcss-smooth-shadow": "0.3.2",
     "sharp": "0.35.6",
     "typograf": "7.9.1",
-    "vite": "8.4.4"
+    "vite": "8.4.5"
   }
 }

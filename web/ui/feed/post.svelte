@@ -148,6 +148,20 @@
     if ('origin' in post) return likes?.get(post.url)
     return $likedPosts?.get(post.id) ?? $likedPosts?.get(post.url)
   })
+  let swipeReaction = $derived(
+    reacted &&
+      !dynamic &&
+      swipePostReaction(
+        reacted,
+        () => alreadyLiked,
+        swipe => {
+          onswipe(swipe)
+          if (swipe && swipe.thumb !== 'swiping') {
+            void readOnDislike(swipe.type === 'dislike' && swipe.pressed)
+          }
+        }
+      )
+  )
   let viewerSource = $derived(
     'origin' in post ? undefined : getPostPopupParam(post)
   )
@@ -211,18 +225,7 @@
   class:is-protected={post.protected}
   class:is-read={read}
   {@attach trackPostLinks(tracked)}
-  {@attach reacted &&
-    !dynamic &&
-    swipePostReaction(
-      reacted,
-      () => alreadyLiked,
-      swipe => {
-        onswipe(swipe)
-        if (swipe && swipe.thumb !== 'swiping') {
-          void readOnDislike(swipe.type === 'dislike' && swipe.pressed)
-        }
-      }
-    )}
+  {@attach swipeReaction}
   oncopy={event => {
     if (post.protected) event.preventDefault()
   }}
@@ -235,8 +238,9 @@
       aria-label={coach ? (post.title ?? undefined) : undefined}
       aria-labelledby={coach ? undefined : `feed-content-${post.id}`}
       data-anchor="post"
-      href={$param &&
-        getPopupHash(highlight ? undefined : $router, 'post', $param)}
+      href={
+        $param && getPopupHash(highlight ? undefined : $router, 'post', $param)
+      }
     ></a>
   {/if}
   <article id={`feed-content-${post.id}`} class="feed-post_content">
@@ -262,9 +266,11 @@
               avatarSize="medium"
               feedId={author.page ? undefined : author.feedId}
               handle={coach ? undefined : author.handle}
-              href={author.page
-                ? undefined
-                : getPopupHash($router, 'feed', author.url)}
+              href={
+                author.page
+                  ? undefined
+                  : getPopupHash($router, 'feed', author.url)
+              }
               title={author.title}
               variant="secondary"
             />
@@ -412,8 +418,10 @@
           {/if}
           {#if more}
             <Button
-              href={$param &&
-                getPopupHash(highlight ? undefined : $router, 'post', $param)}
+              href={
+                $param &&
+                getPopupHash(highlight ? undefined : $router, 'post', $param)
+              }
               icon={mdiChevronRight}
               joined={url ? 'end' : undefined}
               size="icon"

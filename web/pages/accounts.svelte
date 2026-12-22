@@ -253,9 +253,11 @@
                   autofocus
                   disabled={$submitting}
                   errorId={$error ? 'accounts-error' : undefined}
-                  inputmode={AUTOCOMPLETE[$step.field] === 'one-time-code'
-                    ? 'numeric'
-                    : undefined}
+                  inputmode={
+                    AUTOCOMPLETE[$step.field] === 'one-time-code'
+                      ? 'numeric'
+                      : undefined
+                  }
                   label={$label ?? $t[`${$step.field}Field`]}
                   required
                   type={TYPES[$step.field]}

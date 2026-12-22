@@ -35,14 +35,16 @@
   aria-current={current ? 'page' : null}
   {href}
   {onclick}
-  onkeydown={(e => {
-    if (e.key === 'Enter') {
-      let item = e.currentTarget
-      setTimeout(() => {
-        item.tabIndex = -1
-      }, 10)
-    }
-  }) as KeyboardEventHandler<HTMLAnchorElement | HTMLButtonElement>}
+  onkeydown={
+    (e => {
+      if (e.key === 'Enter') {
+        let item = e.currentTarget
+        setTimeout(() => {
+          item.tabIndex = -1
+        }, 10)
+      }
+    }) as KeyboardEventHandler<HTMLAnchorElement | HTMLButtonElement>
+  }
   role="menuitem"
   tabindex={-1}
   title={name && name.length > 15 ? name : null}

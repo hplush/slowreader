@@ -19,9 +19,9 @@
   class:is-posts={progress.stage === 'posts'}
   class:is-spinning={value === undefined}
   {@attach () => reportLoader('refresh')}
-  aria-label={progress.stage === 'other'
-    ? $refreshMessages.other
-    : $t.postRefreshing}
+  aria-label={
+    progress.stage === 'other' ? $refreshMessages.other : $t.postRefreshing
+  }
   aria-valuenow={value === undefined ? undefined : value * 100}
   role="progressbar"
   viewBox="0 0 12 12"

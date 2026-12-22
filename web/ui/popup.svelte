@@ -51,8 +51,9 @@
   <header
     class="popup_header"
     class:is-comfort-mode={$layoutType !== 'desktop' && $themeMode !== 'fast'}
-    class:is-non-comfort-mode={$layoutType !== 'desktop' &&
-      $themeMode === 'fast'}
+    class:is-non-comfort-mode={
+      $layoutType !== 'desktop' && $themeMode === 'fast'
+    }
   >
     <div class="popup_center">
       <div

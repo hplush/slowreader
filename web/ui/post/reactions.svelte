@@ -24,13 +24,15 @@
       <li>
         <a
           class="post-reactions_link"
-          aria-controls={reaction.popup
-            ? getPopupId('post', reaction.popup)
-            : null}
+          aria-controls={
+            reaction.popup ? getPopupId('post', reaction.popup) : null
+          }
           aria-haspopup={reaction.popup ? 'dialog' : null}
-          href={reaction.popup
-            ? getPopupHash($router, 'post', reaction.popup)
-            : reaction.url}
+          href={
+            reaction.popup
+              ? getPopupHash($router, 'post', reaction.popup)
+              : reaction.url
+          }
           rel={reaction.popup ? null : 'noopener'}
           target={reaction.popup ? null : '_blank'}
         >

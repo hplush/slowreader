@@ -49,7 +49,8 @@
         }}
         readonly
         rows={rows ? Math.min(String(value).split('\n').length, rows) : null}
-        {value}></textarea>
+        {value}
+      ></textarea>
     </div>
   {:else}
     <div class:sr-only={hiddenLabel}>

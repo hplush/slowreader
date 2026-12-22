@@ -18,9 +18,9 @@
 </script>
 
 <span
-  style:background-image={placeholder
-    ? blurredBackground(placeholder, width, height)
-    : undefined}
+  style:background-image={
+    placeholder ? blurredBackground(placeholder, width, height) : undefined
+  }
   class="broken-image"
   aria-label={alt || undefined}
   role={alt ? 'img' : undefined}

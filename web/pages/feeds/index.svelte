@@ -262,7 +262,10 @@
           useful={$openableMenu.slow && $needUsefulReminder}
         />
       {:else if reader && $pages}
-        {#if $readingPage || $list?.some(post => !post.read && !$moved?.has(post.id))}
+        {#if
+          $readingPage ||
+          $list?.some(post => !post.read && !$moved?.has(post.id))
+        }
           <Button
             anchor="read-page"
             icon={mdiCheckboxMultipleMarkedOutline}

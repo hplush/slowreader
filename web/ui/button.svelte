@@ -62,6 +62,7 @@
   } = $props()
 
   let title = $state('')
+  let iconOnly = $derived(size === 'icon' || size === 'icon-pill')
 </script>
 
 <Clickable
@@ -92,7 +93,7 @@
   data-anchor={anchor ?? null}
   disabled={!!loader || !!disabled}
   {onclick}
-  title={size === 'icon' || size === 'icon-pill' ? title : undefined}
+  title={iconOnly ? title : undefined}
 >
   <span class="button_loader">
     {#if loader}
@@ -107,10 +108,7 @@
   </span>
   <span
     class="button_cap"
-    {@attach !!icon &&
-      size !== 'icon' &&
-      size !== 'icon-pill' &&
-      hideIconsOnWrap('.button_text')}
+    {@attach !!icon && !iconOnly && hideIconsOnWrap('.button_text')}
     aria-hidden={!!loader}
   >
     {#if icon}
@@ -120,9 +118,9 @@
     {/if}
     <span
       class="button_text"
-      class:sr-only={size === 'icon' || size === 'icon-pill'}
+      class:sr-only={iconOnly}
       {@attach span => {
-        if (size === 'icon' || size === 'icon-pill') {
+        if (iconOnly) {
           title = span.textContent.trim() || ''
         }
       }}

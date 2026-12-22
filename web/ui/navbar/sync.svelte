@@ -52,7 +52,9 @@
     >
       {#if $syncStatus === 'wait' || $syncStatus === 'disconnected'}
         {$t.offlineStatus}
-      {:else if $syncStatus === 'connecting' || $syncStatus === 'connectingAfterWait'}
+      {:else if
+        $syncStatus === 'connecting' || $syncStatus === 'connectingAfterWait'
+      }
         {$t.connectingStatus}
       {:else if $syncStatus === 'sending' || $syncStatus === 'sendingAfterWait'}
         {$t.sending}

@@ -209,8 +209,10 @@
             aside={dateInByline ? date : undefined}
             loader={popup.loader}
             post={$post}
-            protect={(feed && $feed!.protected) ||
-              ('protected' in $post && $post.protected)}
+            protect={
+              (feed && $feed!.protected) ||
+              ('protected' in $post && $post.protected)
+            }
             {reacted}
             repostHref={feed && getPopupHash($router, 'feed', $feed!.url)}
             userPostUrl={$userPostUrl}
@@ -243,7 +245,11 @@
                 </Button>
                 {@render share()}
               </Stack>
-            {:else if $extractStatus && $extractStatus.status !== 'done' && (!$canShare || $layoutType === 'desktop')}
+            {:else if
+              $extractStatus &&
+              $extractStatus.status !== 'done' &&
+              (!$canShare || $layoutType === 'desktop')
+            }
               <Stack gap="xs" row>
                 <Button
                   {@attach link => {

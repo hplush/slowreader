@@ -45,9 +45,11 @@
       {#if $step.type === 'passkey'}
         <Note
           icon={mdiCheckCircleOutline}
-          title={$step.provider
-            ? $t.passkeySavedIn({ provider: $step.provider })
-            : $t.passkeySaved}
+          title={
+            $step.provider
+              ? $t.passkeySavedIn({ provider: $step.provider })
+              : $t.passkeySaved
+          }
           variant="good"
         >
           {$t.passkeySavedDesc}

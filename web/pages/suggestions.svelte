@@ -40,7 +40,9 @@
   <Stack gap="xl">
     <Stack gap="l">
       <p>
-        {#each $t.description.split(/\{(likes|dislikes)\}/) as part, index (index)}
+        {#each
+          $t.description.split(/\{(likes|dislikes)\}/) as part, index (index)
+        }
           {#if index % 2 === 0}
             {part}
           {:else if part === 'likes'}
@@ -79,12 +81,14 @@
           <Stack>
             <Stack controls={`${action}-feeds`} gap="xs" role="menuitem">
               <Title
-                icon={{
-                  filter: mdiFilterPlusOutline,
-                  toFun: mdiFood,
-                  toUseful: mdiFire,
-                  unfollow: mdiTrashCanOutline
-                }[action]}
+                icon={
+                  {
+                    filter: mdiFilterPlusOutline,
+                    toFun: mdiFood,
+                    toUseful: mdiFire,
+                    unfollow: mdiTrashCanOutline
+                  }[action]
+                }
               >
                 {$t[action]}
               </Title>

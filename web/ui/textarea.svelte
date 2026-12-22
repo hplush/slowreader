@@ -49,7 +49,8 @@
     }}
     rows={2}
     {value}
-    {...props}></textarea>
+    {...props}
+  ></textarea>
   {#if error}
     <div class="textarea_error">
       <Error id={`${id}-error`}>{error}</Error>

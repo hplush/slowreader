@@ -70,8 +70,10 @@
     <NavbarItem
       name={$pageNames[route]}
       current={$router.route === route}
-      dot={(route === 'cloud' && $syncStatusType === 'error') ||
-        (route === 'accounts' && $accountsNeedSignIn)}
+      dot={
+        (route === 'cloud' && $syncStatusType === 'error') ||
+        (route === 'accounts' && $accountsNeedSignIn)
+      }
       href={getURL({ params: {}, route })}
       icon={ICONS[route]}
     />

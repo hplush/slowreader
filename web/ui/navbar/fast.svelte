@@ -13,11 +13,12 @@
 <div class="navbar-fast">
   {#each $visibleFastMenu as category (category.id)}
     <NavbarItem
-      name={category.id === GENERAL_CATEGORY
-        ? $t.generalCategory
-        : category.title}
-      current={$router.route === 'fast' &&
-        $router.params.category === category.id}
+      name={
+        category.id === GENERAL_CATEGORY ? $t.generalCategory : category.title
+      }
+      current={
+        $router.route === 'fast' && $router.params.category === category.id
+      }
       href={getURL({ params: { category: category.id }, route: 'fast' })}
     />
   {/each}

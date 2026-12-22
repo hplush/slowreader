@@ -16,11 +16,11 @@
     "test:offline:coverage": "bnt --test-force-exit --coverage 100 --coverage-exclude '{db/index.ts,db/pg18.ts,aaguids/utils.ts,../api/**,../proxy/**,test.ts,test/**}'"
   },
   "dependencies": {
-    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite": "0.6.4",
     "@electric-sql/pglite-tools": "0.4.17",
     "@logux/actions": "0.8.1",
-    "@logux/core": "0.12.3",
-    "@logux/server": "0.17.2",
+    "@logux/core": "0.12.4",
+    "@logux/server": "0.17.3",
     "@simplewebauthn/server": "14.2.1",
     "@slowreader/api": "workspace:*",
     "@slowreader/proxy": "workspace:*",

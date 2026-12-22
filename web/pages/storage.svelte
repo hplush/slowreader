@@ -39,9 +39,9 @@
       <Output
         font="normal"
         label={$t.size}
-        value={$size === undefined
-          ? $t.sizeLoading
-          : formatSize($i18nFormat, $size)}
+        value={
+          $size === undefined ? $t.sizeLoading : formatSize($i18nFormat, $size)
+        }
       />
       <Stack gap="s" row>
         <Button
@@ -68,9 +68,11 @@
       <Output
         font="normal"
         label={$t.mediaSize}
-        value={$mediaSize === undefined
-          ? $t.sizeLoading
-          : formatSize($i18nFormat, $mediaSize)}
+        value={
+          $mediaSize === undefined
+            ? $t.sizeLoading
+            : formatSize($i18nFormat, $mediaSize)
+        }
       />
       <Button
         icon={mdiImageRemoveOutline}
