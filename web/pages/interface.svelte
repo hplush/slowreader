@@ -3,11 +3,13 @@
     mdiAnimationOutline,
     mdiButtonCursor,
     mdiThemeLightDark,
+    mdiVibrate,
     mdiWeatherNight,
     mdiWeatherSunny
   } from '@mdi/js'
   import {
     customPostFont,
+    disableHaptics,
     i18nFormat,
     POST_FONTS,
     type PostFont,
@@ -21,6 +23,7 @@
     useReducedMotion
   } from '@slowreader/core'
 
+  import { hasHaptics } from '../main/wrapper.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import FontPreview from '../ui/font-preview.svelte'
   import FrozenPosition from '../ui/frozen-position.svelte'
@@ -139,6 +142,13 @@
           icon={mdiAnimationOutline}
           label={$t.useAnimations}
           reverseStore={useReducedMotion}
+        />
+      {/if}
+      {#if $hasHaptics}
+        <Switch
+          icon={mdiVibrate}
+          label={$t.haptics}
+          reverseStore={disableHaptics}
         />
       {/if}
     </Stack>

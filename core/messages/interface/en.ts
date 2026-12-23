@@ -3,6 +3,7 @@ import { i18n } from '../../i18n.ts'
 export const interfaceMessages = i18n('interface', {
   applicationGroup: 'Application',
   fontGroup: 'Font',
+  haptics: 'Haptics',
   pageTitle: 'Interface',
   postLineHeight: 'Line spacing',
   postLineHeightCompact: 'Compact',

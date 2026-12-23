@@ -250,6 +250,7 @@ describe('export page', () => {
       samples: [{ id: post, post: { intro: 'Post 1' } }],
       settings: {
         customPostFont: '',
+        disableHaptics: false,
         fastPostsMaxAge: 604800,
         generalReader: 'feed',
         markReadOn: 'open',

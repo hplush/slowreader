@@ -20,6 +20,7 @@ import {
 import { GENERAL_CATEGORY } from '../schema.ts'
 import {
   customPostFont,
+  disableHaptics,
   fastPostsMaxAge,
   generalReader,
   markReadOn,
@@ -198,6 +199,7 @@ export const exportPage = createPage('export', () => {
 
     let settings = {
       customPostFont: customPostFont.get(),
+      disableHaptics: disableHaptics.get(),
       fastPostsMaxAge: fastPostsMaxAge.get(),
       generalReader: generalReader.get(),
       markReadOn: markReadOn.get(),

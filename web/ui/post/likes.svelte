@@ -11,6 +11,7 @@
     togglePostReaction
   } from '@slowreader/core'
 
+  import { playHaptic } from '../../main/wrapper.ts'
   import Button, { type ButtonVariant } from '../button.svelte'
   import Stack from '../stack.svelte'
 
@@ -34,6 +35,7 @@
     icon={liked === true ? mdiThumbUp : mdiThumbUpOutline}
     joined="start"
     onclick={() => {
+      playHaptic('reaction')
       togglePostReaction(post, liked, 'like')
       onreact?.(liked === true ? undefined : true)
     }}
@@ -48,6 +50,7 @@
     icon={liked === false ? mdiThumbDown : mdiThumbDownOutline}
     joined="end"
     onclick={() => {
+      playHaptic('reaction')
       togglePostReaction(post, liked, 'dislike')
       onreact?.(liked === false ? undefined : false)
     }}

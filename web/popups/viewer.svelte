@@ -58,6 +58,7 @@
   import { autoplayOnlyInside, hiddenControls, mediaSrc } from '../lib/media.ts'
   import { canShare, canShareFiles, shareFile, shareUrl } from '../lib/share.ts'
   import { getOpenerSize, VIEWER_ID } from '../lib/viewer.ts'
+  import { playHaptic } from '../main/wrapper.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import BrokenImage from '../ui/broken-image.svelte'
   import Button from '../ui/button.svelte'
@@ -361,7 +362,11 @@
     let timeout: ReturnType<typeof setTimeout> | undefined
     // Safari has no scrollend yet
     let unbindScroll = on(element, 'scroll', () => {
-      if (!scrollingTo) visible = getScrolled()
+      if (!scrollingTo) {
+        let next = getScrolled()
+        if (next !== visible) playHaptic('photo')
+        visible = next
+      }
       clearTimeout(timeout)
       timeout = setTimeout(settle, 150)
     })

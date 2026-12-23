@@ -35,6 +35,7 @@
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
+  import { playHaptic } from '../../main/wrapper.ts'
   import { getPopupHash, getURL } from '../../stores/url-router.ts'
   import Button from '../../ui/button.svelte'
   import FeedLink from '../../ui/feed-link.svelte'
@@ -86,6 +87,11 @@
   let pages = $derived(
     reader?.pagination.type === 'number' ? reader.pagination.pages : undefined
   )
+
+  function readPage(): Promise<void> | undefined {
+    playHaptic('read')
+    return reader?.readPage()
+  }
 
   function keepMenuScroll(reading: FeedsPage['reading']): Attachment {
     return element => {
@@ -256,7 +262,7 @@
         <NextPagination
           loader={!!$readingPage}
           next={$hasNext ? $nextFrom : undefined}
-          onread={reader.readPage}
+          onread={readPage}
           page={$pageNumber ?? 0}
           prev={$prevFrom}
           useful={$openableMenu.slow && $needUsefulReminder}
@@ -270,7 +276,7 @@
             anchor="read-page"
             icon={mdiCheckboxMultipleMarkedOutline}
             loader={$readingPage}
-            onclick={reader.readPage}
+            onclick={readPage}
             size="wide"
             variant={$readingPage ? 'secondary' : 'attention'}
           >

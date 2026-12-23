@@ -7,6 +7,7 @@
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
+  import { hasHaptics } from '../../main/wrapper.ts'
   import InterfacePage from '../../pages/interface.svelte'
   import { systemReducedMotion } from '../../stores/media-queries.ts'
   import Scene from '../scene.svelte'
@@ -24,7 +25,7 @@
 </Story>
 
 <Story
-  name="Mobile, Reduced Motion & Own Font"
+  name="Mobile, Reduced Motion, Haptics & Own Font"
   asChild
   globals={{ viewport: { value: 'mobile2' } }}
   parameters={{ layout: 'fullscreen' }}
@@ -33,6 +34,7 @@
     oninit={() => {
       // @ts-expect-error Hack for tests
       systemReducedMotion.set(true)
+      hasHaptics.set(true)
       textSize.set(150)
       postFont.set('custom')
       postLineHeight.set('relaxed')

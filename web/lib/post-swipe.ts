@@ -10,6 +10,7 @@ import {
 import type { Attachment } from 'svelte/attachments'
 import { on } from 'svelte/events'
 
+import { playHaptic } from '../main/wrapper.ts'
 import { isMotionReduced } from '../stores/media-queries.ts'
 
 export type PostSwipe = {
@@ -71,6 +72,7 @@ export function swipePostReaction(
         | { height: number; left: number; top: number; width: number }
         | undefined
       let shown: PostSwipe | undefined
+      let ready = false
 
       function release(react: boolean): void {
         forget?.()
@@ -125,6 +127,8 @@ export function swipePostReaction(
           }
           card.style.rotate = `${getSwipeAngle(dx)}rad`
           let { enough, type } = getSwipeReaction(dx)
+          if (enough && !ready) playHaptic('reaction')
+          ready = enough
           let pressed = (getLiked() === (type === 'like')) !== enough
           if (shown?.type !== type || shown.pressed !== pressed) {
             shown = {

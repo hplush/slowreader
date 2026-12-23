@@ -3,6 +3,7 @@
 
 import {
   createResponse,
+  disableHaptics,
   fatal,
   fromBase64,
   type RequestMethod,
@@ -14,10 +15,18 @@ import { atom } from 'nanostores'
 import {
   BRIDGE,
   type FromWrapper,
+  type HapticStep,
   MIN_BRIDGE,
   type ToWrapper,
   type WrapperAnswer
 } from '../../android/api.ts'
+
+const HAPTICS = {
+  photo: [{ delay: 0, primitive: 'lowTick', scale: 0.4 }],
+  reaction: [{ delay: 0, primitive: 'click', scale: 0.4 }],
+  read: [{ delay: 0, primitive: 'tick', scale: 0.6 }],
+  unread: [{ delay: 0, primitive: 'lowTick', scale: 0.6 }]
+} satisfies Record<string, HapticStep[]>
 
 let port: MessagePort | undefined
 let answers = new Map<number, (answer: WrapperAnswer) => void>()
@@ -88,6 +97,11 @@ function onMessage(message: FromWrapper): void {
     }
     finishWaiting?.()
     wrapperState.set('connected')
+    hasHaptics.set(
+      Object.values(HAPTICS)
+        .flat()
+        .every(step => message.primitives.includes(step.primitive))
+    )
     if (message.bridge < MIN_BRIDGE) fatal.set({ type: 'outdatedWrapper' })
   } else if (message.type === 'pong') {
     finishWaiting?.()
@@ -200,6 +214,13 @@ export const wrapperRequest: RequestMethod = async (
       type: 'fetch'
     })
   })
+}
+
+export const hasHaptics = atom(false)
+
+export function playHaptic(name: keyof typeof HAPTICS): void {
+  if (!hasHaptics.get() || disableHaptics.get()) return
+  post({ steps: HAPTICS[name], type: 'haptic' })
 }
 
 function getIntent(path: string): string {

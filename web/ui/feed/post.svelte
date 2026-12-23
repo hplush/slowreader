@@ -39,6 +39,7 @@
   import { trackPostLinks } from '../../lib/post-links.ts'
   import { type PostSwipe, swipePostReaction } from '../../lib/post-swipe.ts'
   import { openViewerFrom } from '../../lib/viewer.ts'
+  import { playHaptic } from '../../main/wrapper.ts'
   import { getPopupHash } from '../../stores/url-router.ts'
   import Button from '../button.svelte'
   import FeedLink from '../feed-link.svelte'
@@ -121,6 +122,7 @@
 
   function toggleRead(): Promise<void> {
     readByDislike = false
+    playHaptic(read ? 'unread' : 'read')
     return changeCardRead(!read)
   }
 
