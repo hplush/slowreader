@@ -69,7 +69,7 @@ Do it only once:
    ```
 
 4. Put the fingerprint to `web/public/.well-known/assetlinks.json` and release the web client. Without it the browser will not trust the app.
-5. Register `app.slowreader.beta` with this fingerprint in [limited distribution account](https://developer.android.com/developer-verification/guides/limited-distribution). Without it, from 2027 Android will install the app only by `adb`.
+5. Create a limited distribution account in [Android Developer Console](https://android.google.com/developerconsole) and register `app.slowreader.beta` with this fingerprint there. Without it, from 2027 Android will install the app only by `adb`.
 
 ### Build APK
 
