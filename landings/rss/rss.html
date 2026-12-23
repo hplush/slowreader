@@ -135,32 +135,68 @@
             </div>
           </div>
           <div class="devices">
-            <picture class="phone">
-              <source
-                media="(width > 64rem) and (aspect-ratio > 1)"
-                sizes="calc(min(38vw, 100vh - 13rem) * 0.436)"
-                srcset="../screenshots/slow-phone.webp"
-              />
-              <img
-                class="phone_screen"
-                alt="Slow Reader on a phone with a post liked by swipe"
-                height="915"
-                width="412"
-              />
-            </picture>
-            <picture class="laptop">
-              <source
-                media="(width > 64rem) and (aspect-ratio > 1)"
-                sizes="calc(min(38vw, 100vh - 13rem) * 1.31)"
-                srcset="../screenshots/suggestions-laptop.webp"
-              />
-              <img
-                class="laptop_screen"
-                alt="Slow Reader on a laptop with suggestions to move feeds between Useful and Fun"
-                height="860"
-                width="1290"
-              />
-            </picture>
+            <div class="phone">
+              <div class="phone_screen">
+                <div class="phone_status" aria-hidden="true">
+                  <span class="phone_time">9:30</span>
+                  <svg class="phone_icons" viewBox="0 0 51 14">
+                    <path
+                      d="M8.5 13.5 0 4a12.7 12.7 0 0 1 17 0zM36 .5v13H23zM44 0h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2"
+                    />
+                  </svg>
+                </div>
+                <picture>
+                  <source
+                    media="(width > 64rem) and (aspect-ratio > 1)"
+                    sizes="calc(min(38vw, 100vh - 13rem) * 0.436)"
+                    srcset="../screenshots/slow-phone.webp"
+                  />
+                  <img
+                    class="phone_app"
+                    alt="Slow Reader on a phone with a post liked by swipe"
+                    height="855"
+                    width="412"
+                  />
+                </picture>
+              </div>
+            </div>
+            <div class="laptop">
+              <div class="laptop_screen">
+                <div class="laptop_tabs" aria-hidden="true">
+                  <div class="laptop_tab">
+                    <img
+                      class="laptop_icon"
+                      alt=""
+                      height="32"
+                      src="../generated/logo-64.avif"
+                      width="32"
+                    />
+                    <span class="laptop_title"
+                      >Suggestions › Feeds › Slow Reader</span
+                    >
+                    <svg class="laptop_close" viewBox="0 0 10 10">
+                      <path d="m1 1 8 8M9 1 1 9" />
+                    </svg>
+                  </div>
+                  <svg class="laptop_add" viewBox="0 0 14 14">
+                    <path d="M7 0v14M0 7h14" />
+                  </svg>
+                </div>
+                <picture>
+                  <source
+                    media="(width > 64rem) and (aspect-ratio > 1)"
+                    sizes="calc(min(38vw, 100vh - 13rem) * 1.31)"
+                    srcset="../screenshots/suggestions-laptop.webp"
+                  />
+                  <img
+                    class="laptop_app"
+                    alt="Slow Reader on a laptop with suggestions to move feeds between Useful and Fun"
+                    height="826"
+                    width="1290"
+                  />
+                </picture>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -168,34 +204,70 @@
       <section class="section is-mobile is-screenshots">
         <div class="collage">
           <div class="collage_box">
-            <picture class="laptop">
-              <source
-                media="(width <= 64rem), (aspect-ratio <= 1)"
-                sizes="calc(min(100vw - 0.5rem, (100vh - 7rem) * 0.6) * 1.23)"
-                srcset="../screenshots/suggestions-laptop.webp"
-              />
-              <img
-                class="laptop_screen"
-                alt="Slow Reader on a laptop with suggestions to move feeds between Useful and Fun"
-                height="860"
-                loading="lazy"
-                width="1290"
-              />
-            </picture>
-            <picture class="phone">
-              <source
-                media="(width <= 64rem), (aspect-ratio <= 1)"
-                sizes="calc(min(100vw - 0.5rem, (100vh - 7rem) * 0.6) * 0.51)"
-                srcset="../screenshots/slow-phone.webp"
-              />
-              <img
-                class="phone_screen"
-                alt="Slow Reader on a phone with a post liked by swipe"
-                height="915"
-                loading="lazy"
-                width="412"
-              />
-            </picture>
+            <div class="laptop">
+              <div class="laptop_screen">
+                <div class="laptop_tabs" aria-hidden="true">
+                  <div class="laptop_tab">
+                    <img
+                      class="laptop_icon"
+                      alt=""
+                      height="32"
+                      src="../generated/logo-64.avif"
+                      width="32"
+                    />
+                    <span class="laptop_title"
+                      >Suggestions › Feeds › Slow Reader</span
+                    >
+                    <svg class="laptop_close" viewBox="0 0 10 10">
+                      <path d="m1 1 8 8M9 1 1 9" />
+                    </svg>
+                  </div>
+                  <svg class="laptop_add" viewBox="0 0 14 14">
+                    <path d="M7 0v14M0 7h14" />
+                  </svg>
+                </div>
+                <picture>
+                  <source
+                    media="(width <= 64rem), (aspect-ratio <= 1)"
+                    sizes="calc(min(100vw - 0.5rem, (100vh - 7rem) * 0.6) * 1.23)"
+                    srcset="../screenshots/suggestions-laptop.webp"
+                  />
+                  <img
+                    class="laptop_app"
+                    alt="Slow Reader on a laptop with suggestions to move feeds between Useful and Fun"
+                    height="826"
+                    loading="lazy"
+                    width="1290"
+                  />
+                </picture>
+              </div>
+            </div>
+            <div class="phone">
+              <div class="phone_screen">
+                <div class="phone_status" aria-hidden="true">
+                  <span class="phone_time">9:30</span>
+                  <svg class="phone_icons" viewBox="0 0 51 14">
+                    <path
+                      d="M8.5 13.5 0 4a12.7 12.7 0 0 1 17 0zM36 .5v13H23zM44 0h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2"
+                    />
+                  </svg>
+                </div>
+                <picture>
+                  <source
+                    media="(width <= 64rem), (aspect-ratio <= 1)"
+                    sizes="calc(min(100vw - 0.5rem, (100vh - 7rem) * 0.6) * 0.51)"
+                    srcset="../screenshots/slow-phone.webp"
+                  />
+                  <img
+                    class="phone_app"
+                    alt="Slow Reader on a phone with a post liked by swipe"
+                    height="855"
+                    loading="lazy"
+                    width="412"
+                  />
+                </picture>
+              </div>
+            </div>
           </div>
         </div>
       </section>

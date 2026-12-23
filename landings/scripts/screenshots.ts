@@ -525,7 +525,13 @@ const LIST: Record<string, Screenshot> = {
     path: '/settings/ui',
     prepare: showOnlyFontSettings
   },
-  'slow-phone': { device: 'phone', path: '/slow', prepare: holdLikeSwipe },
+  'slow-phone': {
+    device: 'phone',
+    // Landing draws system bars around the app
+    height: 855,
+    path: '/slow',
+    prepare: holdLikeSwipe
+  },
   'suggestions-phone': {
     area: '.page',
     colorScheme: 'light',
@@ -536,8 +542,10 @@ const LIST: Record<string, Screenshot> = {
   },
   'suggestions-laptop': {
     device: 'laptop',
+    // Landing draws browser tabs above the app
+    height: 826,
     path: '/feeds/suggestions',
-    textSize: 135
+    textSize: 130
   }
 }
 

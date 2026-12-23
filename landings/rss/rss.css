@@ -957,7 +957,6 @@ main > .section.is-mobile {
   box-sizing: content-box;
   display: block;
   inline-size: calc(100% - 4cqi);
-  block-size: auto;
   background: oklch(0.25 0.03 70);
   border: 2cqi solid oklch(0.13 0 0);
   border-block-start-width: 2.6cqi;
@@ -967,6 +966,86 @@ main > .section.is-mobile {
   box-shadow:
     0 0 0 0.8cqi oklch(0.24 0 0),
     0 0 0 calc(0.8cqi + 0.5px) oklch(0.45 0 0);
+}
+
+.laptop_tabs {
+  display: flex;
+  align-items: center;
+  block-size: 2.53cqi;
+  padding: 0.15cqi 0.74cqi 0 0.74cqi;
+  font:
+    400 1.08cqi/1 Roboto,
+    Arial,
+    sans-serif;
+  color: oklch(0.95 0 0);
+  background: oklch(0.17 0 0);
+}
+
+.laptop_tab {
+  position: relative;
+  display: flex;
+  gap: 0.74cqi;
+  align-items: center;
+  inline-size: 24.6cqi;
+  block-size: 100%;
+  padding-inline: 1.04cqi;
+  white-space: nowrap;
+  background: --top-color('../screenshots/suggestions-laptop.webp');
+  border-radius: 0.74cqi 0.74cqi 0 0;
+  corner-shape: round;
+
+  &::before,
+  &::after {
+    position: absolute;
+    inset-block-end: 0;
+    inline-size: 0.74cqi;
+    block-size: 0.74cqi;
+    content: '';
+    background: inherit;
+  }
+
+  &::before {
+    inset-inline-end: 100%;
+    mask: radial-gradient(circle at 0 0, transparent 0.74cqi, oklch(0 0 0) 0);
+  }
+
+  &::after {
+    inset-inline-start: 100%;
+    mask: radial-gradient(
+      circle at 100% 0,
+      transparent 0.74cqi,
+      oklch(0 0 0) 0
+    );
+  }
+}
+
+.laptop_title,
+.phone_time {
+  text-box: trim-both cap alphabetic;
+}
+
+.laptop_icon {
+  flex-shrink: 0;
+  inline-size: 1.34cqi;
+  block-size: 1.34cqi;
+  border-radius: 22.5%;
+}
+
+.laptop_close,
+.laptop_add {
+  fill: none;
+  stroke: oklch(0.75 0 0);
+  stroke-width: 1.5;
+}
+
+.laptop_close {
+  inline-size: 0.74cqi;
+  margin-inline-start: auto;
+}
+
+.laptop_add {
+  inline-size: 1.04cqi;
+  margin-inline-start: 1.5cqi;
 }
 
 .laptop::before {
@@ -1039,18 +1118,53 @@ main > .section.is-mobile {
   box-sizing: content-box;
   display: block;
   inline-size: calc(100% - 7cqi);
-  block-size: auto;
-  background: oklch(0.25 0.03 70);
+  overflow: hidden;
+  background: --top-color('../screenshots/slow-phone.webp');
   border: 3.5cqi solid oklch(0.15 0 0);
   border-radius: 14cqi;
   corner-shape: round;
   box-shadow: 0 0 0 0.5px oklch(1 0 0 / 30%);
 }
 
+.phone_app,
+.laptop_app {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.phone_status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: 8.13cqi;
+  padding: 0.9cqi 6.3cqi 0 6.3cqi;
+  font:
+    600 3.2cqi/1 Roboto,
+    Arial,
+    sans-serif;
+  color: oklch(0.9 0 0);
+}
+
+.phone_icons {
+  inline-size: 11.5cqi;
+  fill: currentcolor;
+}
+
+.phone_screen::after {
+  display: block;
+  block-size: 5.42cqi;
+  content: '';
+  background:
+    linear-gradient(oklch(0.9 0 0), oklch(0.9 0 0)) center / 24.4cqi 0.9cqi
+      no-repeat,
+    oklch(0.2998 0.0304 68.3);
+}
+
 /* Keep in sync with touch points of `holdLikeSwipe()` in screenshots.ts */
 .phone::before {
   position: absolute;
-  inset-block-start: 101.35cqi;
+  inset-block-start: 102.7cqi;
   inset-inline-start: 17.5cqi;
   z-index: 1;
   inline-size: 37.9cqi;
