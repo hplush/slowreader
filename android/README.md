@@ -40,9 +40,3 @@ adb reverse tcp:2554 tcp:2554
 adb install build/outputs/apk/debug/slowreader-debug.apk
 WEB_ORIGIN=http://localhost:2553 pnpm start
 ```
-
-Gradle generates a new debug key in each Dev Container, and Android refuses an update with another key. After container rebuild remove the old APK from the phone first:
-
-```sh
-adb uninstall app.slowreader.debug
-```

@@ -157,7 +157,8 @@ function telegramApp(server: ViteDevServer): void {
 function getDebugFingerprint(): string {
   let cert = execSync(
     'keytool -exportcert -alias androiddebugkey -storepass android ' +
-      '-keystore ~/.android/debug.keystore'
+      '-keystore ../android/keys/debug.keystore',
+    { cwd: import.meta.dirname }
   )
   return new X509Certificate(cert).fingerprint256
 }

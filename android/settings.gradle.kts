@@ -12,4 +12,6 @@ dependencyResolutionManagement {
   }
 }
 
+System.setProperty("ANDROID_USER_HOME", "$rootDir/keys")
+
 rootProject.name = "slowreader"
