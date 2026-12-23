@@ -31,6 +31,9 @@ private const val CHUNK = 96 * 1024
 
 val SCHEMES = setOf("http", "https")
 
+// Android’s default one tells sites the phone model
+private const val USER_AGENT = "SlowReader/1.0 (+https://slowreader.app)"
+
 private val METHODS = setOf("GET", "HEAD")
 
 private val HEADERS = setOf(
@@ -72,7 +75,10 @@ class Bridge private constructor(
   lateinit var session: CustomTabsSession
     private set
 
-  private val engine = HttpEngine.Builder(context).setEnableBrotli(true).build()
+  private val engine = HttpEngine.Builder(context)
+    .setEnableBrotli(true)
+    .setUserAgent(USER_AGENT)
+    .build()
   private val executor = Executors.newSingleThreadExecutor()
   private val requests = mutableMapOf<Int, UrlRequest>()
   private val vibrator = context
