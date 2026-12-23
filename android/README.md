@@ -7,7 +7,7 @@ Small wrapper, which opens the web client in user’s browser without browser UI
 ## Project Structure
 
 - [`src/main/`](./src/main/): the app: code, permissions, texts, and colors.
-- [`src/debug/`](./src/debug/): changes for debug APK: different name and URL of the local web client.
+- [`src/debug/`](./src/debug/): changes for debug APK: different name, blue icon, and URL of the local web client.
 - [`api.ts`](./api.ts): message types between the app and the web client.
 - [`build.gradle.kts`](./build.gradle.kts): main build config: supported Android versions, app version, and dependencies.
 - [`settings.gradle.kts`](./settings.gradle.kts): project name for APK file and where Gradle downloads plugins and dependencies.
