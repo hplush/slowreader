@@ -1,5 +1,25 @@
 # Change Log
 
+## 0.20261223.0
+
+_2026-12-23 · +2331 −674_
+
+### Closed sign-up for self-hosted servers
+
+Set `DISABLE_SIGN_UP=1` after creating your account, and nobody else will be able to create an account on your server. New visitors will see only the sign-in form.
+
+### Full screen in image viewer
+
+Press F in the image and video viewer to open it in full screen. F or Esc returns to the window.
+
+### Security & Privacy
+
+- Updated `@logux/server` to 0.17.3 to fix GHSA-cv63-v27j-fjm7.
+
+### Fixes
+
+- Fixed too small text on home page and page for RSS users on phones.
+
 ## 0.20261221.0
 
 _2026-12-21 · +4168 −1151_
