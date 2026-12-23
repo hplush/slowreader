@@ -20,6 +20,9 @@ android {
   }
 
   buildTypes {
+    create("beta") {
+      applicationIdSuffix = ".beta"
+    }
     debug {
       applicationIdSuffix = ".debug"
     }

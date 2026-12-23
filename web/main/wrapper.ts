@@ -127,7 +127,7 @@ function onConnect(event: MessageEvent): void {
 function findPackage(): string | undefined {
   try {
     let name = document.referrer.match(
-      /^android-app:\/\/(app\.slowreader(?:\.debug)?)\//
+      /^android-app:\/\/(app\.slowreader(?:\.(?:beta|debug))?)\//
     )?.[1]
     // Sign-in on another site replaces the referrer
     if (name) sessionStorage.setItem('slowreader:wrapper', name)

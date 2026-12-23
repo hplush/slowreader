@@ -41,3 +41,49 @@ adb reverse tcp:2554 tcp:2554
 adb install build/outputs/apk/debug/slowreader-debug.apk
 WEB_ORIGIN=http://localhost:2553 pnpm start
 ```
+
+## Beta
+
+`app.slowreader.beta` is a separate app with own key to test changes before the release.
+
+Run all commands outside Dev Container, because a malicious dependency there could steal the key.
+
+### Create the Key
+
+Do it only once:
+
+1. Create a new password in the password manager and generate the key with it:
+
+   ```sh
+   openssl req -x509 -newkey rsa:4096 -noenc -days 10000 \
+     -subj "/CN=Slow Reader Beta" -keyout - \
+     | openssl pkcs12 -export -name beta -out ~/slowreader-beta.p12
+   ```
+
+2. Save `~/slowreader-beta.p12` to the password manager as a file. Android accepts updates only with the same key.
+3. Print the key’s fingerprint:
+
+   ```sh
+   openssl pkcs12 -in ~/slowreader-beta.p12 -nokeys \
+     | openssl x509 -noout -fingerprint -sha256
+   ```
+
+4. Put the fingerprint to `web/public/.well-known/assetlinks.json` and release the web client. Without it the browser will not trust the app.
+5. Register `app.slowreader.beta` with this fingerprint in [limited distribution account](https://developer.android.com/developer-verification/guides/limited-distribution). Without it, from 2027 Android will install the app only by `adb`.
+
+### Build APK
+
+1. Increase `versionCode` in [`build.gradle.kts`](./build.gradle.kts) and commit all changes. The script builds the last commit.
+2. Build and sign APK:
+
+   ```sh
+   ./scripts/beta-apk.sh ~/slowreader-beta.p12
+   ```
+
+3. Install it:
+
+   ```sh
+   adb install -r android/build/slowreader-beta.apk
+   ```
+
+4. Delete `~/slowreader-beta.p12`. Next time take it from the password manager.
