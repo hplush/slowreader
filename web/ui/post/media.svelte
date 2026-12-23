@@ -183,22 +183,24 @@
     )
   )
 
-  function autoplay(
-    item: ReaderMedia,
-    inCollage: boolean
-  ): Attachment<HTMLElement> {
+  function canAutoplay(item: ReaderMedia, inCollage: boolean): boolean {
+    return (
+      $canAutoplayVideos &&
+      (!inCollage ||
+        ($layoutType === 'mobile' && everyVideoTakesHalf(layout))) &&
+      (videos === 'viewer' || isRoundVideo(item)) &&
+      !hidden &&
+      !isHidden(item) &&
+      clicked !== item.url &&
+      !declined.has(item.url) &&
+      !broken.has(item.url) &&
+      (!waitsClick(item, $saveData, $downloadedMedia) || canStreamMedia())
+    )
+  }
+
+  function autoplay(item: ReaderMedia, auto: boolean): Attachment<HTMLElement> {
     return watchVideo({
-      auto:
-        $canAutoplayVideos &&
-        (!inCollage ||
-          ($layoutType === 'mobile' && everyVideoTakesHalf(layout))) &&
-        (videos === 'viewer' || isRoundVideo(item)) &&
-        !hidden &&
-        !isHidden(item) &&
-        clicked !== item.url &&
-        !declined.has(item.url) &&
-        !broken.has(item.url) &&
-        (!waitsClick(item, $saveData, $downloadedMedia) || canStreamMedia()),
+      auto,
       leave() {
         if (autoloaded.delete(item.url)) {
           loaded.delete(item.url)
@@ -438,6 +440,7 @@
 {/snippet}
 
 {#snippet entry(item: ReaderMedia, cell: boolean)}
+  {let auto = $derived(canAutoplay(item, cell))}
   {#if item.type.startsWith('video') && opensViewer(item)}
     {#if waitsClick(item, $saveData, $downloadedMedia)}
       <span
@@ -446,7 +449,7 @@
         {@attach frame => {
           frames.set(item.url, frame)
         }}
-        {@attach autoplay(item, cell)}
+        {@attach autoplay(item, auto)}
       >
         {@render click(item, cell, () => {
           if (item.sensitive) revealMedia(media)
@@ -458,7 +461,7 @@
         <span
           style:max-width={maxVideoWidth(item, cell)}
           class="post-media_frame"
-          {@attach autoplay(item, cell)}
+          {@attach autoplay(item, auto)}
         >
           {@render video(item)}
           {#if waitsFile(item)}
@@ -478,7 +481,7 @@
     <span
       style:max-width={maxVideoWidth(item, cell)}
       class="post-media_frame"
-      {@attach autoplay(item, cell)}
+      {@attach autoplay(item, auto)}
     >
       {#if waitsClick(item, $saveData, $downloadedMedia)}
         {@render click(item, cell, () => {

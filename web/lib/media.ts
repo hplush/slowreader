@@ -78,7 +78,7 @@ function startMuted(node: Element, video: HTMLVideoElement): void {
   video.muted = true
   started.add(video)
   video.play().catch(() => {
-    if (started.delete(video)) dismissed.add(node)
+    if (video.paused && started.delete(video)) dismissed.add(node)
   })
 }
 
@@ -156,7 +156,10 @@ function pauseOthers(event: Event): void {
 function dismissPaused(event: Event): void {
   let video = event.target as HTMLVideoElement
   let node = event.currentTarget as Element
-  if (!silenced.delete(video)) dismissed.add(node)
+  let silent = silenced.delete(video)
+  // The event is async and the video could be started again before it
+  if (!video.paused) return
+  if (!silent) dismissed.add(node)
   if (started.delete(video) && video.ended) reviseVideos()
 }
 
