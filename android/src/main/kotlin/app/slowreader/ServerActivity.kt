@@ -13,7 +13,7 @@ import kotlin.concurrent.thread
 
 private const val OUTDATED = "outdated"
 
-private const val NEW_APP =
+const val NEW_APP =
   Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
 
 class ServerActivity : Activity() {
@@ -89,6 +89,6 @@ class ServerActivity : Activity() {
 
   private fun open(server: Uri) {
     saveServer(this, server)
-    startActivity(Intent(this, MainActivity::class.java).addFlags(NEW_APP))
+    MainActivity.reopen(this)
   }
 }

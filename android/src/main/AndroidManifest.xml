@@ -58,6 +58,19 @@
         <data android:host="server" android:scheme="slowreader" />
       </intent-filter>
     </activity>
+    <activity
+      android:name=".ShareActivity"
+      android:excludeFromRecents="true"
+      android:exported="true"
+      android:label="@string/read_later"
+      android:taskAffinity=""
+      android:theme="@android:style/Theme.NoDisplay">
+      <intent-filter>
+        <action android:name="android.intent.action.SEND" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="text/plain" />
+      </intent-filter>
+    </activity>
     <service
       android:name="androidx.browser.customtabs.PostMessageService"
       android:exported="true" />

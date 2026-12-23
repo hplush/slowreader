@@ -2,6 +2,7 @@ package app.slowreader
 
 import android.app.Activity
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -16,7 +17,22 @@ import androidx.browser.trusted.TrustedWebActivityIntentBuilder
 private const val CHROME_STORE =
   "https://play.google.com/store/apps/details?id=com.android.chrome"
 
+private const val SHARED = "shared"
+
 class MainActivity : Activity() {
+  companion object {
+    fun reopen(context: Context, shared: String? = null) {
+      context.startActivity(
+        // Same intent as from the launcher, or its icon will open the second page
+        Intent.makeMainActivity(
+          ComponentName(context, MainActivity::class.java)
+        )
+          .putExtra(SHARED, shared)
+          .addFlags(NEW_APP)
+      )
+    }
+  }
+
   private var browser: String? = null
   private var connection: CustomTabsServiceConnection? = null
 
@@ -66,9 +82,7 @@ class MainActivity : Activity() {
         val id = SavedSession.create(applicationContext, browser).id
         val bridge = Bridge.connect(applicationContext, client, id)
           ?: return finish()
-        TrustedWebActivityIntentBuilder(
-          Uri.withAppendedPath(bridge.server, "app")
-        )
+        TrustedWebActivityIntentBuilder(getPage(bridge.server))
           .setDefaultColorSchemeParams(
             getColors(R.color.background_light, R.color.bar_light)
           )
@@ -87,6 +101,18 @@ class MainActivity : Activity() {
     }
     connection = opening
     CustomTabsClient.bindCustomTabsService(this, browser, opening)
+  }
+
+  private fun getPage(server: Uri): Uri {
+    val shared = intent.getStringExtra(SHARED)
+    // Android repeats the last intent on opening from recent apps
+    val repeated =
+      intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+    if (shared == null || repeated) return Uri.withAppendedPath(server, "app")
+    return Uri.withAppendedPath(server, "later")
+      .buildUpon()
+      .appendQueryParameter("add", shared)
+      .build()
   }
 
   private fun getColors(top: Int, bottom: Int): CustomTabColorSchemeParams {

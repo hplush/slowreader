@@ -3,6 +3,8 @@
   <string name="name">Slow Reader</string>
   <string name="default_server" translatable="false">https://slowreader.app</string>
 
+  <string name="read_later">Read later</string>
+
   <string name="change_server">Change server</string>
   <string name="server_domain">Server domain</string>
   <string name="open">Open</string>
