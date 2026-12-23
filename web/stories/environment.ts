@@ -20,6 +20,7 @@ import {
 } from '@slowreader/core'
 import { getTestEnvironment } from '@slowreader/core/test'
 import { atom, effect } from 'nanostores'
+import type { StoryContext } from 'storybook/internal/types'
 
 import { mobileMedia, tabletMedia } from '../stores/media-queries.ts'
 import { trackDatabase } from './scene-loading.ts'
@@ -51,6 +52,23 @@ export const baseRouter = atom<BaseRoute>({
 })
 
 export const locale = atom('en')
+
+/**
+ * For screenshots of copy buttons, which hide the copied state in 3 seconds.
+ */
+export async function keepCopied(
+  canvas: StoryContext['canvas'],
+  copy: () => Promise<void> | void
+): Promise<void> {
+  let timeout = window.setTimeout
+  window.setTimeout = ((...args: Parameters<typeof window.setTimeout>) => {
+    return args[1] && args[1] >= 1000 ? 0 : timeout(...args)
+  }) as typeof window.setTimeout
+
+  await copy()
+  await canvas.findByRole('button', { name: 'Copied' })
+  window.setTimeout = timeout
+}
 
 export function lockAtNight(): void {
   nightLock.set({ enabled: true, from: 23, to: 7 })

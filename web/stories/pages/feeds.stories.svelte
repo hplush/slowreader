@@ -16,6 +16,7 @@
     syncStatus
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
+  import type { StoryContext } from 'storybook/internal/types'
 
   import FeedsPage from '../../pages/feeds/index.svelte'
   import Navbar from '../../ui/navbar/index.svelte'
@@ -23,7 +24,11 @@
   import imgExample from '../assets/long_width_example.avif'
   import emojiExample from '../assets/short_width_example.avif'
   import smallExample from '../assets/small_example.png'
-  import { answerNightTaskWrong, lockAtNight } from '../environment.ts'
+  import {
+    answerNightTaskWrong,
+    keepCopied,
+    lockAtNight
+  } from '../environment.ts'
   import Scene from '../scene.svelte'
 
   const NOW = Math.round(currentTime() / 1000)
@@ -548,6 +553,15 @@
             : current
         )
       }
+    })
+  }
+
+  async function holdShare({ canvas }: StoryContext): Promise<void> {
+    let buttons = await canvas.findAllByRole('button', { name: 'Share post' })
+    await keepCopied(canvas, () => {
+      buttons[0]!.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true, isPrimary: true })
+      )
     })
   }
 
@@ -1113,6 +1127,7 @@
   asChild
   globals={{ viewport: { value: 'mobile2' } }}
   parameters={{ layout: 'fullscreen' }}
+  play={holdShare}
 >
   <Scene
     feeds={[{ id: 'feed', reading: 'fast', title: 'The Mozilla Blog' }]}

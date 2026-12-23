@@ -3,6 +3,7 @@
 
   import Output from '../../ui/output.svelte'
   import Version from '../../ui/version.svelte'
+  import { keepCopied } from '../environment.ts'
   import Section from '../section.svelte'
 
   let { Story } = defineMeta({
@@ -14,17 +15,10 @@
 <script lang="ts">
   import type { StoryContext } from 'storybook/internal/types'
 
-  // The component hides the copied state in 3 seconds. Ignore its timer,
-  // so the story will keep the state.
   async function copy({ canvas, userEvent }: StoryContext): Promise<void> {
-    let timeout = window.setTimeout
-    window.setTimeout = ((...args: Parameters<typeof window.setTimeout>) => {
-      return args[1] && args[1] >= 1000 ? 0 : timeout(...args)
-    }) as typeof window.setTimeout
-
-    await userEvent.setup({}).click(canvas.getAllByRole('button')[3]!)
-    await canvas.findByRole('button', { name: 'Copied' })
-    window.setTimeout = timeout
+    await keepCopied(canvas, () => {
+      return userEvent.setup({}).click(canvas.getAllByRole('button')[3]!)
+    })
   }
 </script>
 

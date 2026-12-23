@@ -8,6 +8,7 @@
   } from '@slowreader/core'
 
   import { createClipboard } from '../../lib/clipboard.ts'
+  import { longPress } from '../../lib/long-press.ts'
   import { canShare, shareUrl } from '../../lib/share.ts'
   import Announce from '../announce.svelte'
   import Button, { type ButtonVariant } from '../button.svelte'
@@ -25,23 +26,35 @@
   } = $props()
 
   let { copied, copy } = createClipboard()
+
+  let copyOnHold = longPress(
+    () => {
+      if (post) trackInterest(post, 'share')
+      copy(url)
+    },
+    () => {
+      if (!$copied) copy(url)
+    }
+  )
 </script>
 
-{#if $canShare}
-  <Button
-    icon={mdiShareVariantOutline}
-    {joined}
-    onclick={() => {
-      if (post) trackInterest(post, 'share')
-      shareUrl(url)
-    }}
-    size="icon"
-    {variant}
-  >
-    {$t.share}
-  </Button>
-{:else}
-  <div class="post-share">
+<div class="post-share">
+  {#if $canShare}
+    <Button
+      color={$copied ? 'success' : undefined}
+      icon={$copied ? mdiContentCopy : mdiShareVariantOutline}
+      {joined}
+      onclick={() => {
+        if (post) trackInterest(post, 'share')
+        shareUrl(url)
+      }}
+      size="icon"
+      {variant}
+      {@attach copyOnHold}
+    >
+      {$copied ? $commonMessages.copied : $t.share}
+    </Button>
+  {:else}
     <Button
       color={$copied ? 'success' : undefined}
       icon={$copied ? mdiCheck : mdiContentCopy}
@@ -55,9 +68,9 @@
     >
       {$copied ? $commonMessages.copied : $t.copyUrl}
     </Button>
-    <Announce text={$copied ? $commonMessages.copied : ''} />
-  </div>
-{/if}
+  {/if}
+  <Announce text={$copied ? $commonMessages.copied : ''} />
+</div>
 
 <style lang="postcss">
   :global {
