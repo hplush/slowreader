@@ -114,7 +114,10 @@ class Bridge private constructor(
       "bridge" to VERSION,
       "primitives" to JSONArray(
         PRIMITIVES.filterValues { vibrator.areAllPrimitivesSupported(it) }.keys
-      )
+      ),
+      "version" to context.packageManager
+        .getPackageInfo(context.packageName, 0)
+        .versionName!!
     )
   }
 

@@ -90,7 +90,7 @@
     installingExtension,
     selfHosted
   } from '../main/extension.ts'
-  import { hasHaptics } from '../main/wrapper.ts'
+  import { hasHaptics, wrapperVersion } from '../main/wrapper.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import {
     baseRouter,
@@ -228,6 +228,7 @@
     serverInfo.set(undefined)
     extensionState.set(false)
     wrapperState.set(false)
+    wrapperVersion.set(undefined)
     hasHaptics.set(false)
     installingExtension.set(false)
     selfHosted.set(false)

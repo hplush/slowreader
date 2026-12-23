@@ -1,3 +1,12 @@
+import { usedRequestMethod, wrapperState } from '@slowreader/core'
+import { fromStore } from 'svelte/store'
+
+import { wrapperVersion } from '../main/wrapper.ts'
+
+let method = fromStore(usedRequestMethod)
+let wrapper = fromStore(wrapperState)
+let android = fromStore(wrapperVersion)
+
 function getBrowserName(): string {
   let data = navigator.userAgentData
   if (!data) return navigator.userAgent
@@ -11,6 +20,13 @@ export function addDebugInfo(
   error: string | undefined,
   version: string
 ): string {
-  let info = `${getBrowserName()}\nVersion: ${version}`
+  let info = [
+    getBrowserName(),
+    `Version: ${version}`,
+    ...(wrapper.current
+      ? [`Android app: ${android.current ?? 'unknown'}`]
+      : []),
+    `Request method: ${method.current}`
+  ].join('\n')
   return error ? `${error}\n\n${info}` : info
 }

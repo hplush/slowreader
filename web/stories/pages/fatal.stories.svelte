@@ -12,7 +12,9 @@
 </script>
 
 <script lang="ts">
-  import { fatal, pages } from '@slowreader/core'
+  import { fatal, pages, wrapperState } from '@slowreader/core'
+
+  import { wrapperVersion } from '../../main/wrapper.ts'
 </script>
 
 <Story name="Not Found" asChild parameters={{ layout: 'fullscreen' }}>
@@ -71,7 +73,15 @@
   parameters={{ layout: 'fullscreen' }}
 >
   <Scene
-    route={{ params: { reason: 'lostWrapper' }, route: 'fatal' }}
+    oninit={() => {
+      wrapperState.set('connected')
+      wrapperVersion.set('2')
+      fatal.set({
+        error: 'Android app stopped answering',
+        type: 'lostWrapper'
+      })
+    }}
+    route="fatal"
     user={false}
   >
     <FatalPage page={pages.fatal()} />

@@ -97,6 +97,7 @@ function onMessage(message: FromWrapper): void {
     }
     finishWaiting?.()
     wrapperState.set('connected')
+    wrapperVersion.set(message.version)
     hasHaptics.set(
       Object.values(HAPTICS)
         .flat()
@@ -215,6 +216,8 @@ export const wrapperRequest: RequestMethod = async (
     })
   })
 }
+
+export const wrapperVersion = atom<string | undefined>()
 
 export const hasHaptics = atom(false)
 

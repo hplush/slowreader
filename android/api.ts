@@ -42,6 +42,11 @@ export type WrapperAnswer =
 
 export type FromWrapper =
   | WrapperAnswer
-  | { bridge: number; primitives: HapticPrimitive[]; type: 'hello' }
+  | {
+      bridge: number
+      primitives: HapticPrimitive[]
+      type: 'hello'
+      version?: string
+    }
   | { type: 'pong' }
   | { reason: string; type: 'stopped' }
