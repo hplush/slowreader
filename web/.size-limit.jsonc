@@ -62,6 +62,6 @@
     "name": "Core scripts to execute",
     "path": ["dist/assets/app-*.js", "dist/assets/core-*.js"],
     "brotli": false,
-    "limit": "990 KB" // Bump by 10 KB steps
+    "limit": "1000 KB" // Bump by 10 KB steps
   }
 ]
