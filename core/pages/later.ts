@@ -70,10 +70,14 @@ export const laterPage = createPage('later', () => {
   })
 
   let unbindAdd = $add.subscribe(url => {
-    if (url) {
-      void adding.add(url)
-      navigate(route => ({ ...route, params: {} }), true)
-    }
+    if (!url) return
+    void adding.add(url)
+    // Changing the route during the page creation creates the page twice
+    queueMicrotask(() => {
+      navigate(route => {
+        return route.route === 'later' ? { ...route, params: {} } : route
+      }, true)
+    })
   })
 
   return {

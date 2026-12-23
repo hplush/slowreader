@@ -1,3 +1,4 @@
+import { cleanStores } from 'nanostores'
 import { deepEqual, equal } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
@@ -7,8 +8,10 @@ import {
   addPost,
   busy,
   busyUntilMenuLoader,
+  currentPage,
   deleteFromLater,
   laterMessages,
+  type LaterPage,
   loadPost,
   moveToLater,
   router,
@@ -22,6 +25,7 @@ import {
   expectRequest,
   mockRequest,
   openPage,
+  openRoute,
   setTestClipboard,
   startClient
 } from '../utils.ts'
@@ -128,19 +132,32 @@ describe('later page', () => {
     equal(page.added.get(), false)
     equal(page.already.get(), true)
   })
-  test('adds link from URL and removes it from URL', async () => {
-    let response = expectRequest('https://a.com/1').andWait()
-    let page = openPage({ params: { add: 'a.com/1' }, route: 'later' })
-    deepEqual(router.get().params, {})
+  test('adds link from URL of the first page and removes it from URL', async () => {
+    let response = expectRequest('https://a.com/1?from=https://b.com').andWait()
+    cleanStores(currentPage)
+    openRoute({
+      params: { add: 'Title: one\nhttps://a.com/1?from=https://b.com via App' },
+      route: 'later'
+    })
+    let unbind = currentPage.listen(() => {})
+    let page = currentPage.get() as LaterPage
     equal(page.adding.get(), true)
     expectRequest('https://a.com/').andRespond(404)
     expectRequest('https://a.com/favicon.ico').andRespond(404)
     await response(200, '<html><head><title>One</title></head></html>')
     await setTimeout(10)
+    unbind()
+    equal(currentPage.get(), page)
+    deepEqual(router.get().params, {})
+    equal(page.loading.get(), false)
     equal(page.added.get(), true)
     deepEqual(
       page.posts.get().map(post => post.url),
-      ['https://a.com/1']
+      ['https://a.com/1?from=https://b.com']
     )
+
+    page = openPage({ params: { add: 'Only text' }, route: 'later' })
+    await setTimeout(10)
+    equal(page.failure.get(), laterMessages.get().notUrl)
   })
 })

@@ -327,10 +327,15 @@ export async function saveOriginForLater(origin: OriginPost): Promise<void> {
   }
 }
 
+function findLink(text: string): string | undefined {
+  return text.split(/\s+/).find(word => /^https?:\/\//i.test(word))
+}
+
 function toPageUrl(input: string): string {
-  let text = input.trim()
+  let text = findLink(input) ?? input.trim()
   let url = URL.parse(/^[a-z][\w+.-]*:/i.test(text) ? text : `https://${text}`)
-  if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:')) {
+  // Chrome allows spaces in the domain
+  if (!url || /\s/.test(text) || !/^https?:$/.test(url.protocol)) {
     throw new UserFacingError(laterMessages.get().notUrl)
   }
   return url.href
