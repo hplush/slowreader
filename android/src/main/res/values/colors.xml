@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Mobile navbar in warm theme from web/main/colors.css -->
+  <!-- Warm theme from web/main/colors.css -->
+  <color name="accent">#0b6eff</color>
+  <color name="background">@color/background_light</color>
+  <color name="border">#26000000</color>
+  <color name="button">#fce3c8</color>
+  <color name="error">#ab2f3b</color>
+  <color name="field">#fef5ec</color>
+  <color name="text">#2e2e2e</color>
+  <color name="text_on_accent">#fff</color>
   <color name="bar_light">#fef5ec</color>
   <color name="bar_dark">#382b1d</color>
-  <!-- Page background in warm theme from web/main/colors.css -->
-  <color name="background">#fcecd9</color>
+  <color name="background_light">#fcecd9</color>
+  <color name="background_dark">#2b1f11</color>
+  <!-- Edges of web/public/icon-512.png -->
+  <color name="icon">#d55601</color>
 </resources>

@@ -5,11 +5,16 @@
     mdiHome,
     mdiShieldLockOutline
   } from '@mdi/js'
-  import { type StartPage, authMessages as t } from '@slowreader/core'
+  import {
+    type StartPage,
+    authMessages as t,
+    wrapperState
+  } from '@slowreader/core'
 
   import { getURL } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import Card from '../ui/card.svelte'
+  import ChangeServer from '../ui/change-server.svelte'
   import HomeButton from '../ui/home-button.svelte'
   import Note from '../ui/note.svelte'
   import SignInForm from '../ui/sign-in-form.svelte'
@@ -24,9 +29,14 @@
 
 <TwoOptionsPage align="center" title={$t.startTitle}>
   {#snippet one()}
-    <Card>
-      <SignInForm {page} submit={$t.oldUser} />
-    </Card>
+    <Stack align="stretch">
+      <Card>
+        <SignInForm {page} submit={$t.oldUser} />
+      </Card>
+      {#if $wrapperState}
+        <ChangeServer />
+      {/if}
+    </Stack>
   {/snippet}
   {#snippet two()}
     <Card variant="transparent">

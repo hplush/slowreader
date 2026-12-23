@@ -2,39 +2,58 @@ package app.slowreader
 
 import android.app.Activity
 import android.content.ComponentName
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
-import android.widget.Toast
+import android.view.View
+import android.widget.Button
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsClient
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.browser.customtabs.CustomTabsServiceConnection
 import androidx.browser.trusted.TrustedWebActivityIntentBuilder
 
+private const val CHROME_STORE =
+  "https://play.google.com/store/apps/details?id=com.android.chrome"
+
 class MainActivity : Activity() {
+  private var browser: String? = null
   private var connection: CustomTabsServiceConnection? = null
 
   override fun onCreate(state: Bundle?) {
     super.onCreate(state)
-    val browser = findTwaBrowser(this)
-    if (state != null) {
-      finish()
-    } else if (browser == null) {
-      Toast.makeText(this, R.string.no_browser, Toast.LENGTH_LONG).show()
-      finish()
-    } else {
-      open(browser)
-    }
+    browser = findTwaBrowser(this)
+    if (browser != null && state != null) finish() else start()
   }
 
-  // User closed the browser by Back button
   override fun onRestart() {
     super.onRestart()
-    finish()
+    if (browser == null) {
+      browser = findTwaBrowser(this)
+      start()
+    } else {
+      // User closed the browser by Back button
+      finish()
+    }
   }
 
   override fun onDestroy() {
     super.onDestroy()
     disconnect()
+  }
+
+  private fun start() {
+    browser?.let(::open) ?: showNoBrowser()
+  }
+
+  private fun showNoBrowser() {
+    setContentView(R.layout.no_browser)
+    val store = Intent(Intent.ACTION_VIEW, Uri.parse(CHROME_STORE))
+    val install = findViewById<Button>(R.id.install)
+    if (store.resolveActivity(packageManager) == null) {
+      install.visibility = View.GONE
+    }
+    install.setOnClickListener { startActivity(store) }
   }
 
   private fun open(browser: String) {
@@ -47,11 +66,15 @@ class MainActivity : Activity() {
         val id = SavedSession.create(applicationContext, browser).id
         val bridge = Bridge.connect(applicationContext, client, id)
           ?: return finish()
-        TrustedWebActivityIntentBuilder(bridge.site)
-          .setDefaultColorSchemeParams(barColor(R.color.bar_light))
+        TrustedWebActivityIntentBuilder(
+          Uri.withAppendedPath(bridge.server, "app")
+        )
+          .setDefaultColorSchemeParams(
+            getColors(R.color.background_light, R.color.bar_light)
+          )
           .setColorSchemeParams(
             CustomTabsIntent.COLOR_SCHEME_DARK,
-            barColor(R.color.bar_dark)
+            getColors(R.color.background_dark, R.color.bar_dark)
           )
           .build(bridge.session)
           .launchTrustedWebActivity(this@MainActivity)
@@ -66,10 +89,11 @@ class MainActivity : Activity() {
     CustomTabsClient.bindCustomTabsService(this, browser, opening)
   }
 
-  private fun barColor(id: Int): CustomTabColorSchemeParams {
+  private fun getColors(top: Int, bottom: Int): CustomTabColorSchemeParams {
     return CustomTabColorSchemeParams.Builder()
-      .setNavigationBarColor(getColor(id))
-      .setNavigationBarDividerColor(getColor(id))
+      .setToolbarColor(getColor(top))
+      .setNavigationBarColor(getColor(bottom))
+      .setNavigationBarDividerColor(getColor(bottom))
       .build()
   }
 

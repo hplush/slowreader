@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:fillViewport="true"
+  android:fitsSystemWindows="true">
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="24dp">
+    <TextView
+      android:id="@+id/title"
+      style="@style/Title" />
+    <TextView
+      android:id="@+id/outdated"
+      style="@style/Text"
+      android:layout_marginTop="8dp"
+      android:visibility="gone" />
+    <TextView
+      style="@style/Text"
+      android:layout_marginTop="24dp"
+      android:labelFor="@id/domain"
+      android:text="@string/server_domain" />
+    <EditText
+      android:id="@+id/domain"
+      style="@style/Text"
+      android:layout_marginTop="4dp"
+      android:background="@drawable/field"
+      android:imeOptions="actionGo"
+      android:importantForAutofill="no"
+      android:inputType="textUri"
+      android:minHeight="48dp"
+      android:paddingHorizontal="12dp" />
+    <TextView
+      android:id="@+id/error"
+      style="@style/Text"
+      android:layout_marginTop="4dp"
+      android:accessibilityLiveRegion="polite"
+      android:text="@string/not_slow_reader"
+      android:textColor="@color/error"
+      android:visibility="gone" />
+    <Button
+      android:id="@+id/submit"
+      style="@style/Button.Main"
+      android:accessibilityLiveRegion="polite"
+      android:text="@string/open" />
+    <Button
+      android:id="@+id/reset"
+      style="@style/Button"
+      android:visibility="gone" />
+  </LinearLayout>
+</ScrollView>

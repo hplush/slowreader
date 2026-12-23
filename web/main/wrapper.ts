@@ -9,6 +9,7 @@ import {
   wrapperFailure,
   wrapperState
 } from '@slowreader/core'
+import { atom } from 'nanostores'
 
 import {
   BRIDGE,
@@ -201,9 +202,14 @@ export const wrapperRequest: RequestMethod = async (
   })
 }
 
-export function toWrapperIntent(url: string): string {
-  return (
-    `intent://open?url=${encodeURIComponent(url)}` +
-    `#Intent;scheme=slowreader;package=${androidPackage};end`
-  )
+function getIntent(path: string): string {
+  return `intent://${path}#Intent;scheme=slowreader;package=${androidPackage};end`
 }
+
+export function toWrapperIntent(url: string): string {
+  return getIntent(`open?url=${encodeURIComponent(url)}`)
+}
+
+export const changeServerUrl = getIntent('server')
+
+export const serverDomain = atom(location.host)

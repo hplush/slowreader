@@ -24,6 +24,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 private const val VERSION = 1
+private const val MIN_VERSION = 1
 
 // Android limits a message to 1 MB and base64 in UTF-16 is 2.7 times bigger
 private const val CHUNK = 96 * 1024
@@ -66,7 +67,7 @@ class Bridge private constructor(
     }
   }
 
-  val site: Uri = Uri.parse(context.getString(R.string.start_url))
+  val server = loadServer(context)
 
   lateinit var session: CustomTabsSession
     private set
@@ -98,7 +99,7 @@ class Bridge private constructor(
   }
 
   private fun openChannel() {
-    session.requestPostMessageChannel(site, site, Bundle())
+    session.requestPostMessageChannel(server, server, Bundle())
   }
 
   private fun hello(): Boolean {
@@ -117,7 +118,11 @@ class Bridge private constructor(
         // Page was reloaded and will use the same IDs again
         requests.values.forEach { it.cancel() }
         requests.clear()
-        hello()
+        if (message.getInt("bridge") < MIN_VERSION) {
+          ServerActivity.showOutdated(context)
+        } else {
+          hello()
+        }
       }
       "haptic" -> vibrate(message.getJSONArray("steps"))
       "fetch" -> fetch(message.getInt("id"), message.getJSONObject("request"))

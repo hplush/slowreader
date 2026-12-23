@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="background">#2b1f11</color>
+  <color name="background">@color/background_dark</color>
+  <color name="border">#26ffffff</color>
+  <color name="button">#37250e</color>
+  <color name="error">#ffa4a4</color>
+  <color name="field">#1f1306</color>
+  <color name="text">#dedede</color>
 </resources>

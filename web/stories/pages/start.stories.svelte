@@ -1,7 +1,13 @@
 <script lang="ts" module>
-  import { pages, serverInfo, commonMessages as t } from '@slowreader/core'
+  import {
+    pages,
+    serverInfo,
+    commonMessages as t,
+    wrapperState
+  } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
+  import { serverDomain } from '../../main/wrapper.ts'
   import StartPage from '../../pages/start.svelte'
   import Scene from '../scene.svelte'
 
@@ -91,6 +97,42 @@
   <Scene
     oninit={() => {
       serverInfo.set({ signUpDisabled: true })
+    }}
+    route="start"
+    user={false}
+  >
+    <StartPage page={pages.start()} />
+  </Scene>
+</Story>
+
+<Story
+  name="Wrapper"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene
+    oninit={() => {
+      wrapperState.set('connected')
+      serverDomain.set('slowreader.app')
+    }}
+    route="start"
+    user={false}
+  >
+    <StartPage page={pages.start()} />
+  </Scene>
+</Story>
+
+<Story
+  name="Wrapper With Long Domain"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene
+    oninit={() => {
+      wrapperState.set('connected')
+      serverDomain.set('slow-reader.my-very-long-company-name.example.com')
     }}
     route="start"
     user={false}

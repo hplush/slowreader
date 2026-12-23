@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="name">Slow Reader</string>
-  <string name="no_browser">Install a Chromium-based browser</string>
-  <string name="start_url" translatable="false">https://slowreader.app/app</string>
+  <string name="default_server" translatable="false">https://slowreader.app</string>
+
+  <string name="change_server">Change server</string>
+  <string name="server_domain">Server domain</string>
+  <string name="open">Open</string>
+  <string name="checking">Checking…</string>
+  <string name="not_slow_reader">Not Slow Reader server</string>
+  <string name="use_server">Use %s</string>
+
+  <string name="outdated_title">Update your Slow Reader server</string>
+  <string name="outdated_description">%s is too old for this app. Update it or use another server.</string>
+
+  <string name="no_browser_title">Install a browser</string>
+  <string name="no_browser_description">Slow Reader needs a browser based on Chromium, like Chrome, Brave, or Edge. It doesn’t have to be your default browser.</string>
+  <string name="install_chrome">Install Chrome</string>
 </resources>

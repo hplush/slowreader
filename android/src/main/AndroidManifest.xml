@@ -20,6 +20,7 @@
 
   <application
     android:appComponentFactory="app.slowreader.ServiceFactory"
+    android:icon="@drawable/icon"
     android:label="@string/name"
     android:networkSecurityConfig="@xml/network"
     android:theme="@style/App"
@@ -42,7 +43,19 @@
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.BROWSABLE" />
         <category android:name="android.intent.category.DEFAULT" />
-        <data android:scheme="slowreader" />
+        <data android:host="open" android:scheme="slowreader" />
+      </intent-filter>
+    </activity>
+    <activity
+      android:name=".ServerActivity"
+      android:exported="true"
+      android:label="@string/change_server"
+      android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:host="server" android:scheme="slowreader" />
       </intent-filter>
     </activity>
     <service

@@ -3,6 +3,7 @@ import { params } from '@nanostores/i18n'
 import { i18n } from '../../i18n.ts'
 
 export const authMessages = i18n('auth', {
+  changeServer: 'Change server',
   continue: 'Continue',
   createEmpty: 'Or create your empty account:',
   createAccount: 'Cloud',
