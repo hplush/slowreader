@@ -2,7 +2,7 @@
 
 _See the [full architecture guide](../README.md) first._
 
-Small wrapper, which opens the web client in user’s browser without browser UI and gives it haptics and network requests without the CORS limit.
+Small wrapper, which opens the web client in user’s browser without browser UI and gives it haptics, network requests without the CORS limit, and adding links to Read later from the share dialog of other apps.
 
 ## Project Structure
 
