@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "checks": "node --env-file-if-exists=.env ./checks/index.ts",
-    "reproducible": "./reproducible.sh"
+    "reproducible-docker": "./reproducible-docker.sh",
+    "reproducible-apk": "./reproducible-apk.sh"
   }
 }

@@ -1,0 +1,48 @@
+name: Reproducible APK
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'android/**'
+      - '!android/api.ts'
+      - '!android/README.md'
+      - 'web/public/icon-512.png'
+      - 'test/reproducible-apk.sh'
+      - '.devcontainer/Dockerfile'
+      - '.github/workflows/reproducible-apk.yml'
+  pull_request:
+    paths:
+      - 'android/**'
+      - '!android/api.ts'
+      - '!android/README.md'
+      - 'web/public/icon-512.png'
+      - 'test/reproducible-apk.sh'
+      - '.devcontainer/Dockerfile'
+      - '.github/workflows/reproducible-apk.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit # Dev Container downloads from many mirrors
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build Dev Container
+        run: docker build --tag dev-container .devcontainer
+      - name: Check reproducible build
+        run: |
+          # Git blocks a repository of another user
+          docker run --rm --volume "$PWD:/workspaces/slowreader:ro" \
+            --workdir /workspaces/slowreader \
+            --env GIT_CONFIG_COUNT=1 \
+            --env GIT_CONFIG_KEY_0=safe.directory \
+            --env GIT_CONFIG_VALUE_0=/workspaces/slowreader \
+            dev-container ./test/reproducible-apk.sh

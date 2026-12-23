@@ -291,7 +291,7 @@ pnpm update-review
 
 If you see GitHub limit error in terminal, create `.env` with `GITHUB_TOKEN` with [personal token](https://github.com/settings/personal-access-tokens/new) with access to public repositories
 
-By default `update-tools` will keep major versions, but it can update to next major by `--major-node`, `--major-pnpm`, `--major-gradle`, or `--major-android` arguments. You can also pass the version: `pnpm update-tools --major-node 27`.
+By default `update-tools` will keep major versions, but it can update to next major by `--major-*` arguments.
 
 If you need just to update specific Node.js dependency:
 

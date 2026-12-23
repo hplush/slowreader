@@ -3,11 +3,13 @@
 //
 // By default it will keep major versions, but can update to the next major
 // by `pnpm update-tools --major-node`, `--major-pnpm`, `--major-gradle`,
-// and `--major-android` arguments. You can specify version `--major-node 22`.
+// `--major-androidx`, and `--major-android` arguments.
+// You can specify version `--major-node 22`.
 //
 // If you change script and need to update result without new Node.js version
 // run it with `pnpm update-tools --force` argument.
 
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -23,9 +25,11 @@ const GRADLE_CONFIG = 'android/build.gradle.kts'
 
 const GRADLE_PLUGIN = /(?<=application"\) version ")[^"]+/
 
+const ANDROIDX_BROWSER = /(?<=androidx\.browser:browser:)[^"]+/
+
 interface Tool {
   current: string
-  major: 'android' | 'gradle' | 'node' | 'pnpm'
+  major: 'android' | 'androidx' | 'gradle' | 'node' | 'pnpm'
   name: string
   update: (latest: string) => Promise<void> | void
   versions: string[]
@@ -175,12 +179,13 @@ await updateTool({
   versions: gradleReleases.filter(i => i.final && !i.broken).map(i => i.version)
 })
 
+let oldGradleConfig = read(GRADLE_CONFIG)
+
 let gradlePlugin = await fetchText(
   `${GOOGLE}/maven2/com/android/application/com.android.application.gradle.plugin/maven-metadata.xml`
 )
 await updateTool({
   current: read(GRADLE_CONFIG).match(GRADLE_PLUGIN)![0],
-  // Android plugin has the same major version as Gradle, which it supports
   major: 'gradle',
   name: 'Android Gradle plugin',
   update(latest) {
@@ -188,6 +193,37 @@ await updateTool({
   },
   versions: gradlePlugin.match(/(?<=<version>)\d+\.\d+\.\d+(?=<)/g)!
 })
+
+let androidxBrowser = await fetchText(
+  `${GOOGLE}/maven2/androidx/browser/browser/maven-metadata.xml`
+)
+await updateTool({
+  current: read(GRADLE_CONFIG).match(ANDROIDX_BROWSER)![0],
+  major: 'androidx',
+  name: 'AndroidX Browser',
+  update(latest) {
+    replace([GRADLE_CONFIG], ANDROIDX_BROWSER, latest)
+  },
+  versions: androidxBrowser.match(/(?<=<version>)\d+\.\d+\.\d+(?=<)/g)!
+})
+
+if (FORCE || read(GRADLE_CONFIG) !== oldGradleConfig) {
+  replace(
+    ['android/gradle/verification-metadata.xml'],
+    /(?<=<components>).*(?=<\/components>)/s,
+    ''
+  )
+  execFileSync(
+    'gradle',
+    [
+      '--write-verification-metadata',
+      'sha256',
+      'assembleDebug',
+      'assembleRelease'
+    ],
+    { cwd: join(ROOT, 'android'), stdio: 'inherit' }
+  )
+}
 
 let androidSdk = await fetchText(`${GOOGLE}/repository/repository2-3.xml`)
 await updateTool({

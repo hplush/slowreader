@@ -1,4 +1,4 @@
-name: Reproducible Build
+name: Reproducible Docker
 on:
   push:
     branches:
@@ -6,14 +6,14 @@ on:
     paths:
       - 'Dockerfile'
       - '.dockerignore'
-      - 'test/reproducible.sh'
-      - '.github/workflows/reproducible.yml'
+      - 'test/reproducible-docker.sh'
+      - '.github/workflows/reproducible-docker.yml'
   pull_request:
     paths:
       - 'Dockerfile'
       - '.dockerignore'
-      - 'test/reproducible.sh'
-      - '.github/workflows/reproducible.yml'
+      - 'test/reproducible-docker.sh'
+      - '.github/workflows/reproducible-docker.yml'
   schedule:
     - cron: '00 09 * * 3' # Every Wednesday at 09:00 UTC
 permissions:
@@ -39,4 +39,4 @@ jobs:
             --install arm64
           # Docker’s own builder can’t build several platforms
           docker buildx create --use --driver docker-container
-          ./test/reproducible.sh
+          ./test/reproducible-docker.sh

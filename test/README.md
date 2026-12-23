@@ -2,11 +2,9 @@
 
 Tests of the deployed app instead of the source code.
 
-CI repeats checks and reproducible build every Wednesday. Reproducible build also runs on every `Dockerfile` change.
-
 ## Checks
 
-Check DNS, HTTP, and search engines settings of the deploy by [`checks/`](./checks/):
+Check DNS, HTTP, and search engines settings of the deploy by [`checks/`](./checks/). CI repeats it every Wednesday:
 
 ```sh
 pnpm -F test checks
@@ -23,12 +21,24 @@ Add new domains and paths to [`sites.json`](./sites.json).
 
 Copy [`.env.sample`](./.env.sample) to `.env` and put keys there. CI takes them from repository secrets.
 
-## Reproducible Build
+## Reproducible Builds
 
-Build x86 and ARM Docker image twice without cache, like the release does, and check that both builds are the same and run Node.js for their platform:
+Users can build our release from the source code and compare it with the published one to be sure that we did not hide anything in it. A build time or a random file order inside is enough to break it, so we build each release twice and compare the results.
+
+### Docker Image
 
 ```sh
-pnpm -F test reproducible
+pnpm -F test reproducible-docker
 ```
 
+It builds x86 and ARM images and checks that they run Node.js for their platform. CI also repeats it every Wednesday, because changes of the web client and server do not start it.
+
 ARM is built by emulation. Install it first, if your machine is not ARM: `docker run --privileged --rm tonistiigi/binfmt --install arm64`.
+
+### Android APK
+
+```sh
+pnpm -F test reproducible-apk
+```
+
+It needs Java, Gradle, and Android SDK from Dev Container. CI runs it there too.
