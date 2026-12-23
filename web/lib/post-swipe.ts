@@ -46,7 +46,7 @@ function getCenterInside(
  * to the left presses dislike. The card follows the finger by an arc.
  */
 export function swipePostReaction(
-  post: ReactedPost,
+  getPost: () => ReactedPost | undefined,
   getLiked: () => boolean | undefined,
   onswipe: (swipe: PostSwipe | undefined) => void
 ): Attachment<HTMLElement> {
@@ -57,7 +57,6 @@ export function swipePostReaction(
     function reset(): void {
       if (!swiping) return
       swiping = false
-      card.classList.remove('is-swiping')
       card.style.rotate = ''
       card.style.transformOrigin = ''
       onswipe(undefined)
@@ -76,7 +75,8 @@ export function swipePostReaction(
       function release(react: boolean): void {
         forget?.()
         if (!shown) return
-        if (react && getSwipeReaction(dx).enough) {
+        let post = getPost()
+        if (post && react && getSwipeReaction(dx).enough) {
           void togglePostReaction(post, getLiked(), shown.type)
           let button = card.querySelectorAll<HTMLElement>(
             '.feed-post_action button'
@@ -122,7 +122,6 @@ export function swipePostReaction(
               down.clientY - card.getBoundingClientRect().top + SWIPE_RADIUS
             card.style.transformOrigin = `50% ${pivot}px`
             card.setPointerCapture(event.pointerId)
-            card.classList.add('is-swiping')
           }
           card.style.rotate = `${getSwipeAngle(dx)}rad`
           let { enough, type } = getSwipeReaction(dx)

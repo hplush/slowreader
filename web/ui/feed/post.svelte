@@ -148,13 +148,16 @@
     if ('origin' in post) return likes?.get(post.url)
     return $likedPosts?.get(post.id) ?? $likedPosts?.get(post.url)
   })
+  let swiping = $state(false)
+  // New handler cuts the running swipe, so post updates must not recreate it
+  let swipeable = $derived(!!reacted && !dynamic)
   let swipeReaction = $derived(
-    reacted &&
-      !dynamic &&
+    swipeable &&
       swipePostReaction(
-        reacted,
+        () => reacted,
         () => alreadyLiked,
         swipe => {
+          swiping = !!swipe
           onswipe(swipe)
           if (swipe && swipe.thumb !== 'swiping') {
             void readOnDislike(swipe.type === 'dislike' && swipe.pressed)
@@ -218,12 +221,15 @@
 {/snippet}
 
 <li
-  class="feed-post"
-  class:is-ad={dynamic}
-  class:is-coach={!!coach}
-  class:is-current={current}
-  class:is-protected={post.protected}
-  class:is-read={read}
+  class={{
+    'feed-post': true,
+    'is-ad': dynamic,
+    'is-coach': !!coach,
+    'is-current': current,
+    'is-protected': post.protected,
+    'is-read': read,
+    'is-swiping': swiping
+  }}
   {@attach trackPostLinks(tracked)}
   {@attach swipeReaction}
   oncopy={event => {
@@ -452,7 +458,7 @@
 
       &.is-swiping {
         z-index: 1;
-        box-shadow: var(--current-shadow);
+        box-shadow: var(--float-box-shadow);
         will-change: rotate;
       }
 
