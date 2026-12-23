@@ -6,6 +6,8 @@ import {
   disableHaptics,
   fatal,
   fromBase64,
+  type ReadHaptic,
+  readHaptic,
   type RequestMethod,
   wrapperFailure,
   wrapperState
@@ -27,6 +29,40 @@ const HAPTICS = {
   read: [{ delay: 0, primitive: 'tick', scale: 0.6 }],
   unread: [{ delay: 0, primitive: 'lowTick', scale: 0.6 }]
 } satisfies Record<string, HapticStep[]>
+
+const READ_EXPERIMENTS: Record<
+  ReadHaptic,
+  Record<'read' | 'unread', HapticStep[]>
+> = {
+  hapticClick: {
+    read: [{ delay: 0, primitive: 'click', scale: 1 }],
+    unread: [{ delay: 0, primitive: 'click', scale: 0.5 }]
+  },
+  hapticDouble: {
+    read: [
+      { delay: 0, primitive: 'click', scale: 0.5 },
+      { delay: 80, primitive: 'click', scale: 1 }
+    ],
+    unread: [
+      { delay: 0, primitive: 'click', scale: 0.7 },
+      { delay: 80, primitive: 'click', scale: 0.35 }
+    ]
+  },
+  hapticSoftClick: {
+    read: [{ delay: 0, primitive: 'click', scale: 0.7 }],
+    unread: [{ delay: 0, primitive: 'click', scale: 0.35 }]
+  },
+  hapticStamp: {
+    read: [
+      { delay: 0, primitive: 'click', scale: 0.7 },
+      { delay: 0, primitive: 'thud', scale: 0.5 }
+    ],
+    unread: [
+      { delay: 0, primitive: 'quickRise', scale: 0.5 },
+      { delay: 0, primitive: 'click', scale: 0.35 }
+    ]
+  }
+}
 
 let port: MessagePort | undefined
 let answers = new Map<number, (answer: WrapperAnswer) => void>()
@@ -223,7 +259,12 @@ export const hasHaptics = atom(false)
 
 export function playHaptic(name: keyof typeof HAPTICS): void {
   if (!hasHaptics.get() || disableHaptics.get()) return
-  post({ steps: HAPTICS[name], type: 'haptic' })
+  let experiment = readHaptic.get()
+  let haptics = {
+    ...HAPTICS,
+    ...(experiment ? READ_EXPERIMENTS[experiment] : {})
+  }
+  post({ steps: haptics[name], type: 'haptic' })
 }
 
 function getIntent(path: string): string {
