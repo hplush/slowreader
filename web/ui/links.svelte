@@ -95,7 +95,7 @@
               <span class="links_hint">{i.hint}</span>
             {/if}
           </span>
-          {@const icon = i.mark}
+          {let icon = $derived(i.mark)}
           {#if icon}
             <div class="links_mark" title={i.markTitle}>
               <Icon path={icon} />

@@ -34,8 +34,7 @@
   </div>
   <textarea
     {id}
-    class="textarea_field"
-    class:is-mono={font === 'mono'}
+    class={{ 'is-mono': font === 'mono', 'textarea_field': true }}
     aria-errormessage={error ? `${id}-error` : null}
     aria-invalid={error ? true : null}
     oninput={e => {

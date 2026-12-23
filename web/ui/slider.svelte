@@ -75,10 +75,12 @@
     {/if}
     <div
       style:--slider-progress={(value - min) / (max - min)}
-      class="slider_area"
-      class:is-dragging={dragging !== 'none'}
-      class:is-grabbed={dragging === 'thumb'}
-      class:is-thumb-hover={hover.on === 'thumb'}
+      class={{
+        'is-dragging': dragging !== 'none',
+        'is-grabbed': dragging === 'thumb',
+        'is-thumb-hover': hover.on === 'thumb',
+        'slider_area': true
+      }}
     >
       <div class="slider_track">
         <div class="slider_fill"></div>
@@ -86,8 +88,10 @@
       <div class="slider_dots">
         {#each { length: Math.round((max - min) / step) + 1 }, index (index)}
           <span
-            class="slider_dot"
-            class:is-hover={hover.on === 'gutter' && hover.dot === index}
+            class={{
+              'is-hover': hover.on === 'gutter' && hover.dot === index,
+              'slider_dot': true
+            }}
           ></span>
         {/each}
       </div>

@@ -117,8 +117,7 @@
       </span>
     {/if}
     <span
-      class="button_text"
-      class:sr-only={iconOnly}
+      class={{ 'button_text': true, 'sr-only': iconOnly }}
       {@attach span => {
         if (iconOnly) {
           title = span.textContent.trim() || ''

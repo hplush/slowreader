@@ -55,8 +55,8 @@
 </script>
 
 {#snippet control()}
-  <label class="switch" class:is-title={variant === 'title'}>
-    <div class="switch_description" class:is-iconed={!!icon}>
+  <label class={{ 'is-title': variant === 'title', 'switch': true }}>
+    <div class={{ 'is-iconed': !!icon, 'switch_description': true }}>
       {#if icon}
         <Icon compensate={3} path={icon} />
       {/if}

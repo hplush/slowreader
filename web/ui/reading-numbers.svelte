@@ -14,7 +14,7 @@
   } = $props()
 </script>
 
-<div class="reading-numbers" class:is-legend={legend}>
+<div class={{ 'is-legend': legend, 'reading-numbers': true }}>
   <dl class="reading-numbers_list">
     <dt class="reading-numbers_title is-comfort-mode is-slow">{$t.slow}</dt>
     <dd class="reading-numbers_value is-comfort-mode">{slow}</dd>

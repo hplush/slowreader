@@ -164,9 +164,11 @@
         <ul class="filter-popup_check">
           {#each $check as line (line.text)}
             <li
-              class="filter-popup_line"
-              class:is-bad={line.tone === 'bad'}
-              class:is-good={line.tone === 'good'}
+              class={{
+                'filter-popup_line': true,
+                'is-bad': line.tone === 'bad',
+                'is-good': line.tone === 'good'
+              }}
             >
               <Icon path={TONE_ICONS[line.tone]} />
               {line.text}

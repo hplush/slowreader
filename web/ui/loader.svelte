@@ -49,11 +49,13 @@
 </script>
 
 <progress
-  class="loader"
-  class:is-accent={variant === 'accent'}
-  class:is-delayed={delayed}
-  class:is-finished={finished}
-  class:is-wide={size === 'wide'}
+  class={{
+    'is-accent': variant === 'accent',
+    'is-delayed': delayed,
+    'is-finished': finished,
+    'is-wide': size === 'wide',
+    'loader': true
+  }}
   {@attach syncPhase}
   {@attach progress => {
     if (typeof value === 'number') {

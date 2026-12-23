@@ -31,7 +31,7 @@
   let closed = $derived(!!href && $closedCategories.has(id))
 </script>
 
-<div class="navbar-category" class:is-closed={closed}>
+<div class={{ 'is-closed': closed, 'navbar-category': true }}>
   {#if href}
     <div class="navbar-category_header">
       <Clickable

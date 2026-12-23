@@ -82,9 +82,11 @@
       />
       <!-- Password manager fills both fields, then core shows the password -->
       <div
-        class="sign-in-form_password"
-        class:is-visible={$usePassword}
-        class:sr-only={!$usePassword}
+        class={{
+          'is-visible': $usePassword,
+          'sign-in-form_password': true,
+          'sr-only': !$usePassword
+        }}
         aria-hidden={$usePassword ? undefined : 'true'}
       >
         <Input

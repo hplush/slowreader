@@ -32,8 +32,7 @@
 </script>
 
 <a
-  class="post-preview"
-  class:is-protected={protect}
+  class={{ 'is-protected': protect, 'post-preview': true }}
   href={popup ? getPopupHash($router, popup, preview.url) : preview.url}
   onclick={event => {
     if (!popup || event.ctrlKey || event.metaKey || event.shiftKey) return
@@ -49,8 +48,7 @@
     </span>
   {:else if image}
     <img
-      class="post-preview_image"
-      class:is-loading={loaded !== image}
+      class={{ 'is-loading': loaded !== image, 'post-preview_image': true }}
       {@attach mediaSrc(image, { once: !!protect, published })}
       alt=""
       decoding="async"

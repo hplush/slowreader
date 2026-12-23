@@ -78,7 +78,7 @@
 </script>
 
 {#snippet pageLink(text: string, page: 'deadFeeds' | 'suggestions')}
-  {@const [before, after] = text.split('{page}')}
+  {let [before, after] = $derived(text.split('{page}'))}
   {before}<a class="post-coach_link" href={getURL(page)}>
     {page === 'suggestions'
       ? $suggestionsMessages.title

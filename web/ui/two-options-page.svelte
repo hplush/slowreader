@@ -36,8 +36,7 @@
 
 <main
   id="page"
-  class="two-options-page"
-  class:is-center={align === 'center'}
+  class={{ 'is-center': align === 'center', 'two-options-page': true }}
   {@attach pageTitle(title)}
 >
   <div

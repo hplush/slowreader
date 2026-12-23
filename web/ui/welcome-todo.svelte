@@ -46,8 +46,8 @@
 </script>
 
 {#snippet checkbox(steps: WelcomeStep[], text: string, labelless = false)}
-  {@const done = steps.every(step => todo.done.has(step))}
-  {@const textId = uid + steps.join('-')}
+  {let done = $derived(steps.every(step => todo.done.has(step)))}
+  {let textId = $derived(uid + steps.join('-'))}
   <div class="welcome-todo_title">
     <label class="welcome-todo_box">
       <input

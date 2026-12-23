@@ -78,10 +78,12 @@
 <svelte:window onkeydown={openNearFeed} />
 
 <nav
-  class="navbar"
-  class:is-fast={$menuSlider === 'fast'}
-  class:is-other={$menuSlider === 'other'}
-  class:is-slow={$menuSlider === 'slow'}
+  class={{
+    'is-fast': $menuSlider === 'fast',
+    'is-other': $menuSlider === 'other',
+    'is-slow': $menuSlider === 'slow',
+    'navbar': true
+  }}
 >
   <div class="navbar_main" aria-orientation="horizontal" role="menu">
     <div class="navbar_refresh">

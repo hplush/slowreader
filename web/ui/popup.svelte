@@ -41,19 +41,21 @@
 
 <dialog
   {id}
-  class="popup"
-  class:is-comfort-mode={reading === 'slow'}
-  class:is-non-comfort-mode={reading === 'fast'}
+  class={{
+    'is-comfort-mode': reading === 'slow',
+    'is-non-comfort-mode': reading === 'fast',
+    'popup': true
+  }}
   {...attachments}
   data-anchor="popup"
   open
 >
   <header
-    class="popup_header"
-    class:is-comfort-mode={$layoutType !== 'desktop' && $themeMode !== 'fast'}
-    class:is-non-comfort-mode={
-      $layoutType !== 'desktop' && $themeMode === 'fast'
-    }
+    class={{
+      'is-comfort-mode': $layoutType !== 'desktop' && $themeMode !== 'fast',
+      'is-non-comfort-mode': $layoutType !== 'desktop' && $themeMode === 'fast',
+      'popup_header': true
+    }}
   >
     <div class="popup_center">
       <div

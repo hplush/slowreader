@@ -25,13 +25,15 @@
 <div class="usage-timeline">
   <ol class="usage-timeline_line" aria-label={$t.usageSessions} role="list">
     {#each parts as part, index (index)}
-      {@const label = describe(part)}
+      {let label = $derived(describe(part))}
       <li
         style:--usage-space="{part.spaceAfter}cqi"
         style:--usage-width="max({part.width}cqi, var(--min-size))"
-        class="usage-timeline_part"
-        class:is-fast={part.type === 'fast'}
-        class:is-slow={part.type === 'slow'}
+        class={{
+          'is-fast': part.type === 'fast',
+          'is-slow': part.type === 'slow',
+          'usage-timeline_part': true
+        }}
         title={label}
       >
         <span class="sr-only">{label}</span>

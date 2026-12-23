@@ -77,7 +77,7 @@
 </script>
 
 {#snippet nested(url: null | string | undefined)}
-  {@const popup = url ? getPostHref(url) : undefined}
+  {let popup = $derived(url ? getPostHref(url) : undefined)}
   <a
     class="post-quote_nested"
     href={popup ?? url}

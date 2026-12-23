@@ -8,16 +8,17 @@
 </script>
 
 <span
-  class="usage-bar"
-  class:is-compact={compact}
+  class={{ 'is-compact': compact, 'usage-bar': true }}
   aria-hidden={compact ? 'true' : undefined}
 >
   {#each parts as part (part.type)}
     <span
       style:--usage-width="max({part.width}%, var(--min-size))"
-      class="usage-bar_part"
-      class:is-fast={part.type === 'fast'}
-      class:is-slow={part.type === 'slow'}
+      class={{
+        'is-fast': part.type === 'fast',
+        'is-slow': part.type === 'slow',
+        'usage-bar_part': true
+      }}
       title={compact ? undefined : part.label}
     >
       {#if !compact}

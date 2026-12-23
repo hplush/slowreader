@@ -15,10 +15,12 @@
 </script>
 
 <div
-  class="card"
-  class:is-main={variant === 'main'}
-  class:is-no-top-padding={padding === 'no-top'}
-  class:is-stretch={width === 'stretch'}
+  class={{
+    'card': true,
+    'is-main': variant === 'main',
+    'is-no-top-padding': padding === 'no-top',
+    'is-stretch': width === 'stretch'
+  }}
 >
   {@render children()}
 </div>

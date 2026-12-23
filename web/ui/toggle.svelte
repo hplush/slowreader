@@ -27,10 +27,13 @@
 </script>
 
 <label
-  class="toggle is-secondary"
-  class:is-color-accent={color === 'accent'}
-  class:is-icon={size === 'icon'}
-  class:is-loader={loader}
+  class={{
+    'is-color-accent': color === 'accent',
+    'is-icon': size === 'icon',
+    'is-loader': loader,
+    'is-secondary': true,
+    'toggle': true
+  }}
   aria-disabled={blocked || null}
   title={size === 'icon' ? label : null}
 >
@@ -53,7 +56,7 @@
     {#if icon}
       <Icon path={icon} />
     {/if}
-    <span class="toggle_text" class:sr-only={size === 'icon'}>
+    <span class={{ 'sr-only': size === 'icon', 'toggle_text': true }}>
       {label}
     </span>
   </div>

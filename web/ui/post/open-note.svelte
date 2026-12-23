@@ -19,9 +19,11 @@
 </script>
 
 <div
-  class="post-open-note"
-  class:is-good={variant === 'good'}
-  class:is-warning={variant === 'warning'}
+  class={{
+    'is-good': variant === 'good',
+    'is-warning': variant === 'warning',
+    'post-open-note': true
+  }}
 >
   <div class="post-open-note_text">
     <span class="post-open-note_icon">

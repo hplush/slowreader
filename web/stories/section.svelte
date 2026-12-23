@@ -75,9 +75,11 @@
 
 <section
   style="width: {width}px; height: {height}px;"
-  class:is-main={main}
-  class:is-sized={width !== undefined || height !== undefined}
-  class:is-stack={stack}
+  class={{
+    'is-main': main,
+    'is-sized': width !== undefined || height !== undefined,
+    'is-stack': stack
+  }}
   {@attach applyClasses}
 >
   {@render children()}

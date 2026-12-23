@@ -35,11 +35,13 @@
 </script>
 
 <div
-  class="feed-link"
-  class:is-children={!!children}
-  class:is-editable={!!edit || !!children}
-  class:is-joined-start={joined === 'start'}
-  class:is-secondary={variant === 'secondary'}
+  class={{
+    'feed-link': true,
+    'is-children': !!children,
+    'is-editable': !!edit || !!children,
+    'is-joined-start': joined === 'start',
+    'is-secondary': variant === 'secondary'
+  }}
 >
   {#snippet content()}
     {#if avatar !== undefined}

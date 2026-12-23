@@ -32,18 +32,20 @@
   let id = $props.id()
 </script>
 
-<div class="output" class:is-filling={multiline && !rows}>
+<div class={{ 'is-filling': multiline && !rows, 'output': true }}>
   {#if multiline}
     <div class="output_header">
       <Label {id} {hint}>{label}</Label>
       <CopyButton {onbeforecopy} text={String(value)} variant="plain" />
     </div>
-    <div class="output_area" class:is-filling={!rows}>
+    <div class={{ 'is-filling': !rows, 'output_area': true }}>
       <textarea
         {id}
-        class="output_text"
-        class:is-filling={!rows}
-        class:is-mono={font === 'mono'}
+        class={{
+          'is-filling': !rows,
+          'is-mono': font === 'mono',
+          'output_text': true
+        }}
         onfocus={e => {
           e.currentTarget.select()
         }}
@@ -53,23 +55,25 @@
       ></textarea>
     </div>
   {:else}
-    <div class:sr-only={hiddenLabel}>
+    <div class={{ 'sr-only': hiddenLabel }}>
       <Label {id} {hint}>{label}</Label>
     </div>
     <div class="output_control">
       {#if children}
         <output
           {id}
-          class="output_field is-formatted"
-          class:is-mono={font === 'mono'}
+          class={{
+            'is-formatted': true,
+            'is-mono': font === 'mono',
+            'output_field': true
+          }}
         >
           {@render children()}
         </output>
       {:else}
         <input
           {id}
-          class="output_field"
-          class:is-mono={font === 'mono'}
+          class={{ 'is-mono': font === 'mono', 'output_field': true }}
           onfocus={e => {
             e.currentTarget.select()
           }}

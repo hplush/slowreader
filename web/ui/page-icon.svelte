@@ -18,7 +18,7 @@
   } = $props()
 </script>
 
-<div class="page-icon" class:is-padding={padding}>
+<div class={{ 'is-padding': padding, 'page-icon': true }}>
   <div class="page-icon_position">
     {#if extra}
       <div class="page-icon_extra">
@@ -28,7 +28,7 @@
     <Icon {path} />
   </div>
   {#if children}
-    <div class="page-icon_text" class:is-center={align === 'center'}>
+    <div class={{ 'is-center': align === 'center', 'page-icon_text': true }}>
       {@render children()}
     </div>
   {/if}

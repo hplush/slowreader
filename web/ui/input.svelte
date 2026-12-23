@@ -70,8 +70,7 @@
   <input
     bind:this={input}
     {id}
-    class="input_field"
-    class:is-mono={font === 'mono'}
+    class={{ 'input_field': true, 'is-mono': font === 'mono' }}
     aria-disabled={disabled}
     aria-errormessage={errorId || (error ? `${id}-error` : null)}
     aria-invalid={error || errorId ? true : null}

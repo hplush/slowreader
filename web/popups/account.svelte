@@ -47,8 +47,8 @@
     </Button>
   {/snippet}
   {#if $account.value}
-    {@const row = $account.value}
-    {@const canUpdate = !row.expired && !$needsDeviceSignIn}
+    {let row = $derived($account.value)}
+    {let canUpdate = $derived(!row.expired && !$needsDeviceSignIn)}
     <Stack gap="l">
       <Stack align="end" gap="s" row>
         <FeedAvatar avatar={row.avatar} icon={mdiAccount} round size="large" />

@@ -35,9 +35,11 @@
 </script>
 
 <fieldset
-  class="radio"
-  class:is-icon={size === 'icon'}
-  class:is-wide={size === 'wide'}
+  class={{
+    'is-icon': size === 'icon',
+    'is-wide': size === 'wide',
+    'radio': true
+  }}
   aria-label={labelless ? label : null}
 >
   {#if !labelless}

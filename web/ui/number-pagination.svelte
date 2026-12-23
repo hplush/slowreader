@@ -16,8 +16,8 @@
 </script>
 
 {#if pages.show}
-  <div class="number-pagination" class:is-last={!pages.hasNext}>
-    <div class="number-pagination_pages" class:is-last={!pages.hasNext}>
+  <div class={{ 'is-last': !pages.hasNext, 'number-pagination': true }}>
+    <div class={{ 'is-last': !pages.hasNext, 'number-pagination_pages': true }}>
       <div class="number-pagination_gutter"></div>
       <div
         style:--number-pagination-width={`${step}%`}

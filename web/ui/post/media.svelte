@@ -251,9 +251,11 @@
           )
         : undefined
     }
-    class="post-media_item"
-    class:is-loading={!loaded.has(item.url)}
-    class:is-sticker={isSticker(item)}
+    class={{
+      'is-loading': !loaded.has(item.url),
+      'is-sticker': isSticker(item),
+      'post-media_item': true
+    }}
     {@attach focusClicked(item.url)}
     {@attach mediaSrc(item.url, {
       copies: item.copies,
@@ -334,12 +336,14 @@
 {/snippet}
 
 {#snippet toggle(item: ReaderMedia)}
-  {@const state = playback.get(item.url) ?? 'paused'}
-  {@const label = {
-    muted: $t.playWithSound,
-    paused: $t.playVideo,
-    voiced: $t.pauseVideo
-  }[state]}
+  {let state = $derived(playback.get(item.url) ?? 'paused')}
+  {let label = $derived(
+    {
+      muted: $t.playWithSound,
+      paused: $t.playVideo,
+      voiced: $t.pauseVideo
+    }[state]
+  )}
   <Clickable
     class="post-media_toggle"
     {@attach (button: HTMLElement) => {
@@ -365,9 +369,9 @@
 
 {#snippet video(item: ReaderMedia)}
   <!-- svelte-ignore a11y_media_has_caption: feeds have no captions -->
+  <!-- svelte-ignore a11y_autoplay: plays only after user’s click -->
   <video
-    class="post-media_item"
-    class:is-round={isRoundVideo(item)}
+    class={{ 'is-round': isRoundVideo(item), 'post-media_item': true }}
     {@attach focusClicked(item.url)}
     {@attach mediaSrc(item.url, { published, stream: true, web: false })}
     {@attach mediaSrc(getMediaPreview(item, $saveData, $downloadedMedia), {
@@ -406,9 +410,11 @@
 {/snippet}
 
 {#snippet click(item: ReaderMedia, fill: boolean, onload: () => void)}
-  {@const scale = isSticker(item)
-    ? 192 / Math.max(item.size?.width ?? 0, item.size?.height ?? 0, 192)
-    : 1}
+  {let scale = $derived(
+    isSticker(item)
+      ? 192 / Math.max(item.size?.width ?? 0, item.size?.height ?? 0, 192)
+      : 1
+  )}
   <ClickToLoad
     alt={item.alt}
     bytes={item.size?.approximate ? undefined : item.size?.bytes}
@@ -501,8 +507,11 @@
           ? `${item.size.width} / ${item.size.height}`
           : undefined
       }
-      class="post-media_item is-broken"
-      class:is-sticker={isSticker(item)}
+      class={{
+        'is-broken': true,
+        'is-sticker': isSticker(item),
+        'post-media_item': true
+      }}
     >
       <BrokenImage
         alt={item.alt}
@@ -618,9 +627,7 @@
 
 {#if media.length > 0}
   <div
-    class="post-media"
-    class:is-hidden={hidden}
-    class:is-protected={protect}
+    class={{ 'is-hidden': hidden, 'is-protected': protect, 'post-media': true }}
     oncontextmenu={blockSaving}
     ondragstart={blockSaving}
     role="presentation"

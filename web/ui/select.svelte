@@ -28,7 +28,7 @@
 
 <div class="select">
   <Label {id}>{label}</Label>
-  <div class="select_fake" class:is-pointer={pointer}>
+  <div class={{ 'is-pointer': pointer, 'select_fake': true }}>
     <div class="select_overflow">
       <div class="select_text">{current}</div>
     </div>

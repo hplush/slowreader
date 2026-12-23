@@ -23,13 +23,19 @@
   } = $props()
 </script>
 
-<svelte:element this={tag} class="label" class:is-hinted={!!hint} for={id}>
+<svelte:element
+  this={tag}
+  class={{ 'is-hinted': !!hint, 'label': true }}
+  for={id}
+>
   {@render children?.()}
   {#if hint}
     <span
-      class="label_hint"
-      class:is-dangerous={dangerous}
-      class:is-warning={!!warning}
+      class={{
+        'is-dangerous': dangerous,
+        'is-warning': !!warning,
+        'label_hint': true
+      }}
       title={warning}
     >
       {#if warning}

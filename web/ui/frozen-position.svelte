@@ -95,8 +95,7 @@
     style:left={frozen ? `${frozen.left / zoom}px` : null}
     style:width={frozen ? `${frozen.width / zoom}px` : null}
     style:zoom={frozen ? zoom : null}
-    class="frozen-position_content"
-    class:is-frozen={!!frozen}
+    class={{ 'frozen-position_content': true, 'is-frozen': !!frozen }}
   >
     {@render children()}
   </div>

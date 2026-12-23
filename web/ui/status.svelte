@@ -18,11 +18,13 @@
 </script>
 
 <div
-  class="status"
-  class:is-joined-end={joined === 'end'}
-  class:is-joined-middle={joined === 'middle'}
-  class:is-joined-start={joined === 'start'}
-  class:is-labeled={!!label}
+  class={{
+    'is-joined-end': joined === 'end',
+    'is-joined-middle': joined === 'middle',
+    'is-joined-start': joined === 'start',
+    'is-labeled': !!label,
+    'status': true
+  }}
 >
   {#if label}
     <Label tag="div">{label}</Label>

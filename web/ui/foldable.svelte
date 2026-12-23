@@ -35,7 +35,10 @@
   } = $props()
 </script>
 
-<div class="foldable" class:is-open={open && !disabled} {...attachments}>
+<div
+  class={{ 'foldable': true, 'is-open': open && !disabled }}
+  {...attachments}
+>
   <div class="foldable_header">
     <Clickable
       class="foldable_button"

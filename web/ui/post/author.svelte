@@ -18,14 +18,16 @@
   href={author.url && getPopupHash($router, 'feed', author.url)}
 >
   {#if author.avatar && broken === author.avatar}
-    <span class="post-author_avatar" class:is-big={big}>
+    <span class={{ 'is-big': big, 'post-author_avatar': true }}>
       <BrokenImage />
     </span>
   {:else if author.avatar}
     <img
-      class="post-author_avatar"
-      class:is-big={big}
-      class:is-loading={loaded !== author.avatar}
+      class={{
+        'is-big': big,
+        'is-loading': loaded !== author.avatar,
+        'post-author_avatar': true
+      }}
       {@attach mediaSrc(author.avatar)}
       alt=""
       decoding="async"

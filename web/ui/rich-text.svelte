@@ -8,7 +8,7 @@
   }: { secondary?: boolean; text: string; url?: string } = $props()
 </script>
 
-<div class="rich-text" class:is-secondary={secondary}>
+<div class={{ 'is-secondary': secondary, 'rich-text': true }}>
   {@html parseRichTranslation(text, url)}
 </div>
 

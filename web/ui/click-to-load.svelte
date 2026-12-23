@@ -69,11 +69,13 @@
 </script>
 
 <span
-  class="click-to-load"
-  class:is-fill={fill}
-  class:is-pictured={placeholder || poster}
-  class:is-play={play}
-  class:is-round={round}
+  class={{
+    'click-to-load': true,
+    'is-fill': fill,
+    'is-pictured': placeholder || poster,
+    'is-play': play,
+    'is-round': round
+  }}
 >
   {#if !fill}
     <svg

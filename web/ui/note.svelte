@@ -19,10 +19,12 @@
 </script>
 
 <section
-  class="note"
-  class:is-dangerous={variant === 'dangerous'}
-  class:is-good={variant === 'good'}
-  class:is-warning={variant === 'warning'}
+  class={{
+    'is-dangerous': variant === 'dangerous',
+    'is-good': variant === 'good',
+    'is-warning': variant === 'warning',
+    'note': true
+  }}
 >
   <div class="note_icon">
     <Icon path={icon} />

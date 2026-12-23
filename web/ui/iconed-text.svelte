@@ -15,10 +15,12 @@
 </script>
 
 <strong
-  class="iconed-text"
-  class:is-dangerous={color === 'dangerous'}
-  class:is-success={color === 'success'}
-  class:is-warning={color === 'warning'}
+  class={{
+    'iconed-text': true,
+    'is-dangerous': color === 'dangerous',
+    'is-success': color === 'success',
+    'is-warning': color === 'warning'
+  }}
 >
   <Icon path={icon} />
   {@render children()}

@@ -23,8 +23,10 @@
 </script>
 
 <div
-  class="navbar-balance"
-  class:is-hidden={!$showUsageBalance || !$trackUsage}
+  class={{
+    'is-hidden': !$showUsageBalance || !$trackUsage,
+    'navbar-balance': true
+  }}
 >
   <span class="navbar-balance_mark"></span>
   <span

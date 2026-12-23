@@ -14,10 +14,12 @@
 </script>
 
 <svg
-  class="navbar-progress"
-  class:is-media={progress.stage === 'media'}
-  class:is-posts={progress.stage === 'posts'}
-  class:is-spinning={value === undefined}
+  class={{
+    'is-media': progress.stage === 'media',
+    'is-posts': progress.stage === 'posts',
+    'is-spinning': value === undefined,
+    'navbar-progress': true
+  }}
   {@attach () => reportLoader('refresh')}
   aria-label={
     progress.stage === 'other' ? $refreshMessages.other : $t.postRefreshing

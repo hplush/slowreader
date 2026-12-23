@@ -40,9 +40,10 @@
 </script>
 
 {#if $syncStatus !== 'synchronized' && $syncStatus !== 'local'}
-  {@const iconOnly =
-    $syncStatus === 'sending' || $syncStatus === 'sendingAfterWait'}
-  <div class="navbar-sync" class:is-icon-only={iconOnly}>
+  {let iconOnly = $derived(
+    $syncStatus === 'sending' || $syncStatus === 'sendingAfterWait'
+  )}
+  <div class={{ 'is-icon-only': iconOnly, 'navbar-sync': true }}>
     <Button
       color={COLORS[$syncStatusType]}
       href={getURL({ params: {}, route: 'cloud' })}

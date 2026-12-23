@@ -16,8 +16,8 @@
   } = $props()
 </script>
 
-<div class="title" class:is-center={center}>
-  <h1 class="title_text" class:is-icon={!!icon}>
+<div class={{ 'is-center': center, 'title': true }}>
+  <h1 class={{ 'is-icon': !!icon, 'title_text': true }}>
     {#if icon}
       <Icon path={icon} />
     {/if}

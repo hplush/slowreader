@@ -942,8 +942,10 @@
     {@render loader(entry)}
   {:else}
     <img
-      class="viewer_media"
-      class:is-pixelated={slideIndex === index && pixelated}
+      class={{
+        'is-pixelated': slideIndex === index && pixelated,
+        'viewer_media': true
+      }}
       {@attach mediaSrc(entry.url, {
         copies: slideIndex === index && original ? undefined : entry.copies,
         once: album.protect,
@@ -1014,9 +1016,11 @@
 <dialog
   id={VIEWER_ID}
   style:--viewer-fade={1 - Math.min(Math.abs(dragY) / height, 1)}
-  class="viewer"
-  class:is-dragging={dragging}
-  class:is-protected={album.protect}
+  class={{
+    'is-dragging': dragging,
+    'is-protected': album.protect,
+    'viewer': true
+  }}
   {@attach autoplayOnlyInside}
   aria-label={visibleItem.alt || position}
   oncontextmenu={blockSaving}
@@ -1036,20 +1040,24 @@
 >
   <div class="viewer_backdrop"></div>
   <div
-    class="viewer_strip"
-    class:is-grabbing={swipeX !== 0 || dragging}
-    class:is-sliding={swipeX !== 0 || sliding}
+    class={{
+      'is-grabbing': swipeX !== 0 || dragging,
+      'is-sliding': swipeX !== 0 || sliding,
+      'viewer_strip': true
+    }}
     {@attach watchStrip}
   >
     {#each items as entry, slideIndex (`${entry.url}${slideIndex}`)}
-      {@const box = getBox(entry, slideIndex === index ? zoom : 1)}
+      {let box = $derived(getBox(entry, slideIndex === index ? zoom : 1))}
       <!-- Strip cuts photos at its own edges, so it can't move itself -->
       <div
         style:translate={swipeX ? `${swipeX}px 0` : undefined}
-        class="viewer_slide"
-        class:is-at-bottom={edges.bottom}
-        class:is-at-top={edges.top}
-        class:is-zoomed={slideIndex === index && zoom > 1}
+        class={{
+          'is-at-bottom': edges.bottom,
+          'is-at-top': edges.top,
+          'is-zoomed': slideIndex === index && zoom > 1,
+          'viewer_slide': true
+        }}
         {@attach watchSlide(slideIndex)}
       >
         <div
@@ -1071,10 +1079,12 @@
             style:translate={
               slideIndex === index && dragY ? `0 ${dragY}px` : undefined
             }
-            class="viewer_photo"
-            class:is-blurred={$isSensitiveHidden(entry)}
-            class:is-dragging={dragging}
-            class:is-pinching={slideIndex === index && !!pinchView}
+            class={{
+              'is-blurred': $isSensitiveHidden(entry),
+              'is-dragging': dragging,
+              'is-pinching': slideIndex === index && !!pinchView,
+              'viewer_photo': true
+            }}
           >
             {@render media(entry, slideIndex)}
           </div>
@@ -1097,8 +1107,7 @@
   <div
     bind:this={bar}
     style:--viewer-bar-clip={barClip}
-    class="viewer_bar"
-    class:is-thumbnails={$thumbnails}
+    class={{ 'is-thumbnails': $thumbnails, 'viewer_bar': true }}
     {@attach scrollHeaderByWheel}
     bind:offsetHeight={barHeight}
   >
@@ -1116,7 +1125,9 @@
       {/if}
       <div class="viewer_thumbnails" {@attach followVisible}>
         {#each items as entry, thumbnailIndex (`${entry.url}${thumbnailIndex}`)}
-          {@const file = getMediaPreview(entry, $saveData, $downloadedMedia)}
+          {let file = $derived(
+            getMediaPreview(entry, $saveData, $downloadedMedia)
+          )}
           <button
             style:aspect-ratio={getThumbnailRatio(entry)}
             class="viewer_thumbnail"
@@ -1144,8 +1155,10 @@
             {/if}
             {#if file}
               <img
-                class="viewer_preview"
-                class:is-blurred={$isSensitiveHidden(entry)}
+                class={{
+                  'is-blurred': $isSensitiveHidden(entry),
+                  'viewer_preview': true
+                }}
                 {@attach mediaSrc(file, {
                   copies: file === entry.url ? entry.copies : undefined,
                   once: album.protect,

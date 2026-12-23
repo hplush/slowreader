@@ -33,33 +33,35 @@
 <!-- tabindex on <div> makes focus to edit/delete simpler -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
-  class="stack"
-  class:is-align-baseline={align === 'baseline'}
-  class:is-align-center={align === 'center'}
-  class:is-align-end={align === 'end'}
-  class:is-align-start={align === 'start'}
-  class:is-align-stretch={align === 'stretch'}
-  class:is-comfort-mode={reading === 'slow'}
-  class:is-gap-l={gap === 'l'}
-  class:is-gap-m={gap === 'm'}
-  class:is-gap-s={gap === 's'}
-  class:is-gap-xl={gap === 'xl'}
-  class:is-gap-xs={gap === 'xs'}
-  class:is-gap-xxl={gap === 'xxl'}
-  class:is-height-stretch={height === 'stretch'}
-  class:is-justify-center={justify === 'center'}
-  class:is-justify-end={justify === 'end'}
-  class:is-justify-space-between={justify === 'space-between'}
-  class:is-justify-start={justify === 'start'}
-  class:is-non-comfort-mode={reading === 'fast'}
-  class:is-padding-xl={padding === 'xl'}
-  class:is-row={row === true}
-  class:is-row-half-end={row === 'half-end'}
-  class:is-row-half-if-fits={row === 'half-if-fits'}
-  class:is-row-if-fits={row === 'if-fits'}
-  class:is-width-auto={width === 'auto'}
-  class:is-width-stretch={width === 'stretch'}
-  class:is-wrap={wrap}
+  class={{
+    'is-align-baseline': align === 'baseline',
+    'is-align-center': align === 'center',
+    'is-align-end': align === 'end',
+    'is-align-start': align === 'start',
+    'is-align-stretch': align === 'stretch',
+    'is-comfort-mode': reading === 'slow',
+    'is-gap-l': gap === 'l',
+    'is-gap-m': gap === 'm',
+    'is-gap-s': gap === 's',
+    'is-gap-xl': gap === 'xl',
+    'is-gap-xs': gap === 'xs',
+    'is-gap-xxl': gap === 'xxl',
+    'is-height-stretch': height === 'stretch',
+    'is-justify-center': justify === 'center',
+    'is-justify-end': justify === 'end',
+    'is-justify-space-between': justify === 'space-between',
+    'is-justify-start': justify === 'start',
+    'is-non-comfort-mode': reading === 'fast',
+    'is-padding-xl': padding === 'xl',
+    'is-row': row === true,
+    'is-row-half-end': row === 'half-end',
+    'is-row-half-if-fits': row === 'half-if-fits',
+    'is-row-if-fits': row === 'if-fits',
+    'is-width-auto': width === 'auto',
+    'is-width-stretch': width === 'stretch',
+    'is-wrap': wrap,
+    'stack': true
+  }}
   aria-controls={controls}
   {role}
   tabindex={controls ? 0 : null}

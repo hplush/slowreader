@@ -47,15 +47,16 @@
       style:left="{swipe.left}px"
       style:width="{swipe.width}px"
       style:height="{swipe.height}px"
-      class="feed_underlay"
-      class:is-dislike={swipe.type === 'dislike'}
+      class={{ 'feed_underlay': true, 'is-dislike': swipe.type === 'dislike' }}
       aria-hidden="true"
     >
       <div
         style:translate="{swipe.x}px {swipe.y}px"
-        class="feed_thumb"
-        class:is-button={swipe.thumb === 'button'}
-        class:is-gone={swipe.thumb === 'gone'}
+        class={{
+          'feed_thumb': true,
+          'is-button': swipe.thumb === 'button',
+          'is-gone': swipe.thumb === 'gone'
+        }}
       >
         {#if swipe.type === 'like'}
           <Icon path={swipe.pressed ? mdiThumbUp : mdiThumbUpOutline} />
@@ -67,7 +68,7 @@
   {/if}
   <ul class="feed_list">
     {#each posts as post (post.id)}
-      {@const author = getFeedAuthor(post, authors)}
+      {let author = $derived(getFeedAuthor(post, authors))}
       <FeedPost
         {author}
         {autoread}

@@ -288,9 +288,7 @@
 </script>
 
 <div
-  class="formatted-text"
-  class:is-scroll={scroll}
-  class:is-simple={simple}
+  class={{ 'formatted-text': true, 'is-scroll': scroll, 'is-simple': simple }}
   {@attach renderHtml}
   {lang}
 ></div>

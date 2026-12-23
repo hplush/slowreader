@@ -52,9 +52,11 @@
 
 {#snippet number(text: string, label: string, type?: string)}
   <li
-    class="feed-stats_number"
-    class:is-disliked={type === 'disliked'}
-    class:is-liked={type === 'liked'}
+    class={{
+      'feed-stats_number': true,
+      'is-disliked': type === 'disliked',
+      'is-liked': type === 'liked'
+    }}
     title={label}
   >
     <span aria-hidden="true">{text}</span>
@@ -64,10 +66,12 @@
 
 <svelte:element
   this={href ? 'a' : 'div'}
-  class="feed-stats"
-  class:is-link={!!href}
-  class:is-simplified={simplified}
-  class:is-stacked={variant === 'stacked'}
+  class={{
+    'feed-stats': true,
+    'is-link': !!href,
+    'is-simplified': simplified,
+    'is-stacked': variant === 'stacked'
+  }}
   aria-controls={controls}
   aria-haspopup={controls ? 'dialog' : null}
   {href}
@@ -78,18 +82,19 @@
     </div>
   {/if}
   <div
-    class="feed-stats_bar"
-    class:is-thin={variant !== 'legend'}
+    class={{ 'feed-stats_bar': true, 'is-thin': variant !== 'legend' }}
     aria-hidden="true"
   >
     <div style:--feed-stats-width="{bar.width}%" class="feed-stats_fill">
       {#each bar.parts as part (part.type)}
         <span
           style:flex-grow={part.count}
-          class="feed-stats_part"
-          class:is-disliked={part.type === 'disliked'}
-          class:is-liked={part.type === 'liked'}
-          class:is-opened={part.type === 'opened'}
+          class={{
+            'feed-stats_part': true,
+            'is-disliked': part.type === 'disliked',
+            'is-liked': part.type === 'liked',
+            'is-opened': part.type === 'opened'
+          }}
           title={getLabel(part.type, part.count)}
         ></span>
       {/each}
@@ -99,21 +104,30 @@
     {#if bar.parts.length > 0 || activity}
       <ul class="feed-stats_legend" role="list">
         {#each bar.parts as part (part.type)}
-          <li class="feed-stats_item" class:is-other={part.type === 'other'}>
+          <li
+            class={{
+              'feed-stats_item': true,
+              'is-other': part.type === 'other'
+            }}
+          >
             <span
-              class="feed-stats_mark"
-              class:is-disliked={part.type === 'disliked'}
-              class:is-liked={part.type === 'liked'}
-              class:is-opened={part.type === 'opened'}
+              class={{
+                'feed-stats_mark': true,
+                'is-disliked': part.type === 'disliked',
+                'is-liked': part.type === 'liked',
+                'is-opened': part.type === 'opened'
+              }}
             ></span>
             {getLabel(part.type, part.count)}
           </li>
         {/each}
         {#if activity}
           <li
-            class="feed-stats_activity"
-            class:is-dangerous={activity.silence === 'twoYears'}
-            class:is-warning={!!activity.warning}
+            class={{
+              'feed-stats_activity': true,
+              'is-dangerous': activity.silence === 'twoYears',
+              'is-warning': !!activity.warning
+            }}
             title={activity.warning}
           >
             {#if activity.warning}

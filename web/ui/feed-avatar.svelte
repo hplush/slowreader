@@ -38,20 +38,24 @@
 
 {#if feedId && APP_FEED_ICONS[feedId]}
   <span
-    class="feed-avatar"
-    class:is-large={size === 'large'}
-    class:is-medium={size === 'medium'}
+    class={{
+      'feed-avatar': true,
+      'is-large': size === 'large',
+      'is-medium': size === 'medium'
+    }}
   >
     <Icon path={APP_FEED_ICONS[feedId]} />
   </span>
 {:else if avatar && broken !== avatar}
   <img
-    class="feed-avatar"
-    class:is-large={size === 'large'}
-    class:is-loading={loaded !== avatar}
-    class:is-medium={size === 'medium'}
-    class:is-raster={!/^data:image\/svg|\.svg($|[?#])/i.test(avatar)}
-    class:is-round={round}
+    class={{
+      'feed-avatar': true,
+      'is-large': size === 'large',
+      'is-loading': loaded !== avatar,
+      'is-medium': size === 'medium',
+      'is-raster': !/^data:image\/svg|\.svg($|[?#])/i.test(avatar),
+      'is-round': round
+    }}
     {@attach mediaSrc(avatar, { keep: true })}
     alt=""
     decoding="async"
@@ -69,10 +73,13 @@
   />
 {:else}
   <span
-    class="feed-avatar is-missed"
-    class:is-large={size === 'large'}
-    class:is-medium={size === 'medium'}
-    class:is-round={round}
+    class={{
+      'feed-avatar': true,
+      'is-large': size === 'large',
+      'is-medium': size === 'medium',
+      'is-missed': true,
+      'is-round': round
+    }}
   >
     <Icon path={icon} />
   </span>

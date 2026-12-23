@@ -23,11 +23,13 @@
 
 <main
   id="page"
-  class="page"
-  class:is-center={align === 'center'}
-  class:is-no-bottom={!bottom}
-  class:is-padding={padding}
-  class:is-thin={thin}
+  class={{
+    'is-center': align === 'center',
+    'is-no-bottom': !bottom,
+    'is-padding': padding,
+    'is-thin': thin,
+    'page': true
+  }}
   {@attach pageTitle(title)}
 >
   <div class="page_center" {@attach trackKeyboard}>

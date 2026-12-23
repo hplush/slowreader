@@ -69,8 +69,7 @@
 </script>
 
 <article
-  class="post"
-  class:is-protected={protect}
+  class={{ 'is-protected': protect, 'post': true }}
   oncopy={event => {
     if (protect) event.preventDefault()
   }}

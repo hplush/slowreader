@@ -8,7 +8,11 @@
   }: { align?: 'end' | 'start'; children: Snippet; id?: string } = $props()
 </script>
 
-<div {id} class="error" class:is-align-end={align === 'end'} aria-live="polite">
+<div
+  {id}
+  class={{ 'error': true, 'is-align-end': align === 'end' }}
+  aria-live="polite"
+>
   {@render children()}
 </div>
 

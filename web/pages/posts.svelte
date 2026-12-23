@@ -127,7 +127,7 @@
       {/if}
       {#if !$onlyTouch}
         {#each $appLinks as [name, store] (name)}
-          {@const service = $addMessages[`${name}Loader`]}
+          {let service = $derived($addMessages[`${name}Loader`])}
           <Switch
             icon={mdiSend}
             label={$t.openLinksInApp({ service })}

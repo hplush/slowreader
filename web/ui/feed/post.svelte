@@ -208,7 +208,7 @@
 
 {#snippet date()}
   {#if post.publishedAt}
-    <span class="feed-post_date" class:is-floating={!hasByline}>
+    <span class={{ 'feed-post_date': true, 'is-floating': !hasByline }}>
       {#if url}
         <SmallLink href={url} tabindex={-1} target="_blank">
           {@render time(post.publishedAt)}
@@ -254,7 +254,7 @@
       <p class="feed-post_label">{$t[dynamic]}</p>
     {/if}
     {#if !hasByline}
-      <div class="feed-post_heading" class:is-date-only={!post.title}>
+      <div class={{ 'feed-post_heading': true, 'is-date-only': !post.title }}>
         {@render date()}
         {#if post.title}
           <h2 class="feed-post_title">
