@@ -47,7 +47,7 @@
       "dist/landing/**/*",
       "!dist/landing/small/**",
       "!dist/landing/og/**",
-      "!dist/landing/!(slow-phone-824-*|suggestions-laptop-1244-*).avif",
+      "!dist/landing/*.avif",
       "!dist/landing/rss-*.js",
       "!dist/landing/*.webp",
       "!dist/landing/*.css",
@@ -55,8 +55,8 @@
       "!dist/landing/noto-*-{cyrillic,greek,devanagari,vietnamese}-*.woff2",
       "!dist/landing/*-latin-ext-*.woff2"
     ],
-    // Keep it a little bigger since screenshots may from demo DB
-    "limit": "230 KB" // Bump by 10 KB steps
+    // +30-80 KB for screenshots
+    "limit": "100 KB" // Bump by 10 KB steps
   },
   {
     "name": "Core scripts to execute",
