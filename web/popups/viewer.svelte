@@ -32,6 +32,7 @@
     isViewerCloseSwipe,
     isViewerDoubleTap,
     isViewerDragClosing,
+    isViewerDragFar,
     isViewerPixelated,
     layoutType,
     loadMediaFile,
@@ -656,6 +657,12 @@
             }
           }
           if (gesture.axis === 'close') {
+            if (
+              isViewerDragFar(dy, screen) &&
+              !isViewerDragFar(dragY, screen)
+            ) {
+              playHaptic('close')
+            }
             dragY = dy
           } else if (gesture.axis === 'swipe') {
             swipeX = dx

@@ -24,6 +24,7 @@ import {
 } from '../../android/api.ts'
 
 const HAPTICS = {
+  close: [{ delay: 0, primitive: 'click', scale: 0.4 }],
   photo: [{ delay: 0, primitive: 'lowTick', scale: 0.4 }],
   reaction: [{ delay: 0, primitive: 'click', scale: 0.4 }],
   read: [{ delay: 0, primitive: 'tick', scale: 0.6 }],

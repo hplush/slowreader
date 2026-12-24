@@ -343,14 +343,16 @@ export function getViewerHeaderWheel(
   return { delta: Math.sign(wheel.deltaY), type: 'go' }
 }
 
+export function isViewerDragFar(dragY: number, screen: ViewerScreen): boolean {
+  return Math.abs(dragY) > screen.height * 0.2
+}
+
 export function isViewerDragClosing(
   dragY: number,
   duration: number,
   screen: ViewerScreen
 ): boolean {
-  return (
-    Math.abs(dragY) > screen.height * 0.2 || Math.abs(dragY) / duration > 0.5
-  )
+  return isViewerDragFar(dragY, screen) || Math.abs(dragY) / duration > 0.5
 }
 
 export function getViewerZoomScroll(

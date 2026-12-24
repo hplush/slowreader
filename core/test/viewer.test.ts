@@ -26,6 +26,7 @@ import {
   isViewerCloseSwipe,
   isViewerDoubleTap,
   isViewerDragClosing,
+  isViewerDragFar,
   isViewerPixelated,
   loadPost,
   loadViewerAlbum,
@@ -439,6 +440,9 @@ describe('viewer', () => {
     equal(isViewerDragClosing(100, 1000, screen), false)
     equal(isViewerDragClosing(-250, 1000, screen), true)
     equal(isViewerDragClosing(100, 100, screen), true)
+    equal(isViewerDragFar(200, screen), false)
+    equal(isViewerDragFar(201, screen), true)
+    equal(isViewerDragFar(-201, screen), true)
   })
 
   test('detects double tap', () => {
