@@ -166,6 +166,7 @@ interface Session {
    */
   files: Map<string, MediaFile>
   followed: Set<number>
+  forgetting: Map<number, Promise<unknown>>
   /**
    * Parallel refreshes of channels share one loading of the next part
    * of the chat list. The page can wait for it too, so it is always sent
@@ -366,6 +367,7 @@ function getSession(name: string): Session {
     ending: false,
     files: new Map(),
     followed: new Set(),
+    forgetting: new Map(),
     loadingChats: undefined,
     missing: new Set(missingChats.get()[name]),
     patient: 0,
@@ -405,6 +407,7 @@ function getSession(name: string): Session {
     if (state['@type'] !== 'authorizationStateReady') {
       created.channels.clear()
       created.followed.clear()
+      created.forgetting.clear()
       created.files.clear()
       created.streams.clear()
       created.supergroups.clear()
@@ -1961,14 +1964,20 @@ function hasPart(
 }
 
 function forgetStream(name: string, id: number): void {
-  getSession(name).streams.delete(id)
-  void sendToTelegram(name, {
-    '@type': 'cancelDownloadFile',
-    'file_id': id,
-    'only_if_pending': false
-  })
-    .then(() => sendToTelegram(name, { '@type': 'deleteFile', 'file_id': id }))
-    .catch(() => {})
+  let session = getSession(name)
+  session.streams.delete(id)
+  session.forgetting.set(
+    id,
+    sendToTelegram(name, {
+      '@type': 'cancelDownloadFile',
+      'file_id': id,
+      'only_if_pending': false
+    })
+      .then(() => {
+        return sendToTelegram(name, { '@type': 'deleteFile', 'file_id': id })
+      })
+      .catch(() => {})
+  )
 }
 
 /**
@@ -1995,7 +2004,7 @@ async function downloadPart(
     downloading: 0,
     loading: 0,
     progress: undefined,
-    tail: Promise.resolve(),
+    tail: session.forgetting.get(file.id) ?? Promise.resolve(),
     viewers: new Set(),
     watched: false
   }

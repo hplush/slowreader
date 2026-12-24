@@ -2447,14 +2447,26 @@ describe('telegram loader', () => {
     deepEqual(testTelegram.requests, [])
 
     popup.abort()
-    await waitUntil(() => testTelegram.requests.length === 2)
+    let reopened = await getMedia!('telegram:5/3', undefined, {
+      end: 9,
+      start: 0
+    })!
+    equal(await reopened.text(), '0123456789')
     deepEqual(testTelegram.requests, [
       {
         '@type': 'cancelDownloadFile',
         'file_id': 22,
         'only_if_pending': false
       },
-      { '@type': 'deleteFile', 'file_id': 22 }
+      { '@type': 'deleteFile', 'file_id': 22 },
+      {
+        '@type': 'downloadFile',
+        'file_id': 22,
+        'limit': 5000,
+        'offset': 0,
+        'priority': 32,
+        'synchronous': true
+      }
     ])
     await rejects(
       getMedia!('telegram:5/3', popup.signal, { end: 9, start: 0 })!,

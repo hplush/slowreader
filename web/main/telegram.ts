@@ -276,6 +276,20 @@ export function createTelegram(options: TelegramOptions): TelegramClient {
     }
   }
 
+  async function readFile(
+    fileId: number,
+    offset: number,
+    count: number
+  ): Promise<Blob> {
+    let file = await send({ '@type': 'getFile', 'file_id': fileId })
+    let local = file.local
+    if (!isObject(local) || typeof local.path !== 'string') {
+      throw new Error('Telegram file is not downloaded')
+    }
+    let tdlib = await (running ??= start())
+    return new Blob([await tdlib.read(local.path, offset, count)])
+  }
+
   return {
     close: stop,
     async destroy() {
@@ -290,13 +304,13 @@ export function createTelegram(options: TelegramOptions): TelegramClient {
       }
     },
     async readFile(fileId, offset, count) {
-      let file = await send({ '@type': 'getFile', 'file_id': fileId })
-      let local = file.local
-      if (!isObject(local) || typeof local.path !== 'string') {
-        throw new Error('Telegram file is not downloaded')
+      try {
+        return await readFile(fileId, offset, count)
+      } catch (e) {
+        if (TelegramError.is(e)) throw e
+        // TDLib moves the file after its last part, so the path could be old
+        return readFile(fileId, offset, count)
       }
-      let tdlib = await (running ??= start())
-      return new Blob([await tdlib.read(local.path, offset, count)])
     },
     send
   }
