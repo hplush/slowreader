@@ -28,7 +28,8 @@
     showReadFeeds,
     showSensitiveMedia,
     switchOf,
-    postsMessages as t
+    postsMessages as t,
+    wrapperState
   } from '@slowreader/core'
 
   import { hasInAppBrowser, openLinksInBrowser } from '../stores/links.ts'
@@ -125,7 +126,7 @@
           reverseStore={openLinksInBrowser}
         />
       {/if}
-      {#if !$onlyTouch}
+      {#if !$onlyTouch || $wrapperState}
         {#each $appLinks as [name, store] (name)}
           {let service = $derived($addMessages[`${name}Loader`])}
           <Switch

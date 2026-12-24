@@ -15,7 +15,7 @@ class LinkActivity : Activity() {
     if (url?.scheme in SCHEMES) {
       startActivity(
         Intent(Intent.ACTION_VIEW, url)
-          .setPackage(findLinkBrowser(this))
+          .addCategory(Intent.CATEGORY_BROWSABLE)
           .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       )
     }

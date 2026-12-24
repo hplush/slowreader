@@ -8,7 +8,7 @@ import androidx.browser.customtabs.CustomTabsService
 
 private const val CHROME = "com.android.chrome"
 
-fun findLinkBrowser(context: Context): String? {
+private fun findLinkBrowser(context: Context): String? {
   return context.packageManager
     .resolveActivity(
       Intent(Intent.ACTION_VIEW, Uri.parse("https://"))
