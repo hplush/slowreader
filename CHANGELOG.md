@@ -1,5 +1,29 @@
 # Change Log
 
+## 0.20261224.0
+
+_2026-12-24 · +3483 −757_
+
+### Shorter feed pages
+
+Feed shows 15 posts per page instead of 20 to open pages faster and to make it easier to stop.
+
+### Copy post link by long press
+
+Hold the share button on the post card or in the post popup to copy the link to the post.
+
+### Security & Privacy
+
+- Updated `@logux/server` to 0.17.5 to fix [GHSA-3mw2-vc8w-vr93](https://github.com/logux/server/security/advisories/GHSA-3mw2-vc8w-vr93) and [GHSA-w34c-9h6g-gfqh](https://github.com/logux/server/security/advisories/GHSA-w34c-9h6g-gfqh).
+- Removed ESLint and about 100 nested dependencies from our development tools to reduce the risk of supply chain attacks.
+
+### Fixes
+
+- Fixed post dislike swipe animation.
+- Fixed adding to Read later from the clipboard when there is a text around the link.
+- Fixed rare error in the middle of Telegram video.
+- Fixed video autoplay sometimes not starting the next video after scroll.
+
 ## 0.20261223.0
 
 _2026-12-23 · +2331 −674_

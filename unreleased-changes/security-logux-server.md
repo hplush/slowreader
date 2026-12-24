@@ -1,1 +1,0 @@
-Updated `@logux/server` to 0.17.5 to fix [GHSA-3mw2-vc8w-vr93](https://github.com/logux/server/security/advisories/GHSA-3mw2-vc8w-vr93) and [GHSA-w34c-9h6g-gfqh](https://github.com/logux/server/security/advisories/GHSA-w34c-9h6g-gfqh).
