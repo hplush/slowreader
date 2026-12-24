@@ -3,13 +3,11 @@ import { persistentJSON } from '@nanostores/persistent'
 import { getEnvironment, onEnvironment } from '../environment.ts'
 import type { Experiment, ExperimentRecords } from './common.ts'
 import { errors } from './errors.ts'
-import { haptics } from './haptics.ts'
 import { wrapper } from './wrapper.ts'
 
 export type { Experiment, ExperimentRecords }
-export { type ReadHaptic, readHaptic } from './haptics.ts'
 
-export const experiments: Experiment[] = [errors, wrapper, ...haptics]
+export const experiments: Experiment[] = [errors, wrapper]
 
 /**
  * User’s choices on this device. Experiment without a choice follows
