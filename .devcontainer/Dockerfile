@@ -2,7 +2,7 @@
 # so every developer will have the same environment
 
 # registry.fedoraproject.org/fedora:45
-FROM registry.fedoraproject.org/fedora@sha256:6cda55b92dd85975f68361e6be124ba5e2ff87264ddfebd778ef0bf07931db2b
+FROM registry.fedoraproject.org/fedora@sha256:eb6cfbd441875644bd3f8df8e43347a667753268b42e856441b271c4c2748e43
 
 ARG TARGETARCH
 

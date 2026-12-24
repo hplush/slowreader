@@ -66,7 +66,7 @@
     "remark-lint-no-shell-dollars": "4.0.1",
     "remark-lint-smarty-pants-typography": "1.1.2",
     "remark-validate-links": "13.1.0",
-    "stylelint": "18.2.0",
+    "stylelint": "18.3.0",
     "stylelint-use-logical": "3.0.0",
     "svgo": "4.1.0",
     "typescript": "7.1.2"

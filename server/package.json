@@ -18,8 +18,8 @@
   "dependencies": {
     "@electric-sql/pglite": "0.6.4",
     "@logux/actions": "0.8.1",
-    "@logux/core": "0.12.4",
-    "@logux/server": "0.17.3",
+    "@logux/core": "0.12.6",
+    "@logux/server": "0.17.5",
     "@simplewebauthn/server": "14.2.1",
     "@slowreader/api": "workspace:*",
     "@slowreader/proxy": "workspace:*",

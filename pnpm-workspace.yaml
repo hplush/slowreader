@@ -34,7 +34,6 @@ minimumReleaseAgeExclude:
   - caniuse-lite
   - baseline-browser-mapping
   - autoprefixer
-  - multiocular
   - keyux
   - esbuild
   - nanoid
