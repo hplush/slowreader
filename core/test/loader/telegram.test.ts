@@ -5150,7 +5150,6 @@ describe('telegram loader', () => {
     equal(await telegram.getLoaderData!(task, link), '{"id":"-1000000000008"}')
     deepEqual(await loadUrls(), ['https://t.me/+a-B_1/3'])
 
-    // Admin must approve the request, or channel’s bot asks for a check
     testTelegram.answers.joinChatByInviteLink = {
       '@type': 'chatJoinResultRequestSent'
     }
