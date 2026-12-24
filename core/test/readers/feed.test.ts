@@ -95,13 +95,13 @@ describe('feed reader', () => {
     let page = openPage({ params: { category: categoryId }, route: 'fast' })
     await waitLoading(page.postsLoading)
     let reader = ensureReader(page.posts, 'feed')
-    equal(reader.list.get().length, 20)
+    equal(reader.list.get().length, 15)
     equal(nextPagination(reader).hasNext.get(), true)
 
     page = openPage({ params: { feed: slow }, route: 'slow' })
     await waitLoading(page.postsLoading)
     reader = ensureReader(page.posts, 'feed')
-    equal(reader.list.get().length, 20)
+    equal(reader.list.get().length, 15)
     equal(numberPagination(reader).pages.get().count, 2)
   })
 

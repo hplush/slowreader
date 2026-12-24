@@ -97,9 +97,9 @@ describe('next pager', () => {
     let reader = ensureReader(page.posts, 'feed')
     let pagination = nextPagination(reader)
     equal(pagination.hasNext.get(), true)
-    equal(reader.list.get().length, 20)
+    equal(reader.list.get().length, 15)
     equal(reader.list.get()[0]!.title, '30')
-    equal(reader.list.get()[19]!.title, '11')
+    equal(reader.list.get()[14]!.title, '16')
 
     await moveTo(page, stringifyCursor(topCursor(10)))
     equal(pagination.page.get(), 2)
@@ -109,12 +109,12 @@ describe('next pager', () => {
 
     await moveTo(page, undefined)
     equal(reader.list.get()[0]!.title, '30')
-    equal(reader.list.get().length, 20)
+    equal(reader.list.get().length, 15)
 
     await reader.readPage()
     await waitLoading(page.postsLoading)
-    equal(reader.list.get()[0]!.title, '10')
-    equal(reader.list.get().length, 10)
+    equal(reader.list.get()[0]!.title, '15')
+    equal(reader.list.get().length, 15)
     equal(pagination.hasNext.get(), false)
 
     // The last page moves to the slow reading: no fast post is left
@@ -129,7 +129,7 @@ describe('next pager', () => {
   })
 
   test('moves between pages', async () => {
-    let { categoryId, last } = await addFastPosts(55)
+    let { categoryId, last } = await addFastPosts(40)
 
     let page = openPage({
       params: { category: categoryId },
@@ -141,42 +141,42 @@ describe('next pager', () => {
     let pagination = nextPagination(reader)
     equal(pagination.hasNext.get(), true)
     equal(pagination.prevFrom.get(), undefined)
-    equal(reader.list.get().length, 20)
-    equal(reader.list.get()[0]!.title, '55')
+    equal(reader.list.get().length, 15)
+    equal(reader.list.get()[0]!.title, '40')
     equal(reader.list.get()[0]!.read, 0)
     equal(pagination.page.get(), 0)
 
     await moveTo(page, pagination.nextFrom.get())
     equal(pagination.page.get(), 1)
     equal(pagination.hasNext.get(), true)
-    equal(reader.list.get().length, 20)
-    equal(reader.list.get()[0]!.title, '35')
+    equal(reader.list.get().length, 15)
+    equal(reader.list.get()[0]!.title, '25')
 
     // Nothing was read, so the previous page has the same posts as before
     await moveTo(page, pagination.prevFrom.get())
     equal(pagination.page.get(), 0)
-    equal(reader.list.get().length, 20)
-    equal(reader.list.get()[0]!.title, '55')
+    equal(reader.list.get().length, 15)
+    equal(reader.list.get()[0]!.title, '40')
 
     // Read posts are not shown again, so there is no page above anymore
     await reader.readPage()
     await waitLoading(page.postsLoading)
-    equal(reader.list.get()[0]!.title, '35')
+    equal(reader.list.get()[0]!.title, '25')
     equal(pagination.page.get(), 1)
     equal(pagination.prevFrom.get(), undefined)
     deepEqual(router.get().popups, [])
 
     await moveTo(page, pagination.nextFrom.get())
     equal(pagination.hasNext.get(), false)
-    equal(reader.list.get().length, 15)
-    equal(reader.list.get()[0]!.title, '15')
+    equal(reader.list.get().length, 10)
+    equal(reader.list.get()[0]!.title, '10')
     equal(pagination.page.get(), 2)
 
     // The previous page is still full of unread posts
     notEqual(pagination.prevFrom.get(), undefined)
     await moveTo(page, pagination.prevFrom.get())
-    equal(reader.list.get().length, 20)
-    equal(reader.list.get()[0]!.title, '35')
+    equal(reader.list.get().length, 15)
+    equal(reader.list.get()[0]!.title, '25')
     equal(pagination.page.get(), 1)
   })
 
@@ -188,7 +188,7 @@ describe('next pager', () => {
     let reader = ensureReader(page.posts, 'feed')
     let pagination = nextPagination(reader)
     let shown = new Set(titles(reader))
-    equal(shown.size, 20)
+    equal(shown.size, 15)
 
     await moveTo(page, pagination.nextFrom.get())
     let second = reader.list.get()
@@ -216,28 +216,28 @@ describe('next pager', () => {
   })
 
   test('moves between pages of posts of the same time', async () => {
-    let { categoryId } = await addFastPosts(50, () => 1)
+    let { categoryId } = await addFastPosts(40, () => 1)
 
     let page = openPage({ params: { category: categoryId }, route: 'fast' })
     await waitLoading(page.postsLoading)
     let reader = ensureReader(page.posts, 'feed')
     let pagination = nextPagination(reader)
     let shown = new Set(titles(reader))
-    equal(shown.size, 20)
+    equal(shown.size, 15)
 
     await moveTo(page, pagination.nextFrom.get())
     for (let title of titles(reader)) shown.add(title)
-    equal(shown.size, 40)
+    equal(shown.size, 30)
 
     // The previous page shows the same posts as before
     await moveTo(page, pagination.prevFrom.get())
-    deepEqual(titles(reader), [...shown].slice(0, 20))
+    deepEqual(titles(reader), [...shown].slice(0, 15))
 
     await moveTo(page, pagination.nextFrom.get())
     await moveTo(page, pagination.nextFrom.get())
     equal(pagination.hasNext.get(), false)
     for (let title of titles(reader)) shown.add(title)
-    equal(shown.size, 50)
+    equal(shown.size, 40)
   })
 
   test('reads posts of the feed', async t => {

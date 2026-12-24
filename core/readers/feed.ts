@@ -11,7 +11,7 @@ export const feedReader = createReader('feed', (filter, params) => {
   let pager = (filter.reading === 'fast' ? nextPager : numberPager)(
     filter,
     params,
-    20
+    15
   )
   return {
     ...pager,
