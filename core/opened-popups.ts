@@ -1,5 +1,6 @@
 import { atom, computed, onMount, type ReadableAtom } from 'nanostores'
 
+import { fatal } from './errors.ts'
 import {
   type LoadedPopup,
   type Popup,
@@ -14,24 +15,27 @@ let prevPopups: Popup[] = []
  * Popup models of the current route. Models of still opened popups are reused,
  * closed ones are destroyed.
  */
-export const openedPopups: ReadableAtom<Popup[]> = computed(router, route => {
-  let lastIndex = -1
-  let nextPopups = route.popups.map((popup, index) => {
-    lastIndex = index
-    let prevPopup = prevPopups[index]
-    if (prevPopup?.name === popup.popup && prevPopup.param === popup.param) {
-      return prevPopup
-    } else {
-      if (prevPopup) prevPopup.destroy()
-      return popups[popup.popup](popup.param)
+export const openedPopups: ReadableAtom<Popup[]> = computed(
+  [router, fatal],
+  (route, fatalError) => {
+    let lastIndex = -1
+    let nextPopups = (fatalError ? [] : route.popups).map((popup, index) => {
+      lastIndex = index
+      let prevPopup = prevPopups[index]
+      if (prevPopup?.name === popup.popup && prevPopup.param === popup.param) {
+        return prevPopup
+      } else {
+        if (prevPopup) prevPopup.destroy()
+        return popups[popup.popup](popup.param)
+      }
+    })
+    for (let closedPopup of prevPopups.slice(lastIndex + 1)) {
+      closedPopup.destroy()
     }
-  })
-  for (let closedPopup of prevPopups.slice(lastIndex + 1)) {
-    closedPopup.destroy()
+    prevPopups = nextPopups
+    return nextPopups
   }
-  prevPopups = nextPopups
-  return nextPopups
-})
+)
 
 type UsualPopup = Popup<Exclude<PopupName, 'viewer'>>
 

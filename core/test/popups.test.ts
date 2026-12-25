@@ -6,6 +6,7 @@ import {
   addFeed,
   addPost,
   closeLastPopup,
+  fatal,
   GENERAL_CATEGORY,
   popupsStatus,
   testFeed,
@@ -68,6 +69,16 @@ describe('popups', () => {
     equal(popupsStatus.get().last?.param, 'unknown')
 
     closeLastPopup()
+    equal(popupsStatus.get().other.length, 1)
+    ok(popupsStatus.get().last?.param.includes(post2))
+
+    fatal.set({ error: 'Error', type: 'lostWrapper' })
+    equal(popupsStatus.get().last, undefined)
+    equal(popupsStatus.get().other.length, 0)
+
+    fatal.set(undefined)
+    await setTimeout(10)
+    equal(popupsStatus.get().loading, false)
     equal(popupsStatus.get().other.length, 1)
     ok(popupsStatus.get().last?.param.includes(post2))
   })
