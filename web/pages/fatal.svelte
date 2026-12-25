@@ -202,10 +202,9 @@
           {$t.updateButton}
         </Button>
       {:else if $reason.type === 'lostWrapper'}
-        <p>{$t.lostWrapperDescription}</p>
         {@render debugInfo($reason.error)}
         <Button href={reopenUrl} icon={mdiReload} size="big" variant="main">
-          {$t.reopenButton}
+          {$t.restartButton}
         </Button>
       {:else if $reason.type === 'outdatedWrapper'}
         <Button
