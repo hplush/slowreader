@@ -405,4 +405,4 @@ Every release has `sbom.cdx.json` CycloneDX SBOM with system packages, health ch
 
 - [How to Add New Page to Web Client?](./docs/development/new-page.md)
 - [How to Change the Action & Data Format?](./docs/development/migrations.md)
-- [How We Protect From Supply Chain Attacks?](./docs/development/supply-chain.md)
+- [How We Keep Slow Reader Secure?](./docs/development/security.md)
