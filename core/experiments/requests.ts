@@ -8,6 +8,8 @@ export interface WrapperTrace {
   bytes: number
   head?: number
   ms: number
+  network?: string
+  oneByOne: boolean
   pong?: number
   result: string
   siteActive: number
@@ -35,4 +37,18 @@ export const requests: Experiment = {
   },
   sending: false,
   title: 'Record Android app downloads'
+}
+
+export const oneByOne: Experiment = {
+  autostart: false,
+  collects: false,
+  description:
+    'The Android app loads feeds from LiveJournal one after another instead of six at once. If LiveJournal does not answer, the app skips its other feeds for a minute.',
+  hidden: false,
+  name: 'oneByOne',
+  onStart() {
+    return () => {}
+  },
+  sending: false,
+  title: 'Load LiveJournal one by one'
 }

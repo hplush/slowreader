@@ -189,6 +189,8 @@ function traceRequest(
       bytes,
       head,
       ms: Date.now() - start,
+      network: navigator.connection?.type,
+      oneByOne: experimentChoices.get().oneByOne ?? false,
       pong,
       result,
       siteActive: [...running.values()].filter(i => i === site).length,
@@ -205,7 +207,7 @@ function traceRequest(
       waitWrapper().then(() => {
         pong = Date.now() - asked
       }),
-      fetch(url, {
+      fetch(url.replace(/^http:/, 'https:'), {
         cache: 'no-store',
         credentials: 'omit',
         mode: 'no-cors',
@@ -242,12 +244,10 @@ function traceRequest(
   }
 }
 
-export const wrapperRequest: RequestMethod = async (
-  url,
-  opts = {},
-  direct = false
-) => {
-  if (direct) return fetch(url, opts)
+async function download(
+  url: string,
+  opts: RequestInit = {}
+): Promise<Response> {
   await waitWrapper()
   let { signal } = opts
   signal?.throwIfAborted()
@@ -316,6 +316,42 @@ export const wrapperRequest: RequestMethod = async (
       type: 'fetch'
     })
   })
+}
+
+let lastDownload = Promise.resolve()
+let silentUntil = 0
+
+function downloadOneByOne(url: string, opts?: RequestInit): Promise<Response> {
+  let result = lastDownload.then(() => {
+    if (Date.now() < silentUntil) {
+      throw new TypeError(`LiveJournal did not answer a minute ago ${url}`)
+    }
+    return download(url, opts)
+  })
+  lastDownload = result.then(
+    () => new Promise<void>(resolve => setTimeout(resolve, 1000)),
+    (e: unknown) => {
+      if (/No answer|TIMED_OUT/.test(String(e))) {
+        silentUntil = Date.now() + 60000
+      }
+    }
+  )
+  return result
+}
+
+export const wrapperRequest: RequestMethod = (
+  url,
+  opts = {},
+  direct = false
+) => {
+  if (direct) return fetch(url, opts)
+  if (
+    experimentChoices.get().oneByOne &&
+    new URL(url).hostname.endsWith('.livejournal.com')
+  ) {
+    return downloadOneByOne(url, opts)
+  }
+  return download(url, opts)
 }
 
 export const wrapperVersion = atom<string | undefined>()
