@@ -8,7 +8,7 @@ class ShareActivity : Activity() {
   override fun onCreate(state: Bundle?) {
     super.onCreate(state)
     val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
-    MainActivity.reopen(this, text?.toString())
+    ClientActivity.open(this, text?.toString())
     finish()
   }
 }

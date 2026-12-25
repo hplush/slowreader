@@ -15,7 +15,7 @@ export const fatalMessages = i18n('fatal', {
   downloadButton: 'Download data from the cloud',
   error: 'Send this error to the developers',
   home: 'Home',
-  lostWrapperDescription: 'Close Slow Reader and open it again.',
+  lostWrapperDescription: 'Open it again to continue from the same page.',
   lostWrapperText: 'Android stopped the app',
   lostWrapperTitle: 'Stopped',
   noDbDescription:
@@ -32,6 +32,7 @@ export const fatalMessages = i18n('fatal', {
   rejectedTitle: 'Rejected',
   newVersionButton: 'Update to new version',
   reloadButton: 'Reload the app',
+  reopenButton: 'Open again',
   reportButton: 'Report an issue',
   updateButton: 'Update client now'
 })

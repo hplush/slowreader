@@ -25,6 +25,7 @@ export type ToWrapper =
   | { id: number; request: FetchRequest; type: 'fetch' }
   | { id: number; type: 'abort' }
   | { steps: HapticStep[]; type: 'haptic' }
+  | { type: 'leave' }
   | { type: 'ping' }
 
 export type WrapperAnswer =

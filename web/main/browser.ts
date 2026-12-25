@@ -6,6 +6,7 @@ import {
   client,
   closeLastPopup,
   customPostFont,
+  fatal,
   getAppLink,
   hasCloud,
   onSignOut,
@@ -220,7 +221,9 @@ let openingOtherApp = false
 
 // Must be the first listener to stop Logux and busy task warnings
 window.addEventListener('beforeunload', event => {
-  if (openingOtherApp) event.stopImmediatePropagation()
+  if (openingOtherApp || fatal.get()?.type === 'lostWrapper') {
+    event.stopImmediatePropagation()
+  }
 })
 
 // Ask to not close the tab only for cloud users. A local client has no

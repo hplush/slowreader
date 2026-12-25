@@ -37,7 +37,7 @@ import { storage } from './check-storage.ts'
 import { createDatabase, deleteLocalData, dumpDatabase } from './database.ts'
 import { detectExtension, extensionRequest } from './extension.ts'
 import { createTelegram } from './telegram.ts'
-import { detectWrapper, wrapperRequest } from './wrapper.ts'
+import { detectWrapper, leaveToAnotherSite, wrapperRequest } from './wrapper.ts'
 
 let server = location.hostname
 let proxy = '/proxy/'
@@ -148,7 +148,7 @@ setupEnvironment({
     }
   },
   openOAuthPage(url) {
-    location.assign(url)
+    leaveToAnotherSite(url)
     return new Promise(() => {})
   },
   openRoute,

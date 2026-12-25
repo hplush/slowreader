@@ -89,6 +89,6 @@ class ServerActivity : Activity() {
 
   private fun open(server: Uri) {
     saveServer(this, server)
-    MainActivity.reopen(this)
+    ClientActivity.open(this)
   }
 }

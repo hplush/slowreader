@@ -23,6 +23,7 @@
   } from '@slowreader/core'
 
   import { addDebugInfo } from '../lib/debug.ts'
+  import { reopenUrl } from '../main/wrapper.ts'
   import {
     checkClientUpdate,
     clientUpdate,
@@ -203,13 +204,8 @@
       {:else if $reason.type === 'lostWrapper'}
         <p>{$t.lostWrapperDescription}</p>
         {@render debugInfo($reason.error)}
-        <Button
-          icon={mdiReload}
-          onclick={getEnvironment().restartApp}
-          size="big"
-          variant="main"
-        >
-          {$t.reloadButton}
+        <Button href={reopenUrl} icon={mdiReload} size="big" variant="main">
+          {$t.reopenButton}
         </Button>
       {:else if $reason.type === 'outdatedWrapper'}
         <Button

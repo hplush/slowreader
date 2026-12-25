@@ -93,6 +93,10 @@ class Bridge private constructor(
     executor.execute { receive(JSONObject(message)) }
   }
 
+  fun isConnected(): Boolean {
+    return send("pong")
+  }
+
   fun resume() {
     executor.execute {
       context.getSystemService(ActivityManager::class.java)
@@ -127,6 +131,7 @@ class Bridge private constructor(
         // Page was reloaded and will use the same IDs again
         requests.values.forEach { it.cancel() }
         requests.clear()
+        SavedSession.saveOnAnotherSite(context, false)
         if (message.getInt("bridge") < MIN_VERSION) {
           ServerActivity.showOutdated(context)
         } else {
@@ -136,6 +141,7 @@ class Bridge private constructor(
       "haptic" -> vibrate(message.getJSONArray("steps"))
       "fetch" -> fetch(message.getInt("id"), message.getJSONObject("request"))
       "abort" -> requests.remove(message.getInt("id"))?.cancel()
+      "leave" -> SavedSession.saveOnAnotherSite(context, true)
       "ping" -> send("pong")
     }
   }

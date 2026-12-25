@@ -27,12 +27,22 @@
     tools:replace="android:appComponentFactory">
     <activity
       android:name=".MainActivity"
-      android:exported="true">
+      android:excludeFromRecents="true"
+      android:exported="true"
+      android:taskAffinity=""
+      android:theme="@android:style/Theme.NoDisplay">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:host="reopen" android:scheme="slowreader" />
+      </intent-filter>
     </activity>
+    <activity android:name=".ClientActivity" />
     <activity
       android:name=".LinkActivity"
       android:excludeFromRecents="true"

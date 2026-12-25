@@ -22,6 +22,9 @@ import {
   type ToWrapper,
   type WrapperAnswer
 } from '../../android/api.ts'
+import { getURL, pathRouter } from '../stores/url-router.ts'
+
+const LAST_URL = 'slowreader:wrapper-url'
 
 const HAPTICS = {
   close: [{ delay: 0, primitive: 'click', scale: 0.4 }],
@@ -144,8 +147,17 @@ function findPackage(): string | undefined {
 
 let androidPackage = findPackage()
 
+function saveLastUrl(): void {
+  localStorage.setItem(LAST_URL, location.href.slice(location.origin.length))
+}
+
 export function detectWrapper(): void {
   if (!androidPackage) return
+  if (location.search === '?reopen') {
+    pathRouter.open(localStorage.getItem(LAST_URL) ?? getURL('home'), true)
+  }
+  saveLastUrl()
+  navigation.addEventListener('currententrychange', saveLastUrl)
   wrapperState.set('connecting')
   window.addEventListener('message', onConnect)
   void waitAnswer()
@@ -324,5 +336,17 @@ export function toWrapperIntent(url: string): string {
 }
 
 export const changeServerUrl = getIntent('server')
+
+export const reopenUrl = getIntent('reopen')
+
+/**
+ * Accounts page uses it to open the sign-in page of the service in this tab.
+ * Without the message the wrapper would close that page, when user returns
+ * from a password manager by the home screen.
+ */
+export function leaveToAnotherSite(url: string): void {
+  post({ type: 'leave' })
+  location.assign(url)
+}
 
 export const serverDomain = atom(location.host)
