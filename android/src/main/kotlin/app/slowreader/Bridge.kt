@@ -2,12 +2,6 @@ package app.slowreader
 
 import android.app.ActivityManager
 import android.content.Context
-import android.net.Uri
-import android.net.http.HttpEngine
-import android.net.http.HttpException
-import android.net.http.NetworkException
-import android.net.http.UrlRequest
-import android.net.http.UrlResponseInfo
 import android.os.Bundle
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
@@ -18,7 +12,7 @@ import androidx.browser.customtabs.CustomTabsCallback
 import androidx.browser.customtabs.CustomTabsClient
 import androidx.browser.customtabs.CustomTabsService
 import androidx.browser.customtabs.CustomTabsSession
-import java.nio.ByteBuffer
+import java.net.UnknownHostException
 import java.util.concurrent.Executors
 import org.json.JSONArray
 import org.json.JSONObject
@@ -76,12 +70,9 @@ class Bridge private constructor(
   lateinit var session: CustomTabsSession
     private set
 
-  private val engine = HttpEngine.Builder(context)
-    .setEnableBrotli(true)
-    .setUserAgent(USER_AGENT)
-    .build()
   private val executor = Executors.newSingleThreadExecutor()
-  private val requests = mutableMapOf<Int, UrlRequest>()
+  private val downloaders = Executors.newCachedThreadPool()
+  private val requests = mutableMapOf<Int, Download>()
   private val vibrator = context
     .getSystemService(VibratorManager::class.java)
     .defaultVibrator
@@ -169,87 +160,66 @@ class Bridge private constructor(
   }
 
   private fun fetch(id: Int, options: JSONObject) {
-    val url = options.getString("url")
     val method = options.getString("method")
-    if (Uri.parse(url).scheme !in SCHEMES || method !in METHODS) {
+    if (method !in METHODS) {
       send("error", "id" to id, "error" to "Not allowed")
       return
     }
-    val builder = engine
-      .newUrlRequestBuilder(url, executor, Response(id))
-      .setHttpMethod(method)
-    val headers = options.getJSONArray("headers")
-    for (i in 0 until headers.length()) {
-      val header = headers.getJSONArray(i)
-      if (header.getString(0).lowercase() in HEADERS) {
-        builder.addHeader(header.getString(0), header.getString(1))
+    val headers = sortedMapOf(
+      String.CASE_INSENSITIVE_ORDER,
+      "User-Agent" to USER_AGENT
+    )
+    val list = options.getJSONArray("headers")
+    for (i in 0 until list.length()) {
+      val name = list.getJSONArray(i).getString(0)
+      if (name.lowercase() in HEADERS) {
+        headers[name] = list.getJSONArray(i).getString(1)
       }
     }
-    requests[id] = builder.build().also { it.start() }
+    val request = Download(options.getString("url"), method, headers)
+    requests[id] = request
+    downloaders.execute { download(id, request) }
   }
 
-  private inner class Response(private val id: Int) : UrlRequest.Callback {
-    override fun onRedirectReceived(
-      request: UrlRequest,
-      info: UrlResponseInfo,
-      url: String
-    ) {
-      request.followRedirect()
+  private fun download(id: Int, request: Download) {
+    // Reloaded page uses the same IDs, so canceled request must not answer
+    fun answer(type: String, vararg fields: Pair<String, Any>): Boolean {
+      return executor.submit<Boolean> {
+        requests[id] === request && send(type, "id" to id, *fields)
+      }.get()
     }
 
-    override fun onResponseStarted(request: UrlRequest, info: UrlResponseInfo) {
-      send(
+    try {
+      val response = request.open()
+      val status = response.responseCode
+      answer(
         "head",
-        "id" to id,
         "headers" to JSONArray(
-          info.headers.asList.map { JSONArray(listOf(it.key, it.value)) }
+          response.headerFields
+            .filterKeys { it != null }
+            .flatMap { (name, values) ->
+              values.map { JSONArray(listOf(name, it)) }
+            }
         ),
-        "redirected" to (info.urlChain.size > 1),
-        "status" to info.httpStatusCode,
-        "url" to info.url
+        "redirected" to request.redirected,
+        "status" to status,
+        "url" to response.url.toString()
       )
-      request.read(ByteBuffer.allocateDirect(CHUNK))
-    }
-
-    override fun onReadCompleted(
-      request: UrlRequest,
-      info: UrlResponseInfo,
-      buffer: ByteBuffer
-    ) {
-      buffer.flip()
-      val bytes = ByteArray(buffer.remaining())
-      buffer.get(bytes)
-      val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-      if (send("chunk", "id" to id, "base64" to base64)) {
-        buffer.clear()
-        request.read(buffer)
-      } else {
-        request.cancel()
+      val body = if (status < 400) response.inputStream else response.errorStream
+      body?.use {
+        while (true) {
+          val bytes = it.readNBytes(CHUNK)
+          if (bytes.isEmpty()) break
+          val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+          if (!answer("chunk", "base64" to base64)) return
+        }
       }
-    }
-
-    override fun onSucceeded(request: UrlRequest, info: UrlResponseInfo) {
-      requests.remove(id, request)
-      send("end", "id" to id)
-    }
-
-    override fun onFailed(
-      request: UrlRequest,
-      info: UrlResponseInfo?,
-      error: HttpException
-    ) {
-      requests.remove(id, request)
-      val missing = error is NetworkException &&
-        error.errorCode == NetworkException.ERROR_HOSTNAME_NOT_RESOLVED
-      send(
-        "error",
-        "id" to id,
-        "error" to if (missing) "ENOTFOUND" else error.message.orEmpty()
-      )
-    }
-
-    override fun onCanceled(request: UrlRequest, info: UrlResponseInfo?) {
-      requests.remove(id, request)
+      answer("end")
+    } catch (e: Exception) {
+      val missing = e is UnknownHostException
+      answer("error", "error" to if (missing) "ENOTFOUND" else e.toString())
+    } finally {
+      executor.execute { requests.remove(id, request) }
     }
   }
 }
