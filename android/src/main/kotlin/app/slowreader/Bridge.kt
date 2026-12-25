@@ -40,7 +40,8 @@ private val HEADERS = setOf(
   "accept",
   "accept-language",
   "if-modified-since",
-  "if-none-match"
+  "if-none-match",
+  "user-agent"
 )
 
 private val PRIMITIVES = mapOf(
