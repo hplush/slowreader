@@ -16,6 +16,7 @@ import {
   UserFacingError,
   warn
 } from '../errors.ts'
+import { currentTime, setCurrentTime } from '../lib/date.ts'
 import { commonMessages } from '../messages/index.ts'
 import { cleanClient, expectWarning, openRoute, startClient } from './utils.ts'
 
@@ -157,7 +158,10 @@ describe('errors', () => {
     equal(summarizeLastErrors(), undefined)
   })
 
-  test('keeps warnings with stacks for the user to copy', () => {
+  test('keeps warnings with stacks for the user to copy', t => {
+    t.after(() => {
+      setCurrentTime(Date.now())
+    })
     listenErrors().unhandledrejection({ reason: 'Worker is dead' })
     equal(lastErrors.get(), 'Worker is dead')
 
@@ -172,9 +176,19 @@ describe('errors', () => {
     )
     equal(summarizeLastErrors(), 'Worker is dead\nError: Broken feed')
 
-    for (let i = 1; i <= 20; i++) trackError(`Error ${i}`)
-    equal(lastErrors.get()?.split('\n\n').length, 20)
-    equal(lastErrors.get()?.startsWith('Error 1\n\n'), true)
+    setCurrentTime(currentTime() + 6 * 60 * 1000)
+    trackError(error)
+    equal(
+      lastErrors.get(),
+      'Worker is dead\n\n' +
+        'Error: Broken feed (×2)\n    at refresh (refresh.ts:1:1)'
+    )
+    equal(summarizeLastErrors(), 'Worker is dead\nError: Broken feed (×2)')
+
+    setCurrentTime(currentTime() + 6 * 60 * 1000)
+    for (let i = 1; i <= 30; i++) trackError(`Error ${i}`)
+    equal(lastErrors.get()?.split('\n\n').length, 31)
+    equal(lastErrors.get()?.startsWith('Error: Broken feed (×2)\n'), true)
 
     listenErrors()
     equal(lastErrors.get(), undefined)

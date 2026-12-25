@@ -1,11 +1,11 @@
 export interface UncaughtMessage {
-  error: string
+  error: Error | string
   type: 'uncaught'
 }
 
 function send(error: unknown): void {
   postMessage({
-    error: String(error),
+    error: error instanceof Error ? error : String(error),
     type: 'uncaught'
   } satisfies UncaughtMessage)
 }

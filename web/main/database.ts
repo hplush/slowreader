@@ -87,7 +87,7 @@ export function createDatabase(): Database {
       showCrash(data.error)
     } else if (data.type === 'demoImported') {
       delete storage['slowreader:importDemo']
-    } else {
+    } else if (data.type === 'uncaught') {
       trackError(data.error)
     }
   })

@@ -82,7 +82,9 @@ export const extensionRequest: RequestMethod = (
       } else if (answer.type === 'error') {
         reject(new Error(`${answer.error} ${url}`))
       } else {
-        resolve(createResponse(fromBase64(answer.body), answer))
+        Promise.resolve()
+          .then(() => createResponse(fromBase64(answer.body), answer))
+          .then(resolve, reject)
       }
     })
     opts.signal?.addEventListener('abort', () => {

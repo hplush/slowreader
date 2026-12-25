@@ -4,11 +4,13 @@
 import {
   createResponse,
   disableHaptics,
+  experimentChoices,
   fatal,
   fromBase64,
   type RequestMethod,
   wrapperFailure,
-  wrapperState
+  wrapperState,
+  wrapperTrace
 } from '@slowreader/core'
 import { atom } from 'nanostores'
 
@@ -149,6 +151,85 @@ export function detectWrapper(): void {
   void waitAnswer()
 }
 
+let running = new Map<number, string>()
+let siteDone = new Map<string, number>()
+
+function traceRequest(
+  id: number,
+  url: string
+): {
+  chunk(size: number): void
+  finish(result: string): void
+  head(): void
+} {
+  let start = Date.now()
+  let site = new URL(url).hostname.split('.').slice(-2).join('.')
+  let bytes = 0
+  let browser: string | undefined
+  let head: number | undefined
+  let pong: number | undefined
+  running.set(id, site)
+
+  function save(result: string): void {
+    wrapperTrace.set({
+      active: running.size,
+      browser,
+      bytes,
+      head,
+      ms: Date.now() - start,
+      pong,
+      result,
+      siteActive: [...running.values()].filter(i => i === site).length,
+      siteDone: siteDone.get(site) ?? 0,
+      time: new Date(start).toISOString(),
+      url,
+      visible: document.visibilityState === 'visible'
+    })
+  }
+
+  async function probe(): Promise<void> {
+    let asked = Date.now()
+    await Promise.all([
+      waitWrapper().then(() => {
+        pong = Date.now() - asked
+      }),
+      fetch(url, {
+        cache: 'no-store',
+        credentials: 'omit',
+        mode: 'no-cors',
+        signal: AbortSignal.timeout(15000)
+      }).then(
+        () => {
+          browser = `loaded in ${Date.now() - asked} ms`
+        },
+        (e: unknown) => {
+          browser = `${String(e)} in ${Date.now() - asked} ms`
+        }
+      )
+    ])
+    if (running.has(id)) save('still waiting')
+  }
+
+  let slow = setTimeout(() => {
+    if (experimentChoices.get().requests) void probe()
+  }, 10000)
+
+  return {
+    chunk(size) {
+      bytes += size
+    },
+    finish(result) {
+      clearTimeout(slow)
+      if (result !== 'done' || Date.now() - start > 10000) save(result)
+      running.delete(id)
+      if (result === 'done') siteDone.set(site, (siteDone.get(site) ?? 0) + 1)
+    },
+    head() {
+      head = Date.now() - start
+    }
+  }
+}
+
 export const wrapperRequest: RequestMethod = async (
   url,
   opts = {},
@@ -163,15 +244,17 @@ export const wrapperRequest: RequestMethod = async (
     let head: Extract<WrapperAnswer, { type: 'head' }>
     let chunks: Uint8Array<ArrayBuffer>[] = []
     let timeout: ReturnType<typeof setTimeout>
+    let trace = traceRequest(id, url)
 
-    function finish(): void {
+    function finish(result: string): void {
+      trace.finish(result)
       answers.delete(id)
       clearTimeout(timeout)
       signal?.removeEventListener('abort', onAbort)
     }
 
     function cancel(reason: Error): void {
-      finish()
+      finish(String(reason))
       post({ id, type: 'abort' })
       reject(reason)
     }
@@ -190,15 +273,20 @@ export const wrapperRequest: RequestMethod = async (
     answers.set(id, answer => {
       if (answer.type === 'head') {
         head = answer
+        trace.head()
         restartTimeout()
       } else if (answer.type === 'chunk') {
-        chunks.push(fromBase64(answer.base64))
+        let bytes = fromBase64(answer.base64)
+        chunks.push(bytes)
+        trace.chunk(bytes.length)
         restartTimeout()
       } else if (answer.type === 'end') {
-        finish()
-        resolve(createResponse(new Blob(chunks), head))
+        finish('done')
+        Promise.resolve()
+          .then(() => createResponse(new Blob(chunks), head))
+          .then(resolve, reject)
       } else {
-        finish()
+        finish(answer.error)
         // The same error as fetch() has, so core will repeat the request
         reject(new TypeError(`${answer.error} ${url}`))
       }

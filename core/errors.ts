@@ -2,6 +2,7 @@ import { LoguxUndoError } from '@logux/client'
 import { atom, computed } from 'nanostores'
 
 import { getEnvironment, onEnvironment } from './environment.ts'
+import { currentTime } from './lib/date.ts'
 import { commonMessages } from './messages/index.ts'
 
 export const fatalReasons = [
@@ -30,10 +31,22 @@ export type Fatal =
  */
 export const fatal = atom<Fatal | undefined>()
 
-export const trackedErrors = atom<{ short: string; stack: string }[]>([])
+interface TrackedError {
+  count: number
+  short: string
+  stack: string
+  time: number
+}
+
+export const trackedErrors = atom<TrackedError[]>([])
+
+function addCount(text: string, count: number): string {
+  return count > 1 ? text.replace(/$/m, ` (×${count})`) : text
+}
 
 export const lastErrors = computed(trackedErrors, list => {
-  return list.length > 0 ? list.map(i => i.stack).join('\n\n') : undefined
+  if (list.length === 0) return undefined
+  return list.map(i => addCount(i.stack, i.count)).join('\n\n')
 })
 
 export function warn(error: unknown): void {
@@ -72,15 +85,22 @@ export function summarizeLastErrors(): string | undefined {
   if (list.length === 0) return undefined
   return list
     .slice(-5)
-    .map(i => i.short)
+    .map(i => addCount(i.short, i.count))
     .join('\n')
 }
 
 export function trackError(error: unknown): void {
-  trackedErrors.set([
-    ...trackedErrors.get().slice(-19),
-    { short: String(error), stack: withStack(error) }
-  ])
+  let time = currentTime()
+  let stack = withStack(error)
+  let count = 1
+  let other = trackedErrors.get().filter(i => {
+    if (i.time <= time - 10 * 60 * 1000) return false
+    if (i.stack !== stack) return true
+    count += i.count
+    return false
+  })
+  other.push({ count, short: String(error), stack, time })
+  trackedErrors.set(other)
 }
 
 export function getIssueURL(title: string, debug: string): string {
