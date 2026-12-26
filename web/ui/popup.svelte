@@ -4,8 +4,9 @@
     closeLastPopup,
     type FeedValue,
     layoutType,
-    commonMessages as t,
-    themeMode
+    pageWarmth,
+    readingWarmth,
+    commonMessages as t
   } from '@slowreader/core'
   import { flushSync, onMount, type Snippet } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
@@ -42,8 +43,8 @@
 <dialog
   {id}
   class={{
-    'is-comfort-mode': reading === 'slow',
-    'is-non-comfort-mode': reading === 'fast',
+    'is-neutral': reading && $readingWarmth[reading] === 'neutral',
+    'is-warm': reading && $readingWarmth[reading] === 'warm',
     'popup': true
   }}
   {...attachments}
@@ -52,8 +53,8 @@
 >
   <header
     class={{
-      'is-comfort-mode': $layoutType !== 'desktop' && $themeMode !== 'fast',
-      'is-non-comfort-mode': $layoutType !== 'desktop' && $themeMode === 'fast',
+      'is-neutral': $layoutType !== 'desktop' && $pageWarmth === 'neutral',
+      'is-warm': $layoutType !== 'desktop' && $pageWarmth === 'warm',
       'popup_header': true
     }}
   >

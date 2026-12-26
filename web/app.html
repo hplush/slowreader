@@ -50,8 +50,7 @@
           color-scheme: dark;
           background: oklch(0.25 0 70);
         }
-        &.is-comfort-mode:not(.is-neutral-theme),
-        &.is-warm-theme {
+        &.is-warm {
           @media (prefers-color-scheme: light) {
             background: oklch(0.95 0.03 70);
           }
@@ -82,9 +81,6 @@
     </style>
     <script>
       let root = document.documentElement
-      if (!location.pathname.startsWith('/fast')) {
-        root.classList.add('is-comfort-mode')
-      }
       let theme = 'system'
       let warmth = 'auto'
       try {
@@ -93,8 +89,10 @@
       } catch {}
       root.classList.toggle('is-dark-theme', theme === 'dark')
       root.classList.toggle('is-light-theme', theme === 'light')
-      root.classList.toggle('is-warm-theme', warmth === 'warm')
-      root.classList.toggle('is-neutral-theme', warmth === 'neutral')
+      if (warmth === 'auto') {
+        warmth = location.pathname.startsWith('/fast') ? 'neutral' : 'warm'
+      }
+      root.classList.toggle('is-warm', warmth === 'warm')
     </script>
   </head>
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { commonMessages as t } from '@slowreader/core'
+  import { readingWarmth, commonMessages as t } from '@slowreader/core'
 
   let {
     fast,
@@ -16,12 +16,14 @@
 
 <div class={{ 'is-legend': legend, 'reading-numbers': true }}>
   <dl class="reading-numbers_list">
-    <dt class="reading-numbers_title is-comfort-mode is-slow">{$t.slow}</dt>
-    <dd class="reading-numbers_value is-comfort-mode">{slow}</dd>
-    <dt class="reading-numbers_title is-non-comfort-mode is-fast">
+    <dt class="reading-numbers_title is-slow is-{$readingWarmth.slow}">
+      {$t.slow}
+    </dt>
+    <dd class="reading-numbers_value is-{$readingWarmth.slow}">{slow}</dd>
+    <dt class="reading-numbers_title is-fast is-{$readingWarmth.fast}">
       {$t.fast}
     </dt>
-    <dd class="reading-numbers_value is-non-comfort-mode">{fast}</dd>
+    <dd class="reading-numbers_value is-{$readingWarmth.fast}">{fast}</dd>
   </dl>
   {#if note}
     <div class="reading-numbers_note">{note}</div>

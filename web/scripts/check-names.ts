@@ -24,36 +24,30 @@ let unwrapper = postcss([nesting])
 
 const COLORS_IGNORE = new Set(['ui/loader.svelte'])
 
-function someParent(
-  node: SelectorNode,
-  cb: (node: SelectorNode) => boolean
-): false | SelectorNode {
-  if (cb(node)) return node
-  if (node.parent) return someParent(node.parent as SelectorNode, cb)
-  return false
+const SHARED_BLOCKS = new Set(['card', 'emoji', 'hashtag'])
+
+const OUTSIDE_MODIFIERS = new Set([
+  'is-dark-theme',
+  'is-error-mode',
+  'is-light-theme',
+  'is-neutral',
+  'is-quiet-cursor',
+  'is-warm'
+])
+
+function isAllowed(node: ClassName): boolean {
+  return SHARED_BLOCKS.has(node.value) || OUTSIDE_MODIFIERS.has(node.value)
 }
 
-function somePrevClass(
-  node: SelectorNode,
-  cb: (node: SelectorNode) => boolean
-): boolean {
-  if (cb(node)) return true
-
-  let prev = node.prev()
-
-  let notPseudo = someParent(node, i => i.value === ':not')
-  if (notPseudo) {
-    prev = notPseudo.prev()
+function getCompound(node: SelectorNode): SelectorNode[] {
+  let compound = [node]
+  for (let i = node.prev(); i && i.type !== 'combinator'; i = i.prev()) {
+    compound.unshift(i)
   }
-
-  if (prev?.type === 'class') return somePrevClass(prev, cb)
-  return false
-}
-
-const ALLOW_GLOBAL = /^(has-[a-z-]+|is-[a-z-]+|card|emoji|hashtag)$/
-
-function isGlobalModifier(node: ClassName): boolean {
-  return ALLOW_GLOBAL.test(node.value)
+  for (let i = node.next(); i && i.type !== 'combinator'; i = i.next()) {
+    compound.push(i)
+  }
+  return compound
 }
 
 function isBlock(node: SelectorNode, prefix: string): boolean {
@@ -68,11 +62,25 @@ function isElement(node: SelectorNode, prefix: string): boolean {
   )
 }
 
-function isModifier(node: SelectorNode, prefix: string): boolean {
+function hasOwnClass(compound: SelectorNode[], prefix: string): boolean {
+  return compound.some(node => {
+    if (node.type === 'pseudo' && node.value === ':is') {
+      return node.nodes.every(i => hasOwnClass(getCompound(i.last), prefix))
+    } else {
+      return isBlock(node, prefix) || isElement(node, prefix)
+    }
+  })
+}
+
+function isOwnModifier(node: SelectorNode, prefix: string): boolean {
+  let compound = getCompound(node)
+  if (hasOwnClass(compound, prefix)) return true
+  let pseudo = node.parent?.parent as SelectorNode | undefined
   return (
-    node.type === 'class' &&
-    /is-[a-z-]+/.test(node.value) &&
-    somePrevClass(node, i => isBlock(i, prefix) || isElement(i, prefix))
+    pseudo?.type === 'pseudo' &&
+    [':is', ':not', ':where'].includes(pseudo.value) &&
+    compound.at(-1) === node.parent!.last &&
+    isOwnModifier(pseudo, prefix)
   )
 }
 
@@ -150,11 +158,23 @@ await Promise.all(
       let classChecker = selectorParser(selector => {
         selector.walkClasses(node => {
           if (
-            !isGlobalModifier(node) &&
-            !isBlock(node, prefix) &&
-            !isElement(node, prefix) &&
-            !isModifier(node, prefix)
+            isAllowed(node) ||
+            isBlock(node, prefix) ||
+            isElement(node, prefix)
           ) {
+            return
+          }
+          if (/^(has|is)-[a-z-]+$/.test(node.value)) {
+            if (!isOwnModifier(node, prefix)) {
+              addError(
+                rule.error(
+                  `Parent can’t restyle this component by \`${node.value}\`. ` +
+                    'Add a variant and a story to the component instead',
+                  { word: node.value }
+                )
+              )
+            }
+          } else {
             addError(
               rule.error(
                 `Selector \`${node.value}\` does ` +

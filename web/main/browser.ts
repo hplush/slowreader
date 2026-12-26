@@ -12,6 +12,7 @@ import {
   onSignOut,
   openedPopups,
   openLinksInApp,
+  pageWarmth,
   POST_FONTS,
   postFont,
   postLineHeight,
@@ -20,7 +21,6 @@ import {
   textSize,
   theme,
   themeMode,
-  themeWarmth,
   useQuietCursor,
   useReducedMotion,
   wrapperState
@@ -83,8 +83,6 @@ if (main) {
 }
 
 themeMode.subscribe(mode => {
-  root.classList.toggle('is-comfort-mode', mode !== 'fast')
-  root.classList.toggle('is-non-comfort-mode', mode === 'fast')
   root.classList.toggle('is-error-mode', mode === 'error')
   // Don’t forget to change public/404.html and public/500.html
   if (iconTag && appIcon) {
@@ -93,13 +91,9 @@ themeMode.subscribe(mode => {
   updateTheme()
 })
 
-effect([themeWarmth, themeMode], (warmth, mode) => {
-  root.classList.toggle('is-warm-theme', warmth === 'warm')
-  // Error colors are set on top of comfort mode and must win
-  root.classList.toggle(
-    'is-neutral-theme',
-    warmth === 'neutral' && mode !== 'error'
-  )
+pageWarmth.subscribe(warmth => {
+  root.classList.toggle('is-neutral', warmth === 'neutral')
+  root.classList.toggle('is-warm', warmth === 'warm')
   updateTheme()
 })
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { readingWarmth } from '@slowreader/core'
   import type { Snippet } from 'svelte'
 
   let {
@@ -39,7 +40,6 @@
     'is-align-end': align === 'end',
     'is-align-start': align === 'start',
     'is-align-stretch': align === 'stretch',
-    'is-comfort-mode': reading === 'slow',
     'is-gap-l': gap === 'l',
     'is-gap-m': gap === 'm',
     'is-gap-s': gap === 's',
@@ -51,12 +51,13 @@
     'is-justify-end': justify === 'end',
     'is-justify-space-between': justify === 'space-between',
     'is-justify-start': justify === 'start',
-    'is-non-comfort-mode': reading === 'fast',
+    'is-neutral': reading && $readingWarmth[reading] === 'neutral',
     'is-padding-xl': padding === 'xl',
     'is-row': row === true,
     'is-row-half-end': row === 'half-end',
     'is-row-half-if-fits': row === 'half-if-fits',
     'is-row-if-fits': row === 'if-fits',
+    'is-warm': reading && $readingWarmth[reading] === 'warm',
     'is-width-auto': width === 'auto',
     'is-width-stretch': width === 'stretch',
     'is-wrap': wrap,

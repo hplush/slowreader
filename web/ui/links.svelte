@@ -20,6 +20,7 @@
 </script>
 
 <script generics="Value extends object" lang="ts">
+  import { readingWarmth } from '@slowreader/core'
   import type { Snippet } from 'svelte'
 
   import Clickable from './clickable.svelte'
@@ -62,14 +63,16 @@
           {@render note?.(i.item)}
         </div>
       {:else}
+        {@const warmth =
+          i.reading && i.variant !== 'dangerous'
+            ? $readingWarmth[i.reading]
+            : undefined}
         <Clickable
           class={{
-            'is-comfort-mode':
-              i.reading === 'slow' && i.variant !== 'dangerous',
             'is-dangerous': i.variant === 'dangerous',
-            'is-non-comfort-mode':
-              i.reading === 'fast' && i.variant !== 'dangerous',
+            'is-neutral': warmth === 'neutral',
             'is-read': i.variant === 'read',
+            'is-warm': warmth === 'warm',
             'links_item': true
           }}
           aria-controls={i.controls ?? null}
@@ -163,8 +166,7 @@
         background: --tune-background(--flat-button --flat-button-hover);
       }
 
-      &.is-comfort-mode,
-      &.is-non-comfort-mode {
+      &:is(.is-neutral, .is-warm) {
         --current-background: var(--land-color);
       }
 
