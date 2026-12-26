@@ -22,10 +22,21 @@ export type WrapperState = 'connected' | 'connecting' | false
  */
 export const wrapperState = atom<WrapperState>(false)
 
+export type WrapperFailureDetails =
+  | {
+      connected: boolean
+      online: boolean
+      opened: string
+      pageSeconds: number
+      type: 'lost'
+    }
+  | { reason: string; type: 'restarted' }
+  | { type: 'found'; waitSeconds: number }
+
 export type WrapperFailure = {
   time: string
   visible: boolean
-} & ({ reason: string; type: 'restarted' } | { type: 'lost' })
+} & WrapperFailureDetails
 
 export const wrapperFailure = atom<WrapperFailure | undefined>()
 

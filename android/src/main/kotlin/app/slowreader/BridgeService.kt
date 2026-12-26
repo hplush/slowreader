@@ -60,6 +60,8 @@ class BridgeService : Service() {
         name: ComponentName,
         client: CustomTabsClient
       ) {
+        // User could open a new tab while we were waiting for the browser
+        if (Bridge.current != null) return
         Bridge.connect(applicationContext, client, saved.id)?.resume()
       }
 

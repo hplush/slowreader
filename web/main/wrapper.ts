@@ -8,6 +8,7 @@ import {
   fromBase64,
   type RequestMethod,
   wrapperFailure,
+  type WrapperFailureDetails,
   wrapperState
 } from '@slowreader/core'
 import { atom } from 'nanostores'
@@ -44,11 +45,13 @@ function post(message: ToWrapper): void {
   port?.postMessage(JSON.stringify(message))
 }
 
-function report(
-  failure: { reason: string; type: 'restarted' } | { type: 'lost' }
-): void {
+function getSeconds(start: number): number {
+  return Math.round((Date.now() - start) / 1000)
+}
+
+function report(details: WrapperFailureDetails): void {
   wrapperFailure.set({
-    ...failure,
+    ...details,
     time: new Date().toISOString(),
     visible: document.visibilityState === 'visible'
   })
@@ -67,20 +70,30 @@ function describeLoss(): string {
 }
 
 function waitAnswer(): Promise<void> {
+  let start = Date.now()
   waiting = new Promise(resolve => {
     // The second try, because after the phone’s sleep the first timeout
     // could end before the page gets the answer
     let timeout = setTimeout(() => {
       post({ type: 'ping' })
       timeout = setTimeout(() => {
-        report({ type: 'lost' })
+        report({
+          connected: wrapperState.get() === 'connected',
+          online: navigator.onLine,
+          opened,
+          pageSeconds: getSeconds(performance.timeOrigin),
+          type: 'lost'
+        })
         fatal.set({ error: describeLoss(), type: 'lostWrapper' })
       }, 5000)
     }, 5000)
     finishWaiting = () => {
       clearTimeout(timeout)
       waiting = undefined
-      if (fatal.get()?.type === 'lostWrapper') fatal.set(undefined)
+      if (fatal.get()?.type === 'lostWrapper') {
+        report({ type: 'found', waitSeconds: getSeconds(start) })
+        fatal.set(undefined)
+      }
       resolve()
     }
   })
@@ -145,13 +158,22 @@ function findPackage(): string | undefined {
 
 let androidPackage = findPackage()
 
+let opened =
+  location.search === '?reopen'
+    ? 'reopen'
+    : (
+        performance.getEntriesByType(
+          'navigation'
+        ) as PerformanceNavigationTiming[]
+      )[0]!.type
+
 function saveLastUrl(): void {
   localStorage.setItem(LAST_URL, location.href.slice(location.origin.length))
 }
 
 export function detectWrapper(): void {
   if (!androidPackage) return
-  if (location.search === '?reopen') {
+  if (opened === 'reopen') {
     pathRouter.open(localStorage.getItem(LAST_URL) ?? getURL('home'), true)
   }
   saveLastUrl()
