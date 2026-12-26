@@ -178,6 +178,7 @@
       width: stretch;
       height: calc(100% - var(--navbar-height));
       overflow: hidden auto;
+      overscroll-behavior-y: contain;
 
       @media (--mobile) {
         height: calc(100% - var(--bottom-panel-height));

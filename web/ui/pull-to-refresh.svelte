@@ -22,14 +22,22 @@
 
   onMount(() => {
     let page = document.querySelector<HTMLElement>('#page')
-    let main = page?.closest('.main')
+    let main = page?.closest<HTMLElement>('.main')
     if (!page || !main) return
     let forget: (() => void) | undefined
+
+    // Native apps do not stretch the page together with the pulled icon
+    let stretchOnlyBottom = (): void => {
+      main.style.overscrollBehaviorY = main.scrollTop > 0 ? '' : 'none'
+    }
 
     function hide(): void {
       shown = false
       ready = false
     }
+
+    stretchOnlyBottom()
+    let unbindScroll = on(main, 'scroll', stretchOnlyBottom, { passive: true })
 
     let unbind = on(
       page,
@@ -105,6 +113,8 @@
 
     return () => {
       unbind()
+      unbindScroll()
+      main.style.overscrollBehaviorY = ''
       forget?.()
     }
   })

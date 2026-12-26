@@ -8,7 +8,7 @@
   --theme-color: var(--land-color);
   --text-scale: 1;
 
-  overscroll-behavior: none;
+  overscroll-behavior: none contain;
   font-size: calc(var(--text-scale) * 100%);
   color-scheme: light dark;
 
@@ -94,6 +94,7 @@ ol[role='list'] {
   min-height: calc(100svh - var(--safe-top));
   padding-bottom: var(--safe-bottom);
   overflow: hidden auto;
+  overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
 
   @media (--desktop) {
