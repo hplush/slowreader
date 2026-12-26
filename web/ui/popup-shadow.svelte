@@ -16,7 +16,7 @@
         z-index: 8;
         display: block;
         width: calc(
-          var(--popup-size) + var(--safe-side) + 0.375rem *
+          var(--popup-size) + var(--safe-right) + 0.375rem *
             var(--popup-shadow-index)
         );
         box-shadow: var(--popup-shadow);

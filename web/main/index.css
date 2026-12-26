@@ -45,7 +45,7 @@ body {
 body {
   box-sizing: border-box;
   padding-top: var(--safe-top);
-  padding-inline: var(--safe-side);
+  padding-inline: var(--safe-left) var(--safe-right);
   color: var(--text-color);
   -webkit-tap-highlight-color: transparent;
 }

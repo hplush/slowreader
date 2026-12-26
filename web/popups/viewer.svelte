@@ -1555,7 +1555,8 @@
       grid-template-columns: 1fr auto 1fr;
       gap: 0.25rem;
       align-items: center;
-      padding-inline: calc(var(--safe-side) + var(--navbar-padding));
+      padding-inline: calc(var(--safe-left) + var(--navbar-padding))
+        calc(var(--safe-right) + var(--navbar-padding));
       clip-path: var(--viewer-bar-clip, none);
       pointer-events: none;
       transition: opacity var(--simple-time);
@@ -1747,7 +1748,8 @@
       width: fit-content;
       max-width: min(
         40rem,
-        100% - 2 * (var(--safe-side) + var(--navbar-padding))
+        100% - 2 *
+          (max(var(--safe-left), var(--safe-right)) + var(--navbar-padding))
       );
       max-height: 30%;
       padding: 0.5rem 0.75rem;

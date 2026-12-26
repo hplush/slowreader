@@ -108,7 +108,7 @@
       width: var(--popup-size);
       height: auto;
       padding-top: var(--safe-top);
-      padding-inline-end: var(--safe-side);
+      padding-inline-end: var(--safe-right);
 
       @media (--desktop) {
         @mixin background var(--main-land-color);
@@ -131,7 +131,7 @@
 
       @media (--mobile) {
         inset: 0;
-        padding-inline-start: var(--safe-side);
+        padding-inline-start: var(--safe-left);
       }
     }
 

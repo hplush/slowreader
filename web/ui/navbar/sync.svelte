@@ -85,7 +85,7 @@
         position: fixed;
         top: calc(0.5rem + var(--safe-top));
         inset-inline-end: calc(
-          var(--page-padding) + 0.125rem + var(--safe-side)
+          var(--page-padding) + 0.125rem + var(--safe-right)
         );
         z-index: 3;
         padding: 0;
@@ -94,7 +94,7 @@
 
       @media (--tablet) {
         inset-inline-end: calc(
-          var(--popup-size) + var(--page-padding) + 0.125rem + var(--safe-side)
+          var(--popup-size) + var(--page-padding) + 0.125rem + var(--safe-right)
         );
       }
     }

@@ -11,8 +11,9 @@
   --navbar-height: calc(var(--control-height) + 2 * var(--navbar-padding));
   --safe-top: env(safe-area-inset-top);
   --safe-bottom: env(safe-area-inset-bottom);
-  --safe-side: max(env(safe-area-inset-left), env(safe-area-inset-right));
-  --safe-width: calc(100vw - 2 * var(--safe-side));
+  --safe-left: env(safe-area-inset-left);
+  --safe-right: env(safe-area-inset-right);
+  --safe-width: calc(100vw - var(--safe-left) - var(--safe-right));
   --safe-height: calc(100svh - var(--safe-top) - var(--safe-bottom));
 
   /* To separate scalable sizes from pixel-based */
@@ -50,7 +51,8 @@
   }
 
   @media (--tablet) {
-    --popup-size: calc(var(--safe-width) / 2);
+    /* Foldable phone has the fold in the middle of the screen */
+    --popup-size: calc(50vw - var(--safe-right));
   }
 
   @media (--mobile) {

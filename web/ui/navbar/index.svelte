@@ -185,7 +185,7 @@
     .navbar {
       position: fixed;
       inset-block: var(--safe-top) var(--safe-bottom);
-      inset-inline-start: var(--safe-side);
+      inset-inline-start: var(--safe-left);
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
@@ -211,12 +211,16 @@
           auto minmax(var(--navbar-gap), 1fr) minmax(0, max-content)
           auto;
         width: var(--popup-size);
-        padding-inline-start: var(--safe-side);
+        padding-inline-start: var(--safe-left);
         pointer-events: none;
       }
 
+      @media (--tablet) {
+        width: calc(var(--safe-width) - var(--popup-size));
+      }
+
       @media (--mobile) {
-        padding-inline-end: var(--safe-side);
+        padding-inline-end: var(--safe-right);
       }
     }
 
