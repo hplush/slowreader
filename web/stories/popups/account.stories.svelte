@@ -39,6 +39,7 @@
       },
       destroy() {},
       error: undefined,
+      expired: atom(account.expired ?? false),
       feedsQuery: 'account:account',
       follow: atom(account.follow ?? false),
       loading: atom(false),

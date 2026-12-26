@@ -16,6 +16,7 @@
     addMessages,
     deviceSessions,
     getPopupId,
+    isSignInExpired,
     needsDeviceSignIn,
     router,
     settingsMessages,
@@ -80,10 +81,10 @@
   } as const
 
   function getHint(account: AccountValue): string {
-    if (account.expired) {
+    if (isSignInExpired(account, $deviceSessions)) {
       return $t.signInExpired
     } else if (needsDeviceSignIn(account, $deviceSessions)) {
-      return $t.signInOnDevice
+      return $t.signIn
     } else {
       return $addMessages[`${account.service}Loader`]
     }
@@ -98,6 +99,11 @@
       {:else if $accounts.value.length === 0}
         <p>{$t.noAccounts}</p>
       {:else}
+        {#if $deviceSignInNeeded}
+          <Note icon={mdiAccountReactivateOutline} variant="warning">
+            {$t.deviceSignInPosts}
+          </Note>
+        {/if}
         <Links
           anchor="account"
           current={$opened}
@@ -110,7 +116,8 @@
             item: account,
             mark: mdiChevronRight,
             variant:
-              account.expired || needsDeviceSignIn(account, $deviceSessions)
+              isSignInExpired(account, $deviceSessions) ||
+              needsDeviceSignIn(account, $deviceSessions)
                 ? 'dangerous'
                 : 'normal'
           }))}

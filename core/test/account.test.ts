@@ -8,9 +8,10 @@ import {
   accountsNeedSignIn,
   addAccount,
   addFeed,
-  addRecentFollows,
   addFilter,
   addPost,
+  addRecentFollows,
+  canUseAccount,
   changeAccount,
   deleteAccount,
   deviceSessions,
@@ -21,36 +22,40 @@ import {
   getOpenLinksInAppSwitches,
   getOwnerToSignIn,
   getServicesWithoutAccount,
+  getTables,
   getUserPostUrl,
   getUserPostUrls,
   hasAccountPostsBy,
   hasTelegram,
   HTTPStatusError,
   isAccountService,
+  isSignInExpired,
   loadAccount,
   loadAccounts,
-  loadFeed,
   type Loader,
   loaders,
+  loadFeed,
   loadFeeds,
   loadFilters,
   loadPosts,
-  NetworkError,
   type MovedFeed,
   needFollowsSync,
   needsDeviceSignIn,
+  NetworkError,
   openedDatabase,
   openLinksInApp,
   redirectIfDeviceSignInNeeded,
   router,
-  serviceToSignIn,
   setDeviceSession,
+  setupEnvironment,
+  signInParams,
   syncFollows,
   testAccount,
   testFeed,
   testPost
 } from '../index.ts'
 import type { AccountLoader, FollowedAuthor } from '../loader/common.ts'
+import { getTestEnvironment } from '../test.ts'
 import {
   cleanClient,
   expectWarning,
@@ -789,7 +794,7 @@ describe('account', () => {
     equal(await auth.reload(), undefined)
   })
 
-  test('keeps session of device-only account', async () => {
+  test('keeps session of device-only account', async t => {
     let ended = spyEndedSessions()
     let accountId = await addAccount(
       testAccount({ credentials: null, service: 'telegram' })
@@ -811,6 +816,53 @@ describe('account', () => {
 
     await deleteAccount(accountId)
     deepEqual(ended, ['one', 'two'])
+    deepEqual(deviceSessions.get(), {})
+
+    setupEnvironment({ ...getTestEnvironment(), tokensOnlyOnDevice: true })
+    t.after(accountsNeedSignIn.listen(() => {}))
+    let { credentials, ...fields } = testAccount({ expired: true })
+    let old = { ...credentials!, refreshToken: 'synced' }
+    accountId = await getTables().accounts.create({
+      ...fields,
+      credentials: old
+    })
+    account = (await loadAccount(accountId))!
+    equal(account.credentials, null)
+    equal(canUseAccount(account), false)
+    await waitUntil(() => accountsNeedSignIn.get())
+
+    let own = { ...credentials!, refreshToken: 'own' }
+    equal(await addAccount({ ...fields, credentials: own }), accountId)
+    let row = (await getTables().accounts.get(accountId))!
+    equal(row.credentials!.refreshToken, 'synced')
+    equal(row.expired, true)
+    equal(isSignInExpired(row, deviceSessions.get()), false)
+    equal(accountsNeedSignIn.get(), false)
+    account = (await loadAccounts('mastodon'))[0]!
+    equal(account.credentials!.refreshToken, 'own')
+    equal(canUseAccount(account), true)
+
+    let auth = getAccountAuth(row)
+    equal(auth.account.credentials!.refreshToken, 'own')
+    equal(await auth.reload(), undefined)
+    await auth.save({ ...own, refreshToken: 'next' })
+    equal((await auth.reload())!.refreshToken, 'next')
+    row = (await getTables().accounts.get(accountId))!
+    equal(row.credentials!.refreshToken, 'synced')
+
+    await auth.expire()
+    equal(isSignInExpired(row, deviceSessions.get()), true)
+    equal(needsDeviceSignIn(row, deviceSessions.get()), false)
+    equal((await loadAccount(accountId))!.expired, true)
+    await addAccount({ ...fields, credentials: own })
+    equal(isSignInExpired(row, deviceSessions.get()), false)
+    await deleteAccount(accountId)
+    deepEqual(deviceSessions.get(), {})
+
+    let other = await addAccount(testAccount({ credentials: own }))
+    equal((await getTables().accounts.get(other))!.credentials, null)
+    equal((await loadAccount(other))!.credentials!.refreshToken, 'own')
+    await deleteAccount(other)
     deepEqual(deviceSessions.get(), {})
   })
 
@@ -862,26 +914,35 @@ describe('account', () => {
     })
   })
 
-  test('finds service to sign in after the cloud download', async t => {
-    t.after(serviceToSignIn.listen(() => {}))
+  test('finds how to sign in after the cloud download', async t => {
+    t.after(signInParams.listen(() => {}))
     await addAccount(testAccount())
     let telegram = await addAccount(
       testAccount({ credentials: null, service: 'telegram' })
     )
     downloadingCloudData.set(true)
-    deepEqual(serviceToSignIn.get(), { status: 'loading' })
+    deepEqual(signInParams.get(), { status: 'loading' })
 
     downloadingCloudData.set(false)
-    await waitFor(serviceToSignIn, service => service.status === 'ready')
-    deepEqual(serviceToSignIn.get(), { status: 'ready', value: 'telegram' })
+    await waitFor(signInParams, params => params.status === 'ready')
+    deepEqual(signInParams.get(), {
+      status: 'ready',
+      value: { service: 'telegram' }
+    })
 
     deviceSessions.set({ [telegram]: { device: 'a', service: 'telegram' } })
-    deepEqual(serviceToSignIn.get(), { status: 'ready', value: undefined })
+    deepEqual(signInParams.get(), { status: 'ready', value: undefined })
+
+    await addAccount(testAccount({ credentials: null }))
+    await waitFor(signInParams, i => i.status === 'ready' && !!i.value)
+    deepEqual(signInParams.get(), { status: 'ready', value: {} })
+    deviceSessions.set({})
+    deepEqual(signInParams.get(), { status: 'ready', value: {} })
   })
 
   test('redirects to device sign in after the cloud download', async t => {
     await addAccount(testAccount())
-    await waitFor(serviceToSignIn, service => service.status === 'ready')
+    await waitFor(signInParams, params => params.status === 'ready')
     let opened: string[] = []
     t.after(
       router.listen(route => {
@@ -920,6 +981,14 @@ describe('account', () => {
     await setDeviceSession(telegram, { device: 'phone', service: 'telegram' })
     equal(accountsNeedSignIn.get(), false)
     equal($owner.get(), undefined)
+
+    let waiting = await addAccount(testAccount({ credentials: null }))
+    let other = await addFeed(testFeed({ accountId: waiting }))
+    $feed.set(await loadFeed(other))
+    await waitUntil(() => accountsNeedSignIn.get())
+    equal($owner.get(), undefined)
+    await deleteAccount(waiting)
+    await waitUntil(() => !accountsNeedSignIn.get())
 
     await changeAccount(mastodon, { expired: true })
     await waitUntil(() => accountsNeedSignIn.get())

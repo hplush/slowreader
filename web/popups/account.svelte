@@ -28,8 +28,14 @@
   import Switch from '../ui/switch.svelte'
 
   let { popup }: { popup: AccountPopup } = $props()
-  let { account, categories, needsDeviceSignIn, signInError, signingIn } =
-    $derived(popup)
+  let {
+    account,
+    categories,
+    expired,
+    needsDeviceSignIn,
+    signInError,
+    signingIn
+  } = $derived(popup)
 </script>
 
 <Popup id={getPopupId(popup.name, popup.param)}>
@@ -49,7 +55,7 @@
   {/snippet}
   {#if $account.value}
     {let row = $derived($account.value)}
-    {let canUpdate = $derived(!row.expired && !$needsDeviceSignIn)}
+    {let canUpdate = $derived(!$expired && !$needsDeviceSignIn)}
     <Stack gap="l">
       <Stack align="end" gap="s" row>
         <FeedAvatar avatar={row.avatar} icon={mdiAccount} round size="large" />
@@ -89,7 +95,7 @@
         {/if}
       </Stack>
       <Switch label={$t.follow} note={$t.followNote} store={popup.follow} />
-      {#if row.expired}
+      {#if $expired}
         <Note icon={mdiAccountAlert} variant="warning">
           {$t.signInExpired}
           <Button

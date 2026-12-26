@@ -13,7 +13,8 @@ import { getClient, onClient } from './client.ts'
 import {
   type DeviceSession,
   deviceSessions,
-  saveDeviceSession
+  saveDeviceSession,
+  useDeviceTokens
 } from './device-sessions.ts'
 import { getEnvironment, onEnvironment } from './environment.ts'
 import {
@@ -131,10 +132,11 @@ export function getAccount(
   return getTables().accounts.row(accountId)
 }
 
-export function loadAccount(
+export async function loadAccount(
   accountId: string
 ): Promise<AccountValue | undefined> {
-  return getTables().accounts.get(accountId)
+  let account = await getTables().accounts.get(accountId)
+  return account && useDeviceTokens(account)
 }
 
 export function isAccountService(name: string): name is AccountService {
@@ -144,13 +146,14 @@ export function isAccountService(name: string): name is AccountService {
 export function loadAccounts(
   service?: AccountService
 ): Promise<AccountValue[]> {
-  if (service) {
-    return getTables().accounts.load`
-      WHERE "service" = ${service} ORDER BY "title"
-    `
-  } else {
-    return getTables().accounts.load`ORDER BY "title"`
-  }
+  let loading = service
+    ? getTables().accounts.load`
+        WHERE "service" = ${service} ORDER BY "title"
+      `
+    : getTables().accounts.load`ORDER BY "title"`
+  return getEnvironment().tokensOnlyOnDevice
+    ? loading.then(accounts => accounts.map(useDeviceTokens))
+    : loading
 }
 
 /**
@@ -160,6 +163,16 @@ export function loadAccounts(
  * The first account of the service is used on subscribing by default.
  */
 export async function addAccount(fields: NewAccount): Promise<string> {
+  let { credentials, service } = fields
+  if (credentials && getEnvironment().tokensOnlyOnDevice) {
+    let accountId = await saveAccount({ ...fields, credentials: undefined })
+    saveDeviceSession(accountId, { credentials, service })
+    return accountId
+  }
+  return saveAccount(fields)
+}
+
+async function saveAccount(fields: NewAccount): Promise<string> {
   let same = await getTables().accounts.load`
     WHERE "service" = ${fields.service}
   `
@@ -167,8 +180,10 @@ export async function addAccount(fields: NewAccount): Promise<string> {
   if (existing) {
     await getTables().accounts.update(existing.id, {
       avatar: fields.avatar,
-      credentials: fields.credentials,
-      expired: false,
+      ...(!getEnvironment().tokensOnlyOnDevice && {
+        credentials: fields.credentials,
+        expired: false
+      }),
       handle: fields.handle,
       server: fields.server,
       title: fields.title
@@ -195,8 +210,9 @@ export async function updateAccountProfile(
   task: DownloadTask,
   account: AccountValue
 ): Promise<void> {
+  if (needsDeviceSignIn(account, deviceSessions.get())) return
   let data = await tryLoadFeedData(task, account.service, account.url, {
-    account
+    account: useDeviceTokens(account)
   })
   if (!data) return
   let changes: AccountChanges = {}
@@ -216,6 +232,7 @@ async function endDeviceSession(accountId: string): Promise<void> {
   let { [accountId]: session, ...rest } = deviceSessions.get()
   if (!session) return
   deviceSessions.set(rest)
+  if (session.device === undefined) return
   await loaders[session.service].account!.endDeviceSession?.(session.device)
 }
 
@@ -248,7 +265,19 @@ export function needsDeviceSignIn(
   account: AccountValue,
   sessions: Record<string, DeviceSession>
 ): boolean {
-  return !account.credentials && !sessions[account.id]
+  let synced = !getEnvironment().tokensOnlyOnDevice && account.credentials
+  return !synced && !sessions[account.id]
+}
+
+/**
+ * Sign in on another device could expire, while this one has own tokens.
+ */
+export function isSignInExpired(
+  account: AccountValue,
+  sessions: Record<string, DeviceSession>
+): boolean {
+  let session = sessions[account.id]
+  return session?.credentials ? !!session.expired : account.expired
 }
 
 /**
@@ -256,30 +285,46 @@ export function needsDeviceSignIn(
  * is not expired and it does not wait for a sign in on this device.
  */
 export function canUseAccount(account: AccountValue): boolean {
-  return !account.expired && !needsDeviceSignIn(account, deviceSessions.get())
+  let sessions = deviceSessions.get()
+  return (
+    !isSignInExpired(account, sessions) && !needsDeviceSignIn(account, sessions)
+  )
 }
 
 let $accounts = lazyDbQuery(() => getTables().accounts.select())
 
 /**
- * Dot on Accounts in the menu: Bluesky sign in expired
- * or Telegram waits for the sign in on this device.
+ * Dot on Accounts in the menu.
  */
 export const accountsNeedSignIn = computed(
   [$accounts, deviceSessions],
   (accounts, sessions) => {
     return !!accounts?.some(account => {
-      return account.expired || needsDeviceSignIn(account, sessions)
+      return (
+        isSignInExpired(account, sessions) ||
+        needsDeviceSignIn(account, sessions)
+      )
     })
   }
 )
 
 /**
- * Home page opens the sign-in form of this service instead of the feeds.
+ * Account popup skips the sign-in form with it. Telegram always needs the form,
+ * because we do not save the phone number.
+ */
+export function getSavedSignInField(
+  service: AccountService
+): 'handle' | 'server' | undefined {
+  let field = loaders[service].account!.firstField
+  return field === 'handle' || field === 'server' ? field : undefined
+}
+
+/**
+ * Home page opens Accounts page with these parameters instead of the feeds.
  * It is loading during the cloud download, when accounts are not here yet.
  */
-export const serviceToSignIn = atom<
-  Loadable<AccountValue['service'] | undefined>
+export const signInParams = atom<
+  Loadable<undefined | { service?: AccountService }>
 >({ status: 'loading' })
 
 onEnvironment(() =>
@@ -287,10 +332,22 @@ onEnvironment(() =>
     [$accounts, deviceSessions, downloadingCloudData],
     (accounts, sessions, downloading) => {
       if (!accounts || downloading) {
-        serviceToSignIn.set({ status: 'loading' })
+        signInParams.set({ status: 'loading' })
       } else {
-        let account = accounts.find(i => needsDeviceSignIn(i, sessions))
-        serviceToSignIn.set({ status: 'ready', value: account?.service })
+        let [first, ...others] = accounts.filter(account => {
+          return needsDeviceSignIn(account, sessions)
+        })
+        if (!first) {
+          signInParams.set({ status: 'ready', value: undefined })
+        } else if (others.length > 0 || getSavedSignInField(first.service)) {
+          // The form can not tell, which of the accounts it is for
+          signInParams.set({ status: 'ready', value: {} })
+        } else {
+          signInParams.set({
+            status: 'ready',
+            value: { service: first.service }
+          })
+        }
       }
     }
   )
@@ -301,21 +358,18 @@ onEnvironment(() =>
  * leads to the home page, which does the same redirect.
  */
 export function redirectIfDeviceSignInNeeded(): void {
-  subscribeUntil(serviceToSignIn, service => {
-    if (service.status === 'loading') return false
-    if (service.value) {
-      navigate(
-        { params: { service: service.value }, popups: [], route: 'accounts' },
-        true
-      )
+  subscribeUntil(signInParams, params => {
+    if (params.status === 'loading') return false
+    if (params.value) {
+      navigate({ params: params.value, popups: [], route: 'accounts' }, true)
     }
     return true
   })
 }
 
 /**
- * Slow feed page shows the sign-in note with it, because the feed’s images
- * and video load only by the session of this device.
+ * Slow feed page shows the sign-in note with it, because images and video
+ * of some services load only by the session of this device.
  */
 export function getOwnerToSignIn(
   $feed: ReadableAtom<FeedValue | undefined>
@@ -325,7 +379,9 @@ export function getOwnerToSignIn(
     (feed, accounts, sessions) => {
       return accounts?.find(account => {
         return (
-          account.id === feed?.accountId && needsDeviceSignIn(account, sessions)
+          account.id === feed?.accountId &&
+          !!loaders[account.service].getMedia &&
+          needsDeviceSignIn(account, sessions)
         )
       })
     }
@@ -399,15 +455,21 @@ export async function deleteAccount(accountId: string): Promise<void> {
  * Tokens for loaders. Bluesky saves them after every refresh.
  */
 export function getAccountAuth(account: AccountValue): AccountAuth {
+  let local = getEnvironment().tokensOnlyOnDevice
   let auth: AccountAuth = {
-    account,
+    account: useDeviceTokens(account),
     device: deviceSessions.get()[account.id]?.device,
-    expire() {
-      return changeAccount(account.id, { expired: true })
+    async expire() {
+      let { credentials, service } = auth.account
+      if (!local) {
+        await changeAccount(account.id, { expired: true })
+      } else if (credentials) {
+        saveDeviceSession(account.id, { credentials, expired: true, service })
+      }
     },
     async reload() {
       /* node:coverage ignore next 4 */
-      if (hasCloud.get()) {
+      if (hasCloud.get() && !local) {
         // Offline client will never be synchronized
         await Promise.race([getClient().waitFor('synchronized'), delay(5000)])
       }
@@ -421,8 +483,12 @@ export function getAccountAuth(account: AccountValue): AccountAuth {
       }
       return synced.credentials
     },
-    save(credentials) {
-      return changeAccount(account.id, { credentials })
+    async save(credentials) {
+      if (local) {
+        saveDeviceSession(account.id, { credentials, service: account.service })
+      } else {
+        await changeAccount(account.id, { credentials })
+      }
     }
   }
   return auth

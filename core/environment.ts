@@ -352,6 +352,12 @@ export interface Environment {
   telegramCreator?(options: TelegramOptions): TelegramClient
 
   /**
+   * Apple forbids to store tokens of social networks outside of the device.
+   * User signs in to them on every device then.
+   */
+  tokensOnlyOnDevice?: boolean
+
+  /**
    * Load app's translation. Based on Nano Stores I18n API.
    */
   translationLoader: TranslationLoader
@@ -438,6 +444,7 @@ export function setupEnvironment<Router extends BaseRouter>(
     server: env.server,
     signalPasskeys: env.signalPasskeys,
     telegramCreator: env.telegramCreator,
+    tokensOnlyOnDevice: env.tokensOnlyOnDevice,
     translationLoader: env.translationLoader,
     updateClient: env.updateClient,
     warn: env.warn

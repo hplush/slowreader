@@ -1,7 +1,7 @@
 import { SUBPROTOCOL } from '@slowreader/api'
 import { atom } from 'nanostores'
 
-import { type AccountValue, loadAccounts } from '../account.ts'
+import type { AccountValue } from '../account.ts'
 import { type CategoryValue, loadCategories } from '../category.ts'
 import { getEnvironment } from '../environment.ts'
 import { type FeedValue, loadFeeds, loadFeedsByCategory } from '../feed.ts'
@@ -17,7 +17,7 @@ import {
   type ReactionValue,
   type SampleValue
 } from '../reactions.ts'
-import { GENERAL_CATEGORY } from '../schema.ts'
+import { GENERAL_CATEGORY, getTables } from '../schema.ts'
 import {
   customPostFont,
   disableHaptics,
@@ -188,7 +188,9 @@ export const exportPage = createPage('export', () => {
     $exportingBackup.set(true)
     let file = createFileWriter('application/json')
     file.write('{\n')
-    file.write(jsonRows('accounts', await loadAccounts()))
+    // `loadAccounts()` could add tokens, which must not leave this device
+    let accounts = await getTables().accounts.load`ORDER BY "title"`
+    file.write(jsonRows('accounts', accounts))
     file.write(jsonRows('categories', await loadCategories()))
     file.write(jsonRows('feeds', await loadFeeds()))
     file.write(jsonRows('filters', await loadFilters()))

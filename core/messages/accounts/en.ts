@@ -22,6 +22,7 @@ export const accountsMessages = i18n('accounts', {
   deviceNotSignedIn: params('This device is not signed in to {service}'),
   deviceSignInNote:
     'Signed in on another device. Here you only read synced posts.',
+  deviceSignInPosts: 'Sign in on this device to get new posts.',
   emailCodeField: 'Code from email',
   expiredCode: 'The code expired. Cancel and sign in again.',
   feedsAlreadyHere: 'Sign in to get their new posts, images, and video.',

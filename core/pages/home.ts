@@ -1,20 +1,17 @@
 import { atom, effect } from 'nanostores'
 
-import { serviceToSignIn } from '../account.ts'
+import { signInParams } from '../account.ts'
 import { navigate } from '../router.ts'
 import { needWelcome } from '../welcome.ts'
 import { createPage } from './common.ts'
 
 export const homePage = createPage('home', () => {
   let unbindRedirect = effect(
-    [needWelcome, serviceToSignIn],
-    (welcome, service) => {
-      if (typeof welcome === 'undefined' || service.status === 'loading') return
-      if (service.value) {
-        navigate(
-          { params: { service: service.value }, popups: [], route: 'accounts' },
-          true
-        )
+    [needWelcome, signInParams],
+    (welcome, params) => {
+      if (typeof welcome === 'undefined' || params.status === 'loading') return
+      if (params.value) {
+        navigate({ params: params.value, popups: [], route: 'accounts' }, true)
       } else {
         navigate(
           { params: {}, popups: [], route: welcome ? 'welcome' : 'slow' },

@@ -113,11 +113,11 @@ devtoolDisabledLoaderMethods.subscribe(paths => {
  * of this device, to see what Telegram really answers.
  */
 export function askTelegram(request: TelegramRequest): Promise<TelegramObject> {
-  let session = Object.values(deviceSessions.get()).find(
+  let device = Object.values(deviceSessions.get()).find(
     i => i.service === 'telegram'
-  )
-  if (!session) throw new Error('Sign in to Telegram on this device first')
-  return sendToTelegram(session.device, request)
+  )?.device
+  if (!device) throw new Error('Sign in to Telegram on this device first')
+  return sendToTelegram(device, request)
 }
 
 /**

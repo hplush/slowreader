@@ -8,6 +8,7 @@ import {
   type AccountsPage,
   type AccountValue,
   accountsMessages,
+  addAccount,
   addCategory,
   busy,
   commonMessages,
@@ -29,7 +30,8 @@ import {
   router,
   UserFacingError,
   waitLoading,
-  setLayoutType
+  setLayoutType,
+  testAccount
 } from '../../index.ts'
 import { sha256 } from '../../lib/oauth.ts'
 import { getBlueskyClientId } from '../../loader/bluesky.ts'
@@ -1174,6 +1176,16 @@ describe('accounts page with Telegram', () => {
     let next = deviceSessions.get()[account!.id]!
     equal(next.device !== session.device, true)
     deepEqual(testTelegram.destroyed, [session.device])
+
+    await addAccount(testAccount({ credentials: null }))
+    openRoute({ params: { service: 'telegram' }, route: 'accounts' })
+    page.input.set('+34600000000')
+    await page.submit()
+    page.input.set('12345')
+    await page.submit()
+    deepEqual(router.get(), { params: {}, popups: [], route: 'accounts' })
+    deepEqual(page.step.get(), { type: 'list' })
+    await waitFor(page.deviceSignInNeeded, needed => needed)
   })
 
   test('deletes session key on leaving the sign in', async () => {

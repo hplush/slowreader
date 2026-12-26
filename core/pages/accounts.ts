@@ -4,6 +4,7 @@ import {
   addAccount,
   continueAccountSignIn,
   getAccounts,
+  getSavedSignInField,
   loadAccounts,
   needsDeviceSignIn,
   openAccountSignInPage,
@@ -75,6 +76,14 @@ export const accountsPage = createPage('accounts', () => {
       })
       void refreshPosts()
       if (router.get().route !== 'accounts') return
+    } else if (
+      (await loadAccounts()).some(account => {
+        return needsDeviceSignIn(account, deviceSessions.get())
+      })
+    ) {
+      // On a phone popup would hide accounts, which still wait for the sign in
+      showList()
+      return
     }
     navigate(
       {
@@ -260,13 +269,13 @@ export const accountsPage = createPage('accounts', () => {
     deviceSignInNeeded: computed(
       [$step, $accounts, deviceSessions],
       (step, list, sessions) => {
-        if (step.type === 'list' || list.status !== 'ready') return false
-        return list.value.some(account => {
-          return (
-            account.service === step.service &&
-            needsDeviceSignIn(account, sessions)
-          )
-        })
+        if (list.status !== 'ready') return false
+        let waiting = list.value.filter(i => needsDeviceSignIn(i, sessions))
+        if (step.type === 'list') return waiting.length > 0
+        return (
+          !getSavedSignInField(step.service) &&
+          waiting.some(i => i.service === step.service)
+        )
       }
     ),
     /**

@@ -852,7 +852,7 @@ async function askAnySession<Answer>(
     'No Telegram session on this device'
   )
   for (let { device, service } of Object.values(deviceSessions.get())) {
-    if (service !== 'telegram') continue
+    if (service !== 'telegram' || !device) continue
     try {
       return await ask(device)
     } catch (e) {

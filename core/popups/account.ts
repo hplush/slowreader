@@ -4,6 +4,8 @@ import {
   changeAccount,
   deleteAccount,
   getAccount,
+  getSavedSignInField,
+  isSignInExpired,
   needsDeviceSignIn,
   openAccountSignInPage,
   signInErrorToMessage,
@@ -18,7 +20,6 @@ import { NotFoundError } from '../errors.ts'
 import { createDownloadTask } from '../lib/download.ts'
 import { setFeedQueryValue } from '../lib/feed-query.ts'
 import { storeFromColumn, waitSql } from '../lib/stores.ts'
-import { loaders } from '../loader/index.ts'
 import { organizeMessages } from '../messages/index.ts'
 import { closeLastPopup, navigate } from '../router.ts'
 import { type CreatedLoadedPopup, definePopup } from './common.ts'
@@ -47,6 +48,10 @@ export const account = definePopup('account', async id => {
     destroy() {
       task.destroy()
     },
+    expired: computed(
+      [$account, deviceSessions],
+      (row, sessions) => !!row.value && isSignInExpired(row.value, sessions)
+    ),
     feedsQuery: setFeedQueryValue('', 'account', id),
     follow: storeFromColumn($account, 'follow', false, follow =>
       changeAccount(id, { follow })
@@ -60,14 +65,13 @@ export const account = definePopup('account', async id => {
       await deleteAccount(id)
     },
     /**
-     * Credentials are synced, so a new sign in on any device fixes all.
      * Web leaves the app, and Accounts page saves the new credentials
      * to the same account on the return.
      */
     async signInAgain(): Promise<void> {
       let row = $account.get().value ?? loaded
-      let field = loaders[row.service].account!.firstField
-      if (field !== 'handle' && field !== 'server') {
+      let field = getSavedSignInField(row.service)
+      if (!field) {
         navigate({
           params: { service: row.service },
           popups: [],
