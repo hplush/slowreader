@@ -55,6 +55,7 @@ interface ErrorEvents {
     listener: (event: {
       error?: unknown
       message?: string
+      preventDefault?: () => void
       reason?: unknown
     }) => void
   ): void

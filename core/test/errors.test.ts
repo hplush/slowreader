@@ -27,7 +27,12 @@ describe('errors', () => {
 
   function listenErrors(): Record<
     'error' | 'unhandledrejection',
-    (event: { error?: unknown; message?: string; reason?: unknown }) => void
+    (event: {
+      error?: unknown
+      message?: string
+      preventDefault?: () => void
+      reason?: unknown
+    }) => void
   > {
     let listeners = {} as ReturnType<typeof listenErrors>
     startClient({
@@ -135,6 +140,14 @@ describe('errors', () => {
 
   test('keeps last unhandled errors for the fatal page', () => {
     let listeners = listenErrors()
+    let hidden = 0
+    listeners.error({
+      message: 'ResizeObserver loop completed with undelivered notifications.',
+      preventDefault() {
+        hidden += 1
+      }
+    })
+    equal(hidden, 1)
     equal(summarizeLastErrors(), undefined)
 
     listeners.error({ error: new Error('OPFS not available'), message: '' })

@@ -321,9 +321,13 @@ export function isNotFoundError(
 
 onEnvironment(({ baseRouter, errorEvents }) => {
   trackedErrors.set([])
-  // Cross-origin scripts hide the error and leave only the message
-  errorEvents.addEventListener('error', ({ error, message }) => {
-    trackError(error ?? message)
+  errorEvents.addEventListener('error', event => {
+    if (event.message?.startsWith('ResizeObserver loop')) {
+      // Layout is correct, browser only moved notifications to the next frame
+      event.preventDefault?.()
+    } else {
+      trackError(event.error ?? event.message)
+    }
   })
   errorEvents.addEventListener('unhandledrejection', event => {
     trackError(event.reason)
