@@ -30,6 +30,7 @@ const HAPTICS = {
   photo: [{ delay: 0, primitive: 'lowTick', scale: 0.4 }],
   reaction: [{ delay: 0, primitive: 'click', scale: 0.4 }],
   read: [{ delay: 0, primitive: 'click', scale: 1 }],
+  refresh: [{ delay: 0, primitive: 'click', scale: 0.4 }],
   unread: [{ delay: 0, primitive: 'click', scale: 0.5 }]
 } satisfies Record<string, HapticStep[]>
 

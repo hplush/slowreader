@@ -888,10 +888,30 @@ export function refreshOrOpenPopup(): void {
 }
 
 /**
- * `1` means that releasing the finger starts the refresh.
+ * Released refresh icon waits here for the end of the refresh.
  */
-export function getPullProgress(dy: number): number {
-  return Math.min(Math.max(dy, 0) / 128, 1)
+export const PULL_REST_OFFSET = 64
+
+/**
+ * Pull gesture moves the refresh icon by the formula of Android’s
+ * `SwipeRefreshLayout`.
+ */
+export function getPull(dy: number): {
+  offset: number
+  opacity: number
+  ready: boolean
+  turn: number
+} {
+  let drag = Math.max(dy, 0) / 2 / PULL_REST_OFFSET
+  let progress = Math.min(drag, 1)
+  let over = Math.min(Math.max(drag - 1, 0), 2) / 4
+  let tension = 2 * (over - over ** 2)
+  return {
+    offset: PULL_REST_OFFSET * (progress + 2 * tension),
+    opacity: 0.3 + 0.7 * Math.max(progress * 10 - 9, 0),
+    ready: progress === 1,
+    turn: (Math.max(progress - 0.4, 0) * 5) / 3 + tension
+  }
 }
 
 let remotePostsMedia = debounceTask(async () => {

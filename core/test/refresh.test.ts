@@ -24,7 +24,7 @@ import {
   type FeedValue,
   GENERAL_CATEGORY,
   getClient,
-  getPullProgress,
+  getPull,
   getTables,
   HTTPStatusError,
   isRefreshing,
@@ -610,12 +610,20 @@ describe('refresh', () => {
     deepEqual(router.get().popups, [{ param: '1', popup: 'refresh' }])
   })
 
-  test('counts pull progress', () => {
-    equal(getPullProgress(-50), 0)
-    equal(getPullProgress(0), 0)
-    equal(getPullProgress(32), 0.25)
-    equal(getPullProgress(128), 1)
-    equal(getPullProgress(500), 1)
+  test('moves pulled icon like Android', () => {
+    let start = { offset: 0, opacity: 0.3, ready: false, turn: 0 }
+    deepEqual(getPull(-50), start)
+    deepEqual(getPull(0), start)
+    equal(getPull(64).offset, 32)
+    equal(getPull(64).opacity, 0.3)
+    equal(getPull(127).ready, false)
+    equal(getPull(128).ready, true)
+    equal(getPull(128).offset, 64)
+    equal(getPull(128).opacity, 1)
+    equal(getPull(128).turn, 1)
+    equal(getPull(256).offset, 112)
+    equal(getPull(384).offset, 128)
+    equal(getPull(900).offset, 128)
   })
 
   test('is ready for network errors', async () => {
