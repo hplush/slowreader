@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 let input = JSON.parse(readFileSync(0, 'utf8')) as {
+  hook_event_name: string
   session_id: string
   stop_hook_active: boolean
 }
@@ -66,6 +67,8 @@ let fresh = added.filter(i => !seen.has(i.replace(/:\d+:/, ':')))
 if (fresh.length > 0) {
   for (let i of fresh) seen.add(i.replace(/:\d+:/, ':'))
   writeFileSync(seenFile, JSON.stringify([...seen]))
+  // Changes made before the user’s message are not from this agent
+  if (input.hook_event_name === 'UserPromptSubmit') process.exit(0)
   process.stderr.write(
     'Re-read comments you added. A comment helps a reader answer ' +
       'the question they will have about this code. It is not a report ' +

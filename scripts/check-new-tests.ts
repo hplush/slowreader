@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 let input = JSON.parse(readFileSync(0, 'utf8')) as {
+  hook_event_name: string
   session_id: string
   stop_hook_active: boolean
 }
@@ -53,6 +54,8 @@ let fresh = added.filter(i => !seen.has(i))
 if (fresh.length > 0) {
   for (let i of fresh) seen.add(i)
   writeFileSync(seenFile, JSON.stringify([...seen]))
+  // Changes made before the user’s message are not from this agent
+  if (input.hook_event_name === 'UserPromptSubmit') process.exit(0)
   process.stderr.write(
     'You added new tests. Every test runs its setup again and makes CI ' +
       'slower. For each one, find an existing test with the same setup ' +
