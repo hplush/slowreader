@@ -35,9 +35,9 @@ minimumReleaseAgeExclude:
   - baseline-browser-mapping
   - autoprefixer
   - keyux
-  - esbuild
   - nanoid
   - better-node-test
+  - multiocular
 
 verifyDepsBeforeRun: false
 

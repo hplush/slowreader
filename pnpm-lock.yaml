@@ -18,13 +18,13 @@
 				"@oxlint/plugins": "1.99.0",
 				"@playwright/mcp": "0.0.88",
 				"@stylistic/stylelint-config": "6.1.0",
-				"@stylistic/stylelint-plugin": "6.1.0",
+				"@stylistic/stylelint-plugin": "6.1.1",
 				"@types/chrome": "0.3.10",
 				"@types/node": "26.6.12",
 				"@types/ws": "8.18.2",
 				"better-node-test": "2.0.0",
 				"jiti": "2.7.0",
-				"multiocular": "0.9.0",
+				"multiocular": "0.10.1",
 				"nano-staged": "1.0.2",
 				"oxfmt": "0.84.0",
 				"oxlint": "1.99.0",
@@ -93,13 +93,13 @@
 			"name": "@slowreader/extension",
 			"dependencies": {
 				"sharp": "0.35.6",
-				"vite": "8.4.5",
+				"vite": "8.4.6",
 			},
 		},
 
 		"landings": {
 			"dependencies": {
-				"@fontsource-variable/catamaran": "5.3.1",
+				"@fontsource-variable/catamaran": "6.0.0",
 				"marked": "18.4.4",
 				"playwright": "1.66.1",
 				"postcss": "8.5.35",
@@ -107,7 +107,7 @@
 				"postcss-smooth-shadow": "0.3.2",
 				"sharp": "0.35.6",
 				"typograf": "7.9.1",
-				"vite": "8.4.5",
+				"vite": "8.4.6",
 			},
 		},
 
@@ -155,60 +155,60 @@
 
 		"web": {
 			"dependencies": {
-				"@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",
-				"@fontsource-variable/bitter": "5.3.1",
-				"@fontsource-variable/inter": "5.3.2",
-				"@fontsource-variable/lexend": "5.3.1",
-				"@fontsource-variable/literata": "5.3.1",
-				"@fontsource-variable/merriweather": "5.3.1",
-				"@fontsource-variable/noto-sans": "5.3.1",
-				"@fontsource-variable/noto-sans-adlam": "5.3.1",
-				"@fontsource-variable/noto-sans-arabic": "5.3.1",
-				"@fontsource-variable/noto-sans-armenian": "5.3.1",
-				"@fontsource-variable/noto-sans-balinese": "5.3.1",
-				"@fontsource-variable/noto-sans-bamum": "5.3.1",
-				"@fontsource-variable/noto-sans-bassa-vah": "5.3.1",
-				"@fontsource-variable/noto-sans-bengali": "5.3.1",
-				"@fontsource-variable/noto-sans-canadian-aboriginal": "5.3.1",
-				"@fontsource-variable/noto-sans-cham": "5.3.1",
-				"@fontsource-variable/noto-sans-cherokee": "5.3.1",
-				"@fontsource-variable/noto-sans-ethiopic": "5.3.1",
-				"@fontsource-variable/noto-sans-georgian": "5.3.2",
-				"@fontsource-variable/noto-sans-gujarati": "5.3.1",
-				"@fontsource-variable/noto-sans-gunjala-gondi": "5.3.1",
-				"@fontsource-variable/noto-sans-gurmukhi": "5.3.1",
-				"@fontsource-variable/noto-sans-hanifi-rohingya": "5.3.1",
-				"@fontsource-variable/noto-sans-hebrew": "5.3.1",
-				"@fontsource-variable/noto-sans-javanese": "5.3.1",
-				"@fontsource-variable/noto-sans-kannada": "5.3.1",
-				"@fontsource-variable/noto-sans-kayah-li": "5.3.1",
-				"@fontsource-variable/noto-sans-khmer": "5.3.1",
-				"@fontsource-variable/noto-sans-lao": "5.3.1",
-				"@fontsource-variable/noto-sans-lisu": "5.3.1",
-				"@fontsource-variable/noto-sans-malayalam": "5.3.1",
-				"@fontsource-variable/noto-sans-meetei-mayek": "5.3.1",
-				"@fontsource-variable/noto-sans-mono": "5.3.1",
-				"@fontsource-variable/noto-sans-myanmar": "5.3.1",
-				"@fontsource-variable/noto-sans-nag-mundari": "5.3.1",
-				"@fontsource-variable/noto-sans-new-tai-lue": "5.3.1",
-				"@fontsource-variable/noto-sans-ol-chiki": "5.3.1",
-				"@fontsource-variable/noto-sans-oriya": "5.3.1",
-				"@fontsource-variable/noto-sans-sinhala": "5.3.1",
-				"@fontsource-variable/noto-sans-sora-sompeng": "5.3.1",
-				"@fontsource-variable/noto-sans-sundanese": "5.3.1",
-				"@fontsource-variable/noto-sans-syriac": "5.3.1",
-				"@fontsource-variable/noto-sans-tai-tham": "5.3.1",
-				"@fontsource-variable/noto-sans-tamil": "5.3.1",
-				"@fontsource-variable/noto-sans-tangsa": "5.3.1",
-				"@fontsource-variable/noto-sans-telugu": "5.3.1",
-				"@fontsource-variable/noto-sans-thaana": "5.3.1",
-				"@fontsource-variable/noto-sans-thai": "5.3.1",
-				"@fontsource-variable/noto-serif": "5.3.1",
-				"@fontsource-variable/source-serif-4": "5.3.2",
-				"@fontsource/inika": "5.3.1",
-				"@fontsource/opendyslexic": "5.3.1",
-				"@fontsource/playpen-sans": "5.3.1",
-				"@hplush/tdlib": "1.8.72",
+				"@fontsource-variable/atkinson-hyperlegible-next": "6.0.0",
+				"@fontsource-variable/bitter": "6.0.0",
+				"@fontsource-variable/inter": "6.0.0",
+				"@fontsource-variable/lexend": "6.0.0",
+				"@fontsource-variable/literata": "6.0.0",
+				"@fontsource-variable/merriweather": "6.0.0",
+				"@fontsource-variable/noto-sans": "6.0.0",
+				"@fontsource-variable/noto-sans-adlam": "6.0.0",
+				"@fontsource-variable/noto-sans-arabic": "6.0.0",
+				"@fontsource-variable/noto-sans-armenian": "6.0.0",
+				"@fontsource-variable/noto-sans-balinese": "6.0.0",
+				"@fontsource-variable/noto-sans-bamum": "6.0.0",
+				"@fontsource-variable/noto-sans-bassa-vah": "6.0.0",
+				"@fontsource-variable/noto-sans-bengali": "6.0.0",
+				"@fontsource-variable/noto-sans-canadian-aboriginal": "6.0.0",
+				"@fontsource-variable/noto-sans-cham": "6.0.0",
+				"@fontsource-variable/noto-sans-cherokee": "6.0.0",
+				"@fontsource-variable/noto-sans-ethiopic": "6.0.0",
+				"@fontsource-variable/noto-sans-georgian": "6.0.0",
+				"@fontsource-variable/noto-sans-gujarati": "6.0.0",
+				"@fontsource-variable/noto-sans-gunjala-gondi": "6.0.0",
+				"@fontsource-variable/noto-sans-gurmukhi": "6.0.0",
+				"@fontsource-variable/noto-sans-hanifi-rohingya": "6.0.0",
+				"@fontsource-variable/noto-sans-hebrew": "6.0.0",
+				"@fontsource-variable/noto-sans-javanese": "6.0.0",
+				"@fontsource-variable/noto-sans-kannada": "6.0.0",
+				"@fontsource-variable/noto-sans-kayah-li": "6.0.0",
+				"@fontsource-variable/noto-sans-khmer": "6.0.0",
+				"@fontsource-variable/noto-sans-lao": "6.0.0",
+				"@fontsource-variable/noto-sans-lisu": "6.0.0",
+				"@fontsource-variable/noto-sans-malayalam": "6.0.0",
+				"@fontsource-variable/noto-sans-meetei-mayek": "6.0.0",
+				"@fontsource-variable/noto-sans-mono": "6.0.0",
+				"@fontsource-variable/noto-sans-myanmar": "6.0.0",
+				"@fontsource-variable/noto-sans-nag-mundari": "6.0.0",
+				"@fontsource-variable/noto-sans-new-tai-lue": "6.0.0",
+				"@fontsource-variable/noto-sans-ol-chiki": "6.0.0",
+				"@fontsource-variable/noto-sans-oriya": "6.0.0",
+				"@fontsource-variable/noto-sans-sinhala": "6.0.0",
+				"@fontsource-variable/noto-sans-sora-sompeng": "6.0.0",
+				"@fontsource-variable/noto-sans-sundanese": "6.0.0",
+				"@fontsource-variable/noto-sans-syriac": "6.0.0",
+				"@fontsource-variable/noto-sans-tai-tham": "6.0.0",
+				"@fontsource-variable/noto-sans-tamil": "6.0.0",
+				"@fontsource-variable/noto-sans-tangsa": "6.0.0",
+				"@fontsource-variable/noto-sans-telugu": "6.0.0",
+				"@fontsource-variable/noto-sans-thaana": "6.0.0",
+				"@fontsource-variable/noto-sans-thai": "6.0.0",
+				"@fontsource-variable/noto-serif": "6.0.0",
+				"@fontsource-variable/source-serif-4": "6.0.0",
+				"@fontsource/inika": "6.0.0",
+				"@fontsource/opendyslexic": "6.0.0",
+				"@fontsource/playpen-sans": "6.0.0",
+				"@hplush/tdlib": "1.8.73",
 				"@logux/client": "0.31.1",
 				"@logux/core": "0.12.6",
 				"@mdi/js": "7.4.47",
@@ -240,7 +240,7 @@
 				"sharp": "0.35.6",
 				"storybook": "11.1.0",
 				"svelte": "5.63.0",
-				"vite": "8.4.5",
+				"vite": "8.4.6",
 			},
 			"devDependencies": {
 				"@size-limit/file": "14.3.0",
@@ -820,228 +820,228 @@
 			},
 		},
 
-		"@fontsource-variable/atkinson-hyperlegible-next@5.3.1": {
-			"integrity": "sha512-5WrRLGrLfPmNgLWayN2e5PF7VUk6UE9D1FhQ0QVWZJ4vvCyet5+4n0egqBYTtituEr6JGl/L3DUk2Rd11sl3uA==",
+		"@fontsource-variable/atkinson-hyperlegible-next@6.0.0": {
+			"integrity": "sha512-M9xWukv2Kd9AdsxTAsU7DlKJxhOz2qFlGgrinkBxEWAD/IO0YUWUo3rHmQfWO+YWwPiNgd3YN9NsVs6/+NvN4w==",
 		},
 
-		"@fontsource-variable/bitter@5.3.1": {
-			"integrity": "sha512-vfzg0lU7f3WKKNyFxFKFu9ScZqGUOmHoHr5hlZ4r5VrxDwAir8DHK73xEiFHoJ+ntag3EAW5Z16U81jDMEe6Jw==",
+		"@fontsource-variable/bitter@6.0.0": {
+			"integrity": "sha512-stMm61bKGbM4UGzmnYpZtxh+S/mjf/Q7hkJxVna9qbTLchJzLjVFGh+HkQDsimeaHZnSbOwGL9VdckHhOeEd9w==",
 		},
 
-		"@fontsource-variable/catamaran@5.3.1": {
-			"integrity": "sha512-EDMZ3j+JLPa9HhK6N4nAUMSgts+NHt7CQHCnly6t2Uqa9LeebAxUDJg3uIG8Ot2ZalPUQCLO9TwJvJgWPU+9oA==",
+		"@fontsource-variable/catamaran@6.0.0": {
+			"integrity": "sha512-0g9Ogt68fVc4SqAwmwow45A8NqOehvOUnfKyzz2O1v2p7nBgTqCDvPrm914YywsKemc+YVmTqWETtdb6VMlllQ==",
 		},
 
-		"@fontsource-variable/inter@5.3.2": {
-			"integrity": "sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==",
+		"@fontsource-variable/inter@6.0.0": {
+			"integrity": "sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng==",
 		},
 
-		"@fontsource-variable/lexend@5.3.1": {
-			"integrity": "sha512-kBjVMJ9fHCEq4eItFfuujkrSMOeW/tfCWcbKtjtTG9W1QsVV12r6vRPHmhebJXAPfrJeviZL1AuaZHwoDk09BQ==",
+		"@fontsource-variable/lexend@6.0.0": {
+			"integrity": "sha512-MBgHNQDWLjabm1eq+V9er+q6hcudJGsXUVOHcnxsThsp/QlubNCQTy/laUfI2OFV3xFFD9zlonEEEBLFqNCLBA==",
 		},
 
-		"@fontsource-variable/literata@5.3.1": {
-			"integrity": "sha512-7RoXGs8zRVm1XR8YIkRrc07hTm+63elDGzMLqBpxI4k99USlITpRBhAYUK7gpl/rNY1ZrMGAdHbi9yg7omPthA==",
+		"@fontsource-variable/literata@6.0.0": {
+			"integrity": "sha512-GZLyM7sfIe+nwH+hKUim6o6TrlaDVdOoXqdJLbMOYLi6aLzV6SvFVOkQMytdIui5lWvKa4OLf80+NEwdkGkdZw==",
 		},
 
-		"@fontsource-variable/merriweather@5.3.1": {
-			"integrity": "sha512-XC98fyLAd0UrK31H0DTDO4pjp6uW0kjcDF45kNsZZeOWXiBB/gZvPmomtdzzEPcUZM++x2tRUWfc/GcWBNC87Q==",
+		"@fontsource-variable/merriweather@6.0.0": {
+			"integrity": "sha512-IaJ0LxKPCMOzT9JcQlv8almoKJsEDPg4DetMsbo6zAQcraC97Z7XfHSwysOxryXBiQzM2AaRsMZrxpaVkRkXWw==",
 		},
 
-		"@fontsource-variable/noto-sans-adlam@5.3.1": {
-			"integrity": "sha512-MVlu3FGLcaLVxnlb0GWJFUqMG8oZnBbBbpoLJF+VtDmUvg6qydbMOFoYRORWKizCKEXVwPl32OxuBRDMv7ZSCQ==",
+		"@fontsource-variable/noto-sans-adlam@6.0.0": {
+			"integrity": "sha512-5Rb96FCddKbJPtdfYveNcF2MPXLZSg/iuiqzqBe911dsJ7M0V0OFEiJu9sV08iy3woh90rY7mTdih65XkVdbBw==",
 		},
 
-		"@fontsource-variable/noto-sans-arabic@5.3.1": {
-			"integrity": "sha512-fNsU9VEq01HZzVZnRr0KBE2RGEFDgTKorjHloJnssqFPxon1edQ5K0IcRyijbe+eFJ351BnzraW4k/VdQmf8fg==",
+		"@fontsource-variable/noto-sans-arabic@6.0.0": {
+			"integrity": "sha512-hcKBV9zNxmJ0yM8d9OO9QouFynbXTTl0iT/exv2dJfMDiv7Ar9qffK6kVdukeItOyduLOE/qclTNNltMFzfL5Q==",
 		},
 
-		"@fontsource-variable/noto-sans-armenian@5.3.1": {
-			"integrity": "sha512-M+d9gu0mYWzWd+S1MD70x94z4o3E8pavN1Mq/XLpwCfPeR6pQTuJfZSSsjNQG4e19ATk2NZ7DkpJ65mL2TOFlQ==",
+		"@fontsource-variable/noto-sans-armenian@6.0.0": {
+			"integrity": "sha512-9Tp+lAUOFGANc3dCI3JqFDtQ2QsV5aTdOehfMIgAtSg4yPicjs73uIlUC7ZwX3Ot+TXQds+q/OHIHKcasQHDAQ==",
 		},
 
-		"@fontsource-variable/noto-sans-balinese@5.3.1": {
-			"integrity": "sha512-5JTN/+mZSAU2riW71UevDynQHFQWUHKBaYSi4gVu4OCsizPK75Ft6d7jlyP3vNy+YaZO2LDePcNY0JtYqxcP1w==",
+		"@fontsource-variable/noto-sans-balinese@6.0.0": {
+			"integrity": "sha512-SVRb9w+rmeQRlDz54BNseN9QPhe2PKhX9xGYv9tzD4dyVjq4qmUMzEDjTuEHDczIoEdW7EjqZHwPGsJX3wtPww==",
 		},
 
-		"@fontsource-variable/noto-sans-bamum@5.3.1": {
-			"integrity": "sha512-QM5BaGBvYktYAJ70dPvjVXIUXJ0YfR2TUsxCDIOJPE/Q+WWuz9G3O7lr7KffdVDoQw+oo3vwUKsEqnGEuFkuMg==",
+		"@fontsource-variable/noto-sans-bamum@6.0.0": {
+			"integrity": "sha512-F3F0bWcZrMOwCBVToIw3IRCAikswz5IG+Ocmddlir72N/bubu7GqMqv4RkITcKpX/iXoirAPdxZxR6G+T+IWlw==",
 		},
 
-		"@fontsource-variable/noto-sans-bassa-vah@5.3.1": {
-			"integrity": "sha512-WiKL3zHz8kuKkZmgXCZhyZuLlWzdju01E/lzFTnMT7GXhieSnSFvOqUo3+wkY8Xa8rLtYd6Djsvo8DrElvLx2g==",
+		"@fontsource-variable/noto-sans-bassa-vah@6.0.0": {
+			"integrity": "sha512-4cNggaaTVu64Yqo7NKZdhaFmwKITwF6CL+nXFSu1ZVQgXrDWcWJbVVQDRbaZBrqgYG8pSeiixdJJB630yy2yqg==",
 		},
 
-		"@fontsource-variable/noto-sans-bengali@5.3.1": {
-			"integrity": "sha512-FuG9twjYlDO7PGkWYx72FgDUmDx1O7BnUdejlBxWFi3vEJYs/nkm8zFWnKRedhZZEcZQFeLsst7yRS7mxJ0QqA==",
+		"@fontsource-variable/noto-sans-bengali@6.0.0": {
+			"integrity": "sha512-0Dc+VXLFGonm0gCOmrjRKb+GkD+YajRMd3FqlDyaH65UrqTqMfWYWWGoSTTRnm6hiR1T4VHbPogScF4XT6Hvcg==",
 		},
 
-		"@fontsource-variable/noto-sans-canadian-aboriginal@5.3.1": {
-			"integrity": "sha512-o5Zk5606L3fheQkGim11ZS5S1Nqnw85dZdsJAxvz1o8yfhe9Xw26UrmgWbr/aQWwxdPz+iLNooCjlTXjv8o6jA==",
+		"@fontsource-variable/noto-sans-canadian-aboriginal@6.0.0": {
+			"integrity": "sha512-UED6013bcUT5csAgRnb7Q1RU9mZzeCGeitxktNJu0fyt8WTglryHqD/QG8aTL4kmpBV049z5LN6Qk3ActkStWw==",
 		},
 
-		"@fontsource-variable/noto-sans-cham@5.3.1": {
-			"integrity": "sha512-mOdiASCo+LFIvd70PP8k0qIBjbY5ZjUQrFNZHxG+pYMEzCDhFFb+YDbZ2kBhKl51JWWhPp7O2B/pPgEapZkBpQ==",
+		"@fontsource-variable/noto-sans-cham@6.0.0": {
+			"integrity": "sha512-drIibS744Bq9w1oC1Hqkrs3ZphKRm3fLcVSjp8gg1BKOjeyaMcvc8J38s3bjkQzca7xrCl2+AYksA13QUQ3ZgQ==",
 		},
 
-		"@fontsource-variable/noto-sans-cherokee@5.3.1": {
-			"integrity": "sha512-10krfbUXWft2Te4XSiyj6rgFnMxkbgvrpGMhhadoNdkwkJyIWcnCiDZuZ1YMck0/8bLs8AwxZfwanADa5yaLaw==",
+		"@fontsource-variable/noto-sans-cherokee@6.0.0": {
+			"integrity": "sha512-GqsPsWCPwZ+f54YGbwIibZ1WGqJVRcH/emfMNdVVT/0/QVUGIUddwLRg49g8ZGkiS17okB6IT9BXYbrcYfl2Ag==",
 		},
 
-		"@fontsource-variable/noto-sans-ethiopic@5.3.1": {
-			"integrity": "sha512-vlxnVn4RtPldTGetlFqTTJ5B/hC+OHRlBt6KdH2ANk1J/XjlNWf8XeKJNfOkvrtDmYeDHGtZAiHjPzwviRxRPA==",
+		"@fontsource-variable/noto-sans-ethiopic@6.0.0": {
+			"integrity": "sha512-KfDlgUYc8sm+POqC+IBidXGTA79Sr+KPTa++ik22vNOc94cjvRI2EGzz0dGr+NofliC2qWL4CCyjb0yDNm2Quw==",
 		},
 
-		"@fontsource-variable/noto-sans-georgian@5.3.2": {
-			"integrity": "sha512-tEu2tl0RVLbN2TgqYzsxDDi6E2zqVpv/04kFGRxGpjSNEPcN8qnaskXD0b8zJyWpEx1vV1nANlY0stfHcki8xQ==",
+		"@fontsource-variable/noto-sans-georgian@6.0.0": {
+			"integrity": "sha512-MuIsQifNKGVDDNG6KKdxDXpn06XRFL7d9ZtS4EoigAulIfJYd4U/CLPHr50GZnlxftob7V1KbFKWU/nEAut5pw==",
 		},
 
-		"@fontsource-variable/noto-sans-gujarati@5.3.1": {
-			"integrity": "sha512-rTCy8yDftj1DVNVkjnn53WrD/8uGID/1R50szoEpGlCWXMp6DISyPjn/0QjGYE9ZF1zvf243NTa3y+GuGbvxXw==",
+		"@fontsource-variable/noto-sans-gujarati@6.0.0": {
+			"integrity": "sha512-pxgpUz35t1RC9g3ujvrlHrqmi6+o8gPb1iIOPP6FmaBnoJ+iutqP8l5dcrtZAJysiyjW0PDZslmtqOT8gmFUvg==",
 		},
 
-		"@fontsource-variable/noto-sans-gunjala-gondi@5.3.1": {
-			"integrity": "sha512-LZeD78Cf1jMgFn/l3fHGvt4x61HHH7Xpl+GFvn9wPuvsgLwvhaQqyUUKOvccop/k0DCmFttWDawoCv/0SwEDBQ==",
+		"@fontsource-variable/noto-sans-gunjala-gondi@6.0.0": {
+			"integrity": "sha512-oBUuvueXsYhHs5Ndf+oIPOVUAeRs1YHgJ7bPNi8TqLzwBEMnnADAKgYg7D4ub+61hwNdFVI+TwNhXPR9PPgA5g==",
 		},
 
-		"@fontsource-variable/noto-sans-gurmukhi@5.3.1": {
-			"integrity": "sha512-sJBvfjjhtJFsNrKFznxpn3v1JA8qJBngmjnbv9YDTfGGq4HoCe5nF78LjAinD3HVEq+WZtoYlRR4ZSPp9SkYqg==",
+		"@fontsource-variable/noto-sans-gurmukhi@6.0.0": {
+			"integrity": "sha512-G6Wz3pOxz99ALIMKctJ/XheBtlmfhBMAlxmugRjg/nRxzOXMHpdljt9/Fl9qIXMz6NNDeGkIr9/X1NPYmK6SBw==",
 		},
 
-		"@fontsource-variable/noto-sans-hanifi-rohingya@5.3.1": {
-			"integrity": "sha512-abpMdLDLlZA+JC9WAVAFfneqHq/TUpjNEFsGEFOcIsfxp5nljKI5JLo65T3HRYGwgvhyC7HcF7p6jBCGJ9fhZg==",
+		"@fontsource-variable/noto-sans-hanifi-rohingya@6.0.0": {
+			"integrity": "sha512-K1w13dYG3Sm5hQFUebDA2C8rVh4g5OaaXgLjeCuX7WDGL1igGd16PHaxRHKMPegBuob+DIWwjbeq128magN6BQ==",
 		},
 
-		"@fontsource-variable/noto-sans-hebrew@5.3.1": {
-			"integrity": "sha512-NRqo0+/CXkY4t0RnW/T/yki5OYkvnoKFjDaanbNBO8C2dv9yCfTMRrWSD9wBwkbhfvcZnFTsWmWZctW3MTACXA==",
+		"@fontsource-variable/noto-sans-hebrew@6.0.0": {
+			"integrity": "sha512-48phQRCmZ22BcuMZI3MK09rJvlKmv+/dWpwC4VH2mQ95RM9C58Kd1cDu3jkoD1L+7cHCC4OoDgrt5+K89wpL3A==",
 		},
 
-		"@fontsource-variable/noto-sans-javanese@5.3.1": {
-			"integrity": "sha512-WoS1VWzO89KZa/gQK+QSVF2b9WlK/wi5QhLNsDJmZK6ytbROQTJzd4VKVQUZzvS4cZXrvqvTP0/b6utJ+DD4ww==",
+		"@fontsource-variable/noto-sans-javanese@6.0.0": {
+			"integrity": "sha512-E5C6e9jL2r3ysCLmRqBQ/WMrq1vODkD0gOdy2ZJyxqwiunnJinygJ9fJQddBwDZrkqC2Wl+6u4WYCUkp1w9VyQ==",
 		},
 
-		"@fontsource-variable/noto-sans-kannada@5.3.1": {
-			"integrity": "sha512-IcFacNOr2pTRWCfwO8Do6WVnPyHVLRvox3CMKcuQdmEGWKQfQtgyev5KxY59OKW65X6zz+59uHDwMRW00mzpLg==",
+		"@fontsource-variable/noto-sans-kannada@6.0.0": {
+			"integrity": "sha512-ogO6GqilHA1g05TXcIhKZwL6c7lQ+RkLXiytPrlEBKvVLp38S7V6ibl9xyT04sBIw9Xma2NGkCJcyPSwoHQ/eg==",
 		},
 
-		"@fontsource-variable/noto-sans-kayah-li@5.3.1": {
-			"integrity": "sha512-wy/FRvclgtCfx2E61fY7JO8ZZFK/VV25uExibY96WSY8MaLY4NxuPYFqePLC6RjYTsHvWave10kxpAWPF+4/gA==",
+		"@fontsource-variable/noto-sans-kayah-li@6.0.0": {
+			"integrity": "sha512-MYiAeGeIKNFU/LukGWWp/R3wRq7TTZMehXX9VFXVon7w6gikySHEfJrdvna86mYMciK6jiyO3NUylyZFd2P2SQ==",
 		},
 
-		"@fontsource-variable/noto-sans-khmer@5.3.1": {
-			"integrity": "sha512-dap2N/H6Z12mvScmvfCobD43e7tSuDCjFB+ad6ohONJyA4U6TWUsRP8adm1w+RiaOfSmWY4X0z6YDgdI/+HWDg==",
+		"@fontsource-variable/noto-sans-khmer@6.0.0": {
+			"integrity": "sha512-tBxMP/8peRFtjZqazUsP8G/NK0eVaqELndz+LJKSytGjZfHpVDUSLRHvY4QURZrprGYGKlTsPFXfiZvkXmoS1Q==",
 		},
 
-		"@fontsource-variable/noto-sans-lao@5.3.1": {
-			"integrity": "sha512-ez+FpyySTROwtMFtCt++Z+iddFEtjL8LRjIbXhCWqqRHggtqKicA4u2DAewCuqRXA7thzbk1A+NvojNoIzSH3Q==",
+		"@fontsource-variable/noto-sans-lao@6.0.0": {
+			"integrity": "sha512-YxAPW0MwrcohqIzAdRnrbL9NcG48xCDvBUKjW0gLfuf//lqIh0J+gKHBc29DI8F5u8O6sqoLOgJKnbYy5X5k1A==",
 		},
 
-		"@fontsource-variable/noto-sans-lisu@5.3.1": {
-			"integrity": "sha512-QDkADmhaVeDkTcVd/kDT8465P/38uBWTzyM70X6QVmwQTEGRuo719+/krJ7CsTKvpo5qQGnpLPwkqAjUW7Jyjw==",
+		"@fontsource-variable/noto-sans-lisu@6.0.0": {
+			"integrity": "sha512-10i03/W3Gt/f0KYokEFVbz4C/seJV5gYWk75VHWVQPGx2oiavLOaWRt4ZOYl8D5PopqyCZr1jk8aZyj9I/ws3A==",
 		},
 
-		"@fontsource-variable/noto-sans-malayalam@5.3.1": {
-			"integrity": "sha512-y9PyFrpualuL3NRYykRio1Nw2BA8EMssuUJVcYQ5wj6wMrTJVWjncj0dxHcXCDl+PNQyl4iXllG3v56RUhIinQ==",
+		"@fontsource-variable/noto-sans-malayalam@6.0.0": {
+			"integrity": "sha512-yLGWuxE7zXsw9YMRfYxVnfdddVRt3SfWaAyTMm8F+CPmNFeCmZpCsUkLohcJywfq5U6aZPjee8cH31GOPueZUA==",
 		},
 
-		"@fontsource-variable/noto-sans-meetei-mayek@5.3.1": {
-			"integrity": "sha512-Fo+ZxzrMlQnDemnUX7sAn0MVImFGv0CPpJGWe0TF6Q1k7kCroLscHHpPB7yTZI7Hn/o6OPANpIKbRHhgKZGPlg==",
+		"@fontsource-variable/noto-sans-meetei-mayek@6.0.0": {
+			"integrity": "sha512-DChDpRPhYeD0i2htEGSXn9HZAq+0bWix8Ltr9UtTdevXz+/w/OPD24PK8LmwdbexRaS/BywJmpg6ddqZ6ewIxA==",
 		},
 
-		"@fontsource-variable/noto-sans-mono@5.3.1": {
-			"integrity": "sha512-RgJzbamLkmJQSLK5WrDpmX9H58ceFSk+HOm7f8LBBao9aRCt6LZWrAmgR4or9Rm0ceMOJjZuCLlW3j8izIAyYw==",
+		"@fontsource-variable/noto-sans-mono@6.0.0": {
+			"integrity": "sha512-Qlep7xhOU4+DW10Y0FOE2b10xzKZVaLDU105hf4q8H2uDwYgRUuXlt+e4cSsBquSzmNJpnkRWfjBe6kVDJ4y8g==",
 		},
 
-		"@fontsource-variable/noto-sans-myanmar@5.3.1": {
-			"integrity": "sha512-/G+syHX+0R9tg4Y+qAPgIBm+/ETS3RwOVa4UKBWoBFtV0QlMZuhKApP9YBboJkpkAJVBSYNzAPVRwm+wbt0LiQ==",
+		"@fontsource-variable/noto-sans-myanmar@6.0.0": {
+			"integrity": "sha512-FctfyHDxgSvzn0JMIKvxgGgg5hTDi8kGxylSwNNI5Fa+B8Qcnk8c/BWZzc/mWLP5LmLMjuP8VPIHsVtC4BvEWQ==",
 		},
 
-		"@fontsource-variable/noto-sans-nag-mundari@5.3.1": {
-			"integrity": "sha512-Xw7BHs7pPG8N+bchP7JoZmI0KLMVQF8txr04nnaGi/Ouxal0ICxTabKvhYN7AkQXeZgFRX5MXz6SqyRlK4GSEg==",
+		"@fontsource-variable/noto-sans-nag-mundari@6.0.0": {
+			"integrity": "sha512-YimVFOc2BNf2ODS7soLFPuFYyyY4BKFSQXywhV/4bsDWyp1Qqj15sxVomjM4LDXagEkgf4O3RL+aQrmPaUQLRg==",
 		},
 
-		"@fontsource-variable/noto-sans-new-tai-lue@5.3.1": {
-			"integrity": "sha512-3jC7ejAiW/NhnKvySzjQhy5xZwtfJhAJJwMaq+ffG4Wd1zyaQ/EvnVEaMxZDH/a+SqmO37fYpVRag6mTyDgyFw==",
+		"@fontsource-variable/noto-sans-new-tai-lue@6.0.0": {
+			"integrity": "sha512-C0FBxveBT8JLXHBD3jfDyQClOct0teYBImRxSMn64e2WAZHZYVoVeSajlGfLwdnwJ89yx8+nhQnxnqlhSER1Zw==",
 		},
 
-		"@fontsource-variable/noto-sans-ol-chiki@5.3.1": {
-			"integrity": "sha512-b3TuRJZljfdYzgijfyrONsOlyzCWthUPeGGofUSv42lLBErTPdHqAsQuI41uYgSkTFuWYflSY3q2xhMX5F8Uvg==",
+		"@fontsource-variable/noto-sans-ol-chiki@6.0.0": {
+			"integrity": "sha512-3EPl9iaTpqi7AI78wTsZjKWIg58uHxZuOc4yA8EVsDpUki073+FMPCSS6G+UFj3+xsK8fDsKo5Ny0usn92b7/Q==",
 		},
 
-		"@fontsource-variable/noto-sans-oriya@5.3.1": {
-			"integrity": "sha512-/Z9W6fDl5iqSvmxl4BbwPMGvOuxgnqWMw92RQnZH4dicCkuf5mIeu/kOTN+qUH/bd6XsGBR0i3XlaBcU2lLynA==",
+		"@fontsource-variable/noto-sans-oriya@6.0.0": {
+			"integrity": "sha512-aRtwZ6pfnwTsqZ976iXP3imphDU6vGA9ncj7khLufMRz08jF5wzo3PLC8Sv6pZXu+u0xTRE3OnhcA7KO0e1LUA==",
 		},
 
-		"@fontsource-variable/noto-sans-sinhala@5.3.1": {
-			"integrity": "sha512-q9tUDcXHK5kw0gaQusZ4CczoMwcqBrAMOKXGfkHh1BiIupElyfqPuMmBt0t/vJzS21Aak/cMQxNsU+46LQpubQ==",
+		"@fontsource-variable/noto-sans-sinhala@6.0.0": {
+			"integrity": "sha512-L+0HO3iBBYOriFfYTlqGK4g4e07DCRQpvBcvoqoR0UXnxwTqlzsDWshXIMCdB3g7i4p+KkLVMDvvK2ntu0iJwQ==",
 		},
 
-		"@fontsource-variable/noto-sans-sora-sompeng@5.3.1": {
-			"integrity": "sha512-MfgU6HNudK23Bf1zR65ZPTiU3WmLqrnMMtTNCSssrugcZJm1WXmGGN8qEi1DU6rXGdIoZ4TAcp0eS4QMB8guRQ==",
+		"@fontsource-variable/noto-sans-sora-sompeng@6.0.0": {
+			"integrity": "sha512-FSQvhhYXMi7xRCi3gWbcOLWDj54JUZoKfvjFJPy+A3K/6Km9r5WyGK2b8fxOxaHBxAbWSwNH6mBsyK+g2za/xg==",
 		},
 
-		"@fontsource-variable/noto-sans-sundanese@5.3.1": {
-			"integrity": "sha512-k6JsKW34crbP5NqLy0WDLI3tYAglqsIi5IXwrdNB+KFpPG0m1oVGxvm4qvJrmJ3MqbRNX2tlpwBzA9P6BvXzsg==",
+		"@fontsource-variable/noto-sans-sundanese@6.0.0": {
+			"integrity": "sha512-qB7EibmR9pigkH1U3KHysZw+8VQ0NE9kyJ0M5XzKkYRKlzrXofGv/BamPUNgjq576n77tPeMP49rS6quFwQvyw==",
 		},
 
-		"@fontsource-variable/noto-sans-syriac@5.3.1": {
-			"integrity": "sha512-YDgMEwoPSTzhrIcQK150Ifdl3qPxeAc4w+dVwNrZqD8g3G2j06UfhAmJqeoBdcvFrD3kd0I/TkxqM2RCa/3usg==",
+		"@fontsource-variable/noto-sans-syriac@6.0.0": {
+			"integrity": "sha512-DdZkSDILW7o+N1SeI+Z5VvMSuM4AdzucrFEv9wuQjnscXspcjXtsOtt5Hc8Yr0ffkeBf8q7BsD39dMkUVUvZzw==",
 		},
 
-		"@fontsource-variable/noto-sans-tai-tham@5.3.1": {
-			"integrity": "sha512-Z/wwtt1KeqqvVeoBpKzW61VqlFGxtxBOg4OqkXIRxI9p7fakLOGGSrk5nv8xFrWWdBa10vFojmb7C6YwwiPH5g==",
+		"@fontsource-variable/noto-sans-tai-tham@6.0.0": {
+			"integrity": "sha512-lKIPm1bxJW3Q42lNh9Io2O2ViNLiman1Q5lf/6la9rlGFF3jFvG0uR5N2ksr0l2Tq5XwG7C++1vcIMpQGZroGQ==",
 		},
 
-		"@fontsource-variable/noto-sans-tamil@5.3.1": {
-			"integrity": "sha512-IShW2ZlFrjBB8vKvfre6Y/kQigbTJDy8r5xVb5UNIhzcH1DqSlBmzjvhoPB/ORcisVeDk6hdUGBsyypqnUsftg==",
+		"@fontsource-variable/noto-sans-tamil@6.0.0": {
+			"integrity": "sha512-Kh+BHEHlcTjwae6GJ9NB1v9J2VDk6igrnpxAlXVVOig/bUlsjrOawqT9+Z9nn8iwfPYt6XEjc+H5lsAniv6E6g==",
 		},
 
-		"@fontsource-variable/noto-sans-tangsa@5.3.1": {
-			"integrity": "sha512-qiHGW1sTeVXgVocqxjvkavbnxpSROdCm+13/dv20d9K8CdDu7Z/f6vWKDMnikDonp9nvztnYXbNdHyS+fg7PeQ==",
+		"@fontsource-variable/noto-sans-tangsa@6.0.0": {
+			"integrity": "sha512-T7OLsRBpqYRR+LffA60A+gKePjQvKWg3P+Cmrjwc0P7aUroIrESrHEU05O4OZh/ZjqcsdqpJVAxljrRSWKeG6Q==",
 		},
 
-		"@fontsource-variable/noto-sans-telugu@5.3.1": {
-			"integrity": "sha512-6KKtX/y0NC8z9FqqE9oQdV53vCIxtfz8Vto+bdnCdVTmWKrHJDeyLMQwTNwkEtFh9tYzt4Wf9LhXp2OshH02kA==",
+		"@fontsource-variable/noto-sans-telugu@6.0.0": {
+			"integrity": "sha512-EWS+U98+dG58TjiYkeFk2vyLxdlEV6Nz1sZfMDAi7aFyUdezsWmEOXvVrOGtxBvz2OJIy/1qGsG7KEubEN+Huw==",
 		},
 
-		"@fontsource-variable/noto-sans-thaana@5.3.1": {
-			"integrity": "sha512-pkp7BZpwBcnW/YHWtdynQBSuN5OSzNVfuTgIa3XNihHvlcwcVAhXF1hXYapKaV56F/sdaH6Ri6POHyjVE3zMog==",
+		"@fontsource-variable/noto-sans-thaana@6.0.0": {
+			"integrity": "sha512-GzqtZQuVvC8XhTzDDrcyaRaTDxtIT23h9wWVYY3JY8SV3mWvK4146Njy9fk8qEbu7zYEZpegewSJS/Tpr9ykEA==",
 		},
 
-		"@fontsource-variable/noto-sans-thai@5.3.1": {
-			"integrity": "sha512-w3kLdkCq+uaRyNgc1b1htsGcAU4xYEg2VaZ/Y85UVhf1X8zh5Pzekv5K6OOORLFkfJTkcJ6EH1gHa9Cufc7/Og==",
+		"@fontsource-variable/noto-sans-thai@6.0.0": {
+			"integrity": "sha512-vLLGlQiM5XrOwks2ZmIEFqKtJr+vkhJzzjw+DgDT0PHNR8+7a+0K09i+FXkXW76fZLAsXe1pAD00K0XVwcNwIw==",
 		},
 
-		"@fontsource-variable/noto-sans@5.3.1": {
-			"integrity": "sha512-0gTcGz9cgdVkek5D/eg611+2tb+cksWMBU76i/FJZmBIUraTDUDJKRiyxWGneubCbOUY1aQURcNzvzMFJBvQug==",
+		"@fontsource-variable/noto-sans@6.0.0": {
+			"integrity": "sha512-fww9BuRXNVZvC0clVIkEo4wNAAuE0evMGOzm8/ZgETjBh0a1GUHLfImlFGvUlopL+6Fu6hGCr2i4dctNTB68DA==",
 		},
 
-		"@fontsource-variable/noto-serif@5.3.1": {
-			"integrity": "sha512-huxuz7yZHMGGKTV+DYNnjQ5u8cVUXjh69GaIvQJiPUQiCNKnA5KS5wnaYd5UPJDAwf28AgNNWAOqPq8uem5jVg==",
+		"@fontsource-variable/noto-serif@6.0.0": {
+			"integrity": "sha512-Ml+gXHEswVAJcbckJkLHAzkPCdDltkt0SpsBQ0I4QT3v/ZMSQao2e/6IPmfdrtUNl04RaYs9CXcK3AH/Uqt0wA==",
 		},
 
-		"@fontsource-variable/source-serif-4@5.3.2": {
-			"integrity": "sha512-Ln8jJcT7PsLnzDs2t3VdebJxi6VLGaRdHSpeuKq5rAj3i4hBLloJtC66t087eMi3SolETmmXKEh8XsmdmLopAg==",
+		"@fontsource-variable/source-serif-4@6.0.0": {
+			"integrity": "sha512-i6JxhZAlKfcba3twICp/GYWIBB5Yg+0CipG0hugNdfsvAdSJe17LDbo8HGSpqJKQeV9MiGxlt7W6DvQq70OaBg==",
 		},
 
-		"@fontsource/inika@5.3.1": {
-			"integrity": "sha512-aCZGxXM3BDIfmcFMQmyNXJigRgjcjp3mIUvsyj0pRGLQqpC9CB2L1OmFvKY78DvJshZbTB0IrMMK9w3w8hHMKw==",
+		"@fontsource/inika@6.0.0": {
+			"integrity": "sha512-e8hTZM8OrVDp9gFA5eUoxHWMUQ0CI2Qnw6+zCSZ9Dho8aZNT6WcHlUVe/LwyyxygR5qk8jfOqwPl8pGYbfH/AA==",
 		},
 
-		"@fontsource/opendyslexic@5.3.1": {
-			"integrity": "sha512-KcduLYZgUi+sBsaf363MTpjrgT6tv8D9IFosji6rSDBgt4s33fCcEErNqM3VPeBLkEnxigRjlG2doMDmqnpibw==",
+		"@fontsource/opendyslexic@6.0.0": {
+			"integrity": "sha512-6+Gt1/CnrnuQjbkzDKWdcvn0ja6tZ6H1LzJ38h72eUjKXMbMgAlmItY7JIFUnA9c/Q6uWGv7dcabBJQR1sg4EQ==",
 		},
 
-		"@fontsource/playpen-sans@5.3.1": {
-			"integrity": "sha512-RilWcOW44ldYgxhWd3yR5hk7x63FbTfLVhSnwlIuCT10m3Q028PvbrKjuVjC/R7XKmgFHj+NMGCCEcIin/Dv+Q==",
+		"@fontsource/playpen-sans@6.0.0": {
+			"integrity": "sha512-CRhcfkbq9EXj1ZA0vDMKUs2rToE+/mnZkRxXh/2WtX7S4dHi+rzB2e+5gqDuCCQtboV7O3dJlegCg0w6d34cBQ==",
 		},
 
 		"@hexagon/base64@1.1.28": {
 			"integrity": "sha512-lhqDEAvWixy3bZ+UOYbPwUbBkwBq5C1LAJ/xPC8Oi+lL54oyakv/npbA0aU2hgCsx/1NUd4IBvV03+aUBWxerw==",
 		},
 
-		"@hplush/tdlib@1.8.72": {
-			"integrity": "sha512-QOtrQ7LndP1cKObbz5sQHEqfMHVwVbvgZnMgrRGiVB1c85+0CLpZptJwO1MZUrfQNIryKl2f50YgvpLXlphKWg==",
+		"@hplush/tdlib@1.8.73": {
+			"integrity": "sha512-lb7HqSNJ0O3uJMjCUJsNJnbli2SCLRCNLP2RGymeOYsll0SDonCXs0XZKtauARnzw/llxy9RJl5LUDT9YhmApg==",
 		},
 
 		"@img/colour@1.1.0": {
@@ -1815,8 +1815,8 @@
 			"integrity": "sha512-QWjWhxheluOJ82kDHNyps00UvRpQCtI34B5A/SzpgQycUD/79FuvT4I0aQIfE/bdPwKmX4QPftnywFBH6FxJhQ==",
 		},
 
-		"@oxc-project/types@0.163.0": {
-			"integrity": "sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==",
+		"@oxc-project/types@0.164.0": {
+			"integrity": "sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==",
 		},
 
 		"@oxc-resolver/binding-android-arm-eabi@11.21.2": {
@@ -2523,64 +2523,56 @@
 			},
 		},
 
-		"@profoundlogic/hogan@3.0.4": {
-			"integrity": "sha512-pmNVGuooS30Mm7YbZd5T7E5zYVO6D5Ct91sn4T39mUvMUc3sCGridcnhAufL1/Bz2QzAtzEn0agNrdk3+5yWzw==",
-			"hasBin": true,
-			"dependencies": {
-				"nopt": "1.0.10",
-			},
-		},
-
-		"@rolldown/binding-android-arm-eabi@1.5.1": {
-			"integrity": "sha512-ZGJ1GJMeVhFHiNbnHbct7YzanG2lBXfP1hiKVck278QOe2jQhPttXQ+euA1UbwrR9QgL057bMzJZVICpFnbXAQ==",
+		"@rolldown/binding-android-arm-eabi@1.6.0": {
+			"integrity": "sha512-YMjMgmqf/nk+tzo2uKPmggduG4Ep9PU55Q9neFpo1b22ptLEl0+Ojww4pPh9uFaI7En7ylfX/RUh9WU6RBGq6w==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["arm"],
 			"os": ["android"],
 			"optional": true,
 		},
 
-		"@rolldown/binding-android-arm64@1.5.1": {
-			"integrity": "sha512-ZGDeOW5VTJjqNGBccaRLQ2xCU8FmeZ/7uKLGt8ud2CrhCtOf77ejZvVqifZPfKDtVd3DLC+zRYuRj3VDpFcGbw==",
+		"@rolldown/binding-android-arm64@1.6.0": {
+			"integrity": "sha512-Arp/Q73KCgnKzor/mYxJe7+Ev3d6aO+hdkK18DdILNRANJ+13MuE5GW6b1msPa56Glselr+WIIMIgvWswbGuMg==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["arm64"],
 			"os": ["android"],
 			"optional": true,
 		},
 
-		"@rolldown/binding-darwin-arm64@1.5.1": {
-			"integrity": "sha512-rLXMSLD/YiQp+rvjB8lQZXILCLvt1fXTUkHF72tkCo0YaKA4zHD/L3KltDIWybiiFCixlfFeZxcC/wNnTNRzuA==",
+		"@rolldown/binding-darwin-arm64@1.6.0": {
+			"integrity": "sha512-kUcrlr6013TFzjkM4tcZfPFRERTn2RsGgrOjdxCCPrp1Qnx1DXN3fwAQDAtfO7i2KzpzcnVc90YSeI3/8KHGhQ==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["arm64"],
 			"os": ["darwin"],
 			"optional": true,
 		},
 
-		"@rolldown/binding-darwin-x64@1.5.1": {
-			"integrity": "sha512-0jj1HVC0M+ofl/6/URm/LtD3YvOhyUsVjBtVvJyaNE4OAY8xLTz7M0+25YxHTPV/ryiAyEvGOSv1HTnUNd2DXQ==",
+		"@rolldown/binding-darwin-x64@1.6.0": {
+			"integrity": "sha512-3yNPT2FTwiEBdkevHdXKtP8a0Q6voIUrSQFPEoljKSPJYEUZybGKkWM1sOxbkpC7MxGKEfx7QjIZN0Fjd1KQWA==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["x64"],
 			"os": ["darwin"],
 			"optional": true,
 		},
 
-		"@rolldown/binding-freebsd-x64@1.5.1": {
-			"integrity": "sha512-pkyga8EVQe6g6JlPm8Qsx1UQSPKKV56b3FsZi7Gwm6ojrZYgsuxiqLsFlFmTT3yy3IqIJKgG+NHfUwocCtODxg==",
+		"@rolldown/binding-freebsd-x64@1.6.0": {
+			"integrity": "sha512-76kz89+iJAc5BsCB9/l1+uD0/OcTAEs2sfYD5chqZzYI8Ndpt8omRYrh5PkXfx7ZGtdLj/0QAPOSvMEKiTnVYA==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["x64"],
 			"os": ["freebsd"],
 			"optional": true,
 		},
 
-		"@rolldown/binding-linux-arm-gnueabihf@1.5.1": {
-			"integrity": "sha512-rZmS50ekyXBRBIiVCIV1PJT/JBnaON/5wTHJprgz1vXGo8c+MsFviaR0BV9oveelE+uc1pg3cW/nPBrTAk7lgQ==",
+		"@rolldown/binding-linux-arm-gnueabihf@1.6.0": {
+			"integrity": "sha512-8cKhSRoBx+lZlsSC2wLmxFYRZTdhFL9i2nbmX7X87yV3q0684LJuV/BGLXfegeLq5UDY4I4aaEiMkx3hRaZhlw==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["arm"],
 			"os": ["linux"],
 			"optional": true,
 		},
 
-		"@rolldown/binding-linux-arm64-gnu@1.5.1": {
-			"integrity": "sha512-vvm+sVfYdnlvOS4dnwQcbb073UofKXT/zKkexXfOpo1JvYfLjQZypfQoKNLCmuft1+T4uvcNvmJKVAPox2gXbQ==",
+		"@rolldown/binding-linux-arm64-gnu@1.6.0": {
+			"integrity": "sha512-UqQU5+Sb1Pz69Owl0aOWPFy0d1n3HAKM5aVATw2nH3IpoZkfMi96p5vJRtjJxEPfPRaA3v5Kdku1ExbeM7lG0A==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["arm64"],
 			"os": ["linux"],
@@ -2588,8 +2580,8 @@
 			"optional": true,
 		},
 
-		"@rolldown/binding-linux-arm64-musl@1.5.1": {
-			"integrity": "sha512-JSgb8j4QgWrgy7jAahyXi9rzDO7NBWVcUsuQXm+D7EDMii26mmUzPgHdEHkHuSioRPMr294zYw6lE7biBM70wQ==",
+		"@rolldown/binding-linux-arm64-musl@1.6.0": {
+			"integrity": "sha512-i1FzHA/zY03Ri01exOVOjfDEGn2agbJFWcVjUdr13dGHfoLk6L4O/sN/3eyBBhtFJkPamKYols5Z2fIFk7GonA==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["arm64"],
 			"os": ["linux"],
@@ -2597,8 +2589,8 @@
 			"optional": true,
 		},
 
-		"@rolldown/binding-linux-ppc64-gnu@1.5.1": {
-			"integrity": "sha512-czYIoOm19bvWk25s7SANOyC7qVQsOXY53jB9qS2T78cR01JtuK4L0XITSatoc+/35HnigrKFIA/aIhzhm/TvTA==",
+		"@rolldown/binding-linux-ppc64-gnu@1.6.0": {
+			"integrity": "sha512-2Yj9aJhXZUXjg832eLgdqx1MFqsLWLC0285bJOPDk8xywNaDMqUo+hDhglwDA0/sj25U0RzB7wGZBxbHGWKxug==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["ppc64"],
 			"os": ["linux"],
@@ -2606,8 +2598,8 @@
 			"optional": true,
 		},
 
-		"@rolldown/binding-linux-s390x-gnu@1.5.1": {
-			"integrity": "sha512-RIlcvgIY44YYm+BpfnMjA8q99+5mXB+ZCmD51hQgva4Hvly1sGxsMEvfYdW+dVlxlvw2xkW7u2LrxSK1MP/ofA==",
+		"@rolldown/binding-linux-s390x-gnu@1.6.0": {
+			"integrity": "sha512-t3ULUwmiMOnCY/g7FlqGJMbjiNZ0L0JcwD9LKQfo+UOVgC2EYStbptS7E0CkyquNAv1RuVISfLgjkLyNo9KIlw==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["s390x"],
 			"os": ["linux"],
@@ -2615,8 +2607,8 @@
 			"optional": true,
 		},
 
-		"@rolldown/binding-linux-x64-gnu@1.5.1": {
-			"integrity": "sha512-yzBS3zezW2JNz2r7yaMNafe5A6bJ+Tno/ZaKPsNDF6Kocor7Km+Hom+OBOw00FwtwfFT7d0uIlT+7S8yT+D45Q==",
+		"@rolldown/binding-linux-x64-gnu@1.6.0": {
+			"integrity": "sha512-Y9Re7e4aVfA/lfgVMbbMb9+D2d4kZzqnIz1EpfM38anIuz2fE1TkJt+143oXY7qvOk+lyVBxljBXWaWRdUZlCg==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["x64"],
 			"os": ["linux"],
@@ -2624,8 +2616,8 @@
 			"optional": true,
 		},
 
-		"@rolldown/binding-linux-x64-musl@1.5.1": {
-			"integrity": "sha512-kdjVQjMca17YQINBABfgA8VTjD+T99DEtIqvRfb7RSOuzNu1L0X7SqPJ05uAVkMX9U3TddfWB4dGiBhNwZo1jg==",
+		"@rolldown/binding-linux-x64-musl@1.6.0": {
+			"integrity": "sha512-OxehJv+vK1JmD950aDJ60SdunzRWgXs3CEu0L7TSObEN9KLfK6ivszN2t7U+Yyd5oFK7ltkkfd3IAdio5triJw==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["x64"],
 			"os": ["linux"],
@@ -2633,34 +2625,34 @@
 			"optional": true,
 		},
 
-		"@rolldown/binding-openharmony-arm64@1.5.1": {
-			"integrity": "sha512-MuRe65OibGqW1SaXKIZHnnVqMYlbXeSWZyHs5eKjCDVtY/iQGNsK8Tuz2DphcZI9XXBKccpEPQXw2tFwoPmgHQ==",
+		"@rolldown/binding-openharmony-arm64@1.6.0": {
+			"integrity": "sha512-RaxEZO6i52uiwpySyPtHtt+5piyxCGuK+3wKiR79rYpEa8S0/4ckQ4589m8yhRZuRWuZo8JsmfhT/LDF8GbLCA==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["arm64"],
 			"os": ["openharmony"],
 			"optional": true,
 		},
 
-		"@rolldown/binding-wasm32-wasi@1.5.1": {
-			"integrity": "sha512-Uo9BtMJVVStHrMSkvo2Q2vzPt5lfpUyQe1QYP9qBQhJP2uYmJNrCY+uZjoc79qSJS3b7zDZKgXAWjS0nbqrQqg==",
+		"@rolldown/binding-wasm32-wasi@1.6.0": {
+			"integrity": "sha512-YNbCfRtylAMEQkflmrQoUXmkmJ1lURu/Fm7SWHw3Pb3ZRhnFiOc4Ma+57/qHGF2tiQfOW/3J7gUk6xHpzw1Maw==",
 			"engines": {"node": "^20.19.0 || ^22.13.0 || >=23.5.0"},
 			"cpu": ["wasm32"],
 			"optional": true,
 			"dependencies": {
-				"@oxc-project/types": "0.163.0",
+				"@oxc-project/types": "0.164.0",
 			},
 		},
 
-		"@rolldown/binding-win32-arm64-msvc@1.5.1": {
-			"integrity": "sha512-69FF2FOqQQRH/HOyqBmhYrjc9bm4nJC78xT4dd+CBtulJR7Srzo1wDAzonfR3aPR9F1BMINQPI4ktAZ9genu7A==",
+		"@rolldown/binding-win32-arm64-msvc@1.6.0": {
+			"integrity": "sha512-8sFFBSzh/1HOH31mK2lvjVKsWB/nWS8SpxV/WmaJEsvhr2xQ4umPknatY2vDVPlq/L8om65dGZyRDlnz5gwD1Q==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["arm64"],
 			"os": ["win32"],
 			"optional": true,
 		},
 
-		"@rolldown/binding-win32-x64-msvc@1.5.1": {
-			"integrity": "sha512-I2xXFSIQL7tWyHfSSlDvzPH/wi9dF4vUNtMjKwQHQxCenDcRKeOjPNquunqPk6hbHDMkMp5nsz3laQ6WXU0Kig==",
+		"@rolldown/binding-win32-x64-msvc@1.6.0": {
+			"integrity": "sha512-LQWydeQypYkdXkFeOVqhzvqajAsiVGaUdwOSa4lojwYv17SNCpelIPhLeTiZt3suqe8SEk1toilbAw77g3pRAw==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"cpu": ["x64"],
 			"os": ["win32"],
@@ -2936,7 +2928,7 @@
 				},
 				"vite": {
 					"specifier": "^6.3.0 || ^7.0.0 || ^8.0.0",
-					"version": "8.4.5",
+					"version": "8.4.6",
 				},
 			},
 		},
@@ -2976,7 +2968,7 @@
 				},
 				"vite": {
 					"specifier": "^6.3.0 || ^7.0.0 || ^8.0.0",
-					"version": "8.4.5",
+					"version": "8.4.6",
 				},
 			},
 			"dependencies": {
@@ -3019,12 +3011,12 @@
 				},
 			},
 			"dependencies": {
-				"@stylistic/stylelint-plugin": "6.1.0",
+				"@stylistic/stylelint-plugin": "6.1.1",
 			},
 		},
 
-		"@stylistic/stylelint-plugin@6.1.0": {
-			"integrity": "sha512-M6uZ0X2f+tfWBSF4Mk68ElZSNIdELvZEJH45/byADuDzkZTU5jUh2K04iYwrY8nEWU/zDyrka25QlnQb3DVhRQ==",
+		"@stylistic/stylelint-plugin@6.1.1": {
+			"integrity": "sha512-A7Doq2u3ARC+3U3rlqXAH+SC5ooVkWXu6NIoV9IJcG7lvc6TdAHZl5qWCN7QxHAN3XvfvRw9NHZPCUwr4SuL+A==",
 			"peerDependencies": {
 				"stylelint": {
 					"specifier": "^18.1.0",
@@ -3086,7 +3078,7 @@
 				},
 				"vite": {
 					"specifier": "^8.0.0-beta.7 || ^8.0.0",
-					"version": "8.4.5",
+					"version": "8.4.6",
 				},
 			},
 			"dependencies": {
@@ -3386,12 +3378,8 @@
 			"optional": true,
 		},
 
-		"@ungap/structured-clone@1.4.0": {
-			"integrity": "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==",
-		},
-
-		"abbrev@1.1.1": {
-			"integrity": "sha512-nne9/IiQ/hzIhY6pdDnbBtz7DjPTKrY00P/zvPSm5pOFkl6xuGrGnXn/VtTNNfNtAfZ9/1RtehkszU9qcTii0Q==",
+		"@ungap/structured-clone@1.4.1": {
+			"integrity": "sha512-Xbfi8Fb8nlnv2fxnjYiTB2lBaeXxMK6v7n+mQsSAZ6F1I8GA8Bv5j01/rjIPswXU2tRL34ZdWBqMYDpGxPpNcA==",
 		},
 
 		"abbrev@2.0.0": {
@@ -3544,8 +3532,8 @@
 			"dependencies": {
 				"baseline-browser-mapping": "2.11.46",
 				"caniuse-lite": "1.0.30001835",
-				"electron-to-chromium": "1.5.514",
-				"node-releases": "2.0.70",
+				"electron-to-chromium": "1.5.515",
+				"node-releases": "2.0.71",
 				"update-browserslist-db": "1.4.1",
 			},
 		},
@@ -3838,23 +3826,6 @@
 			},
 		},
 
-		"diff2html@3.8.22": {
-			"integrity": "sha512-/i4GSYa16HkVIZPmvp3MpkvzJVgw+dvjPxfEjJdUNgiEGovcP9Q9ASLIgx7po/iIpXJGU1bAQcFaU0GvqVdXVA==",
-			"engines": {"node": ">=12"},
-			"dependencies": {
-				"@profoundlogic/hogan": "3.0.4",
-				"diff": "9.0.0",
-			},
-			"optionalDependencies": {
-				"highlight.js": "11.12.0",
-			},
-		},
-
-		"diff@9.0.0": {
-			"integrity": "sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==",
-			"engines": {"node": ">=0.3.1"},
-		},
-
 		"direction@2.0.1": {
 			"integrity": "sha512-9S6m9Sukh1cZNknO1CWAr2QAWsbKLafQiyM5gZ7VgXHeuaoUwffKN4q6NC4A/Mf9iiPlOXQEKW/Mv/mh9/3YFA==",
 			"hasBin": true,
@@ -4125,8 +4096,8 @@
 			"integrity": "sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==",
 		},
 
-		"electron-to-chromium@1.5.514": {
-			"integrity": "sha512-RXFaN3odEsS5dAlmZ2k3HJ506RnVpTNBDobgViNgEQ5oz2OFAgOvB1DNgbdz/uff65MD5ngGKF8s3m3anj9uSw==",
+		"electron-to-chromium@1.5.515": {
+			"integrity": "sha512-WF3ablRiaduQgpJUG2CaaZE/mE9KoJJoe7vbcZ8SgxD1eo3iSEANlgo7UOl34qFxhsFjxq+/9AISR3ySEnrdqw==",
 		},
 
 		"emoji-regex@10.6.0": {
@@ -4481,12 +4452,6 @@
 				"property-information": "7.2.0",
 				"space-separated-tokens": "2.0.2",
 			},
-		},
-
-		"highlight.js@11.12.0": {
-			"integrity": "sha512-nbfWpyRMcMrPMmDwJB+dhX/eiaPKtc2RB+0QZskqJ3WjRA/FDS0e9hZrx8EC/lbEv8gXy98FcDbNa/dspAaJMg==",
-			"engines": {"node": ">=12.0.0"},
-			"optional": true,
 		},
 
 		"highlight.js@11.13.0": {
@@ -5057,7 +5022,7 @@
 			"dependencies": {
 				"@types/hast": "3.0.5",
 				"@types/mdast": "4.0.4",
-				"@ungap/structured-clone": "1.4.0",
+				"@ungap/structured-clone": "1.4.1",
 				"devlop": "1.1.0",
 				"micromark-util-sanitize-uri": "2.0.1",
 				"trim-lines": "3.0.1",
@@ -5340,8 +5305,8 @@
 			"integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
 		},
 
-		"multiocular@0.9.0": {
-			"integrity": "sha512-c2bcjKhOpUWy0IlvPR02UObyTQtIKdC43lF0LNMEG1Z5jmnFdlpS/ptPxAZO+cdbPp6ZjYwu0ONU1i4g9PWFmw==",
+		"multiocular@0.10.1": {
+			"integrity": "sha512-YpYuyPcV7vQeuVmF6KSqVMEFedTVzOtvmNthwly6jAuUkcdj6JYRHRDJ2launKpx/x1nSDbp6v9Qz2ifCZ2teQ==",
 			"engines": {"node": "^22.16.0 || >=24.0.0"},
 			"hasBin": true,
 			"peerDependencies": {
@@ -5353,7 +5318,6 @@
 			"dependencies": {
 				"@logux/actions": "0.8.1",
 				"@logux/server": "0.17.5",
-				"diff2html": "3.8.22",
 				"dompurify": "3.5.2",
 				"highlight.js": "11.13.0",
 				"marked": "18.4.4",
@@ -5422,17 +5386,9 @@
 			},
 		},
 
-		"node-releases@2.0.70": {
-			"integrity": "sha512-y/7KPRPlbPTIQqq+nXYiP3FPcnKP/9jGrMDENgjy72T2S6XhtnSjry0wbQhi7h/CR5BuR5Q4gN7zURnq9BEWIA==",
+		"node-releases@2.0.71": {
+			"integrity": "sha512-cStaBkGexA4a3nKGgUOEwSMTmRkRtj6KQGFAPpa/erYWTA72Hkc63mAP1pAC+TA96cdXdGbX5mKDojzdqRR1Kg==",
 			"engines": {"node": ">=18"},
-		},
-
-		"nopt@1.0.10": {
-			"integrity": "sha512-NWmpvLSqUrgrAC9HCuxEvb+PSloHpqVu+FqcO4eeF2h5qYRhA7ev6KvelyQAKtegUbC6RypJnlEOhd8vloNKYg==",
-			"hasBin": true,
-			"dependencies": {
-				"abbrev": "1.1.1",
-			},
 		},
 
 		"nopt@7.2.1": {
@@ -6352,31 +6308,31 @@
 			"engines": {"node": ">= 4"},
 		},
 
-		"rolldown@1.5.1": {
-			"integrity": "sha512-KWyt0TfYKmhdnGQk1+fXT2KWrH6bwdBL3hbUk4or2hA5NO3pVaKSY4905CwzntZi1pXIp9tcKNazviqlm0JAwQ==",
+		"rolldown@1.6.0": {
+			"integrity": "sha512-H0C5vEUKNnSf+RE2ZAx4VHMOX8taWVXwTaQTXVvluKxJyew/IBeyK+WzAIobk4CkV7RGkxb43SVnggpsk4O3MQ==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"hasBin": true,
 			"dependencies": {
-				"@oxc-project/types": "0.163.0",
+				"@oxc-project/types": "0.164.0",
 				"@rolldown/pluginutils": "1.1.2",
 			},
 			"optionalDependencies": {
-				"@rolldown/binding-android-arm-eabi": "1.5.1",
-				"@rolldown/binding-android-arm64": "1.5.1",
-				"@rolldown/binding-darwin-arm64": "1.5.1",
-				"@rolldown/binding-darwin-x64": "1.5.1",
-				"@rolldown/binding-freebsd-x64": "1.5.1",
-				"@rolldown/binding-linux-arm-gnueabihf": "1.5.1",
-				"@rolldown/binding-linux-arm64-gnu": "1.5.1",
-				"@rolldown/binding-linux-arm64-musl": "1.5.1",
-				"@rolldown/binding-linux-ppc64-gnu": "1.5.1",
-				"@rolldown/binding-linux-s390x-gnu": "1.5.1",
-				"@rolldown/binding-linux-x64-gnu": "1.5.1",
-				"@rolldown/binding-linux-x64-musl": "1.5.1",
-				"@rolldown/binding-openharmony-arm64": "1.5.1",
-				"@rolldown/binding-wasm32-wasi": "1.5.1",
-				"@rolldown/binding-win32-arm64-msvc": "1.5.1",
-				"@rolldown/binding-win32-x64-msvc": "1.5.1",
+				"@rolldown/binding-android-arm-eabi": "1.6.0",
+				"@rolldown/binding-android-arm64": "1.6.0",
+				"@rolldown/binding-darwin-arm64": "1.6.0",
+				"@rolldown/binding-darwin-x64": "1.6.0",
+				"@rolldown/binding-freebsd-x64": "1.6.0",
+				"@rolldown/binding-linux-arm-gnueabihf": "1.6.0",
+				"@rolldown/binding-linux-arm64-gnu": "1.6.0",
+				"@rolldown/binding-linux-arm64-musl": "1.6.0",
+				"@rolldown/binding-linux-ppc64-gnu": "1.6.0",
+				"@rolldown/binding-linux-s390x-gnu": "1.6.0",
+				"@rolldown/binding-linux-x64-gnu": "1.6.0",
+				"@rolldown/binding-linux-x64-musl": "1.6.0",
+				"@rolldown/binding-openharmony-arm64": "1.6.0",
+				"@rolldown/binding-wasm32-wasi": "1.6.0",
+				"@rolldown/binding-win32-arm64-msvc": "1.6.0",
+				"@rolldown/binding-win32-x64-msvc": "1.6.0",
 			},
 		},
 
@@ -7300,8 +7256,8 @@
 			},
 		},
 
-		"vite@8.4.5": {
-			"integrity": "sha512-D1pBGmAqvuYEVw9z3VK+O6fJfBwr5/C8DFo7oTls79y0gf3lLyXI1zGn8T1mQMenZtdcSPtsB6ag0VsX3sLAhA==",
+		"vite@8.4.6": {
+			"integrity": "sha512-b1z0zEJbkB03Zew5iB1JBhEDjfukt/W8pSMyfe+nkXt6H5Etws8QMNrupnu2+sbvy8zwHmW7He47DrYXSgpdAw==",
 			"engines": {"node": "^20.19.0 || >=22.12.0"},
 			"hasBin": true,
 			"peerDependencies": {
@@ -7363,7 +7319,7 @@
 				"lightningcss": "1.33.0",
 				"picomatch": "4.0.7",
 				"postcss": "8.5.35",
-				"rolldown": "1.5.1",
+				"rolldown": "1.6.0",
 				"tinyglobby": "0.2.17",
 			},
 			"optionalDependencies": {
@@ -7377,7 +7333,7 @@
 			"peerDependencies": {
 				"vite": {
 					"specifier": "^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0",
-					"version": "8.4.5",
+					"version": "8.4.6",
 					"optional": true,
 				},
 			},
