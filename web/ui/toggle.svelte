@@ -11,7 +11,8 @@
     label,
     loader = false,
     size = 'inline',
-    store
+    store,
+    variant = 'secondary'
   }: {
     color?: 'accent'
     disabled?: boolean
@@ -20,6 +21,7 @@
     loader?: boolean
     size?: 'icon' | 'inline'
     store: ReadableAtom<boolean>
+    variant?: 'secondary' | 'toolbar'
   } = $props()
 
   // Native disabled input loses the focus, so both states only ignore clicks
@@ -31,7 +33,8 @@
     'is-color-accent': color === 'accent',
     'is-icon': size === 'icon',
     'is-loader': loader,
-    'is-secondary': true,
+    'is-secondary': variant === 'secondary',
+    'is-toolbar': variant === 'toolbar',
     'toggle': true
   }}
   aria-disabled={blocked || null}
@@ -98,7 +101,7 @@
         opacity: 60%;
       }
 
-      &.is-secondary {
+      &:is(.is-secondary, .is-toolbar) {
         color: var(--text-color);
 
         --toggle-background: --tune-background(--flat-button);
@@ -114,6 +117,35 @@
 
       &.is-color-accent {
         color: var(--accent-text-color);
+      }
+
+      @media (--no-desktop) {
+        &.is-toolbar {
+          corner-shape: round;
+          border-radius: var(--toolbar-button-radius);
+
+          &,
+          &:has(.toggle_input:checked),
+          &:active:not([aria-disabled='true']) {
+            box-shadow: none;
+          }
+
+          &.is-color-accent:has(.toggle_input:checked) {
+            --toggle-background: --tune-background(
+              --current-tinted --colorize,
+              --accent
+            );
+          }
+
+          &:not(:has(.toggle_input:checked)) {
+            --toggle-background: transparent;
+
+            &:hover:not([aria-disabled='true']),
+            &:active:not([aria-disabled='true']) {
+              background: var(--slider-hover-background);
+            }
+          }
+        }
       }
     }
 
@@ -154,6 +186,23 @@
 
       .toggle.is-loader & {
         opacity: 0%;
+      }
+
+      @media (--no-desktop) {
+        .toggle.is-toolbar & {
+          min-height: var(--toolbar-button-height);
+          corner-shape: inherit;
+          border-radius: inherit;
+        }
+
+        .toggle.is-toolbar.is-icon & {
+          width: var(--toolbar-button-height);
+        }
+
+        .toggle.is-toolbar:active & {
+          background: var(--toolbar-pressed-color);
+          translate: none;
+        }
       }
     }
 

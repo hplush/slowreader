@@ -1,0 +1,21 @@
+@define-mixin toolbar-square {
+  --toolbar-button-radius: calc(0.3 * var(--toolbar-height));
+  --toolbar-pressed-color: transparent;
+
+  background: var(--toolbar-color);
+  corner-shape: round;
+  border-radius: var(--toolbar-button-radius);
+  box-shadow: var(--float-box-shadow);
+
+  &:active {
+    box-shadow: var(--toolbar-pressed-shadow);
+    scale: 0.95;
+
+    /* Without it, mouse near the edge leaves the smaller button before click */
+    > :is(a, button)::after {
+      position: absolute;
+      inset: -3%;
+      content: '';
+    }
+  }
+}

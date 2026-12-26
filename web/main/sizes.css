@@ -14,10 +14,6 @@
   --safe-side: max(env(safe-area-inset-left), env(safe-area-inset-right));
   --safe-width: calc(100vw - 2 * var(--safe-side));
   --safe-height: calc(100svh - var(--safe-top) - var(--safe-bottom));
-  --bottom-panel-height: calc(
-    var(--control-height) + var(--navbar-padding) +
-      max(var(--navbar-padding), var(--safe-bottom))
-  );
 
   /* To separate scalable sizes from pixel-based */
   --min-size: 1px;
@@ -34,10 +30,23 @@
 
   @media (--no-desktop) {
     --navbar-padding: 0.5rem;
+    --toolbar-height: min(3.5rem, 0.15 * var(--popup-size));
+    --toolbar-padding: min(0.375rem, 0.015 * var(--popup-size));
+    --toolbar-button-height: calc(
+      var(--toolbar-height) - 2 * var(--toolbar-padding)
+    );
+    --toolbar-button-radius: calc(0.5 * var(--toolbar-button-height));
+    --bottom-panel-height: calc(
+      var(--toolbar-height) + 0.5rem + max(0.5rem, var(--safe-bottom))
+    );
 
     &.has-navbar {
       --navbar-width: 0px;
     }
+  }
+
+  @media (--bigger-font), (--biggest-font) {
+    --toolbar-height: min(3.125rem, 0.15 * var(--popup-size));
   }
 
   @media (--tablet) {

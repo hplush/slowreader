@@ -65,6 +65,7 @@
         if (confirm($t.resetStatsConfirm)) popup.reset()
       }}
       size={iconsOnly ? 'icon' : undefined}
+      variant="toolbar"
     >
       {$t.resetStats}
     </Button>

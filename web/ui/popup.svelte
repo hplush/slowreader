@@ -78,15 +78,17 @@
           {@render header(iconsOnly)}
         {/if}
       </div>
-      <Button
-        icon={$layoutType !== 'desktop' ? mdiChevronLeft : mdiClose}
-        onclick={closeLastPopup}
-        size="icon"
-        tabindex={-1}
-        variant="plain"
-      >
-        {$t.closePopup}
-      </Button>
+      <div class="popup_close">
+        <Button
+          icon={$layoutType === 'mobile' ? mdiChevronLeft : mdiClose}
+          onclick={closeLastPopup}
+          size="icon"
+          tabindex={-1}
+          variant="toolbar-plain"
+        >
+          {$t.closePopup}
+        </Button>
+      </div>
     </div>
   </header>
   <div class="popup_body">
@@ -107,28 +109,33 @@
       padding-top: var(--safe-top);
       padding-inline-end: var(--safe-side);
 
-      @media (--no-mobile) {
+      @media (--desktop) {
         @mixin background var(--main-land-color);
 
+        z-index: 9;
+      }
+
+      @media (--no-desktop) {
+        @mixin background var(--land-color);
+
+        z-index: 20;
+      }
+
+      @media (--no-mobile) {
         inset-block: 0;
         inset-inline: auto 0;
-        z-index: 9;
         align-items: center;
         box-shadow: var(--popup-shadow);
       }
 
       @media (--mobile) {
-        @mixin background var(--land-color);
-
         inset: 0;
-        z-index: 20;
-        flex-direction: column-reverse;
         padding-inline-start: var(--safe-side);
       }
     }
 
     .popup_header {
-      @media (--no-mobile) {
+      @media (--desktop) {
         width: stretch;
         max-width: min(
           calc(var(--max-content-width) + 2 * var(--page-padding)),
@@ -136,11 +143,14 @@
         );
       }
 
-      @media (--mobile) {
-        @mixin background var(--main-land-color);
+      @media (--no-desktop) {
+        --current-background: var(--main-land-color);
 
-        height: var(--bottom-panel-height);
-        box-shadow: var(--bottom-panel-shadow);
+        position: absolute;
+        bottom: 0;
+        z-index: 1;
+        width: var(--popup-size);
+        pointer-events: none;
       }
     }
 
@@ -156,6 +166,38 @@
       padding: 0.3125rem;
       margin: -0.3125rem;
       overflow-x: auto;
+
+      @media (--no-desktop) {
+        box-sizing: border-box;
+        gap: 0;
+        align-items: center;
+        height: var(--toolbar-height);
+        padding: 0 var(--toolbar-padding);
+        margin: 0;
+        scrollbar-width: none;
+        background: var(--toolbar-color);
+        corner-shape: round;
+        border-radius: calc(0.5 * var(--toolbar-height));
+        box-shadow: var(--float-box-shadow);
+        pointer-events: auto;
+
+        &:not(:has(*)) {
+          display: none;
+        }
+      }
+    }
+
+    .popup_close {
+      display: flex;
+
+      @media (--no-desktop) {
+        @mixin toolbar-square;
+
+        --toolbar-button-height: var(--toolbar-height);
+
+        margin-inline-end: auto;
+        pointer-events: auto;
+      }
     }
 
     .popup_center {
@@ -165,10 +207,10 @@
       max-width: 100%;
       padding: var(--navbar-padding) var(--page-padding);
 
-      @media (--mobile) {
-        align-items: center;
-        width: calc(var(--thin-content-width) + 2 * var(--page-padding));
-        padding-inline: 1rem;
+      @media (--no-desktop) {
+        gap: min(0.5rem, 0.02 * var(--popup-size));
+        padding: 0.5rem min(1rem, 0.04 * var(--popup-size))
+          max(0.5rem, var(--safe-bottom)) min(1rem, 0.04 * var(--popup-size));
       }
     }
 
@@ -180,9 +222,16 @@
       overflow: hidden auto;
       overscroll-behavior-y: contain;
 
+      @media (--no-desktop) {
+        /* Joined buttons inside have z-index and must be under the header */
+        isolation: isolate;
+        height: 100%;
+        scroll-padding-bottom: var(--bottom-panel-height);
+      }
+
       @media (--mobile) {
-        height: calc(100% - var(--bottom-panel-height));
         padding: var(--page-padding);
+        padding-bottom: calc(var(--page-padding) + var(--bottom-panel-height));
       }
     }
 

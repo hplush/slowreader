@@ -6,7 +6,7 @@
   import Page from '../ui/page.svelte'
 </script>
 
-<Page align="center" padding thin title={$t.menu}>
+<Page padding thin title={$t.menu}>
   <NavbarOther />
   <NavbarSync />
 </Page>

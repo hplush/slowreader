@@ -7,7 +7,14 @@
     | 'pill'
     | 'wide'
 
-  export type ButtonVariant = 'attention' | 'main' | 'plain' | 'secondary'
+  export type ButtonVariant =
+    | 'attention'
+    | 'main'
+    | 'plain'
+    | 'secondary'
+    | 'toolbar-main'
+    | 'toolbar-plain'
+    | 'toolbar'
 
   export type ButtonColor = 'accent' | 'dangerous' | 'secondary' | 'success'
 
@@ -88,6 +95,9 @@
     'is-pseudo-focus-visible': pseudostate === 'focus-visible',
     'is-pseudo-hover': pseudostate === 'hover',
     'is-secondary': variant === 'secondary',
+    'is-toolbar': variant === 'toolbar',
+    'is-toolbar-main': variant === 'toolbar-main',
+    'is-toolbar-plain': variant === 'toolbar-plain',
     'is-wide': size === 'wide' || size === 'big'
   }}
   data-anchor={anchor ?? null}
@@ -102,7 +112,9 @@
         label={typeof loader === 'string' ? loader : undefined}
         track="button"
         value={typeof loader === 'number' ? loader : undefined}
-        variant={variant === 'main' ? 'accent' : 'auto'}
+        variant={
+          variant === 'main' || variant === 'toolbar-main' ? 'accent' : 'auto'
+        }
       />
     {/if}
   </span>
@@ -185,7 +197,7 @@
         border-end-start-radius: 0;
       }
 
-      &.is-main {
+      &:is(.is-main, .is-toolbar-main) {
         color: var(--text-on-accent-color);
         background: var(--accent-color);
         box-shadow: var(--hard-button-shadow);
@@ -208,7 +220,7 @@
         }
       }
 
-      &.is-secondary {
+      &:is(.is-secondary, .is-toolbar) {
         color: var(--text-color);
         background: --tune-background(--flat-button);
         box-shadow: var(--flat-control-shadow);
@@ -291,7 +303,7 @@
         }
       }
 
-      &.is-plain {
+      &:is(.is-plain, .is-toolbar-plain) {
         color: var(--text-color);
         background: transparent;
 
@@ -351,6 +363,39 @@
       &[aria-disabled='true']:not(.is-loader) {
         opacity: 60%;
       }
+
+      @media (--no-desktop) {
+        &:is(.is-toolbar, .is-toolbar-main, .is-toolbar-plain) {
+          corner-shape: round;
+          border-radius: var(--toolbar-button-radius);
+
+          &:not([aria-pressed='true']),
+          &.is-icon[aria-pressed='true']:not(:active) {
+            box-shadow: none;
+          }
+        }
+
+        &.is-toolbar:not([aria-pressed='true']) {
+          background: transparent;
+
+          &:hover:not([aria-disabled='true']),
+          &:active:not([aria-disabled='true']),
+          &:focus-visible {
+            background: var(--slider-hover-background);
+          }
+        }
+
+        &.is-toolbar-plain {
+          &:active:not([aria-disabled='true']) {
+            background: transparent;
+          }
+
+          &:hover:not([aria-disabled='true']),
+          &:focus-visible {
+            background: var(--slider-hover-background);
+          }
+        }
+      }
     }
 
     .button_cap {
@@ -397,6 +442,23 @@
       .button.is-loader & {
         opacity: 0%;
         transition: opacity 0s 100ms;
+      }
+
+      @media (--no-desktop) {
+        .button:is(.is-toolbar, .is-toolbar-main, .is-toolbar-plain) & {
+          min-height: var(--toolbar-button-height);
+          corner-shape: inherit;
+          border-radius: inherit;
+        }
+
+        .button:is(.is-toolbar, .is-toolbar-main, .is-toolbar-plain).is-icon & {
+          width: var(--toolbar-button-height);
+        }
+
+        .button:is(.is-toolbar, .is-toolbar-main, .is-toolbar-plain):active & {
+          background: var(--toolbar-pressed-color);
+          translate: none;
+        }
       }
     }
 

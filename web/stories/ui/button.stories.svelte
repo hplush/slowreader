@@ -11,12 +11,104 @@
 </script>
 
 <script lang="ts">
-  import { mdiPlusCircleOutline as icon, mdiLink } from '@mdi/js'
+  import {
+    mdiPlusCircleOutline as icon,
+    mdiBookmarkPlusOutline,
+    mdiLink
+  } from '@mdi/js'
+  import { atom } from 'nanostores'
 
+  import Toggle from '../../ui/toggle.svelte'
   import Scene from '../scene.svelte'
+
+  let off = atom(false)
+  let on = atom(true)
 
   function onclick(): void {}
 </script>
+
+{#snippet toolbar()}
+  <Section
+    active="button:nth-child(3)"
+    focus="button:nth-child(4)"
+    hover="button:nth-child(2)"
+    toolbar
+  >
+    <Button {icon} {onclick} size="icon" variant="toolbar">Base</Button>
+    <Button {icon} {onclick} size="icon" variant="toolbar">Hover</Button>
+    <Button {icon} {onclick} size="icon" variant="toolbar">Pressed</Button>
+    <Button {icon} {onclick} size="icon" variant="toolbar">Focus</Button>
+    <Button disabled {icon} {onclick} size="icon" variant="toolbar">
+      Disabled
+    </Button>
+    <Button {icon} loader {onclick} size="icon" variant="toolbar">
+      Loading
+    </Button>
+  </Section>
+  <Section
+    active="button:nth-child(3)"
+    focus="button:nth-child(4)"
+    hover="button:nth-child(2)"
+    toolbar
+  >
+    {#each ['Base', 'Hover', 'Pressed', 'Focus'] as state (state)}
+      <Button
+        aria-pressed="true"
+        color="success"
+        {icon}
+        {onclick}
+        size="icon"
+        variant="toolbar"
+      >
+        Toggled {state}
+      </Button>
+    {/each}
+    <Button
+      aria-pressed="true"
+      color="dangerous"
+      {icon}
+      {onclick}
+      size="icon"
+      variant="toolbar"
+    >
+      Toggled Dangerous
+    </Button>
+    <Button aria-pressed="true" {icon} {onclick} size="icon" variant="toolbar">
+      Toggled
+    </Button>
+  </Section>
+  <Section active="label:nth-child(3n)" hover="label:nth-child(3n + 2)" toolbar>
+    {#each [off, on] as store (store)}
+      {#each ['Read later', 'Hover', 'Pressed'] as label (label)}
+        <Toggle
+          color="accent"
+          icon={mdiBookmarkPlusOutline}
+          {label}
+          size="icon"
+          {store}
+          variant="toolbar"
+        />
+      {/each}
+    {/each}
+  </Section>
+  <Section active="button:nth-child(3)" hover="button:nth-child(2)" toolbar>
+    <Button color="dangerous" {icon} {onclick} variant="toolbar">Delete</Button>
+    <Button color="dangerous" {icon} {onclick} variant="toolbar">Hover</Button>
+    <Button color="dangerous" {icon} {onclick} variant="toolbar">Press</Button>
+  </Section>
+  <Section active="button:nth-child(3)" hover="button:nth-child(2)" toolbar>
+    <Button {icon} {onclick} variant="toolbar-main">Follow</Button>
+    <Button {icon} {onclick} variant="toolbar-main">Hover</Button>
+    <Button {icon} {onclick} variant="toolbar-main">Press</Button>
+  </Section>
+  <Section active="button:nth-child(3)" hover="button:nth-child(2)" toolbar>
+    <Button {icon} {onclick} size="icon" variant="toolbar-plain">Close</Button>
+    <Button {icon} {onclick} size="icon" variant="toolbar-plain">Hover</Button>
+    <Button {icon} {onclick} size="icon" variant="toolbar-plain">
+      Pressed
+    </Button>
+  </Section>
+{/snippet}
 
 <Story name="Light Slow" asChild>
   <Scene>
@@ -723,5 +815,27 @@
         <Button joined="end" {onclick}>End</Button>
       </div>
     </Section>
+  </Scene>
+</Story>
+
+<Story
+  name="Toolbar Light"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene>
+    {@render toolbar()}
+  </Scene>
+</Story>
+
+<Story
+  name="Toolbar Dark"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen', themes: { themeOverride: 'dark' } }}
+>
+  <Scene>
+    {@render toolbar()}
   </Scene>
 </Story>

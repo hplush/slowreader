@@ -19,7 +19,12 @@
 
 <Popup id={getPopupId(popup.name, popup.param)}>
   {#snippet header()}
-    <Button color="dangerous" icon={mdiTrashCanOutline} onclick={popup.remove}>
+    <Button
+      color="dangerous"
+      icon={mdiTrashCanOutline}
+      onclick={popup.remove}
+      variant="toolbar"
+    >
       {$t.delete}
     </Button>
   {/snippet}

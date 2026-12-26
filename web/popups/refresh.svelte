@@ -43,7 +43,12 @@
 <Popup id="refresh">
   {#snippet header()}
     {#if $stoppableRefreshing}
-      <Button color="dangerous" icon={mdiStop} onclick={stopRefreshing}>
+      <Button
+        color="dangerous"
+        icon={mdiStop}
+        onclick={stopRefreshing}
+        variant="toolbar"
+      >
         {$t.stop}
       </Button>
     {:else}
@@ -51,6 +56,7 @@
         disabled={$refreshStatus === 'other'}
         icon={mdiRefresh}
         onclick={() => refreshPosts()}
+        variant="toolbar"
       >
         {$t.start}
       </Button>

@@ -91,6 +91,12 @@
         padding: 0;
         border-radius: 0.75rem;
       }
+
+      @media (--tablet) {
+        inset-inline-end: calc(
+          var(--popup-size) + var(--page-padding) + 0.125rem + var(--safe-side)
+        );
+      }
     }
   }
 </style>

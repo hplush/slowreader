@@ -13,6 +13,7 @@
     main = false,
     pressKey,
     stack = false,
+    toolbar = false,
     width
   }: {
     active?: boolean | string
@@ -25,6 +26,7 @@
     main?: boolean
     pressKey?: string
     stack?: boolean
+    toolbar?: boolean
     width?: number
   } = $props()
 
@@ -78,7 +80,8 @@
   class={{
     'is-main': main,
     'is-sized': width !== undefined || height !== undefined,
-    'is-stack': stack
+    'is-stack': stack,
+    'is-toolbar': toolbar
   }}
   {@attach applyClasses}
 >
@@ -110,6 +113,18 @@
 
       padding: 0.625rem;
       border-radius: calc(var(--base-radius) + 0.625rem);
+    }
+
+    &.is-toolbar {
+      --current-background: var(--main-land-color);
+
+      display: flex;
+      width: fit-content;
+      padding: var(--toolbar-padding);
+      margin: 1rem;
+      background: var(--toolbar-color);
+      corner-shape: round;
+      border-radius: calc(0.5 * var(--toolbar-height));
     }
   }
 </style>

@@ -50,7 +50,11 @@
 <Popup id={getPopupId(popup.name, popup.param)}>
   {#snippet header()}
     {#if $changes > 0}
-      <Button icon={mdiFilterRemoveOutline} onclick={popup.reset}>
+      <Button
+        icon={mdiFilterRemoveOutline}
+        onclick={popup.reset}
+        variant="toolbar"
+      >
         {$t.resetFilters}
       </Button>
     {/if}

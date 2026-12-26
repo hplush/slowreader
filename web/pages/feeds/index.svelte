@@ -112,7 +112,6 @@
 
 {#if $menu}
   <Page
-    align="center"
     padding
     thin
     title={page.reading === 'slow' ? $navbar.slow : $navbar.fast}

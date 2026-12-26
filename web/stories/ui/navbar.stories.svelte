@@ -299,6 +299,7 @@
 >
   <Scene
     oninit={() => {
+      refreshStatus.set('error')
       showUsageBalance.set(true)
       addUsage(30, 20)
     }}

@@ -123,10 +123,10 @@
         else makeOpener(image)
         return
       }
-      image.classList.add('is-loading')
+      image.classList.add('formatted-text_placeholder')
       on(image, 'load', async () => {
         await waitImageDecoded(image)
-        image.classList.remove('is-loading')
+        image.classList.remove('formatted-text_placeholder')
         image.style.aspectRatio = ''
         makeOpener(image)
       })
@@ -322,7 +322,7 @@
       margin: 0 auto;
       object-fit: scale-down;
 
-      &.is-loading {
+      &.formatted-text_placeholder {
         background: --tune-background(--image-placeholder);
         background-clip: content-box;
 

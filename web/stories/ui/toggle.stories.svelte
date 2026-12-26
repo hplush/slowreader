@@ -20,6 +20,46 @@
   let otherOff = atom(false)
 </script>
 
+{#snippet toolbar()}
+  {#each [storeOff, storeOn] as store (store)}
+    <Section
+      active="label:nth-child(3)"
+      focus="label:nth-child(4) input"
+      hover="label:nth-child(2)"
+      toolbar
+    >
+      <Toggle {icon} label="Base" size="icon" {store} variant="toolbar" />
+      <Toggle {icon} label="Hover" size="icon" {store} variant="toolbar" />
+      <Toggle {icon} label="Pressed" size="icon" {store} variant="toolbar" />
+      <Toggle {icon} label="Focus" size="icon" {store} variant="toolbar" />
+      <Toggle
+        disabled
+        {icon}
+        label="Disabled"
+        size="icon"
+        {store}
+        variant="toolbar"
+      />
+      <Toggle
+        color="accent"
+        {icon}
+        label="Accent"
+        size="icon"
+        {store}
+        variant="toolbar"
+      />
+      <Toggle
+        {icon}
+        label="Loading"
+        loader
+        size="icon"
+        {store}
+        variant="toolbar"
+      />
+    </Section>
+  {/each}
+{/snippet}
+
 <Story name="Light" asChild>
   <Section stack width={300}>
     <Toggle {icon} label="Base" store={storeOn} />
@@ -93,4 +133,22 @@
     <Toggle {icon} label="Pressed" store={otherOff} />
     <Toggle {icon} label="Focus" store={otherOff} />
   </Section>
+</Story>
+
+<Story
+  name="Toolbar Light"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  {@render toolbar()}
+</Story>
+
+<Story
+  name="Toolbar Dark"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen', themes: { themeOverride: 'dark' } }}
+>
+  {@render toolbar()}
 </Story>

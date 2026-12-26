@@ -103,6 +103,7 @@ ol[role='list'] {
 
   @media (--no-desktop) {
     padding-bottom: var(--bottom-panel-height);
+    scroll-padding-bottom: var(--bottom-panel-height);
   }
 
   /* Prevent double scroll on mobile */

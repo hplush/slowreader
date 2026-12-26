@@ -178,20 +178,8 @@
 
 <style lang="postcss">
   :global {
-    /* Change mobile Chrome bottom panel to fit with navbar */
     body {
       background: var(--land-color);
-
-      @media (--no-desktop) {
-        :root.has-navbar & {
-          background: var(--main-land-color);
-
-          /* For Safari */
-          @supports (-webkit-touch-callout: none) {
-            background: var(--land-color);
-          }
-        }
-      }
     }
 
     .navbar {
@@ -207,12 +195,28 @@
       }
 
       @media (--no-desktop) {
+        --control-height: var(--toolbar-height);
+        --toolbar-button-radius: calc(0.5 * var(--toolbar-height));
+        --slider-padding: var(--toolbar-padding);
+        --navbar-gap: min(0.5rem, 0.02 * var(--popup-size));
+        --navbar-side-padding: min(1rem, 0.04 * var(--popup-size));
+
         inset-block: unset;
         bottom: 0;
-        inset-inline-start: 0;
+        inset-inline: 0 auto;
         z-index: 10;
-        align-items: center;
-        width: 100vw;
+        box-sizing: content-box;
+        display: grid;
+        grid-template-columns:
+          auto minmax(var(--navbar-gap), 1fr) minmax(0, max-content)
+          auto;
+        width: var(--popup-size);
+        padding-inline-start: var(--safe-side);
+        pointer-events: none;
+      }
+
+      @media (--mobile) {
+        padding-inline-end: var(--safe-side);
       }
     }
 
@@ -224,18 +228,16 @@
       padding: var(--navbar-padding);
 
       @media (--no-desktop) {
-        @mixin background var(--main-land-color);
+        --current-background: var(--main-land-color);
 
         z-index: 2;
-        justify-content: center;
-        width: stretch;
-        height: var(--bottom-panel-height);
-        padding-inline: calc(1rem + var(--safe-side));
-        padding-bottom: max(var(--navbar-padding), var(--safe-bottom));
-
-        .navbar:not(.is-opened) & {
-          box-shadow: var(--bottom-panel-shadow);
-        }
+        display: grid;
+        grid-template-columns: subgrid;
+        grid-row: 1;
+        grid-column: 1 / -1;
+        gap: 0;
+        padding: 0.5rem var(--navbar-side-padding)
+          max(0.5rem, var(--safe-bottom)) var(--navbar-side-padding);
       }
     }
 
@@ -245,9 +247,9 @@
       flex-grow: 1;
 
       @media (--no-desktop) {
-        max-width: calc(
-          var(--thin-content-width) - 2 * var(--control-height) - 0.25rem
-        );
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-column: 3;
       }
     }
 
@@ -260,10 +262,20 @@
       box-shadow: var(--field-shadow);
       transition: right var(--simple-time) var(--slide-easing);
 
-      .navbar.is-other & {
-        inset-inline-end: calc(
-          -1 * var(--slider-padding) - var(--control-height)
-        );
+      @media (--desktop) {
+        .navbar.is-other & {
+          inset-inline-end: calc(
+            -1 * var(--slider-padding) - var(--control-height)
+          );
+        }
+      }
+
+      @media (--no-desktop) {
+        inset-inline-end: calc(-1 * var(--control-height));
+        background: var(--toolbar-color);
+        corner-shape: round;
+        border-radius: calc(0.5 * var(--toolbar-height));
+        box-shadow: var(--float-box-shadow);
       }
     }
 
@@ -296,12 +308,28 @@
         display: block;
         width: calc(var(--control-height) - 2 * var(--slider-padding));
       }
+
+      @media (--no-desktop) {
+        corner-shape: round;
+        border-radius: calc(0.5 * var(--toolbar-height));
+        box-shadow: var(--hard-button-shadow);
+
+        .navbar.is-other & {
+          inset-inline-start: calc(100% + var(--slider-padding));
+        }
+      }
     }
 
     .navbar_refresh {
       position: relative;
       width: var(--control-height);
       height: var(--control-height);
+
+      @media (--no-desktop) {
+        @mixin toolbar-square;
+
+        --slider-padding: 0rem;
+      }
     }
 
     .navbar_submenu {

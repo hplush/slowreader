@@ -42,6 +42,7 @@
           popup.remove()
         }
       }}
+      variant="toolbar"
     >
       {$t.deleteAccount}
     </Button>

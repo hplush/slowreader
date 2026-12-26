@@ -23,6 +23,7 @@
       color={$session?.current ? undefined : 'dangerous'}
       icon={mdiLogout}
       onclick={popup.signOut}
+      variant="toolbar"
     >
       {$t.signOutSession}
     </Button>

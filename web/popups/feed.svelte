@@ -128,6 +128,7 @@
           href={getPopupHash($router, 'feedSettings', $feed.id)}
           icon={mdiTune}
           size={iconsOnly ? 'icon' : undefined}
+          variant="toolbar"
         >
           {$t.settings}
         </Button>
@@ -136,6 +137,7 @@
           icon={mdiTrashCanOutline}
           loader={$deleting}
           onclick={unfollow}
+          variant="toolbar"
         >
           {$t.unfollow}
         </Button>
@@ -145,13 +147,19 @@
           icon={mdiPlusCircleOutline}
           loader={$adding}
           onclick={popup.add}
-          variant="main"
+          variant="toolbar-main"
         >
           {$t.follow}
         </Button>
       {/if}
       {#if $site}
-        <Button href={$site} icon={mdiOpenInNew} size="icon" target="_blank">
+        <Button
+          href={$site}
+          icon={mdiOpenInNew}
+          size="icon"
+          target="_blank"
+          variant="toolbar"
+        >
           {$t.openWebsite}
         </Button>
       {/if}

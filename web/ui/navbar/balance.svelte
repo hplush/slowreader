@@ -34,7 +34,6 @@
     class="navbar-balance_thumb"
   >
     <span class="navbar-balance_pointer"></span>
-    <span class="navbar-balance_shadow"></span>
     <a
       class="navbar-balance_marker"
       aria-label={$t[LABELS[$usageMood]]}
@@ -71,17 +70,11 @@
       }
 
       @media (--no-desktop) {
-        position: absolute;
-        inset-inline: 0;
-        top: 0;
-        width: calc(
-          min(
-              var(--thin-content-width) - 2 * var(--control-height) - 0.25rem,
-              var(--safe-width) - 2rem - 2 * var(--control-height) - 0.25rem
-            ) -
-            2 * var(--navbar-balance-inset)
-        );
-        margin: 0 auto;
+        grid-row: 1;
+        grid-column: 3;
+        margin: 0;
+        margin-inline: var(--navbar-balance-inset);
+        margin-top: 0.5rem;
       }
     }
 
@@ -119,24 +112,6 @@
       }
     }
 
-    .navbar-balance_shadow {
-      display: none;
-
-      @media (--no-desktop) {
-        position: absolute;
-        inset-inline-start: 0;
-        top: 0;
-        display: block;
-        width: 0.875rem;
-        height: 0.875rem;
-        border-radius: 50%;
-        margin-inline-start: -0.4375rem;
-        box-shadow: var(--bottom-panel-shadow);
-        clip-path: inset(-1rem -1rem 50% -1rem);
-        translate: 0 -50%;
-      }
-    }
-
     .navbar-balance_marker {
       position: absolute;
       inset-inline-start: 0;
@@ -157,6 +132,7 @@
 
       @media (--no-desktop) {
         top: 0;
+        background: --tune-color(--toolbar-color, --balance-marker);
         translate: 0 -50%;
       }
 

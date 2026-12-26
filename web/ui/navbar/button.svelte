@@ -82,10 +82,12 @@
       &.is-icon {
         width: var(--control-height);
 
-        &:hover:not([aria-current='page']),
-        &:active:not([aria-current='page']),
-        &:focus-visible:not([aria-current='page']) {
-          background: --tune-background(--flat-button --flat-button-hover);
+        @media (--desktop) {
+          &:hover:not([aria-current='page']),
+          &:active:not([aria-current='page']),
+          &:focus-visible:not([aria-current='page']) {
+            background: --tune-background(--flat-button --flat-button-hover);
+          }
         }
       }
 
@@ -95,20 +97,27 @@
 
       @media (--desktop) {
         &:active:not([aria-current='page']) {
+          background-color: var(--slider-hover-background);
           box-shadow: var(--pressed-shadow);
         }
       }
 
       @media (--no-desktop) {
-        &:not([aria-current='page']):active {
-          box-shadow: var(--pressed-shadow);
-        }
+        box-sizing: border-box;
+        width: auto;
+        height: var(--control-height);
+
+        /* Tap area is bigger than the hover background */
+        border: var(--slider-padding) solid transparent;
+        border-radius: var(--toolbar-button-radius);
+        corner-shape: round;
+        background-clip: padding-box;
+        pointer-events: auto;
       }
 
       &:hover:not([aria-current='page']),
-      &:active:not([aria-current='page']),
       &:focus-visible:not([aria-current='page']) {
-        background: var(--slider-hover-background);
+        background-color: var(--slider-hover-background);
       }
     }
 
@@ -127,8 +136,10 @@
       }
 
       @media (--no-desktop) {
-        .navbar-button:active & {
-          translate: 0 1px;
+        height: auto;
+
+        .navbar-button:not(.is-icon) & {
+          padding-inline: var(--control-padding);
         }
       }
     }

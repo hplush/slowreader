@@ -364,6 +364,28 @@
   </Scene>
 </Story>
 
+<Story
+  name="Tablet"
+  asChild
+  globals={{ viewport: { value: 'tablet' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene
+    feeds={[FEED]}
+    oninit={open()}
+    posts={[POST]}
+    reactions={[{ at: 1600000000, feedId: 'feed', id: 'post-1', type: 'like' }]}
+  >
+    {#if popup}
+      <LoadedPopup {popup}>
+        {#snippet loaded(loadedPopup)}
+          <PostPopupComponent popup={loadedPopup} />
+        {/snippet}
+      </LoadedPopup>
+    {/if}
+  </Scene>
+</Story>
+
 <Story name="Mastodon" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
     feeds={[MASTODON_FEED]}

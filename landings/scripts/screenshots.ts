@@ -261,7 +261,8 @@ async function cropSuggestionsPage(page: Page): Promise<void> {
 async function checkRepostFilter(page: Page): Promise<void> {
   await page.addStyleTag({
     content:
-      '.popup_body { height: auto !important } ' +
+      '.popup_body { height: auto !important; ' +
+      'padding-bottom: var(--page-padding) !important } ' +
       '.popup_content { min-height: auto !important }'
   })
   await page.evaluate(

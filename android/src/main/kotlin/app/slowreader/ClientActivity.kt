@@ -97,12 +97,10 @@ class ClientActivity : Activity() {
         val bridge = Bridge.connect(applicationContext, client, id)
           ?: return finish()
         TrustedWebActivityIntentBuilder(getPage(bridge.server))
-          .setDefaultColorSchemeParams(
-            getColors(R.color.background_light, R.color.bar_light)
-          )
+          .setDefaultColorSchemeParams(getColors(R.color.background_light))
           .setColorSchemeParams(
             CustomTabsIntent.COLOR_SCHEME_DARK,
-            getColors(R.color.background_dark, R.color.bar_dark)
+            getColors(R.color.background_dark)
           )
           .build(bridge.session)
           .launchTrustedWebActivity(this@ClientActivity)
@@ -133,11 +131,11 @@ class ClientActivity : Activity() {
       .build()
   }
 
-  private fun getColors(top: Int, bottom: Int): CustomTabColorSchemeParams {
+  private fun getColors(background: Int): CustomTabColorSchemeParams {
     return CustomTabColorSchemeParams.Builder()
-      .setToolbarColor(getColor(top))
-      .setNavigationBarColor(getColor(bottom))
-      .setNavigationBarDividerColor(getColor(bottom))
+      .setToolbarColor(getColor(background))
+      .setNavigationBarColor(getColor(background))
+      .setNavigationBarDividerColor(getColor(background))
       .build()
   }
 

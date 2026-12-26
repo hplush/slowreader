@@ -67,6 +67,7 @@
             popup.moveUp()
           }}
           size="icon"
+          variant="toolbar"
         >
           {$t.moveUp($place)}
         </Button>
@@ -79,6 +80,7 @@
             popup.moveDown()
           }}
           size="icon"
+          variant="toolbar"
         >
           {$t.moveDown($place)}
         </Button>
@@ -91,6 +93,7 @@
         icon={mdiTrashCanOutline}
         onclick={popup.remove}
         size={iconsOnly ? 'icon' : undefined}
+        variant="toolbar"
       >
         {$t.deleteFilter}
       </Button>

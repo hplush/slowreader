@@ -1155,10 +1155,8 @@ main > .section.is-mobile {
   display: block;
   block-size: 5.42cqi;
   content: '';
-  background:
-    linear-gradient(oklch(0.9 0 0), oklch(0.9 0 0)) center / 24.4cqi 0.9cqi
-      no-repeat,
-    oklch(0.2998 0.0304 68.3);
+  background: linear-gradient(oklch(0.9 0 0), oklch(0.9 0 0)) center / 24.4cqi
+    0.9cqi no-repeat;
 }
 
 /* Keep in sync with touch points of `holdLikeSwipe()` in screenshots.ts */

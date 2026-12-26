@@ -149,6 +149,7 @@
           popup.readOnDislike(liked === false)
         }}
         post={reacted}
+        variant="toolbar"
       />
     {/if}
     {#if readControl && !$post.later}
@@ -157,6 +158,7 @@
         label={$read ? $t.unread : $t.read}
         size="icon"
         store={readControl}
+        variant="toolbar"
       />
     {/if}
     {#if !coach}
@@ -168,17 +170,19 @@
         loader={$laterSaving}
         size="icon"
         store={later}
+        variant="toolbar"
       />
     {/if}
     {#if url}
       <Stack gap="none" row width="auto">
-        <PostShare joined="start" post={reacted} {url} />
+        <PostShare joined="start" post={reacted} {url} variant="toolbar" />
         <Button
           href={url}
           icon={mdiOpenInNew}
           joined="end"
           size="icon"
           target="_blank"
+          variant="toolbar"
         >
           {$t.url}
         </Button>

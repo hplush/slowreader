@@ -1546,7 +1546,10 @@
 
       @media (--mobile) {
         bottom: 0;
-        height: var(--bottom-panel-height);
+        height: calc(
+          var(--control-height) + var(--navbar-padding) +
+            max(var(--navbar-padding), var(--safe-bottom))
+        );
         padding-bottom: max(var(--navbar-padding), var(--safe-bottom));
       }
     }

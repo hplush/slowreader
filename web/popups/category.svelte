@@ -36,6 +36,7 @@
             popup.remove()
           }
         }}
+        variant="toolbar"
       >
         {$t.deleteCategory}
       </Button>
