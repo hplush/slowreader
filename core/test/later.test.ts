@@ -8,6 +8,7 @@ import {
   addFeed,
   addLaterPost,
   addPost,
+  addSharedLinks,
   canReturnFromLater,
   changeFeed,
   changePost,
@@ -37,6 +38,7 @@ import {
   cleanClient,
   expectRequest,
   mockRequest,
+  setTestNetwork,
   setupNodeDom,
   startClient,
   throws
@@ -376,6 +378,23 @@ describe('read later', () => {
           { loader: 'page', title: 'a.com', url: 'https://a.com/' }
         ]
       ]
+    )
+
+    expectRequest('https://a.com/missing').andRespond(404)
+    let saved = ['https://a.com/short', 'https://a.com/missing']
+    deepEqual(await addSharedLinks(saved), saved)
+
+    setTestNetwork({ online: false })
+    expectRequest('https://a.com/offline').andFail()
+    expectRequest('https://a.com/offline').andFail()
+    expectRequest('https://a.com/offline').andFail()
+    deepEqual(
+      await addSharedLinks(['https://a.com/offline', 'https://a.com/next']),
+      []
+    )
+    deepEqual(
+      new Set((await laterPosts()).map(i => i.url)),
+      new Set([...saved, 'https://a.com/file.pdf'])
     )
   })
 

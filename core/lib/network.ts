@@ -53,6 +53,10 @@ export const saveData: ReadableAtom<boolean> = computed(
   }
 )
 
+export function isOnline(): boolean {
+  return $network.get().online
+}
+
 export function isSaveData(): boolean {
   return saveData.get()
 }

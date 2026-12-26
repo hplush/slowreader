@@ -12,6 +12,7 @@ import { type FeedValue, getFeedReading, loadFeed } from './feed.ts'
 import { downloadArticle } from './full-text.ts'
 import { nowInSeconds } from './lib/date.ts'
 import { createDownloadTask, type DownloadTask } from './lib/download.ts'
+import { isOnline } from './lib/network.ts'
 import { findMediaInText, findSiteIcon } from './loader/common.ts'
 import { findPostLoader, loaders } from './loader/index.ts'
 import { laterMessages } from './messages/index.ts'
@@ -399,6 +400,33 @@ export async function addLaterPost(
     )
   }
   return 'added'
+}
+
+/**
+ * Native app keeps links, which user shared from other apps, and sends them
+ * on opening. There is no form to show an error, so broken page is saved
+ * as a link. App sends links missing in the result again on the next opening.
+ */
+export async function addSharedLinks(urls: string[]): Promise<string[]> {
+  let task = createDownloadTask()
+  let saved: string[] = []
+  for (let url of urls) {
+    try {
+      await addLaterPost(task, url)
+    } catch (e) {
+      if (!(e instanceof UserFacingError) && !isRemoteError(e)) warn(e)
+      if (!isOnline()) break
+      await addPost(
+        toLaterPost(
+          { id: '', media: [], originId: url, title: url, url },
+          undefined,
+          nowInSeconds()
+        )
+      )
+    }
+    saved.push(url)
+  }
+  return saved
 }
 
 export interface LaterAdding {
