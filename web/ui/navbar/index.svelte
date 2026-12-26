@@ -289,7 +289,7 @@
       width: calc(50% - 2 * var(--slider-padding));
       background: --tune-background(--current);
       border-radius: var(--base-radius);
-      box-shadow: var(--hard-button-shadow);
+      box-shadow: var(--navbar-current-shadow);
       transition:
         left var(--simple-time) var(--slide-easing),
         width var(--simple-time) var(--slide-easing);
@@ -312,7 +312,6 @@
       @media (--no-desktop) {
         corner-shape: round;
         border-radius: calc(0.5 * var(--toolbar-height));
-        box-shadow: var(--hard-button-shadow);
 
         .navbar.is-other & {
           inset-inline-start: calc(100% + var(--slider-padding));
