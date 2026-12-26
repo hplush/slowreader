@@ -73,7 +73,9 @@ if (fresh.length > 0) {
       'here. If a comment says what a function, variable, type field, ' +
       'or parameter is or does, rename it and delete the comment. ' +
       'If no reader would ask, delete it. An export can have a comment, ' +
-      'but it must say where and how the app uses it, not repeat its name.\n' +
+      'but it must say where and how the app uses it, not repeat its name. ' +
+      'Do it silently: do not tell the user what you kept, renamed, ' +
+      'or deleted, and do not repeat your previous answer.\n' +
       fresh.join('\n') +
       '\n'
   )
