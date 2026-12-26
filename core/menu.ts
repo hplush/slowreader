@@ -88,15 +88,18 @@ export function isOtherRoute(route: Route): boolean {
   )
 }
 
-export const menuSlider = computed(router, route => {
-  if (route.route === 'slow' || route.route === 'later') {
-    return 'slow'
-  } else if (route.route === 'fast') {
-    return 'fast'
-  } else if (isOtherRoute(route)) {
-    return 'other'
+export const menuSlider = computed(
+  router,
+  (route): 'fast' | 'other' | 'slow' | undefined => {
+    if (route.route === 'slow' || route.route === 'later') {
+      return 'slow'
+    } else if (route.route === 'fast') {
+      return 'fast'
+    } else if (isOtherRoute(route)) {
+      return 'other'
+    }
   }
-})
+)
 
 export interface MenuItem {
   id: string

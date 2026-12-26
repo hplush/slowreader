@@ -25,7 +25,7 @@ export const fatalMessages = i18n('fatal', {
   notFoundTitle: '404',
   outdatedText: 'Your client is too old',
   outdatedTitle: 'Outdated',
-  outdatedWrapperText: 'Your Android app is too old',
+  outdatedWrapperText: 'Your app is too old',
   outdatedWrapperTitle: 'Outdated',
   rejectedText: 'Cloud communication error',
   rejectedTitle: 'Rejected',
