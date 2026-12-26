@@ -194,6 +194,7 @@ let workerPackages: Packages = new Map()
 
 export default defineConfig(() => ({
   build: {
+    assetsInlineLimit: path => (path.endsWith('.woff2') ? false : undefined),
     // Every browser from .browserslistrc supports <link rel="modulepreload">
     modulePreload: { polyfill: false },
     rolldownOptions: {
