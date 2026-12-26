@@ -98,7 +98,8 @@
     prepareResponses,
     setMediaCacheSize,
     setNetworkType,
-    setPasskeySupport
+    setPasskeySupport,
+    systemFocusLock
   } from './environment.ts'
   import { databaseIdle, startScene } from './scene-loading.ts'
 
@@ -304,6 +305,7 @@
     markReadOn.set('open')
     newFeedPosts.set(10)
     nightLock.set({ enabled: false, from: 23, to: 4 })
+    systemFocusLock.set(false)
     cacheMediaReading.set('all')
     autoRefresh.set('never')
     autoplayVideos.set('never')

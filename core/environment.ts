@@ -344,6 +344,12 @@ export interface Environment {
   signalPasskeys(signal: PasskeySignal): void
 
   /**
+   * User asked focus mode of the system, like Work or Sleep, to lock Fun.
+   * Missing, if the system does not tell it to apps.
+   */
+  systemFocusLock?: ReadableAtom<boolean>
+
+  /**
    * Start TDLib, Telegram’s own library. Environment
    * sends `setTdlibParameters` itself, everything after it is on the core.
    *
@@ -443,6 +449,7 @@ export function setupEnvironment<Router extends BaseRouter>(
     saveSession: env.saveSession,
     server: env.server,
     signalPasskeys: env.signalPasskeys,
+    systemFocusLock: env.systemFocusLock,
     telegramCreator: env.telegramCreator,
     tokensOnlyOnDevice: env.tokensOnlyOnDevice,
     translationLoader: env.translationLoader,

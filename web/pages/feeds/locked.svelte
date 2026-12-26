@@ -19,7 +19,11 @@
 {#if $locked.locked}
   <PageIcon path={mdiWeatherNight}>
     <Stack align="center" gap="l">
-      {$t.locked({ time: formatHour($i18nFormat, $locked.until) })}
+      {#if $locked.by === 'system'}
+        {$t.lockedBySystem}
+      {:else}
+        {$t.locked({ time: formatHour($i18nFormat, $locked.until) })}
+      {/if}
       <NightTask
         onsolve={solveNightTask}
         task={$locked.task}

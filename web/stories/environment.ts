@@ -53,6 +53,8 @@ export const baseRouter = atom<BaseRoute>({
 
 export const locale = atom('en')
 
+export const systemFocusLock = atom(false)
+
 /**
  * For screenshots of copy buttons, which hide the copied state in 3 seconds.
  */
@@ -165,6 +167,7 @@ setupEnvironment({
   },
   saveSession() {},
   server: 'NO_SERVER',
+  systemFocusLock,
   warn(e) {
     let warnings = document.getElementById('warnings')
     if (!warnings) {

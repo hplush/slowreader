@@ -1,5 +1,6 @@
 import { atom, computed, effect } from 'nanostores'
 
+import { onEnvironment } from './environment.ts'
 import { clock } from './lib/date.ts'
 import { router } from './router.ts'
 import { nightLock } from './settings.ts'
@@ -10,8 +11,23 @@ export interface NightTask {
 }
 
 export type NightLockState =
+  | { by: 'system'; locked: true; task: NightTask; wrong: boolean }
+  | {
+      by: 'night'
+      locked: true
+      task: NightTask
+      until: number
+      wrong: boolean
+    }
   | { locked: false }
-  | { locked: true; task: NightTask; until: number; wrong: boolean }
+
+let $focusLock = atom(false)
+
+onEnvironment(({ systemFocusLock = atom(false) }) => {
+  return systemFocusLock.subscribe(lock => {
+    $focusLock.set(lock)
+  })
+})
 
 export function inTimeRange(now: Date, from: number, to: number): boolean {
   let hour = now.getHours()
@@ -54,8 +70,8 @@ function resetTask(): void {
   $task.set(generateTask())
 }
 
-effect(nightLock, lock => {
-  if (!lock.enabled) {
+effect([nightLock, $focusLock], (lock, focus) => {
+  if (!lock.enabled && !focus) {
     resetTask()
     return
   }
@@ -71,12 +87,14 @@ effect(nightLock, lock => {
 })
 
 export const nightLockState = computed(
-  [nightLocked, nightLock, $solved, $task, $wrong],
-  (locked, lock, solved, task, wrong): NightLockState => {
-    if (!locked || solved) {
+  [nightLocked, nightLock, $focusLock, $solved, $task, $wrong],
+  (night, lock, focus, solved, task, wrong): NightLockState => {
+    if ((!night && !focus) || solved) {
       return { locked: false }
+    } else if (night) {
+      return { by: 'night', locked: true, task, until: lock.to, wrong }
     } else {
-      return { locked: true, task, until: lock.to, wrong }
+      return { by: 'system', locked: true, task, wrong }
     }
   }
 )

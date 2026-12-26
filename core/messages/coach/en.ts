@@ -22,6 +22,7 @@ export const coachMessages = i18n('coach', {
     'reminder to export the app state.',
   localDataTitle: 'Back up your app state',
   locked: params('Fun feed is locked until {time}'),
+  lockedBySystem: 'Fun feed is locked by system Focus',
   pageTitle: 'Coach',
   remindUseful: 'Remind about Useful',
   remindUsefulNote:

@@ -1,4 +1,4 @@
-import { cleanStores } from 'nanostores'
+import { atom, cleanStores } from 'nanostores'
 import { deepEqual, equal, ok } from 'node:assert/strict'
 import { afterEach, describe, mock, test } from 'node:test'
 
@@ -13,9 +13,11 @@ import {
   type NightLockState,
   router,
   setNightTaskRandom,
+  setupEnvironment,
   solveNightTask,
   unlockCurrentPage
 } from '../index.ts'
+import { getTestEnvironment } from './utils.ts'
 
 function at(hours: number, minutes = 0): Date {
   return new Date(2026, 0, 1, hours, minutes)
@@ -88,12 +90,15 @@ describe('night lock', () => {
   })
 
   test('unlocks only until the route change', () => {
+    let systemFocusLock = atom(false)
+    setupEnvironment({ ...getTestEnvironment(), systemFocusLock })
+    router.set({ params: {}, popups: [], route: 'home' })
     nightLockState.listen(() => {})
     clock.set(at(23, 30))
     nightLock.set({ enabled: true, from: 23, to: 7 })
 
     let state = ensureLocked(nightLockState.get())
-    equal(state.until, 7)
+    equal(state.by === 'night' && state.until, 7)
     equal(state.wrong, false)
 
     solveNightTask(String(state.task.number * state.task.multiplier + 1))
@@ -117,5 +122,13 @@ describe('night lock', () => {
     equal(nightLockState.get().locked, false)
     router.set({ params: {}, popups: [], route: 'home' })
     equal(nightLockState.get().locked, true)
+
+    systemFocusLock.set(true)
+    equal(ensureLocked(nightLockState.get()).by, 'night')
+    clock.set(at(12))
+    equal(ensureLocked(nightLockState.get()).by, 'system')
+    equal(nightLocked.get(), false)
+    systemFocusLock.set(false)
+    equal(nightLockState.get().locked, false)
   })
 })

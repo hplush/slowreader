@@ -30,7 +30,11 @@ export const coachPage = createPage('coach', () => {
       unbindNightLock()
       unbindNightLockEnabled()
     },
-    locked: nightLockState,
+    locked: computed(nightLockState, state => {
+      return state.locked && state.by === 'night'
+        ? state
+        : { locked: false as const }
+    }),
     nightLockEnabled: $nightLockEnabled,
     nightLockFrom: computed(nightLock, lock => lock.from),
     nightLockTo: computed(nightLock, lock => lock.to),

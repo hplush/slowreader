@@ -27,7 +27,8 @@
   import {
     answerNightTaskWrong,
     keepCopied,
-    lockAtNight
+    lockAtNight,
+    systemFocusLock
   } from '../environment.ts'
   import Scene from '../scene.svelte'
 
@@ -1180,7 +1181,7 @@
   <Scene
     feeds={[{ id: 'feed', reading: 'fast', title: 'The Mozilla Blog' }]}
     oninit={() => {
-      lockAtNight()
+      systemFocusLock.set(true)
       answerNightTaskWrong('fast')
     }}
     posts={POSTS.map(i => ({ ...i, reading: 'fast' }))}
