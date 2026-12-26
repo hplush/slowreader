@@ -2,7 +2,7 @@
   import { mdiPencilOutline, mdiServer } from '@mdi/js'
   import { authMessages as t } from '@slowreader/core'
 
-  import { changeServerUrl, serverDomain } from '../main/wrapper.ts'
+  import { changeServerUrl, serverDomain } from '../wrapper/android.ts'
   import Button from './button.svelte'
   import Stack from './stack.svelte'
 </script>

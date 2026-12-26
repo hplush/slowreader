@@ -90,8 +90,8 @@
     installingExtension,
     selfHosted
   } from '../main/extension.ts'
-  import { hasHaptics, wrapperVersion } from '../main/wrapper.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
+  import { hasHaptics, wrapperVersion } from '../wrapper/index.ts'
   import {
     baseRouter,
     type PreparedResponse,

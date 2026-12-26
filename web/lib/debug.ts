@@ -1,7 +1,7 @@
 import { usedRequestMethod, wrapperState } from '@slowreader/core'
 import { fromStore } from 'svelte/store'
 
-import { wrapperVersion } from '../main/wrapper.ts'
+import { wrapperVersion } from '../wrapper/index.ts'
 
 let method = fromStore(usedRequestMethod)
 let wrapper = fromStore(wrapperState)

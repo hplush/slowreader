@@ -23,7 +23,6 @@
   } from '@slowreader/core'
 
   import { addDebugInfo } from '../lib/debug.ts'
-  import { reopenUrl } from '../main/wrapper.ts'
   import {
     checkClientUpdate,
     clientUpdate,
@@ -36,6 +35,7 @@
   import Page from '../ui/page.svelte'
   import Stack from '../ui/stack.svelte'
   import Title from '../ui/title.svelte'
+  import { reopenUrl } from '../wrapper/android.ts'
 
   const ICONS = {
     brokenDatabase: mdiDatabaseAlert,

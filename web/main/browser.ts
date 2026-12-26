@@ -36,7 +36,7 @@ import {
 import { locale } from '../stores/locale.ts'
 import { onlyTouch, pageTheme } from '../stores/media-queries.ts'
 import { restarting } from '../stores/restart.ts'
-import { toWrapperIntent } from './wrapper.ts'
+import { toWrapperIntent } from '../wrapper/android.ts'
 
 let root = document.documentElement
 let themeTag = document.querySelector('meta[name="theme-color"]')

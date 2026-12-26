@@ -10,8 +10,8 @@ import {
 import type { Attachment } from 'svelte/attachments'
 import { on } from 'svelte/events'
 
-import { playHaptic } from '../main/wrapper.ts'
 import { isMotionReduced } from '../stores/media-queries.ts'
+import { playHaptic } from '../wrapper/index.ts'
 
 export type PostSwipe = {
   height: number

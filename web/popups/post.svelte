@@ -32,7 +32,6 @@
   import { trackPostLinks } from '../lib/post-links.ts'
   import { canShare, shareUrl } from '../lib/share.ts'
   import { onNextVisibility } from '../lib/visitibility.ts'
-  import { playHaptic } from '../main/wrapper.ts'
   import { getPopupHash } from '../stores/url-router.ts'
   import Announce from '../ui/announce.svelte'
   import Button from '../ui/button.svelte'
@@ -49,6 +48,7 @@
   import Stack from '../ui/stack.svelte'
   import Switch from '../ui/switch.svelte'
   import Toggle from '../ui/toggle.svelte'
+  import { playHaptic } from '../wrapper/index.ts'
 
   let { popup }: { popup: PostPopup } = $props()
 

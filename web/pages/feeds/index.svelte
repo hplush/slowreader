@@ -35,7 +35,6 @@
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
-  import { playHaptic } from '../../main/wrapper.ts'
   import { getPopupHash, getURL } from '../../stores/url-router.ts'
   import Button from '../../ui/button.svelte'
   import FeedLink from '../../ui/feed-link.svelte'
@@ -52,6 +51,7 @@
   import Page from '../../ui/page.svelte'
   import PullToRefresh from '../../ui/pull-to-refresh.svelte'
   import Stack from '../../ui/stack.svelte'
+  import { playHaptic } from '../../wrapper/index.ts'
   import FeedsEmptyPage from './empty.svelte'
   import FeedsFeedPage from './feed.svelte'
   import FeedsListPage from './list.svelte'

@@ -1,12 +1,7 @@
-// Android app around the web client: it downloads feeds without the CORS limit
-// and proxy, and opens links in the default browser.
+// Android app around the web client. Requests and haptics are in `index.ts`.
 
 import {
-  createResponse,
-  disableHaptics,
   fatal,
-  fromBase64,
-  type RequestMethod,
   wrapperFailure,
   type WrapperFailureDetails,
   wrapperState
@@ -15,34 +10,26 @@ import { atom } from 'nanostores'
 
 import {
   BRIDGE,
-  type FromWrapper,
-  type HapticStep,
+  type FromAndroid,
   MIN_BRIDGE,
-  type ToWrapper,
-  type WrapperAnswer
+  type ToAndroid
 } from '../../android/api.ts'
 import { getURL, pathRouter } from '../stores/url-router.ts'
+import {
+  connectWrapper,
+  failWrapperRequests,
+  onWrapperMessage
+} from './index.ts'
 
 const LAST_URL = 'slowreader:wrapper-url'
 
-const HAPTICS = {
-  close: [{ delay: 0, primitive: 'click', scale: 0.4 }],
-  photo: [{ delay: 0, primitive: 'lowTick', scale: 0.4 }],
-  reaction: [{ delay: 0, primitive: 'click', scale: 0.4 }],
-  read: [{ delay: 0, primitive: 'click', scale: 1 }],
-  refresh: [{ delay: 0, primitive: 'click', scale: 0.4 }],
-  unread: [{ delay: 0, primitive: 'click', scale: 0.5 }]
-} satisfies Record<string, HapticStep[]>
-
 let port: MessagePort | undefined
-let answers = new Map<number, (answer: WrapperAnswer) => void>()
-let lastId = 0
 
 let waiting: Promise<void> | undefined
 let finishWaiting: (() => void) | undefined
 let lastStop: string | undefined
 
-function post(message: ToWrapper): void {
+function post(message: ToAndroid): void {
   port?.postMessage(JSON.stringify(message))
 }
 
@@ -108,27 +95,19 @@ function waitWrapper(): Promise<void> {
   return waitAnswer()
 }
 
-function onMessage(message: FromWrapper): void {
-  if (message.type === 'hello') {
-    for (let [id, answer] of answers) {
-      answer({ error: 'Slow Reader app was restarted', id, type: 'error' })
-    }
-    finishWaiting?.()
-    wrapperState.set('connected')
-    wrapperVersion.set(message.version)
-    hasHaptics.set(
-      Object.values(HAPTICS)
-        .flat()
-        .every(step => message.primitives.includes(step.primitive))
-    )
-    if (message.bridge < MIN_BRIDGE) fatal.set({ type: 'outdatedWrapper' })
-  } else if (message.type === 'pong') {
+function onMessage(message: FromAndroid): void {
+  if (message.type === 'pong') {
     finishWaiting?.()
   } else if (message.type === 'stopped') {
     lastStop = message.reason
     report({ reason: message.reason, type: 'restarted' })
   } else {
-    answers.get(message.id)?.(message)
+    if (message.type === 'hello') {
+      failWrapperRequests('Slow Reader app was restarted')
+      finishWaiting?.()
+      wrapperState.set('connected')
+    }
+    onWrapperMessage(message, MIN_BRIDGE)
   }
 }
 
@@ -137,7 +116,7 @@ function onConnect(event: MessageEvent): void {
   if (event.origin !== site && !event.origin.startsWith(`${site}/`)) return
   port = event.ports[0]!
   port.addEventListener('message', (e: MessageEvent<string>) => {
-    onMessage(JSON.parse(e.data) as FromWrapper)
+    onMessage(JSON.parse(e.data) as FromAndroid)
   })
   port.start()
   post({ bridge: BRIDGE, type: 'hello' })
@@ -172,99 +151,17 @@ function saveLastUrl(): void {
   localStorage.setItem(LAST_URL, location.href.slice(location.origin.length))
 }
 
-export function detectWrapper(): void {
+export function detectAndroid(): void {
   if (!androidPackage) return
   if (opened === 'reopen') {
     pathRouter.open(localStorage.getItem(LAST_URL) ?? getURL('home'), true)
   }
   saveLastUrl()
   navigation.addEventListener('currententrychange', saveLastUrl)
+  connectWrapper({ post, wait: waitWrapper })
   wrapperState.set('connecting')
   window.addEventListener('message', onConnect)
   void waitAnswer()
-}
-
-export const wrapperRequest: RequestMethod = async (
-  url,
-  opts = {},
-  direct = false
-) => {
-  if (direct) return fetch(url, opts)
-  await waitWrapper()
-  let { signal } = opts
-  signal?.throwIfAborted()
-  return new Promise((resolve, reject) => {
-    let id = ++lastId
-    let head: Extract<WrapperAnswer, { type: 'head' }>
-    let chunks: Uint8Array<ArrayBuffer>[] = []
-    let timeout: ReturnType<typeof setTimeout>
-
-    function finish(): void {
-      answers.delete(id)
-      clearTimeout(timeout)
-      signal?.removeEventListener('abort', onAbort)
-    }
-
-    function cancel(reason: Error): void {
-      finish()
-      post({ id, type: 'abort' })
-      reject(reason)
-    }
-
-    function onAbort(): void {
-      cancel(signal!.reason as Error)
-    }
-
-    function restartTimeout(): void {
-      clearTimeout(timeout)
-      timeout = setTimeout(() => {
-        cancel(new DOMException(`No answer from ${url}`, 'TimeoutError'))
-      }, 35000)
-    }
-
-    answers.set(id, answer => {
-      if (answer.type === 'head') {
-        head = answer
-        restartTimeout()
-      } else if (answer.type === 'chunk') {
-        chunks.push(fromBase64(answer.base64))
-        restartTimeout()
-      } else if (answer.type === 'end') {
-        finish()
-        Promise.resolve()
-          .then(() => createResponse(new Blob(chunks), head))
-          .then(resolve, reject)
-      } else {
-        finish()
-        // The same error as fetch() has, so core will repeat the request
-        reject(new TypeError(`${answer.error} ${url}`))
-      }
-    })
-    signal?.addEventListener('abort', onAbort)
-    restartTimeout()
-    post({
-      id,
-      request: {
-        headers: [
-          ...new Headers(opts.headers),
-          ['User-Agent', navigator.userAgent]
-        ],
-        method: opts.method ?? 'GET',
-        type: 'fetch',
-        url
-      },
-      type: 'fetch'
-    })
-  })
-}
-
-export const wrapperVersion = atom<string | undefined>()
-
-export const hasHaptics = atom(false)
-
-export function playHaptic(name: keyof typeof HAPTICS): void {
-  if (!hasHaptics.get() || disableHaptics.get()) return
-  post({ steps: HAPTICS[name], type: 'haptic' })
 }
 
 function getIntent(path: string): string {

@@ -7,9 +7,9 @@
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
-  import { hasHaptics } from '../../main/wrapper.ts'
   import InterfacePage from '../../pages/interface.svelte'
   import { systemReducedMotion } from '../../stores/media-queries.ts'
+  import { hasHaptics } from '../../wrapper/index.ts'
   import Scene from '../scene.svelte'
 
   let { Story } = defineMeta({

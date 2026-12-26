@@ -11,7 +11,7 @@
     togglePostReaction
   } from '@slowreader/core'
 
-  import { playHaptic } from '../../main/wrapper.ts'
+  import { playHaptic } from '../../wrapper/index.ts'
   import Button, { type ButtonVariant } from '../button.svelte'
   import Stack from '../stack.svelte'
 

@@ -59,12 +59,12 @@
   import { autoplayOnlyInside, hiddenControls, mediaSrc } from '../lib/media.ts'
   import { canShare, canShareFiles, shareFile, shareUrl } from '../lib/share.ts'
   import { getOpenerSize, VIEWER_ID } from '../lib/viewer.ts'
-  import { playHaptic } from '../main/wrapper.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import BrokenImage from '../ui/broken-image.svelte'
   import Button from '../ui/button.svelte'
   import Clickable from '../ui/clickable.svelte'
   import Icon from '../ui/icon.svelte'
+  import { playHaptic } from '../wrapper/index.ts'
 
   let { popup }: { popup: ViewerPopup } = $props()
 

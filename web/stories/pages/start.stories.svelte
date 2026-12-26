@@ -7,8 +7,8 @@
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
-  import { serverDomain } from '../../main/wrapper.ts'
   import StartPage from '../../pages/start.svelte'
+  import { serverDomain } from '../../wrapper/android.ts'
   import Scene from '../scene.svelte'
 
   let { Story } = defineMeta({

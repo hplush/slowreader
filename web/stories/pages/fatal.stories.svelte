@@ -14,7 +14,7 @@
 <script lang="ts">
   import { fatal, pages, wrapperState } from '@slowreader/core'
 
-  import { wrapperVersion } from '../../main/wrapper.ts'
+  import { wrapperVersion } from '../../wrapper/index.ts'
 </script>
 
 <Story name="Not Found" asChild parameters={{ layout: 'fullscreen' }}>

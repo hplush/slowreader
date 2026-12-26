@@ -23,7 +23,6 @@
     useReducedMotion
   } from '@slowreader/core'
 
-  import { hasHaptics } from '../main/wrapper.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import FontPreview from '../ui/font-preview.svelte'
   import FrozenPosition from '../ui/frozen-position.svelte'
@@ -35,6 +34,7 @@
   import Stack from '../ui/stack.svelte'
   import Switch from '../ui/switch.svelte'
   import Title from '../ui/title.svelte'
+  import { hasHaptics } from '../wrapper/index.ts'
 
   let fontNames: Record<PostFont, string> = $derived({
     'atkinson': 'Atkinson Hyperlegible',

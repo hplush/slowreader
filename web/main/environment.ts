@@ -33,11 +33,12 @@ import { locale } from '../stores/locale.ts'
 import { mobileMedia, tabletMedia } from '../stores/media-queries.ts'
 import { restarting } from '../stores/restart.ts'
 import { getURL, openRoute, urlRouter } from '../stores/url-router.ts'
+import { detectAndroid, leaveToAnotherSite } from '../wrapper/android.ts'
+import { wrapperRequest } from '../wrapper/index.ts'
 import { storage } from './check-storage.ts'
 import { createDatabase, deleteLocalData, dumpDatabase } from './database.ts'
 import { detectExtension, extensionRequest } from './extension.ts'
 import { createTelegram } from './telegram.ts'
-import { detectWrapper, leaveToAnotherSite, wrapperRequest } from './wrapper.ts'
 
 let server = location.hostname
 let proxy = '/proxy/'
@@ -51,7 +52,7 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) {
 }
 
 detectExtension()
-detectWrapper()
+detectAndroid()
 
 effect(usedRequestMethod, method => {
   if (method === 'extension') {

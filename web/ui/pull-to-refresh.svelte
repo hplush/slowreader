@@ -12,8 +12,8 @@
   import { flushSync, onMount } from 'svelte'
   import { on } from 'svelte/events'
 
-  import { playHaptic } from '../main/wrapper.ts'
   import { isMotionReduced } from '../stores/media-queries.ts'
+  import { playHaptic } from '../wrapper/index.ts'
   import Icon from './icon.svelte'
   import NavbarProgress from './navbar/progress.svelte'
 
