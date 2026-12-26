@@ -97,6 +97,8 @@
   let dragging = $state(false)
   let swipeX = $state(0)
   let sliding = $state(false)
+  let under = $state(untrack(() => popup.current.get()))
+  let depth = $state(0)
 
   let natural = new SvelteMap<string, { height: number; width: number }>()
   let loaded = new SvelteSet<string>()
@@ -216,8 +218,7 @@
   }
 
   function getStep(): number {
-    if (!strip) return width
-    return strip.clientWidth + parseFloat(getComputedStyle(strip).columnGap)
+    return strip ? strip.getBoundingClientRect().width : width
   }
 
   function getDirection(): number {
@@ -227,19 +228,25 @@
   function getSlideScroll(slideIndex: number): number {
     if (!strip) return 0
     let room = getComputedStyle(strip, '::before')
-    let start =
-      room.content === 'none'
-        ? 0
-        : parseFloat(room.width) + parseFloat(getComputedStyle(strip).columnGap)
+    let start = room.content === 'none' ? 0 : parseFloat(room.width)
     return start + slideIndex * getStep()
   }
 
-  function getScrolled(): number {
+  function getPlace(): number {
     if (!strip) return visible
-    let next = Math.round(
-      (Math.abs(strip.scrollLeft) - getSlideScroll(0)) / getStep()
-    )
-    return Math.min(Math.max(next, 0), items.length - 1)
+    return (Math.abs(strip.scrollLeft) - getSlideScroll(0)) / getStep()
+  }
+
+  function getScrolled(): number {
+    return Math.min(Math.max(Math.round(getPlace()), 0), items.length - 1)
+  }
+
+  function stackAt(place: number): void {
+    // Next photo under a still one would be seen on drag to close
+    // and take focus without a scroll to it
+    let still = Math.abs(place - Math.round(place)) < 0.01
+    under = still ? Math.round(place) : Math.floor(place) + 1
+    depth = still ? 0 : under - place
   }
 
   function settle(): void {
@@ -268,7 +275,7 @@
     )
   }
 
-  function go(delta: number): void {
+  function go(delta: number, behavior: ScrollBehavior = 'auto'): void {
     let next = visible + delta
     if (!strip) return
     if (!items[next]) {
@@ -277,7 +284,7 @@
     }
     visible = next
     scrollingTo = true
-    strip.scrollTo({ left: getSlideScroll(next) * getDirection() })
+    strip.scrollTo({ behavior, left: getSlideScroll(next) * getDirection() })
   }
 
   function close(): void {
@@ -363,6 +370,7 @@
     let timeout: ReturnType<typeof setTimeout> | undefined
     // Safari has no scrollend yet
     let unbindScroll = on(element, 'scroll', () => {
+      stackAt(getPlace())
       if (!scrollingTo) {
         let next = getScrolled()
         if (next !== visible) playHaptic('photo')
@@ -480,25 +488,17 @@
       step = 0
       target = start
     }
-    swipeX = 0
-    if (!strip || useReducedMotion.get() || systemReducedMotion.get()) {
-      current.set(target)
-      return
-    }
     sliding = true
-    let shift = `${-step * getStep()}px 0`
-    let animations = slides.map(slide => {
-      return slide.animate([{ translate: `${dx}px 0` }, { translate: shift }], {
-        duration: 300,
-        easing: 'ease-out',
-        fill: 'forwards'
-      })
-    })
+    swipeX = -step * getStep()
+    under = dx * getDirection() < 0 ? start + 1 : start
+    depth = under - target
+    flushSync()
+    let animations = slides.flatMap(slide => slide.getAnimations())
     Promise.all(animations.map(animation => animation.finished))
       .then(() => {
-        // Scroll snaps to shifted slides, so the shift goes before the scroll
-        for (let animation of animations) animation.cancel()
         sliding = false
+        swipeX = 0
+        stackAt(target)
         current.set(target)
         flushSync()
       })
@@ -666,6 +666,7 @@
             dragY = dy
           } else if (gesture.axis === 'swipe') {
             swipeX = dx
+            stackAt(gesture.index - (dx * getDirection()) / getStep())
           } else if (gesture.axis === 'pan') {
             slide.scrollLeft = gesture.left - dx
             slide.scrollTop = gesture.top - dy
@@ -734,6 +735,7 @@
           dragging = false
           dragY = 0
           swipeX = 0
+          stackAt(getPlace())
         }),
         on(
           slide,
@@ -831,7 +833,7 @@
       slide?.scrollBy({ left: pan[0]! * 80, top: pan[1]! * 80 })
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault()
-      go((event.key === 'ArrowLeft' ? -1 : 1) * getDirection())
+      go((event.key === 'ArrowLeft' ? -1 : 1) * getDirection(), 'instant')
     } else if (event.key === '+' || event.key === '=') {
       zoomAt(zoom * 1.5, width / 2, height / 2)
     } else if (event.key === '-') {
@@ -1053,20 +1055,27 @@
   <div class="viewer_backdrop"></div>
   <div
     class={{
-      'is-grabbing': swipeX !== 0 || dragging,
-      'is-sliding': swipeX !== 0 || sliding,
+      'is-grabbing': (swipeX !== 0 && !sliding) || dragging,
+      'is-sliding': sliding,
       'viewer_strip': true
     }}
     {@attach watchStrip}
   >
     {#each items as entry, slideIndex (`${entry.url}${slideIndex}`)}
       {let box = $derived(getBox(entry, slideIndex === index ? zoom : 1))}
+      {let isUnder = $derived(slideIndex > 0 && slideIndex === under)}
+      <!-- Sticky slide changes its place on scroll, so it can't be a snap point -->
+      <div class="viewer_snap"></div>
       <!-- Strip cuts photos at its own edges, so it can't move itself -->
       <div
-        style:translate={swipeX ? `${swipeX}px 0` : undefined}
+        style:--viewer-depth={isUnder ? depth : undefined}
+        style:z-index={items.length - slideIndex}
+        style:translate={swipeX && !isUnder ? `${swipeX}px 0` : undefined}
         class={{
           'is-at-bottom': edges.bottom,
           'is-at-top': edges.top,
+          'is-stuck': slideIndex > 0 && slideIndex <= under,
+          'is-under': isUnder,
           'is-zoomed': slideIndex === index && zoom > 1,
           'viewer_slide': true
         }}
@@ -1343,8 +1352,8 @@
     .viewer_strip {
       position: absolute;
       inset: 0;
+      isolation: isolate;
       display: flex;
-      gap: 1rem;
       overflow: auto hidden;
       overscroll-behavior: contain;
       scroll-behavior: smooth;
@@ -1353,11 +1362,6 @@
 
       @media (prefers-reduced-motion: reduce) {
         scroll-behavior: auto;
-      }
-
-      /* Snap points move with shifted slides and would scroll the strip */
-      &.is-sliding {
-        scroll-snap-type: none;
       }
 
       html:not(.is-quiet-cursor) &.is-grabbing {
@@ -1379,9 +1383,15 @@
 
         &::after {
           flex-basis: 0.125rem;
-          margin-inline-start: -1rem;
         }
       }
+    }
+
+    .viewer_snap {
+      flex: 0 0 100%;
+      margin-inline-end: -100%;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
     }
 
     .viewer_slide {
@@ -1390,9 +1400,37 @@
       overflow: hidden;
       direction: ltr;
       touch-action: pan-x;
-      scroll-snap-align: center;
-      scroll-snap-stop: always;
+      background: var(--viewer-background);
       scrollbar-width: none;
+
+      .viewer.is-dragging & {
+        background: none;
+      }
+
+      .viewer_strip.is-sliding & {
+        transition:
+          translate 300ms ease-out,
+          scale 300ms ease-out;
+      }
+
+      &.is-stuck {
+        position: sticky;
+        inset-inline-end: 0;
+
+        /* Slide has own LTR direction, so its end is not the strip's end */
+        .viewer_strip:dir(rtl) & {
+          inset-inline: 0 auto;
+        }
+      }
+
+      &.is-under {
+        scale: calc(1 - 0.1 * var(--viewer-depth));
+        will-change: scale;
+
+        @media (prefers-reduced-motion: reduce) {
+          scale: none;
+        }
+      }
 
       html:not(.is-quiet-cursor)
         .viewer_strip:not(.is-grabbing)
@@ -1452,7 +1490,7 @@
       }
 
       html:not(.is-quiet-cursor)
-        .viewer_strip:not(.is-grabbing):has(.viewer_slide + .viewer_slide)
+        .viewer_strip:not(.is-grabbing):has(.viewer_slide ~ .viewer_slide)
         .viewer_slide:not(.is-zoomed)
         & {
         cursor: grab;
