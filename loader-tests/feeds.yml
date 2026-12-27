@@ -9,7 +9,8 @@ feeds:
     homeUrl: https://wordpress.org/news/
 
   - title: GitHub Blog
-    url: https://github.blog/feed/
+    url: https://blog.github.com/feed/
+    homeUrl: https://github.blog/
 
   - title: Stack Overflow
     url: https://stackoverflow.blog/feed/

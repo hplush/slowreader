@@ -253,7 +253,7 @@ export async function completeTasks(
       }
     }
 
-    for (let i = 0; i < running; i++) {
+    for (let i = running; i > 0; i--) {
       runTask()
     }
   })
