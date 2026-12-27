@@ -1,0 +1,126 @@
+import {
+  mdiCheck,
+  mdiContentCopy,
+  mdiShareVariantOutline,
+  mdiThumbDown,
+  mdiThumbDownOutline,
+  mdiThumbUp,
+  mdiThumbUpOutline
+} from '@mdi/js'
+import {
+  commonMessages,
+  postMessages,
+  type ReactedPost,
+  togglePostReaction,
+  trackInterest
+} from '@slowreader/core'
+import { computed, type ReadableAtom, type StoreValue } from 'nanostores'
+import type { Attachment } from 'svelte/attachments'
+
+import { playHaptic } from '../wrapper/index.ts'
+import { createClipboard } from './clipboard.ts'
+import { longPress } from './long-press.ts'
+import { canShare, shareUrl } from './share.ts'
+
+export interface PostButton {
+  color?: 'dangerous' | 'success'
+  hold?: Attachment<HTMLElement>
+  icon: string
+  iconOnly: true
+  id: string
+  name: string
+  onclick: () => void
+  pressed?: boolean
+}
+
+export function getLikeButtons(
+  t: StoreValue<typeof postMessages>,
+  post: ReactedPost,
+  liked: boolean | undefined,
+  onreact: (liked: boolean | undefined) => void
+): [PostButton, PostButton] {
+  function react(type: 'dislike' | 'like'): void {
+    let next = type === 'like'
+    playHaptic('reaction')
+    void togglePostReaction(post, liked, type)
+    onreact(liked === next ? undefined : next)
+  }
+  return [
+    {
+      color: 'success',
+      icon: liked === true ? mdiThumbUp : mdiThumbUpOutline,
+      iconOnly: true,
+      id: 'like',
+      name: t.like,
+      onclick() {
+        react('like')
+      },
+      pressed: liked === true
+    },
+    {
+      color: 'dangerous',
+      icon: liked === false ? mdiThumbDown : mdiThumbDownOutline,
+      iconOnly: true,
+      id: 'dislike',
+      name: t.dislike,
+      onclick() {
+        react('dislike')
+      },
+      pressed: liked === false
+    }
+  ]
+}
+
+export function createShareButton(
+  getPost: () => ReactedPost | undefined,
+  getUrl: () => string
+): { copied: ReadableAtom<boolean>; share: ReadableAtom<PostButton> } {
+  let { copied, copy } = createClipboard()
+
+  function track(): void {
+    let post = getPost()
+    if (post) trackInterest(post, 'share')
+  }
+
+  function copyUrl(): void {
+    track()
+    void copy(getUrl())
+  }
+
+  let hold = longPress(copyUrl, () => {
+    if (!copied.get()) void copy(getUrl())
+  })
+
+  return {
+    copied,
+    share: computed(
+      [copied, canShare, commonMessages, postMessages],
+      (done, native, common, t): PostButton => {
+        let color: PostButton['color'] = done ? 'success' : undefined
+        if (native) {
+          return {
+            color,
+            hold,
+            icon: done ? mdiContentCopy : mdiShareVariantOutline,
+            iconOnly: true,
+            id: 'share',
+            name: done ? common.copied : t.share,
+            onclick() {
+              track()
+              void shareUrl(getUrl())
+            }
+          }
+        } else {
+          return {
+            color,
+            icon: done ? mdiCheck : mdiContentCopy,
+            iconOnly: true,
+            id: 'share',
+            name: done ? common.copied : t.copyUrl,
+            onclick: copyUrl
+          }
+        }
+      }
+    )
+  }
+}

@@ -378,7 +378,6 @@
                 void readOnDislike(liked === false)
               }}
               post={reacted}
-              variant="plain"
             />
           </div>
         {/if}
@@ -412,7 +411,7 @@
         {/if}
         <div class="feed-post_action">
           {#if url}
-            <PostShare joined="start" post={tracked} {url} variant="plain" />
+            <PostShare joined="start" post={tracked} {url} />
             <Button
               href={url}
               icon={mdiOpenInNew}

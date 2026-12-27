@@ -47,18 +47,17 @@
   } = $derived(popup)
 </script>
 
-<Popup id={getPopupId(popup.name, popup.param)}>
-  {#snippet header()}
-    {#if $changes > 0}
-      <Button
-        icon={mdiFilterRemoveOutline}
-        onclick={popup.reset}
-        variant="toolbar"
-      >
-        {$t.resetFilters}
-      </Button>
-    {/if}
-  {/snippet}
+<Popup
+  id={getPopupId(popup.name, popup.param)}
+  buttons={[
+    $changes > 0 && {
+      icon: mdiFilterRemoveOutline,
+      id: 'reset',
+      name: $t.resetFilters,
+      onclick: popup.reset
+    }
+  ]}
+>
   <Stack gap="l">
     <Title>{$t.sortAndFilter}</Title>
     <Select

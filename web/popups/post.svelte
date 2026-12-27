@@ -14,6 +14,7 @@
     mdiTrashCanOutline
   } from '@mdi/js'
   import {
+    commonMessages,
     getPopupId,
     hasPersonAvatar,
     humanizeUrl,
@@ -29,6 +30,7 @@
   import { onMount } from 'svelte'
 
   import { autoplayOnlyInside } from '../lib/media.ts'
+  import { createShareButton, getLikeButtons } from '../lib/post-buttons.ts'
   import { trackPostLinks } from '../lib/post-links.ts'
   import { canShare, shareUrl } from '../lib/share.ts'
   import { onNextVisibility } from '../lib/visitibility.ts'
@@ -40,14 +42,11 @@
   import Popup from '../ui/popup.svelte'
   import PostCoach from '../ui/post/coach.svelte'
   import Post from '../ui/post/index.svelte'
-  import PostLikes from '../ui/post/likes.svelte'
-  import PostShare from '../ui/post/share.svelte'
   import PostThreadPart from '../ui/post/thread-part.svelte'
   import Radio from '../ui/radio.svelte'
   import SmallLink from '../ui/small-link.svelte'
   import Stack from '../ui/stack.svelte'
   import Switch from '../ui/switch.svelte'
-  import Toggle from '../ui/toggle.svelte'
   import { playHaptic } from '../wrapper/index.ts'
 
   let { popup }: { popup: PostPopup } = $props()
@@ -69,18 +68,6 @@
     userPostUrl,
     viewerSource
   } = $derived(popup)
-
-  let readControl = $derived(
-    read &&
-      viewOf(
-        read,
-        value => value,
-        value => {
-          playHaptic(value ? 'read' : 'unread')
-          read.set(value)
-        }
-      )
-  )
 
   let url = $derived($userPostUrl($post))
   let openLink: HTMLElement | undefined
@@ -107,6 +94,23 @@
   )
   let alreadyLiked = $derived(
     { dislike: false, like: true, none: undefined, open: undefined }[$reaction]
+  )
+
+  let readControl = $derived(
+    read &&
+      viewOf(
+        read,
+        value => value,
+        value => {
+          playHaptic(value ? 'read' : 'unread')
+          read.set(value)
+        }
+      )
+  )
+
+  let { copied, share: shareButton } = createShareButton(
+    () => reacted,
+    () => url!
   )
 
   onMount(() => {
@@ -138,57 +142,50 @@
 
 <Popup
   id={getPopupId(popup.name, popup.param)}
+  buttons={[
+    reacted &&
+      getLikeButtons($t, reacted, alreadyLiked, liked => {
+        popup.readOnDislike(liked === false)
+      }),
+    readControl &&
+      !$post.later && {
+        icon: $read ? mdiEyeCheck : mdiEyeCheckOutline,
+        iconOnly: true,
+        id: 'read',
+        name: $read ? $t.unread : $t.read,
+        onclick() {
+          readControl.set(!$read)
+        },
+        pressed: $read
+      },
+    !coach && {
+      color: $later ? 'accent' : undefined,
+      disabled: $laterLocked,
+      icon: $later ? mdiBookmarkCheck : mdiBookmarkPlusOutline,
+      iconOnly: true,
+      id: 'later',
+      loader: $laterSaving,
+      name: $later ? $laterMessages.saved : $laterMessages.save,
+      onclick() {
+        later.set(!$later)
+      },
+      pressed: $later
+    },
+    url && [
+      $shareButton,
+      {
+        href: url,
+        icon: mdiOpenInNew,
+        iconOnly: true,
+        id: 'open',
+        name: $t.url
+      }
+    ]
+  ]}
   {@attach autoplayOnlyInside}
   {@attach trackPostLinks(reacted)}
 >
-  {#snippet header()}
-    {#if reacted}
-      <PostLikes
-        liked={alreadyLiked}
-        onreact={liked => {
-          popup.readOnDislike(liked === false)
-        }}
-        post={reacted}
-        variant="toolbar"
-      />
-    {/if}
-    {#if readControl && !$post.later}
-      <Toggle
-        icon={$read ? mdiEyeCheck : mdiEyeCheckOutline}
-        label={$read ? $t.unread : $t.read}
-        size="icon"
-        store={readControl}
-        variant="toolbar"
-      />
-    {/if}
-    {#if !coach}
-      <Toggle
-        color={$later ? 'accent' : undefined}
-        disabled={$laterLocked}
-        icon={$later ? mdiBookmarkCheck : mdiBookmarkPlusOutline}
-        label={$later ? $laterMessages.saved : $laterMessages.save}
-        loader={$laterSaving}
-        size="icon"
-        store={later}
-        variant="toolbar"
-      />
-    {/if}
-    {#if url}
-      <Stack gap="none" row width="auto">
-        <PostShare joined="start" post={reacted} {url} variant="toolbar" />
-        <Button
-          href={url}
-          icon={mdiOpenInNew}
-          joined="end"
-          size="icon"
-          target="_blank"
-          variant="toolbar"
-        >
-          {$t.url}
-        </Button>
-      </Stack>
-    {/if}
-  {/snippet}
+  <Announce text={$copied ? $commonMessages.copied : ''} />
   <Stack>
     {#if !dateInByline}
       <Stack justify="space-between" row width="stretch">

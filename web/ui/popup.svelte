@@ -12,23 +12,31 @@
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
-  import Button from './button.svelte'
+  import PopupButton, { type PopupButtonProps } from './popup-button.svelte'
 
   let {
+    buttons = [],
     children,
-    header,
     id,
     reading,
     ...attachments
   }: {
     [attachment: symbol]: Attachment<HTMLDialogElement>
+    buttons?: (
+      | ''
+      | [PopupButtonProps, PopupButtonProps]
+      | false
+      | null
+      | PopupButtonProps
+      | undefined
+    )[]
     children: Snippet
-    header?: Snippet<[boolean]>
     id: string
     reading?: FeedValue['reading']
   } = $props()
 
-  let iconsOnly = $state(false)
+  let narrow = $state(false)
+  let visible = $derived(buttons.filter(i => !!i))
 
   onMount(() => {
     return on(document.body, 'mousedown', e => {
@@ -64,9 +72,9 @@
         {@attach other => {
           let observer = new ResizeObserver(() => {
             flushSync(() => {
-              iconsOnly = false
+              narrow = false
             })
-            iconsOnly = other.scrollWidth > other.clientWidth
+            narrow = other.scrollWidth > other.clientWidth
           })
           observer.observe(other)
           observer.observe(other.parentElement!)
@@ -75,20 +83,32 @@
           }
         }}
       >
-        {#if header}
-          {@render header(iconsOnly)}
-        {/if}
+        {#each visible as item (Array.isArray(item) ? item[0].id : item.id)}
+          {#if Array.isArray(item)}
+            <div class="popup_pair">
+              {#each item as button, index (button.id)}
+                <PopupButton
+                  {...button}
+                  joined={index === 0 ? 'start' : 'end'}
+                  {narrow}
+                />
+              {/each}
+            </div>
+          {:else}
+            <PopupButton {...item} {narrow} />
+          {/if}
+        {/each}
       </div>
       <div class="popup_close">
-        <Button
+        <PopupButton
           icon={$layoutType === 'mobile' ? mdiChevronLeft : mdiClose}
+          iconOnly
+          id="close-popup"
+          name={$t.closePopup}
           onclick={closeLastPopup}
-          size="icon"
           tabindex={-1}
-          variant="toolbar-plain"
-        >
-          {$t.closePopup}
-        </Button>
+          variant="plain"
+        />
       </div>
     </div>
   </header>
@@ -186,6 +206,10 @@
           display: none;
         }
       }
+    }
+
+    .popup_pair {
+      display: flex;
     }
 
     .popup_close {

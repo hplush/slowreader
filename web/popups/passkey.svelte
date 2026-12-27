@@ -7,7 +7,6 @@
     cloudMessages as t
   } from '@slowreader/core'
 
-  import Button from '../ui/button.svelte'
   import Input from '../ui/input.svelte'
   import Output from '../ui/output.svelte'
   import Popup from '../ui/popup.svelte'
@@ -17,17 +16,18 @@
   let { passkey } = $derived(popup)
 </script>
 
-<Popup id={getPopupId(popup.name, popup.param)}>
-  {#snippet header()}
-    <Button
-      color="dangerous"
-      icon={mdiTrashCanOutline}
-      onclick={popup.remove}
-      variant="toolbar"
-    >
-      {$t.delete}
-    </Button>
-  {/snippet}
+<Popup
+  id={getPopupId(popup.name, popup.param)}
+  buttons={[
+    {
+      color: 'dangerous',
+      icon: mdiTrashCanOutline,
+      id: 'delete',
+      name: $t.delete,
+      onclick: popup.remove
+    }
+  ]}
+>
   {#if $passkey}
     <Stack gap="l">
       <Input

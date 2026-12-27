@@ -7,7 +7,6 @@
     cloudMessages as t
   } from '@slowreader/core'
 
-  import Button from '../ui/button.svelte'
   import Output from '../ui/output.svelte'
   import Popup from '../ui/popup.svelte'
   import Stack from '../ui/stack.svelte'
@@ -17,17 +16,18 @@
   let { session } = $derived(popup)
 </script>
 
-<Popup id={getPopupId(popup.name, popup.param)}>
-  {#snippet header()}
-    <Button
-      color={$session?.current ? undefined : 'dangerous'}
-      icon={mdiLogout}
-      onclick={popup.signOut}
-      variant="toolbar"
-    >
-      {$t.signOutSession}
-    </Button>
-  {/snippet}
+<Popup
+  id={getPopupId(popup.name, popup.param)}
+  buttons={[
+    {
+      color: $session?.current ? undefined : 'dangerous',
+      icon: mdiLogout,
+      id: 'sign-out',
+      name: $t.signOutSession,
+      onclick: popup.signOut
+    }
+  ]}
+>
   {#if $session}
     <Stack gap="l">
       <Title>{$session.name}</Title>

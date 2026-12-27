@@ -54,51 +54,45 @@
   }
 </script>
 
-<Popup id={getPopupId(popup.name, popup.param)}>
-  {#snippet header(iconsOnly)}
-    {#if $place && $place.count > 1}
-      <Stack gap="none" row width="auto">
-        <Button
-          disabled={$place.number === 1}
-          icon={mdiArrowUp}
-          joined="start"
-          onclick={() => {
+<Popup
+  id={getPopupId(popup.name, popup.param)}
+  buttons={[
+    $place &&
+      $place.count > 1 && [
+        {
+          disabled: $place.number === 1,
+          icon: mdiArrowUp,
+          iconOnly: true,
+          id: 'up',
+          name: $t.moveUp($place),
+          onclick() {
             moved = true
             popup.moveUp()
-          }}
-          size="icon"
-          variant="toolbar"
-        >
-          {$t.moveUp($place)}
-        </Button>
-        <Button
-          disabled={$place.number === $place.count}
-          icon={mdiArrowDown}
-          joined="end"
-          onclick={() => {
+          }
+        },
+        {
+          disabled: $place.number === $place.count,
+          icon: mdiArrowDown,
+          iconOnly: true,
+          id: 'down',
+          name: $t.moveDown($place),
+          onclick() {
             moved = true
             popup.moveDown()
-          }}
-          size="icon"
-          variant="toolbar"
-        >
-          {$t.moveDown($place)}
-        </Button>
-      </Stack>
-      <Announce text={moved ? $t.moved($place) : ''} />
-    {/if}
-    {#if popup.exists}
-      <Button
-        color="dangerous"
-        icon={mdiTrashCanOutline}
-        onclick={popup.remove}
-        size={iconsOnly ? 'icon' : undefined}
-        variant="toolbar"
-      >
-        {$t.deleteFilter}
-      </Button>
-    {/if}
-  {/snippet}
+          }
+        }
+      ],
+    popup.exists && {
+      color: 'dangerous',
+      icon: mdiTrashCanOutline,
+      iconOnly: 'if-narrow',
+      id: 'delete',
+      name: $t.deleteFilter,
+      onclick: popup.remove
+    }
+  ]}
+>
+  <Announce text={moved && $place ? $t.moved($place) : ''} />
   <Stack gap="l">
     <Form loading={$saving} onsubmit={popup.save}>
       <Stack gap="l">

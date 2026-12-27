@@ -55,21 +55,23 @@
   let links = $derived($reactions.filter(i => i.type === list))
 </script>
 
-<Popup id={getPopupId(popup.name, popup.param)} {@attach autoplayOnlyInside}>
-  {#snippet header(iconsOnly)}
-    <Button
-      color="dangerous"
-      icon={mdiTrashCanOutline}
-      loader={$resetting}
-      onclick={() => {
+<Popup
+  id={getPopupId(popup.name, popup.param)}
+  buttons={[
+    {
+      color: 'dangerous',
+      icon: mdiTrashCanOutline,
+      iconOnly: 'if-narrow',
+      id: 'reset',
+      loader: $resetting,
+      name: $t.resetStats,
+      onclick() {
         if (confirm($t.resetStatsConfirm)) popup.reset()
-      }}
-      size={iconsOnly ? 'icon' : undefined}
-      variant="toolbar"
-    >
-      {$t.resetStats}
-    </Button>
-  {/snippet}
+      }
+    }
+  ]}
+  {@attach autoplayOnlyInside}
+>
   <Stack gap="l">
     <FeedInfo
       avatar={$feed.avatar}

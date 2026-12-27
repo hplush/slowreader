@@ -115,56 +115,47 @@
 
 <Popup
   id={getPopupId(popup.name, popup.param)}
+  buttons={
+    popup.coach
+      ? []
+      : [
+          $feed && {
+            controls: getPopupId('feedSettings', $feed.id),
+            href: getPopupHash($router, 'feedSettings', $feed.id),
+            icon: mdiTune,
+            iconOnly: 'if-narrow',
+            id: 'feed-settings',
+            name: $t.settings
+          },
+          $feed
+            ? {
+                color: 'dangerous',
+                icon: mdiTrashCanOutline,
+                id: 'unfollow',
+                loader: $deleting,
+                name: $t.unfollow,
+                onclick: unfollow
+              }
+            : {
+                icon: mdiPlusCircleOutline,
+                id: 'add-feed',
+                loader: $adding,
+                name: $t.follow,
+                onclick: popup.add,
+                variant: 'main'
+              },
+          $site && {
+            href: $site,
+            icon: mdiOpenInNew,
+            iconOnly: true,
+            id: 'website',
+            name: $t.openWebsite
+          }
+        ]
+  }
   {@attach autoplayOnlyInside}
   reading={$feed ? $reading : undefined}
 >
-  {#snippet header(iconsOnly)}
-    {#if !popup.coach}
-      {#if $feed}
-        <Button
-          anchor="feed-settings"
-          aria-controls={getPopupId('feedSettings', $feed.id)}
-          aria-haspopup="dialog"
-          href={getPopupHash($router, 'feedSettings', $feed.id)}
-          icon={mdiTune}
-          size={iconsOnly ? 'icon' : undefined}
-          variant="toolbar"
-        >
-          {$t.settings}
-        </Button>
-        <Button
-          color="dangerous"
-          icon={mdiTrashCanOutline}
-          loader={$deleting}
-          onclick={unfollow}
-          variant="toolbar"
-        >
-          {$t.unfollow}
-        </Button>
-      {:else}
-        <Button
-          anchor="add-feed"
-          icon={mdiPlusCircleOutline}
-          loader={$adding}
-          onclick={popup.add}
-          variant="toolbar-main"
-        >
-          {$t.follow}
-        </Button>
-      {/if}
-      {#if $site}
-        <Button
-          href={$site}
-          icon={mdiOpenInNew}
-          size="icon"
-          target="_blank"
-          variant="toolbar"
-        >
-          {$t.openWebsite}
-        </Button>
-      {/if}
-    {/if}
-  {/snippet}
   <Stack gap={popup.coach ? 'l' : 'm'}>
     {#if popup.coach}
       <Input

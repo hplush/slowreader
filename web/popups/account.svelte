@@ -38,21 +38,20 @@
   } = $derived(popup)
 </script>
 
-<Popup id={getPopupId(popup.name, popup.param)}>
-  {#snippet header()}
-    <Button
-      color="dangerous"
-      icon={mdiTrashCanOutline}
-      onclick={() => {
-        if (confirm($t.deleteConfirm)) {
-          popup.remove()
-        }
-      }}
-      variant="toolbar"
-    >
-      {$t.deleteAccount}
-    </Button>
-  {/snippet}
+<Popup
+  id={getPopupId(popup.name, popup.param)}
+  buttons={[
+    {
+      color: 'dangerous',
+      icon: mdiTrashCanOutline,
+      id: 'delete',
+      name: $t.deleteAccount,
+      onclick() {
+        if (confirm($t.deleteConfirm)) popup.remove()
+      }
+    }
+  ]}
+>
   {#if $account.value}
     {let row = $derived($account.value)}
     {let canUpdate = $derived(!$expired && !$needsDeviceSignIn)}

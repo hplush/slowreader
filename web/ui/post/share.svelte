@@ -1,75 +1,43 @@
 <script lang="ts">
-  import { mdiCheck, mdiContentCopy, mdiShareVariantOutline } from '@mdi/js'
-  import {
-    commonMessages,
-    type ReactedPost,
-    postMessages as t,
-    trackInterest
-  } from '@slowreader/core'
+  import { type ReactedPost, commonMessages as t } from '@slowreader/core'
 
-  import { createClipboard } from '../../lib/clipboard.ts'
-  import { longPress } from '../../lib/long-press.ts'
-  import { canShare, shareUrl } from '../../lib/share.ts'
+  import { createShareButton } from '../../lib/post-buttons.ts'
   import Announce from '../announce.svelte'
-  import Button, { type ButtonVariant } from '../button.svelte'
+  import Button from '../button.svelte'
 
   let {
     joined,
     post,
-    url,
-    variant
+    url
   }: {
     joined?: 'end' | 'middle' | 'start'
     post?: ReactedPost
     url: string
-    variant?: ButtonVariant
   } = $props()
 
-  let { copied, copy } = createClipboard()
-
-  let copyOnHold = longPress(
-    () => {
-      if (post) trackInterest(post, 'share')
-      copy(url)
-    },
-    () => {
-      if (!$copied) copy(url)
-    }
+  let { copied, share } = createShareButton(
+    () => post,
+    () => url
   )
+
+  // Long press changes the button to “Copied”. Without $derived Svelte would
+  // restart `hold`, and lifting the finger would also open the share dialog.
+  let hold = $derived($share.hold)
 </script>
 
 <div class="post-share">
-  {#if $canShare}
-    <Button
-      color={$copied ? 'success' : undefined}
-      icon={$copied ? mdiContentCopy : mdiShareVariantOutline}
-      {joined}
-      onclick={() => {
-        if (post) trackInterest(post, 'share')
-        shareUrl(url)
-      }}
-      size="icon"
-      {variant}
-      {@attach copyOnHold}
-    >
-      {$copied ? $commonMessages.copied : $t.share}
-    </Button>
-  {:else}
-    <Button
-      color={$copied ? 'success' : undefined}
-      icon={$copied ? mdiCheck : mdiContentCopy}
-      {joined}
-      onclick={() => {
-        if (post) trackInterest(post, 'share')
-        copy(url)
-      }}
-      size="icon"
-      {variant}
-    >
-      {$copied ? $commonMessages.copied : $t.copyUrl}
-    </Button>
-  {/if}
-  <Announce text={$copied ? $commonMessages.copied : ''} />
+  <Button
+    color={$share.color}
+    icon={$share.icon}
+    {joined}
+    onclick={$share.onclick}
+    size="icon"
+    variant="plain"
+    {@attach hold}
+  >
+    {$share.name}
+  </Button>
+  <Announce text={$copied ? $t.copied : ''} />
 </div>
 
 <style lang="postcss">

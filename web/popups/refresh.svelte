@@ -40,28 +40,28 @@
   import Title from '../ui/title.svelte'
 </script>
 
-<Popup id="refresh">
-  {#snippet header()}
-    {#if $stoppableRefreshing}
-      <Button
-        color="dangerous"
-        icon={mdiStop}
-        onclick={stopRefreshing}
-        variant="toolbar"
-      >
-        {$t.stop}
-      </Button>
-    {:else}
-      <Button
-        disabled={$refreshStatus === 'other'}
-        icon={mdiRefresh}
-        onclick={() => refreshPosts()}
-        variant="toolbar"
-      >
-        {$t.start}
-      </Button>
-    {/if}
-  {/snippet}
+<Popup
+  id="refresh"
+  buttons={[
+    $stoppableRefreshing
+      ? {
+          color: 'dangerous',
+          icon: mdiStop,
+          id: 'stop',
+          name: $t.stop,
+          onclick: stopRefreshing
+        }
+      : {
+          disabled: $refreshStatus === 'other',
+          icon: mdiRefresh,
+          id: 'start',
+          name: $t.start,
+          onclick() {
+            refreshPosts()
+          }
+        }
+  ]}
+>
   {#if $refreshStatus === 'other'}
     <Stack gap="s">
       <Label>{$t.other}</Label>

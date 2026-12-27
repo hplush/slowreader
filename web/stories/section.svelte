@@ -120,11 +120,21 @@
 
       display: flex;
       width: fit-content;
-      padding: var(--toolbar-padding);
       margin: 1rem;
-      background: var(--toolbar-color);
-      corner-shape: round;
-      border-radius: calc(0.5 * var(--toolbar-height));
+
+      @media (--desktop) {
+        gap: 0.5rem;
+        padding: 0.625rem;
+        background: var(--main-land-color);
+        border-radius: calc(var(--base-radius) + 0.625rem);
+      }
+
+      @media (--no-desktop) {
+        padding: var(--toolbar-padding);
+        background: var(--toolbar-color);
+        corner-shape: round;
+        border-radius: calc(0.5 * var(--toolbar-height));
+      }
     }
   }
 </style>

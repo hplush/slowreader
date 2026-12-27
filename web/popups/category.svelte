@@ -25,23 +25,20 @@
   let { category, reader } = $derived(popup)
 </script>
 
-<Popup id={getPopupId(popup.name, popup.param)}>
-  {#snippet header()}
-    {#if !popup.general}
-      <Button
-        color="dangerous"
-        icon={mdiTrashCanOutline}
-        onclick={() => {
-          if (confirm($t.deleteCategoryConform)) {
-            popup.remove()
-          }
-        }}
-        variant="toolbar"
-      >
-        {$t.deleteCategory}
-      </Button>
-    {/if}
-  {/snippet}
+<Popup
+  id={getPopupId(popup.name, popup.param)}
+  buttons={[
+    !popup.general && {
+      color: 'dangerous',
+      icon: mdiTrashCanOutline,
+      id: 'delete',
+      name: $t.deleteCategory,
+      onclick() {
+        if (confirm($t.deleteCategoryConform)) popup.remove()
+      }
+    }
+  ]}
+>
   <Stack gap="l">
     {#if popup.general}
       <Title>{$category.title}</Title>
