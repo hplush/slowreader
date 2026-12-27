@@ -27,14 +27,12 @@
       />
     </Stack>
     {#if $feeds.length > 0}
-      <Stack role="menu">
-        <Stack controls="filtered-feeds" role="menuitem">
-          <Title>{$t.feeds}</Title>
-        </Stack>
+      <Stack>
+        <Title>{$t.feeds}</Title>
         <Feeds
-          id="filtered-feeds"
           current={$openedFeed}
           hints={$feedHints}
+          label={$t.feeds}
           list={$feeds}
           popup="feedSettings"
         />

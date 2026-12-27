@@ -2,12 +2,10 @@
   import { mdiChevronDown } from '@mdi/js'
   import {
     closedCategories,
-    openCategory,
     navbarMessages as t,
     toggleCategory
   } from '@slowreader/core'
   import type { Snippet } from 'svelte'
-  import type { KeyboardEventHandler, MouseEventHandler } from 'svelte/elements'
 
   import Clickable from '../clickable.svelte'
   import Icon from '../icon.svelte'
@@ -36,25 +34,11 @@
     <div class="navbar-category_header">
       <Clickable
         class="navbar-category_toggle"
-        aria-controls={`navbar-${id}-submenu`}
         aria-expanded={!closed}
         aria-label={$t.categoryFeeds({ name })}
-        onclick={
-          (e => {
-            // Keyboard click has zero detail and is handled in onkeydown
-            if (e.detail) toggleCategory(id)
-          }) as MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>
-        }
-        onkeydown={
-          (e => {
-            if (e.key === 'Enter') {
-              // KeyUX moves focus into the submenu on Enter, so it only opens
-              openCategory(id)
-            } else if (e.key === ' ') {
-              toggleCategory(id)
-            }
-          }) as KeyboardEventHandler<HTMLAnchorElement | HTMLButtonElement>
-        }
+        onclick={() => {
+          toggleCategory(id)
+        }}
         role="menuitem"
         tabindex={-1}
       >
@@ -67,16 +51,6 @@
         aria-controls="page"
         aria-current={current ? 'page' : null}
         {href}
-        onkeydown={
-          (e => {
-            if (e.key === 'Enter') {
-              let link = e.currentTarget
-              setTimeout(() => {
-                link.tabIndex = -1
-              }, 10)
-            }
-          }) as KeyboardEventHandler<HTMLAnchorElement | HTMLButtonElement>
-        }
         role="menuitem"
         tabindex={-1}
       >
@@ -87,19 +61,12 @@
       </Clickable>
     </div>
   {:else}
-    <Clickable
-      class="navbar-category_title"
-      aria-controls={`navbar-${id}-submenu`}
-      aria-expanded={false}
-      aria-haspopup="menu"
-      role="menuitem"
-      tabindex={-1}
-    >
+    <div class="navbar-category_title">
       <span class="navbar-category_text">{name}</span>
-    </Clickable>
+    </div>
   {/if}
   {#if !closed}
-    <div id={`navbar-${id}-submenu`} aria-hidden="true" role="menu">
+    <div aria-label={name} role="group">
       {@render children()}
     </div>
   {/if}
@@ -216,18 +183,8 @@
     }
 
     .navbar-category_title {
-      @mixin clickable;
-
-      width: stretch;
       padding: 0.3125rem 0 0.125rem 2.125rem;
       color: var(--secondary-text-color);
-      text-align: start;
-      border-radius: var(--base-radius);
-
-      /* Global cursor of buttons has a bigger specificity */
-      .navbar-category:not(.is-closed) & {
-        cursor: default;
-      }
     }
 
     .navbar-category_text {

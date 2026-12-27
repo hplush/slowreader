@@ -23,16 +23,14 @@
       <PageIcon path={mdiHeartPulse}>{$t.empty}</PageIcon>
     </Stack>
   {:else}
-    <Stack gap="xl" role="menu">
+    <Stack gap="xl">
       {#each $groups as [name, feeds] (name)}
         <Stack>
-          <Stack controls={`${name}-feeds`} role="menuitem">
-            <Title>{$t[name]}</Title>
-          </Stack>
+          <Title>{$t[name]}</Title>
           <Feeds
-            id={`${name}-feeds`}
             current={$opened}
             hints={$hints}
+            label={$t[name]}
             list={feeds}
             readings={$readings}
             variant={name === 'missing' ? 'dangerous' : undefined}

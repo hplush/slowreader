@@ -44,7 +44,6 @@ import {
   nextMenuRoute,
   nextUnreadRoute,
   openableMenu,
-  openCategory,
   pageNames,
   previousMenuRoute,
   setLayoutType,
@@ -374,7 +373,7 @@ describe('menu', () => {
     })
     toggleCategory(idB)
     t.after(() => {
-      openCategory(idB)
+      toggleCategory(idB)
     })
     openRoute({ params: {}, route: 'later' })
     deepEqual(previousMenuRoute.get(), {
@@ -1029,10 +1028,6 @@ describe('menu', () => {
     deepEqual([...closedCategories.get()], [idA, idB])
     toggleCategory(idA)
     deepEqual([...closedCategories.get()], [idB])
-
-    toggleCategory(idA)
-    openCategory(idB)
-    deepEqual([...closedCategories.get()], [idA])
   })
 
   test('has sync status', async t => {

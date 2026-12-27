@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import type { KeyboardEventHandler } from 'svelte/elements'
 
   import Clickable from '../clickable.svelte'
   import Icon from '../icon.svelte'
@@ -35,16 +34,6 @@
   aria-current={current ? 'page' : null}
   {href}
   {onclick}
-  onkeydown={
-    (e => {
-      if (e.key === 'Enter') {
-        let item = e.currentTarget
-        setTimeout(() => {
-          item.tabIndex = -1
-        }, 10)
-      }
-    }) as KeyboardEventHandler<HTMLAnchorElement | HTMLButtonElement>
-  }
   role="menuitem"
   tabindex={-1}
   title={name && name.length > 15 ? name : null}

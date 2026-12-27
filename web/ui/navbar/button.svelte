@@ -9,10 +9,9 @@
   let {
     anchor,
     children,
+    controls,
     current,
     dot,
-    focusable = false,
-    hasSubmenu = false,
     href,
     icon,
     name,
@@ -21,10 +20,9 @@
   }: {
     anchor?: string
     children?: Snippet
+    controls?: string
     current?: boolean
     dot?: boolean
-    focusable?: boolean
-    hasSubmenu?: false | string
     href?: string
     icon?: string
     name: string
@@ -38,14 +36,13 @@
     'is-icon': size === 'icon',
     'navbar-button': true
   }}
-  aria-controls={hasSubmenu || null}
+  aria-controls={controls ?? null}
   aria-current={current ? 'page' : null}
-  aria-haspopup={hasSubmenu ? 'menu' : null}
   data-anchor={anchor ?? null}
   {href}
   {onclick}
   role="menuitem"
-  tabindex={current || focusable ? 0 : -1}
+  tabindex={-1}
   title={size === 'icon' ? name : null}
 >
   <span class="navbar-button_cap">

@@ -23,6 +23,7 @@
   import { readingWarmth } from '@slowreader/core'
   import type { Snippet } from 'svelte'
 
+  import { tabStop } from '../lib/tab-stop.ts'
   import Clickable from './clickable.svelte'
   import FeedAvatar from './feed-avatar.svelte'
   import Icon from './icon.svelte'
@@ -32,14 +33,18 @@
     current,
     id,
     item,
+    label,
     links,
+    nested = false,
     note
   }: {
     anchor: string
     current?: string
     id?: string
     item: Snippet<[Value]>
+    label?: string
     links: (Link<Value> | LinkNote<Value>)[]
+    nested?: boolean
     note?: Snippet<[Value]>
   } = $props()
 
@@ -55,9 +60,15 @@
   })
 </script>
 
-<ul {id} class="links" aria-hidden="true" role="menu">
+<ul
+  {id}
+  class="links"
+  {@attach !nested && tabStop()}
+  aria-label={label}
+  role="menu"
+>
   {#each links as i, index (keys[index])}
-    <li>
+    <li role="none">
       {#if 'note' in i}
         <div class="links_note">
           {@render note?.(i.item)}
@@ -80,6 +91,9 @@
           aria-haspopup={i.controls ? 'dialog' : null}
           data-anchor={anchor}
           href={i.href}
+          onblur={e => {
+            if (nested) e.currentTarget.tabIndex = -1
+          }}
           role="menuitem"
           tabindex={-1}
         >

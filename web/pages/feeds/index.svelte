@@ -35,6 +35,7 @@
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
+  import { tabStop } from '../../lib/tab-stop.ts'
   import { getPopupHash, getURL } from '../../stores/url-router.ts'
   import Button from '../../ui/button.svelte'
   import FeedLink from '../../ui/feed-link.svelte'
@@ -118,11 +119,21 @@
   >
     <PullToRefresh />
     {#if page.reading === 'fast'}
-      <div {@attach keepMenuScroll(page.reading)}>
+      <div
+        {@attach keepMenuScroll(page.reading)}
+        {@attach tabStop()}
+        aria-label={$navbar.fast}
+        role="menu"
+      >
         <NavbarFast />
       </div>
     {:else if $openableMenu.slow || $visibleSlowMenu.length > 0}
-      <div {@attach keepMenuScroll(page.reading)}>
+      <div
+        {@attach keepMenuScroll(page.reading)}
+        {@attach tabStop()}
+        aria-label={$navbar.slow}
+        role="menu"
+      >
         <NavbarSlow />
       </div>
     {:else}

@@ -76,10 +76,10 @@
         <PageIcon path={mdiLightbulbOnOutline}>{$t.empty}</PageIcon>
       </Stack>
     {:else}
-      <Stack gap="xl" role="menu">
+      <Stack gap="xl">
         {#each $groups as [action, feeds] (action)}
           <Stack>
-            <Stack controls={`${action}-feeds`} gap="xs" role="menuitem">
+            <Stack gap="xs">
               <Title
                 icon={
                   {
@@ -95,8 +95,8 @@
               <p>{$t[`${action}Why`]}</p>
             </Stack>
             <Feeds
-              id={`${action}-feeds`}
               current={$opened}
+              label={$t[action]}
               list={feeds}
               readings={$readings}
               stats={$stats}

@@ -70,14 +70,14 @@
         <NoFeeds />
       </Stack>
     {:else}
-      <Stack gap="s" role="menu">
+      <Stack gap="s" role="toolbar">
         {#each $groups as [category, feeds] (category.id)}
           {#snippet actions(describedby: string)}
             <Button
               aria-describedby={describedby}
               href={getPopupHash($router, 'category', category.id)}
               icon={mdiPencilOutline}
-              role="menuitem"
+              role="button"
               size="icon"
             >
               {$t.editCategory}
@@ -106,7 +106,9 @@
             <Feeds
               current={$opened}
               handles
+              label={category.title}
               list={feeds}
+              nested
               readings={$readings}
               stats={$stats}
             />

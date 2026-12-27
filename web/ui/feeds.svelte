@@ -25,7 +25,9 @@
     handles,
     hints,
     id,
+    label,
     list,
+    nested,
     popup = 'feed',
     readings,
     stats,
@@ -36,7 +38,9 @@
     handles?: boolean
     hints?: Record<string, string>
     id?: string
+    label?: string
     list: readonly FeedLike[]
+    nested?: boolean
     popup?: 'feed' | 'feedSettings'
     readings?: Record<string, 'fast' | 'slow'>
     stats?: ReadonlyMap<string, FeedStatsValue>
@@ -60,7 +64,7 @@
   )
 </script>
 
-<Links {id} anchor="feed" {current} {links}>
+<Links {id} anchor="feed" {current} {label} {links} {nested}>
   {#snippet item(feed)}
     <span class="feeds_title">
       {#if 'id' in feed}

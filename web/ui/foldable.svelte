@@ -58,7 +58,6 @@
           ontoggle()
         }
       }}
-      role="menuitem"
     >
       <span class="foldable_icon">
         <Icon path={mdiChevronDown} />

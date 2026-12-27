@@ -2,10 +2,11 @@
   import { readingWarmth } from '@slowreader/core'
   import type { Snippet } from 'svelte'
 
+  import { tabStop } from '../lib/tab-stop.ts'
+
   let {
     align = 'start',
     children,
-    controls,
     gap = 'm',
     height = 'auto',
     justify = 'start',
@@ -18,21 +19,18 @@
   }: {
     align?: 'baseline' | 'center' | 'end' | 'start' | 'stretch'
     children: Snippet
-    controls?: string
     gap?: 'l' | 'm' | 'none' | 's' | 'xl' | 'xs' | 'xxl'
     height?: 'auto' | 'stretch'
     justify?: 'center' | 'end' | 'space-between' | 'start'
     padding?: 'xl'
     reading?: 'fast' | 'slow'
-    role?: 'menu' | 'menuitem'
+    role?: 'toolbar'
     row?: 'half-end' | 'half-if-fits' | 'if-fits' | boolean
     width?: 'auto' | 'stretch'
     wrap?: boolean
   } = $props()
 </script>
 
-<!-- tabindex on <div> makes focus to edit/delete simpler -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   class={{
     'is-align-baseline': align === 'baseline',
@@ -63,9 +61,9 @@
     'is-wrap': wrap,
     'stack': true
   }}
-  aria-controls={controls}
+  {@attach role === 'toolbar' && tabStop('button, [role=button]')}
+  aria-orientation={role && !row ? 'vertical' : null}
   {role}
-  tabindex={controls ? 0 : null}
 >
   {@render children()}
 </div>
@@ -75,10 +73,6 @@
     .stack {
       display: flex;
       flex-direction: column;
-
-      &[aria-controls] {
-        border-radius: var(--base-radius);
-      }
 
       &.is-align-start {
         align-items: flex-start;

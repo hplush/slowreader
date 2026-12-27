@@ -24,6 +24,7 @@
   } from '@slowreader/core'
   import { onMount } from 'svelte'
 
+  import { tabStop } from '../../lib/tab-stop.ts'
   import { getPopupHash, getURL, openRoute } from '../../stores/url-router.ts'
   import Announce from '../announce.svelte'
   import Icon from '../icon.svelte'
@@ -43,10 +44,7 @@
     }
   })
 
-  let useful = $derived($router.route === 'slow' || $router.route === 'later')
-  let nothingCurrent = $derived(
-    !isOtherRoute($router) && !useful && $router.route !== 'fast'
-  )
+  let list = $derived($layoutType === 'desktop' ? 'navbar_submenu' : 'page')
 
   function openNearFeed(e: KeyboardEvent): void {
     if (
@@ -85,7 +83,12 @@
     'navbar': true
   }}
 >
-  <div class="navbar_main" aria-orientation="horizontal" role="menu">
+  <div
+    class="navbar_main"
+    {@attach tabStop(undefined, '[aria-current]')}
+    aria-orientation="horizontal"
+    role="menu"
+  >
     <div class="navbar_refresh">
       {#if $backRoute}
         <NavbarButton
@@ -131,26 +134,25 @@
       <div class="navbar_slider"></div>
       <NavbarButton
         name={$t.slow}
-        current={useful}
-        focusable={nothingCurrent || useful}
-        hasSubmenu="navbar_submenu"
+        controls={list}
+        current={$router.route === 'slow' || $router.route === 'later'}
         href={getURL('slow')}
       >
         <NavbarFireplace />
       </NavbarButton>
       <NavbarButton
         name={$t.fast}
+        controls={list}
         current={$router.route === 'fast'}
-        hasSubmenu="navbar_submenu"
         href={getURL('fast')}
         icon={mdiFood}
       />
     </div>
     <NavbarButton
       name={$t.menu}
+      controls={list}
       current={isOtherRoute($router)}
       dot={$syncStatusType === 'error' || $accountsNeedSignIn}
-      hasSubmenu="navbar_submenu"
       href={$layoutType === 'desktop' ? getURL('add') : getURL('menu')}
       icon={mdiMenu}
       size="icon"
@@ -161,7 +163,10 @@
     <div
       id="navbar_submenu"
       class="navbar_submenu"
-      aria-hidden="true"
+      {@attach tabStop()}
+      aria-label={
+        $menuSlider && $t[$menuSlider === 'other' ? 'menu' : $menuSlider]
+      }
       role="menu"
     >
       {#if $menuSlider === 'slow'}
