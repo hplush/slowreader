@@ -74,10 +74,11 @@
           {@render note?.(i.item)}
         </div>
       {:else}
-        {@const warmth =
+        {let warmth = $derived(
           i.reading && i.variant !== 'dangerous'
             ? $readingWarmth[i.reading]
-            : undefined}
+            : undefined
+        )}
         <Clickable
           class={{
             'is-dangerous': i.variant === 'dangerous',
