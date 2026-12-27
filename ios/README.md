@@ -8,7 +8,7 @@ iOS 26 and later, only iPhone.
 
 - [Project Structure](#project-structure)
 - [Development](#development)
-- [Test Build](#test-build)
+- [Build](#build)
 - [After Obtaining Team ID](#after-obtaining-team-id)
 
 ## Project Structure
@@ -36,24 +36,47 @@ To run the app on a real iPhone, select your team in **Signing & Capabilities** 
 
 Free Apple account is enough. Apple gives every app ID only to one account. If `app.slowreader.beta` is already taken, replace it with your own and do not commit it.
 
-Without a Mac, open a pull request: CI will check that the app builds.
+## Build
 
-## Test Build
+To try the app in the simulator with the web client from `dev.slowreader.app`:
 
-CI builds the app for the simulator after every change in `ios/`. This app opens the web client from `dev.slowreader.app`, so to see changes of the web client just restart the app.
-
-To run it on a Mac with Xcode 27.1 or later:
-
-1. In Xcode open **Xcode → Open Developer Tool → Device Hub** and start a simulated iPhone.
-2. Sign in to GitHub, open the last **iOS App** run in [Actions](https://github.com/hplush/slowreader/actions), and download `SlowReader.zip` from its artifacts.
-3. Unzip it, then install and open the app:
+1. Take a Mac with Apple silicon and macOS 26.6 or later.
+2. Install Xcode 27.1 or later from the App Store.
+3. Open Xcode, accept the license, and select iOS in the list of platforms to download.
+4. Tell the terminal to use this Xcode:
 
    ```sh
-   xcrun simctl install booted ~/Downloads/SlowReader.app
+   sudo xcode-select -s /Applications/Xcode.app
+   ```
+
+5. In Xcode open **Xcode → Open Developer Tool → Device Hub** and start a simulated iPhone.
+6. Download the code:
+
+   ```sh
+   git clone https://github.com/hplush/slowreader.git
+   cd slowreader
+   ```
+
+7. Build the app:
+
+   ```sh
+   xcodebuild build -quiet -project ios/SlowReader.xcodeproj \
+     -scheme SlowReader -configuration Release \
+     -destination 'generic/platform=iOS Simulator' \
+     -derivedDataPath ios/build \
+     SERVER_HOST=dev.slowreader.app SERVER_URL=https://dev.slowreader.app
+   ```
+
+8. Install and open it:
+
+   ```sh
+   xcrun simctl install booted ios/build/Build/Products/Release-iphonesimulator/SlowReader.app
    xcrun simctl launch booted app.slowreader.beta
    ```
 
-4. Press **See demo**.
+9. Press **See demo**.
+
+To see changes of the web client, restart the app. After changes in `ios/`, run `git pull` and repeat the steps from the build.
 
 ## After Obtaining Team ID
 
