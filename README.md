@@ -103,6 +103,7 @@ Slow Reader is a local-first app. Clients do most of the work, and the server ju
   - [`core/`](./core/): client’s logic and i18n translations. Clients for specific platforms is just a UI around this core to simplify porting
   - [`web/`](./web/): the client to be run in the browser. Both for desktop and mobile.
   - [`android/`](./android/): Android TWA app around the web client.
+  - [`ios/`](./ios/): iOS app around the web client.
 - [`landings/`](./landings/): promotion materials.
 - [`server/`](./server/): a small server that syncs data between users’ devices.
 - [`proxy/`](./proxy/): HTTP proxy server to bypass censorship or to try web clients before they install the upcoming extensions (to bypass the CORS limit of the web apps).

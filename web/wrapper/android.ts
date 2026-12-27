@@ -15,6 +15,7 @@ import {
   MIN_BRIDGE,
   type ToAndroid
 } from '../../android/api.ts'
+import { openInOtherApp } from '../stores/links.ts'
 import { getURL, pathRouter } from '../stores/url-router.ts'
 import {
   connectWrapper,
@@ -199,6 +200,13 @@ function saveLastUrl(): void {
   localStorage.setItem(LAST_URL, location.href.slice(location.origin.length))
 }
 
+function openLink(url: string, inApp: boolean): boolean {
+  // Android Chrome opens links from the installed app only in the in-app browser
+  if (inApp) return false
+  openInOtherApp(getIntent(`open?url=${encodeURIComponent(url)}`))
+  return true
+}
+
 export function detectAndroid(): void {
   if (!androidPackage) return
   if (opened === 'reopen') {
@@ -207,7 +215,7 @@ export function detectAndroid(): void {
   }
   saveLastUrl()
   navigation.addEventListener('currententrychange', saveLastUrl)
-  connectWrapper({ post, wait: waitWrapper })
+  connectWrapper({ openLink, post, wait: waitWrapper })
   wrapperState.set('connecting')
   window.addEventListener('message', onConnect)
   document.addEventListener('visibilitychange', () => {
@@ -223,10 +231,6 @@ export function detectAndroid(): void {
 
 function getIntent(path: string): string {
   return `intent://${path}#Intent;scheme=slowreader;package=${androidPackage};end`
-}
-
-export function toWrapperIntent(url: string): string {
-  return getIntent(`open?url=${encodeURIComponent(url)}`)
 }
 
 export const changeServerUrl = getIntent('server')

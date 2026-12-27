@@ -27,6 +27,7 @@ const HAPTICS = {
 } satisfies Record<string, HapticStep[]>
 
 interface Connection {
+  openLink(url: string, inApp: boolean): boolean
   post(message: ToWrapper): void
   wait(): Promise<void>
 }
@@ -37,6 +38,10 @@ let lastId = 0
 
 export function connectWrapper(next: Connection): void {
   connection = next
+}
+
+export function openLinkByWrapper(url: string, inApp: boolean): boolean {
+  return connection?.openLink(url, inApp) ?? false
 }
 
 export function failWrapperRequests(error: string): void {

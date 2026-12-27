@@ -35,6 +35,12 @@ import { restarting } from '../stores/restart.ts'
 import { getURL, openRoute, urlRouter } from '../stores/url-router.ts'
 import { detectAndroid, leaveToAnotherSite } from '../wrapper/android.ts'
 import { wrapperRequest } from '../wrapper/index.ts'
+import {
+  detectIos,
+  isIos,
+  openIosSignIn,
+  systemFocusLock
+} from '../wrapper/ios.ts'
 import { storage } from './check-storage.ts'
 import { createDatabase, deleteLocalData, dumpDatabase } from './database.ts'
 import { detectExtension, extensionRequest } from './extension.ts'
@@ -53,6 +59,7 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) {
 
 detectExtension()
 detectAndroid()
+detectIos()
 
 effect(usedRequestMethod, method => {
   if (method === 'extension') {
@@ -149,7 +156,11 @@ setupEnvironment({
     }
   },
   openOAuthPage(url) {
-    leaveToAnotherSite(url)
+    if (isIos.get()) {
+      openIosSignIn(url)
+    } else {
+      leaveToAnotherSite(url)
+    }
     return new Promise(() => {})
   },
   openRoute,
@@ -177,7 +188,9 @@ setupEnvironment({
   },
   server,
   signalPasskeys,
+  systemFocusLock,
   telegramCreator: createTelegram,
+  tokensOnlyOnDevice: isIos.get(),
   translationLoader() {
     return Promise.resolve({})
   },

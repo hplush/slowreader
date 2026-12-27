@@ -38,7 +38,7 @@ import {
 import { locale } from '../stores/locale.ts'
 import { onlyTouch, pageTheme } from '../stores/media-queries.ts'
 import { restarting } from '../stores/restart.ts'
-import { toWrapperIntent } from '../wrapper/android.ts'
+import { openLinkByWrapper } from '../wrapper/index.ts'
 
 let root = document.documentElement
 let themeTag = document.querySelector('meta[name="theme-color"]')
@@ -251,26 +251,23 @@ function onLinkClick(event: MouseEvent): void {
     return
   }
   let appLink = getAppLink(link.href)
-  // Android Chrome opens links from the installed app only in the in-app browser
-  let browser = hasInAppBrowser.get() && openLinksInBrowser.get()
-  if (!appLink && !browser) return
-  event.preventDefault()
+  let browser = openLinksInBrowser.get()
   if (appLink) {
     openInOtherApp(appLink)
   } else if (wrapperState.get()) {
-    openInOtherApp(toWrapperIntent(link.href))
-  } else {
+    if (!openLinkByWrapper(link.href, !browser)) return
+  } else if (hasInAppBrowser.get() && browser) {
     openInOtherApp(toBrowserIntent(new URL(link.href)))
+  } else {
+    return
   }
+  event.preventDefault()
 }
 
-effect(
-  [hasInAppBrowser, openLinksInBrowser, openLinksInApp],
-  (has, browser, apps) => {
-    if (apps.length === 0 && (!has || !browser)) return
-    document.addEventListener('click', onLinkClick)
-    return () => {
-      document.removeEventListener('click', onLinkClick)
-    }
+effect([hasInAppBrowser, openLinksInApp], (inAppBrowser, apps) => {
+  if (!inAppBrowser && apps.length === 0) return
+  document.addEventListener('click', onLinkClick)
+  return () => {
+    document.removeEventListener('click', onLinkClick)
   }
-)
+})
