@@ -2,6 +2,7 @@
   import {
     mdiAccountMultiple,
     mdiCardTextOutline,
+    mdiCheckCircleOutline,
     mdiCloudSync,
     mdiDatabaseOutline,
     mdiExport,
@@ -14,6 +15,7 @@
     mdiLightbulbOnOutline,
     mdiPalette,
     mdiPlusCircleOutline,
+    mdiRefresh,
     mdiRss,
     mdiRssOff,
     mdiWifi
@@ -21,8 +23,12 @@
   import {
     accountsNeedSignIn,
     FEED_ROUTES,
+    isRefreshing,
     type OtherName,
     pageNames,
+    refreshOrOpenPopup,
+    refreshStatus,
+    refreshTotalProgress,
     router,
     SETTINGS_ROUTES,
     syncStatusType,
@@ -30,8 +36,11 @@
   } from '@slowreader/core'
 
   import { getURL } from '../../stores/url-router.ts'
+  import { isIos } from '../../wrapper/ios.ts'
+  import Icon from '../icon.svelte'
   import NavbarCategory from './category.svelte'
   import NavbarItem from './item.svelte'
+  import NavbarProgress from './progress.svelte'
 
   const ICONS = {
     about: mdiInformationOutline,
@@ -53,6 +62,22 @@
     suggestions: mdiLightbulbOnOutline
   } satisfies Record<OtherName, string>
 </script>
+
+{#if $isIos}
+  <NavbarItem
+    name={$t.refresh}
+    dot={$refreshStatus === 'error' || $refreshStatus === 'refreshingError'}
+    onclick={refreshOrOpenPopup}
+  >
+    {#if $isRefreshing}
+      <NavbarProgress {...$refreshTotalProgress} />
+    {:else}
+      <Icon
+        path={$refreshStatus === 'done' ? mdiCheckCircleOutline : mdiRefresh}
+      />
+    {/if}
+  </NavbarItem>
+{/if}
 
 <NavbarCategory id="other-feeds" name={$t.feeds}>
   {#each FEED_ROUTES as route (route)}

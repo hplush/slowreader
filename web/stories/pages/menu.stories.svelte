@@ -1,5 +1,10 @@
 <script lang="ts" module>
-  import { syncStatus } from '@slowreader/core'
+  import {
+    DEFAULT_REFRESH_STATISTICS,
+    refreshStatistics,
+    refreshStatus,
+    syncStatus
+  } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import MenuPage from '../../pages/menu.svelte'
@@ -27,6 +32,28 @@
   >
     <MenuPage />
     <Navbar />
+  </Scene>
+</Story>
+
+<Story
+  name="iOS"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene
+    oninit={() => {
+      refreshStatus.set('refreshingError')
+      refreshStatistics.set({
+        ...DEFAULT_REFRESH_STATISTICS,
+        processedFeeds: 2,
+        totalFeeds: 4
+      })
+    }}
+    platform="ios"
+    route="menu"
+  >
+    <MenuPage />
   </Scene>
 </Story>
 

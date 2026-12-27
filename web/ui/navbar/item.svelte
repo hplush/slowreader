@@ -61,6 +61,9 @@
     {#if children}
       <div class="navbar-item_icon">
         {@render children()}
+        {#if dot}
+          <NavbarDot />
+        {/if}
       </div>
     {/if}
     <div class="navbar-item_text">{name}</div>
@@ -79,6 +82,7 @@
       display: block;
       height: var(--control-height);
       overflow: hidden;
+      text-align: start;
       font: var(--text-font);
       color: var(--text-color);
       border-radius: var(--base-radius);
@@ -140,6 +144,9 @@
 
     .navbar-item_icon {
       position: relative;
+      display: flex;
+      justify-content: center;
+      min-width: var(--icon-size);
       padding-inline-end: 0.5rem;
     }
 
