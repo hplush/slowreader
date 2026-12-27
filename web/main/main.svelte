@@ -61,8 +61,10 @@
   import ViewerPopup from '../popups/viewer.svelte'
   import Button from '../ui/button.svelte'
   import Navbar from '../ui/navbar/index.svelte'
+  import NavbarIos from '../ui/navbar/ios.svelte'
   import Page from '../ui/page.svelte'
   import PopupShadow from '../ui/popup-shadow.svelte'
+  import { isIos } from '../wrapper/ios.ts'
 
   let pageLoading = $derived($currentPage.loading)
   let pageHideBusy = $derived($currentPage.hideBusy)
@@ -158,7 +160,11 @@
     {/if}
 
     {#if !showBusy && $userId && !$pageHideMenu}
-      <Navbar />
+      {#if !$isIos}
+        <Navbar />
+      {:else if !viewer}
+        <NavbarIos />
+      {/if}
     {/if}
 
     {#if $layoutType !== 'mobile'}

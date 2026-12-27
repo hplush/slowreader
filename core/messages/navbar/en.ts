@@ -29,6 +29,7 @@ export const navbarMessages = i18n('navbar', {
   filters: 'Filters',
   interface: 'Interface',
   menu: 'Feeds & settings',
+  menuTab: 'Menu',
   offlineStatus: 'Offline',
   posts: 'Posts',
   postRefreshing: 'Checking feeds for new posts…',

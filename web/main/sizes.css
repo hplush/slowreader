@@ -44,6 +44,11 @@
     &.has-navbar {
       --navbar-width: 0px;
     }
+
+    /* System menu is already a part of the safe area */
+    &.is-ios {
+      --bottom-panel-height: calc(0.5rem + var(--safe-bottom));
+    }
   }
 
   @media (--bigger-font), (--biggest-font) {
