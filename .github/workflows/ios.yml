@@ -1,0 +1,49 @@
+name: iOS App
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'ios/**'
+      - '!ios/api.ts'
+      - '!ios/README.md'
+      - '.github/workflows/ios.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '!ios/api.ts'
+      - '!ios/README.md'
+      - '.github/workflows/ios.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build
+    runs-on: xcode-27 # Older Xcode does not support iPhone Duo
+    timeout-minutes: 30
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit # Xcode has too many hosts
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the app for the simulator
+        run: |
+          xcodebuild build -quiet -project ios/SlowReader.xcodeproj \
+            -scheme SlowReader -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/build \
+            SERVER_HOST=dev.slowreader.app SERVER_URL=https://dev.slowreader.app
+      - name: Pack the app # Zip from upload-artifact does not keep +x
+        run: |
+          ditto -c -k --keepParent \
+            ios/build/Build/Products/Release-iphonesimulator/SlowReader.app \
+            SlowReader.zip
+      - name: Upload the app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: false
+          path: SlowReader.zip
