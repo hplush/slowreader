@@ -1,13 +1,19 @@
-// iOS app around the web client. It shows our menu by system controls.
-// Requests and haptics are in `index.ts`, as for Android.
+// iOS app around the web client. It shows our menu and popup buttons by system
+// controls. Requests and haptics are in `index.ts`, as for Android.
 
-import { addSharedLinks, openedDatabase, wrapperState } from '@slowreader/core'
+import {
+  addSharedLinks,
+  closeLastPopup,
+  openedDatabase,
+  wrapperState
+} from '@slowreader/core'
 import { atom, effect } from 'nanostores'
 
 import {
   BRIDGE,
   type FromIos,
   type IosMenu,
+  type IosToolbar,
   MIN_BRIDGE,
   type ToIos
 } from '../../ios/api.ts'
@@ -41,6 +47,10 @@ export function detectIos(): void {
   function onMessage(message: FromIos): void {
     if (message.type === 'tab') {
       openRoute({ params: {}, popups: [], route: message.tab }, 'push')
+    } else if (message.type === 'back') {
+      closeLastPopup()
+    } else if (message.type === 'press' || message.type === 'hold') {
+      onToolbarPress?.(message.id, message.type === 'hold')
     } else if (message.type === 'focus') {
       systemFocusLock.set(message.lockFun)
     } else if (message.type === 'links') {
@@ -91,4 +101,50 @@ export function setIosMenu(menu: IosMenu): void {
   if (json === sentMenu) return
   sentMenu = json
   postToIos({ menu, type: 'menu' })
+}
+
+const ICON_SIZE = 72
+
+let icons = new Map<string, string>()
+
+export function drawIosIcon(path: string): string {
+  let icon = icons.get(path)
+  if (!icon) {
+    let canvas = document.createElement('canvas')
+    canvas.width = ICON_SIZE
+    canvas.height = ICON_SIZE
+    let context = canvas.getContext('2d')!
+    context.scale(ICON_SIZE / 24, ICON_SIZE / 24)
+    let shape = new Path2D(path)
+    context.fill(shape)
+    icon = canvas.toDataURL('image/png').split(',')[1]!
+    icons.set(path, icon)
+  }
+  return icon
+}
+
+let toolbar: IosToolbar = { visible: false }
+let onToolbarPress: ((id: string, hold: boolean) => void) | undefined
+let sentToolbar = JSON.stringify(toolbar)
+let sending = false
+
+/**
+ * Loading popup is replaced by the loaded one in the same task,
+ * so without waiting the toolbar would blink.
+ */
+export function setIosToolbar(
+  next: IosToolbar,
+  onpress?: typeof onToolbarPress
+): void {
+  toolbar = next
+  onToolbarPress = onpress
+  if (sending) return
+  sending = true
+  queueMicrotask(() => {
+    sending = false
+    let json = JSON.stringify(toolbar)
+    if (json === sentToolbar) return
+    sentToolbar = json
+    postToIos({ toolbar, type: 'toolbar' })
+  })
 }

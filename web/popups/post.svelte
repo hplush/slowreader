@@ -149,6 +149,7 @@
       }),
     readControl &&
       !$post.later && {
+        hideFirst: true,
         icon: $read ? mdiEyeCheck : mdiEyeCheckOutline,
         iconOnly: true,
         id: 'read',

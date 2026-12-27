@@ -365,6 +365,40 @@
 </Story>
 
 <Story
+  name="iOS Duo Closed"
+  asChild
+  globals={{ viewport: { value: 'duoClosed' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene feeds={[FEED]} oninit={open()} platform="ios-side-menu" posts={[POST]}>
+    {#if popup}
+      <LoadedPopup {popup}>
+        {#snippet loaded(loadedPopup)}
+          <PostPopupComponent popup={loadedPopup} />
+        {/snippet}
+      </LoadedPopup>
+    {/if}
+  </Scene>
+</Story>
+
+<Story
+  name="iOS Duo Opened"
+  asChild
+  globals={{ viewport: { value: 'duoOpened' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene feeds={[FEED]} oninit={open()} platform="ios-side-menu" posts={[POST]}>
+    {#if popup}
+      <LoadedPopup {popup}>
+        {#snippet loaded(loadedPopup)}
+          <PostPopupComponent popup={loadedPopup} />
+        {/snippet}
+      </LoadedPopup>
+    {/if}
+  </Scene>
+</Story>
+
+<Story
   name="Tablet"
   asChild
   globals={{ viewport: { value: 'tablet' } }}

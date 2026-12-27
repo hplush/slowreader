@@ -50,6 +50,22 @@ export default {
             width: '1873px'
           },
           type: 'desktop'
+        },
+        duoClosed: {
+          name: 'iPhone Duo closed',
+          styles: {
+            height: '678px',
+            width: '466px'
+          },
+          type: 'mobile'
+        },
+        duoOpened: {
+          name: 'iPhone Duo opened',
+          styles: {
+            height: '669px',
+            width: '951px'
+          },
+          type: 'tablet'
         }
       }
     }

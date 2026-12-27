@@ -66,9 +66,6 @@ export function longPress(
       )
     ]
 
-    // iOS app sends it from the copy of the button
-    unbinds.push(on(element, 'hold', onhold))
-
     return () => {
       forget?.()
       for (let i of unbinds) i()

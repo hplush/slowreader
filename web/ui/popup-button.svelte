@@ -4,7 +4,12 @@
   export type PopupButtonProps = {
     color?: 'accent' | 'dangerous' | 'success'
     disabled?: boolean
-    hold?: Attachment<HTMLElement>
+    hideFirst?: boolean
+    hold?: {
+      attach: Attachment<HTMLElement>
+      name: string
+      onclick: () => void
+    }
     icon: string
     iconOnly?: 'if-narrow' | boolean
     id: string
@@ -51,7 +56,7 @@
 
   // Long press can change the button, like to “Copied”. Without $derived Svelte
   // would restart `hold`, and lifting the finger would also click the button.
-  let sameHold = $derived(hold)
+  let sameHold = $derived(hold?.attach)
 </script>
 
 <Clickable

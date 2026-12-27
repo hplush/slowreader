@@ -22,7 +22,7 @@
 
   // Long press changes the button to “Copied”. Without $derived Svelte would
   // restart `hold`, and lifting the finger would also open the share dialog.
-  let hold = $derived($share.hold)
+  let hold = $derived($share.hold?.attach)
 </script>
 
 <div class="post-share">

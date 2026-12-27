@@ -24,7 +24,11 @@ import { canShare, shareUrl } from './share.ts'
 
 export interface PostButton {
   color?: 'dangerous' | 'success'
-  hold?: Attachment<HTMLElement>
+  hold?: {
+    attach: Attachment<HTMLElement>
+    name: string
+    onclick: () => void
+  }
   icon: string
   iconOnly: true
   id: string
@@ -87,7 +91,7 @@ export function createShareButton(
     void copy(getUrl())
   }
 
-  let hold = longPress(copyUrl, () => {
+  let attach = longPress(copyUrl, () => {
     if (!copied.get()) void copy(getUrl())
   })
 
@@ -100,7 +104,7 @@ export function createShareButton(
         if (native) {
           return {
             color,
-            hold,
+            hold: { attach, name: t.copyUrl, onclick: copyUrl },
             icon: done ? mdiContentCopy : mdiShareVariantOutline,
             iconOnly: true,
             id: 'share',

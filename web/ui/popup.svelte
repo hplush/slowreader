@@ -12,7 +12,9 @@
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
+  import { isIos } from '../wrapper/ios.ts'
   import PopupButton, { type PopupButtonProps } from './popup-button.svelte'
+  import PopupIos from './popup-ios.svelte'
 
   let {
     buttons = [],
@@ -59,64 +61,71 @@
   data-anchor="popup"
   open
 >
-  <header
-    class={{
-      'is-neutral': $layoutType !== 'desktop' && $pageWarmth === 'neutral',
-      'is-warm': $layoutType !== 'desktop' && $pageWarmth === 'warm',
-      'popup_header': true
-    }}
-  >
-    <div class="popup_center">
-      <div
-        class="popup_other"
-        {@attach other => {
-          let observer = new ResizeObserver(() => {
-            flushSync(() => {
-              narrow = false
+  {#if !$isIos}
+    <header
+      class={{
+        'is-neutral': $layoutType !== 'desktop' && $pageWarmth === 'neutral',
+        'is-warm': $layoutType !== 'desktop' && $pageWarmth === 'warm',
+        'popup_header': true
+      }}
+    >
+      <div class="popup_center">
+        <div
+          class="popup_other"
+          {@attach other => {
+            let observer = new ResizeObserver(() => {
+              flushSync(() => {
+                narrow = false
+              })
+              narrow = other.scrollWidth > other.clientWidth
             })
-            narrow = other.scrollWidth > other.clientWidth
-          })
-          observer.observe(other)
-          observer.observe(other.parentElement!)
-          return () => {
-            observer.disconnect()
-          }
-        }}
-      >
-        {#each visible as item (Array.isArray(item) ? item[0].id : item.id)}
-          {#if Array.isArray(item)}
-            <div class="popup_pair">
-              {#each item as button, index (button.id)}
-                <PopupButton
-                  {...button}
-                  joined={index === 0 ? 'start' : 'end'}
-                  {narrow}
-                />
-              {/each}
-            </div>
-          {:else}
-            <PopupButton {...item} {narrow} />
-          {/if}
-        {/each}
+            observer.observe(other)
+            observer.observe(other.parentElement!)
+            return () => {
+              observer.disconnect()
+            }
+          }}
+        >
+          {#each visible as item (Array.isArray(item) ? item[0].id : item.id)}
+            {#if Array.isArray(item)}
+              <div class="popup_pair">
+                {#each item as button, index (button.id)}
+                  <PopupButton
+                    {...button}
+                    joined={index === 0 ? 'start' : 'end'}
+                    {narrow}
+                  />
+                {/each}
+              </div>
+            {:else}
+              <PopupButton {...item} {narrow} />
+            {/if}
+          {/each}
+        </div>
+        <div class="popup_close">
+          <PopupButton
+            icon={$layoutType === 'mobile' ? mdiChevronLeft : mdiClose}
+            iconOnly
+            id="close-popup"
+            name={$t.closePopup}
+            onclick={closeLastPopup}
+            tabindex={-1}
+            variant="plain"
+          />
+        </div>
       </div>
-      <div class="popup_close">
-        <PopupButton
-          icon={$layoutType === 'mobile' ? mdiChevronLeft : mdiClose}
-          iconOnly
-          id="close-popup"
-          name={$t.closePopup}
-          onclick={closeLastPopup}
-          tabindex={-1}
-          variant="plain"
-        />
-      </div>
-    </div>
-  </header>
+    </header>
+  {/if}
   <div class="popup_body">
     <div class="popup_content">
       {@render children()}
     </div>
   </div>
+  <!-- After the content: Enter on a card moves focus to the first link here,
+    but hidden links can’t have it -->
+  {#if $isIos}
+    <PopupIos buttons={visible} />
+  {/if}
 </dialog>
 
 <style lang="postcss">
