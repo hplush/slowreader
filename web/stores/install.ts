@@ -1,6 +1,7 @@
 import { hasCloud } from '@slowreader/core'
 import { atom, computed } from 'nanostores'
 
+import { isIos } from '../wrapper/ios.ts'
 import { tabletMedia } from './media-queries.ts'
 
 let standalone = matchMedia('(display-mode:standalone)')
@@ -40,9 +41,9 @@ export async function installApp(): Promise<void> {
 
 /** Safari deletes data of not installed apps after 7 days without visits. */
 export const safariNeedsInstall = computed(
-  [safariBrowser, installation, tabletMedia, hasCloud],
-  (safari, status, tablet, cloud) => {
-    return safari && tablet && status !== 'installed' && !cloud
+  [safariBrowser, installation, tabletMedia, hasCloud, isIos],
+  (safari, status, tablet, cloud, ios) => {
+    return safari && tablet && status !== 'installed' && !cloud && !ios
   }
 )
 

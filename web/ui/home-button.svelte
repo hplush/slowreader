@@ -3,12 +3,13 @@
   import { currentPage, authMessages as t, userId } from '@slowreader/core'
 
   import { hasLanding } from '../lib/landing.ts'
+  import { isIos } from '../wrapper/ios.ts'
   import Button from './button.svelte'
 
   let hideMenu = $derived($currentPage.hideMenu)
 </script>
 
-{#if hasLanding && (!$userId || $hideMenu)}
+{#if hasLanding && !$isIos && (!$userId || $hideMenu)}
   <div class="home-button">
     <Button href="/" icon={mdiArrowLeft} rel="external" variant="plain">
       {$t.home}

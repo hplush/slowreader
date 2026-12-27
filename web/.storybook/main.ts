@@ -13,6 +13,7 @@ export default {
   },
   framework: '@storybook/svelte-vite',
   stories: ['../stories/**/*.stories.svelte'],
+  storySorts: [{ method: 'alphabetical' }],
   viteFinal(config: InlineConfig) {
     config.publicDir = 'public'
     config.plugins = [

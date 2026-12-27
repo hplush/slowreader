@@ -63,6 +63,13 @@ declare module '*.svg?path' {
 }
 
 interface Window {
+  webkit:
+    | {
+        messageHandlers?: {
+          slowreader?: { postMessage(message: unknown): void }
+        }
+      }
+    | undefined
   PasswordCredential:
     | {
         new (data: { id: string; password: string }): Credential
@@ -76,6 +83,10 @@ interface CredentialCreationOptions {
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
+
+interface HTMLElementEventMap {
+  hold: CustomEvent
 }
 
 interface WindowEventMap {

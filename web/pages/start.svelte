@@ -20,6 +20,7 @@
   import SignInForm from '../ui/sign-in-form.svelte'
   import Stack from '../ui/stack.svelte'
   import TwoOptionsPage from '../ui/two-options-page.svelte'
+  import { isIos } from '../wrapper/ios.ts'
 
   let { page }: { page: StartPage } = $props()
   let { serverInfo } = $derived(page)
@@ -33,7 +34,7 @@
       <Card>
         <SignInForm {page} submit={$t.oldUser} />
       </Card>
-      {#if $wrapperState}
+      {#if $wrapperState && !$isIos}
         <ChangeServer />
       {/if}
     </Stack>

@@ -7,6 +7,9 @@ export const coachMessages = i18n('coach', {
   deadFeedsText: 'These feeds are broken or silent for a long time.',
   deadFeedsTitle: params('Broken and silent feeds on {date}'),
   filterAdded: 'Filter added',
+  focusLockNote:
+    'To lock Fun in Work or Sleep Focus too, open iOS Settings → Focus, ' +
+    'select a Focus, add Slow Reader to its filters, and turn on Lock Fun.',
   from: 'From',
   kept: 'Kept',
   messages: 'Messages',

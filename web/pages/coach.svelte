@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { mdiChartBar, mdiScaleBalance } from '@mdi/js'
+  import { mdiCellphoneLock, mdiChartBar, mdiScaleBalance } from '@mdi/js'
   import {
     type CoachPage,
     formatDuration,
@@ -20,6 +20,7 @@
   import Button from '../ui/button.svelte'
   import Card from '../ui/card.svelte'
   import NightTask from '../ui/night-task.svelte'
+  import Note from '../ui/note.svelte'
   import Page from '../ui/page.svelte'
   import Radio from '../ui/radio.svelte'
   import ReadingNumbers from '../ui/reading-numbers.svelte'
@@ -28,6 +29,7 @@
   import Switch from '../ui/switch.svelte'
   import Title from '../ui/title.svelte'
   import UsageTimeline from '../ui/usage-timeline.svelte'
+  import { isIos } from '../wrapper/ios.ts'
 
   let { page }: { page: CoachPage } = $props()
   let {
@@ -79,12 +81,14 @@
               {$t.usageCategories}
             </Button>
           </Stack>
-          <Switch
-            icon={mdiScaleBalance}
-            label={$t.showBalance}
-            note={$t.showBalanceNote}
-            store={showUsageBalance}
-          />
+          {#if !$isIos}
+            <Switch
+              icon={mdiScaleBalance}
+              label={$t.showBalance}
+              note={$t.showBalanceNote}
+              store={showUsageBalance}
+            />
+          {/if}
         {/if}
       </Stack>
     </Card>
@@ -127,6 +131,11 @@
               values={hours}
             />
           </Stack>
+        {/if}
+        {#if $isIos}
+          <Note icon={mdiCellphoneLock} variant="neutral">
+            {$t.focusLockNote}
+          </Note>
         {/if}
       </Stack>
     </Card>

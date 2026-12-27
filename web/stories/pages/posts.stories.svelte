@@ -54,3 +54,14 @@
     <PostsPage />
   </Scene>
 </Story>
+
+<Story
+  name="iOS"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene platform="ios" route="posts">
+    <PostsPage />
+  </Scene>
+</Story>

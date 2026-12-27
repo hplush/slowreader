@@ -26,5 +26,6 @@ export const postsMessages = i18n('posts', {
   showReadFeeds: 'Show read feeds and categories',
   showReadFeedsNote: 'Feeds where you read all posts',
   showSensitiveMedia: 'Show sensitive media without blur',
+  showSensitiveMediaIos: 'Can be changed only in the web client',
   showSensitiveMediaNote: 'Nudity, violence, or spoilers'
 })

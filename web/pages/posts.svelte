@@ -39,6 +39,7 @@
   import Radio from '../ui/radio.svelte'
   import Stack from '../ui/stack.svelte'
   import Switch from '../ui/switch.svelte'
+  import { isIos } from '../wrapper/ios.ts'
 
   let autoplayOn = switchOf(autoplayVideos, 'always', 'never')
   let appLinks = getOpenLinksInAppSwitches()
@@ -107,9 +108,10 @@
         store={openWarnings}
       />
       <Switch
+        disabled={$isIos}
         icon={mdiEyeOutline}
         label={$t.showSensitiveMedia}
-        note={$t.showSensitiveMediaNote}
+        note={$isIos ? $t.showSensitiveMediaIos : $t.showSensitiveMediaNote}
         store={showSensitiveMedia}
       />
       <Switch

@@ -36,6 +36,7 @@
   import Stack from '../ui/stack.svelte'
   import Title from '../ui/title.svelte'
   import { reopenUrl } from '../wrapper/android.ts'
+  import { isIos } from '../wrapper/ios.ts'
 
   const ICONS = {
     brokenDatabase: mdiDatabaseAlert,
@@ -207,15 +208,17 @@
           {$t.restartButton}
         </Button>
       {:else if $reason.type === 'outdatedWrapper'}
-        <Button
-          href="https://github.com/hplush/slowreader/releases"
-          icon={mdiUpdate}
-          size="big"
-          target="_blank"
-          variant="main"
-        >
-          {$t.newVersionButton}
-        </Button>
+        {#if !$isIos}
+          <Button
+            href="https://github.com/hplush/slowreader/releases"
+            icon={mdiUpdate}
+            size="big"
+            target="_blank"
+            variant="main"
+          >
+            {$t.newVersionButton}
+          </Button>
+        {/if}
       {:else}
         <Button
           href={getURL('home')}

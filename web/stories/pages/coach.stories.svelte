@@ -121,3 +121,21 @@
     <CoachPage page={pages.coach()} />
   </Scene>
 </Story>
+
+<Story
+  name="iOS"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene
+    categories={CATEGORIES}
+    oninit={() => {
+      addUsage(new Date(2026, 0, 1, 12))
+    }}
+    platform="ios"
+    route="coach"
+  >
+    <CoachPage page={pages.coach()} />
+  </Scene>
+</Story>

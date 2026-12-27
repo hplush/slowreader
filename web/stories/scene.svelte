@@ -92,6 +92,7 @@
   } from '../main/extension.ts'
   import { systemReducedMotion } from '../stores/media-queries.ts'
   import { hasHaptics, wrapperVersion } from '../wrapper/index.ts'
+  import { isIos } from '../wrapper/ios.ts'
   import {
     baseRouter,
     type PreparedResponse,
@@ -112,6 +113,7 @@
     network = 'free',
     oninit = () => {},
     passkeys = true,
+    platform,
     posts,
     reactions,
     responses = [],
@@ -129,6 +131,7 @@
     network?: NetworkType
     oninit?: () => void
     passkeys?: boolean
+    platform?: 'ios-side-menu' | 'ios'
     posts?: Partial<PostValue>[]
     reactions?: NewReaction[]
     responses?: [string, PreparedResponse | string][]
@@ -138,6 +141,11 @@
     share?: boolean
     user?: boolean
   } = $props()
+
+  const IOS_MENU_INSETS = {
+    'ios': { '--safe-bottom': '83px', '--safe-top': '59px' },
+    'ios-side-menu': { '--safe-bottom': '20px', '--safe-right': '84px' }
+  }
 
   let filled = $state(false)
 
@@ -228,7 +236,12 @@
     passkeyOnly.set(false)
     serverInfo.set(undefined)
     extensionState.set(false)
-    wrapperState.set(false)
+    wrapperState.set(platform ? 'connected' : false)
+    isIos.set(!!platform)
+    let insets = platform ? Object.entries(IOS_MENU_INSETS[platform]) : []
+    for (let [name, value] of insets) {
+      document.documentElement.style.setProperty(name, value)
+    }
     wrapperVersion.set(undefined)
     hasHaptics.set(false)
     installingExtension.set(false)
@@ -275,6 +288,10 @@
 
     onDestroy(() => {
       htmlObserver.disconnect()
+      isIos.set(false)
+      for (let [name] of insets) {
+        document.documentElement.style.removeProperty(name)
+      }
     })
 
     startScene(fillScene())
