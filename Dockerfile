@@ -105,6 +105,7 @@ COPY android/ android/
 COPY api/ api/
 COPY core/ core/
 COPY extension/ extension/
+COPY ios/ ios/
 COPY landings/ landings/
 COPY web/ web/
 COPY --from=demo /screenshots/ landings/screenshots/
