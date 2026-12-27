@@ -15,6 +15,7 @@ export const commonMessages = i18n('common', {
   dontClose: 'Do not close the app until it is finished',
   downloadingData: 'Downloading your data from the cloud',
   empty: 'The value is required',
+  error202: 'The site blocks feed readers',
   error400: 'Bad request',
   error401: 'The server shows it only to signed-in users',
   error403: 'The server refused to show it',

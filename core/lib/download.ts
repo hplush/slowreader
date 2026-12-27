@@ -288,6 +288,10 @@ export function createDownloadTask(
       if (controller.signal.aborted) {
         throw new DOMException('', 'AbortError')
       }
+      // AWS WAF sends its bot check as a successful response without content
+      if (response.status === 202 && text === '') {
+        throw new HTTPStatusError(202, url, text, response.headers)
+      }
 
       return createTextResponse(text, {
         headers: response.headers,

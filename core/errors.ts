@@ -259,7 +259,7 @@ export function isNoDomainError(error: unknown): boolean {
     : error instanceof Error && error.message.includes('ENOTFOUND')
 }
 
-type PopularErrors = 400 | 401 | 403 | 404 | 451
+type PopularErrors = 202 | 400 | 401 | 403 | 404 | 451
 
 export function errorToMessage(error: unknown): string {
   if (!(error instanceof Error)) {

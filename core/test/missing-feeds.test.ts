@@ -21,7 +21,14 @@ import {
   trackFeedError,
   waitLoading
 } from '../index.ts'
-import { cleanClient, expectWarning, startClient } from './utils.ts'
+import {
+  checkAndRemoveRequestMock,
+  cleanClient,
+  expectRequest,
+  expectWarning,
+  mockRequest,
+  startClient
+} from './utils.ts'
 
 function status(code: number, response = ''): HTTPStatusError {
   return new HTTPStatusError(code, 'https://a.com/rss', response, new Headers())
@@ -232,11 +239,18 @@ describe('missing feeds in refresh', () => {
     )
   })
 
-  test('does not track unchanged feed', async () => {
+  test('does not track unchanged and blocked feeds', async () => {
     let feed = await create({ loader: 'rss' })
+    let blocked = await create({ loader: 'atom', url: 'https://a.com/rss' })
     spyOn(loaders.rss, 'getPosts', () => createPostsList(() => 'unchanged'))
-    await refreshPosts()
+    mockRequest()
+    for (let i = 0; i < 3; i++) {
+      expectRequest('https://a.com/rss').andRespond(202, '', 'text/html')
+    }
+    await expectWarning(() => refreshPosts(), [status(202)])
+    checkAndRemoveRequestMock()
     equal((await reload(feed)).loaderData, null)
+    equal((await reload(blocked)).loaderData, null)
   })
 
   test('loads whole failing feed', async () => {

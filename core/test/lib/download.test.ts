@@ -114,6 +114,14 @@ describe('download', () => {
     equal(response1.url, 'https://example.com')
     equal(response1.text, 'Hi')
 
+    expectRequest('https://example.com').andRespond(202, 'Hi')
+    equal((await task.text('https://example.com')).text, 'Hi')
+
+    expectRequest('https://example.com').andRespond(202, '', 'text/html')
+    await rejects(task.text('https://example.com'), (e: Error) => {
+      return HTTPStatusError.is(e, [202])
+    })
+
     let sendText: ((text: string) => void) | undefined
     setRequestMethod(url => {
       return Promise.resolve({

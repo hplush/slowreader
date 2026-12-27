@@ -113,6 +113,7 @@ describe('errors', () => {
       message(401, '{"error":"Unauthorized: token not supplied"}'),
       commonMessages.get().error401
     )
+    equal(message(202, ''), commonMessages.get().error202)
     equal(message(404, ''), commonMessages.get().error404)
     equal(message(503, 'x'), commonMessages.get().error5xx)
     equal(message(418, 'x'), 'Feed server error: 418')

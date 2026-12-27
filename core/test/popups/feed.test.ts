@@ -148,7 +148,7 @@ describe('feed popup', () => {
     }, [])
   })
 
-  test('shows error if saved feed is not a feed anymore', async () => {
+  test('shows error if saved feed is not a feed or blocked', async () => {
     await addFeed(testFeed({ url: 'https://a.com/feed' }))
     expectRequest('https://a.com/feed').andRespond(
       200,
@@ -163,6 +163,16 @@ describe('feed popup', () => {
     equal(
       String(checkFeedPopup(popup).posts.get().error),
       'ParseError: No feed at https://a.com/feed'
+    )
+
+    await addFeed(testFeed({ url: 'https://b.com/feed' }))
+    expectRequest('https://b.com/feed').andRespond(202, '', 'text/html')
+    let blocked = openTestPopup('feed', 'https://b.com/feed')
+    await waitLoading(blocked.loading)
+    await checkFeedPopup(blocked).posts.loading
+    equal(
+      HTTPStatusError.is(checkFeedPopup(blocked).posts.get().error, [202]),
+      true
     )
   })
 
