@@ -90,7 +90,7 @@
     post.loader === 'coach' && !('origin' in post) ? post : undefined
   )
   let reacted = $derived.by(() => {
-    if (coach) return undefined
+    if (coach || post.expiresAt) return undefined
     if ('origin' in post) return post.reacted
     return post.feedId
       ? { feedId: post.feedId, id: post.id, url: post.url }
@@ -394,7 +394,7 @@
             </Button>
           </div>
         {/if}
-        {#if movable}
+        {#if movable && !post.expiresAt}
           <div class="feed-post_action">
             <Button
               aria-pressed={later}

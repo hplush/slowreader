@@ -258,7 +258,7 @@ export function loadPostsPage(
         "posts"."read", "posts"."title", "posts"."url", "posts"."author",
         "posts"."loaderData",
         "posts"."preview", "feeds"."protected", "posts"."quoted",
-        "posts"."paid", "posts"."replied",
+        "posts"."expiresAt", "posts"."paid", "posts"."replied",
         "posts"."repostedBy", "posts"."threadId", "posts"."unsupported",
         "posts"."warning", (SELECT COUNT(*) FROM "posts" AS "thread"
           WHERE "thread"."threadId" = "posts"."threadId"
@@ -299,7 +299,7 @@ export function loadPostsPage(
           WHERE "feeds"."id" = "posts"."feedId") AS "protected",
         (SELECT "loader" FROM "feeds"
           WHERE "feeds"."id" = "posts"."feedId") AS "loader",
-        "quoted", "lang", "poll", "loaderData",
+        "quoted", "lang", "poll", "loaderData", "expiresAt",
         "replied", "repostedBy", "threadId", "unsupported", "warning",
         (SELECT COUNT(*) FROM "posts" AS "thread"
           WHERE "thread"."feedId" = "posts"."feedId"
@@ -346,7 +346,7 @@ export function loadPostsRange(
         "posts"."read", "posts"."title", "posts"."url", "posts"."author",
         "posts"."loaderData",
         "posts"."preview", "feeds"."protected", "posts"."quoted",
-        "posts"."paid", "posts"."replied",
+        "posts"."expiresAt", "posts"."paid", "posts"."replied",
         "posts"."repostedBy", "posts"."threadId", "posts"."unsupported",
         "posts"."warning", (SELECT COUNT(*) FROM "posts" AS "thread"
           WHERE "thread"."threadId" = "posts"."threadId"
@@ -388,7 +388,7 @@ export function loadPostsRange(
           WHERE "feeds"."id" = "posts"."feedId") AS "protected",
         (SELECT "loader" FROM "feeds"
           WHERE "feeds"."id" = "posts"."feedId") AS "loader",
-        "quoted", "lang", "poll", "loaderData",
+        "quoted", "lang", "poll", "loaderData", "expiresAt",
         "replied", "repostedBy", "threadId", "unsupported", "warning",
         (SELECT COUNT(*) FROM "posts" AS "thread"
           WHERE "thread"."feedId" = "posts"."feedId"
@@ -609,7 +609,7 @@ export function trackChangedPosts(
         "posts"."read", "posts"."title", "posts"."url", "posts"."author",
         "posts"."loaderData",
         "posts"."preview", "feeds"."protected", "posts"."quoted",
-        "posts"."paid", "posts"."replied",
+        "posts"."expiresAt", "posts"."paid", "posts"."replied",
         "posts"."repostedBy", "posts"."threadId", "posts"."unsupported",
         "posts"."warning", (SELECT COUNT(*) FROM "posts" AS "thread"
           WHERE "thread"."threadId" = "posts"."threadId"

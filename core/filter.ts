@@ -412,7 +412,8 @@ async function* planReadings(
         chain,
         toFilterPost(withoutArticle(post), context)
       ).action
-      let reading = action ?? (feed ? getFeedReading(feed, account) : 'fast')
+      let reading =
+        action ?? (feed && !post.story ? getFeedReading(feed, account) : 'fast')
       if (reading === 'delete') {
         changes.delete.push(post.id)
       } else if (reading !== post.reading) {

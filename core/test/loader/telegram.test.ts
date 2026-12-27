@@ -899,6 +899,262 @@ describe('telegram loader', () => {
     )
   })
 
+  test('loads stories of channels', async () => {
+    let now = Math.round(Date.now() / 1000)
+    function story(id: number, fields: object = {}): TelegramObject {
+      return {
+        '@type': 'story',
+        'can_be_forwarded': true,
+        'caption': { '@type': 'formattedText', 'text': `Story ${id}` },
+        'content': {
+          '@type': 'storyContentPhoto',
+          'photo': {
+            '@type': 'photo',
+            'sizes': [
+              { height: 1280, photo: file(12, 1000), type: 'y', width: 720 },
+              { height: 640, photo: file(11, 100), type: 'x', width: 360 }
+            ]
+          }
+        },
+        'date': now - 3600,
+        id,
+        'is_posted_to_chat_page': false,
+        ...fields
+      }
+    }
+    function video(id: number): object {
+      return {
+        '@type': 'storyVideo',
+        'height': 1280,
+        'thumbnail': {
+          '@type': 'thumbnail',
+          'file': file(21, 50),
+          'format': { '@type': 'thumbnailFormatJpeg' },
+          'height': 320,
+          'width': 180
+        },
+        'video': file(id, 5000),
+        'width': 720
+      }
+    }
+    function repost(origin: object): object {
+      return { repost_info: { '@type': 'storyRepostInfo', origin } }
+    }
+    let saved: Record<number, TelegramObject> = {
+      1: story(1),
+      2: story(2, {
+        caption: { '@type': 'formattedText', 'text': '' },
+        content: {
+          '@type': 'storyContentVideo',
+          'alternative_video': video(22),
+          'video': video(23)
+        }
+      }),
+      3: story(
+        3,
+        repost({
+          '@type': 'storyOriginPublicStory',
+          'chat_id': -1000000000006,
+          'story_id': 7
+        })
+      ),
+      4: story(4),
+      6: story(6, { date: now - 3 * 86400, is_posted_to_chat_page: true }),
+      7: story(7, { can_be_forwarded: false }),
+      // Premium author can show it for 48 hours
+      8: story(8, { date: now - 30 * 3600 }),
+      9: story(9, { content: { '@type': 'storyContentUnsupported' } }),
+      10: story(
+        10,
+        repost({ '@type': 'storyOriginHiddenUser', 'poster_name': 'Hidden' })
+      ),
+      11: story(
+        11,
+        repost({
+          '@type': 'storyOriginPublicStory',
+          'chat_id': 100,
+          'story_id': 8
+        })
+      )
+    }
+    function sendStories(chatId: number, ids: number[]): void {
+      sendTelegramUpdate({
+        '@type': 'updateChatActiveStories',
+        'active_stories': {
+          '@type': 'chatActiveStories',
+          'chat_id': chatId,
+          'stories': ids.map(id => ({
+            '@type': 'storyInfo',
+            'is_live': id === 4,
+            'story_id': id
+          }))
+        }
+      })
+    }
+    let parts = [
+      () => {
+        for (let id of [-1000000000005, -1000000000008]) {
+          sendTelegramUpdate({ '@type': 'updateNewChat', 'chat': news(id, 0) })
+        }
+        sendStories(-1000000000005, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+      },
+      () => {
+        sendTelegramUpdate({
+          '@type': 'updateNewChat',
+          'chat': {
+            '@type': 'chat',
+            'id': 100,
+            'type': { '@type': 'chatTypePrivate', 'user_id': 100 }
+          }
+        })
+        sendStories(100, [1])
+      }
+    ]
+    testTelegram.answers.loadActiveStories = () => {
+      let part = parts.shift()
+      if (!part) return fail('Not Found', 404)
+      part()
+      return { '@type': 'ok' }
+    }
+    testTelegram.answers.getStory = ({ story_id: id }) => {
+      return saved[Number(id)] ?? fail('Not Found', 404)
+    }
+    testTelegram.answers.getChat = ({ chat_id: id }) => {
+      return { ...news(id, 0), title: 'Source' }
+    }
+    testTelegram.answers.getSupergroup = {
+      '@type': 'supergroup',
+      'usernames': { '@type': 'usernames', 'active_usernames': ['source'] }
+    }
+    testTelegram.answers.getUser = USER
+
+    let auth = {
+      account: testAccount({ credentials: null, service: 'telegram' }),
+      device: 'name',
+      expire: () => Promise.resolve(),
+      reload: () => Promise.resolve(undefined),
+      save: () => Promise.resolve()
+    }
+    let feed = testFeed({
+      id: 'feed',
+      loader: 'telegram',
+      loaderData: '{"id":"-1000000000005"}',
+      url: 'https://t.me/news'
+    })
+    let loaded = await account.getStories!(auth, [
+      feed,
+      testFeed({ id: 'silent', loaderData: '{"id":"-1000000000008"}' }),
+      testFeed({ id: 'archived', loaderData: '{"id":"-1000000000009"}' })
+    ])
+    deepEqual([...loaded.keys()], ['feed'])
+    let { loaderData, posts } = loaded.get('feed')!
+    deepEqual(
+      posts.map(post => post.originId),
+      [1, 2, 3, 6, 7, 8, 9, 10, 11].map(id => `story/${id}`)
+    )
+    let [photoStory, videoStory, reposted, inProfile, closed] = posts
+    deepEqual(photoStory, {
+      expiresAt: now - 3600 + 2 * 86400,
+      full: '<p>Story 1</p>',
+      media: [
+        {
+          copies: [{ url: 'telegram:5/story/1/x', width: 360 }],
+          type: 'image',
+          url: 'telegram:5/story/1'
+        }
+      ],
+      mediaSizes: [{ bytes: 1000, height: 1280, width: 720 }],
+      originId: 'story/1',
+      publishedAt: now - 3600,
+      story: true,
+      url: 'https://t.me/news/s/1'
+    })
+    equal(videoStory!.full, undefined)
+    deepEqual(videoStory!.media, [
+      {
+        poster: 'telegram:5/story/2/poster',
+        type: 'video',
+        url: 'telegram:5/story/2'
+      }
+    ])
+    deepEqual(reposted!.author, {
+      title: 'Source',
+      url: 'https://t.me/source'
+    })
+    deepEqual(reposted!.repostedBy, { title: 'News', url: 'https://t.me/news' })
+    equal(inProfile!.expiresAt, undefined)
+    deepEqual(
+      [closed!.full, closed!.media, closed!.unsupported],
+      ['<p>Story 7</p>', undefined, true]
+    )
+    equal(posts.at(-3)!.unsupported, true)
+    deepEqual(posts.at(-2)!.author, { title: 'Hidden' })
+    deepEqual(posts.at(-1)!.author, {
+      avatar: 'telegram:user/100/avatar/me-1',
+      title: 'Jane Doe',
+      url: 'https://t.me/jane'
+    })
+    equal(getRequestTypes().includes('openStory'), false)
+
+    equal(loaderData, '{"id":"-1000000000005","lastStory":"11"}')
+    equal((await account.getStories!(auth, [{ ...feed, loaderData }])).size, 0)
+    sendStories(-1000000000005, [10, 11, 12])
+    saved[12] = story(12)
+    let next = await account.getStories!(auth, [{ ...feed, loaderData }])
+    deepEqual(
+      next.get('feed')!.posts.map(post => post.originId),
+      ['story/12']
+    )
+    sendStories(-1000000000005, [7])
+    equal(
+      testTelegram.requests.some(i => i.story_poster_chat_id === 100),
+      false
+    )
+
+    let shielded = await account.getStories!(auth, [
+      { ...feed, protected: true }
+    ])
+    let copied = shielded
+      .get('feed')!
+      .posts.find(i => i.originId === 'story/7')!
+    deepEqual([copied.media?.length, copied.unsupported], [1, undefined])
+
+    testTelegram.answers.getStory = fail('Broken', 500)
+    await rejects(account.getStories!(auth, [feed]), { message: 'Broken' })
+    testTelegram.answers.loadActiveStories = fail('Broken list', 500)
+    await rejects(account.getStories!(auth, [feed]), {
+      message: 'Broken list'
+    })
+
+    testTelegram.answers.loadActiveStories = fail('Not Found', 404)
+    sendTelegramUpdate(state('Closed'))
+    equal((await account.getStories!(auth, [feed])).size, 0)
+
+    let { getMedia, getPostSource } = loaders.telegram
+    deviceSessions.set({ own: { device: 'name', service: 'telegram' } })
+    testTelegram.answers.getStory = ({ story_id: id }) => saved[Number(id)]!
+    testTelegram.answers.downloadFile = ({ file_id: id }) => ({
+      '@type': 'file',
+      id,
+      'size': 5
+    })
+    testTelegram.files = {
+      11: new Blob(['small']),
+      12: new Blob(['photo']),
+      21: new Blob(['cover']),
+      22: new Blob(['h.264'])
+    }
+    for (let [url, content] of [
+      ['telegram:5/story/1', 'photo'],
+      ['telegram:5/story/1/x', 'small'],
+      ['telegram:5/story/2', 'h.264'],
+      ['telegram:5/story/2/poster', 'cover']
+    ] as const) {
+      equal(await (await getMedia!(url)!).text(), content)
+    }
+    equal(((await getPostSource(feed, 'story/3')) as TelegramObject).id, 3)
+  })
+
   test('loads forwards, replies, link previews, and polls', async () => {
     function text(value: string): object {
       return { '@type': 'formattedText', 'entities': [], 'text': value }
@@ -3371,7 +3627,7 @@ describe('telegram loader', () => {
       testFeed({
         accountId,
         loader: 'telegram',
-        loaderData: '{"id":"-1001"}',
+        loaderData: '{"id":"-1001","lastStory":"7"}',
         url: 'https://t.me/news'
       })
     )
@@ -3475,6 +3731,9 @@ describe('telegram loader', () => {
       testTelegram.requests = []
       await refreshPosts()
       deepEqual(refreshErrors.get(), [])
+      testTelegram.requests = testTelegram.requests.filter(i => {
+        return i['@type'] !== 'loadActiveStories'
+      })
       return (await loadPosts())
         .map(post => post.url!.replace('https://t.me/c/', ''))
         .toSorted((a, b) => a.localeCompare(b))
@@ -4898,6 +5157,12 @@ describe('telegram loader', () => {
       'tg://privatepost?channel=123&post=5'
     )
     equal(toAppLink('https://t.me/c/123'), undefined)
+    equal(
+      toAppLink('https://t.me/channel/s/12'),
+      'tg://resolve?domain=channel&story=12'
+    )
+    equal(toAppLink('https://t.me/c/123/s/12'), undefined)
+    equal(toAppLink('https://'), undefined)
     equal(toAppLink('https://t.me/+a-B_1'), 'tg://join?invite=a-B_1')
     equal(toAppLink('https://t.me/joinchat/a-B_1'), 'tg://join?invite=a-B_1')
     equal(toAppLink('https://t.me/addstickers/pack'), undefined)

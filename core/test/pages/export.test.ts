@@ -126,6 +126,7 @@ describe('export page', () => {
       query: 'include(text)'
     })
     let post = await addPost(testPost({ feedId: feed }))
+    await addPost(testPost({ expiresAt: 9999999999, feedId: feed }))
     await setPostReaction(
       { feedId: feed, id: post, url: 'http://a.com/1' },
       'dislike'
@@ -200,6 +201,7 @@ describe('export page', () => {
         {
           accountId: null,
           author: null,
+          expiresAt: null,
           feedId: feed,
           full: null,
           id: post,
@@ -223,6 +225,7 @@ describe('export page', () => {
           repostedBy: null,
           signals: null,
           sortedAt: 1000,
+          story: null,
           threadId: null,
           title: null,
           unsupported: null,

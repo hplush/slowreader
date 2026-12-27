@@ -236,6 +236,16 @@ export interface AccountLoader<Data = unknown> {
   ): PostsList
 
   /**
+   * New stories by feed ID. They are outside of the feed’s order, so refresh
+   * does not move feed’s marker by them and the loader keeps own marker
+   * in `loaderData`, which is saved together with posts.
+   */
+  getStories?(
+    auth: AccountAuth,
+    feeds: Pick<FeedValue, 'id' | 'loaderData' | 'protected' | 'url'>[]
+  ): Promise<Map<string, { loaderData: string; posts: ParsedPost[] }>>
+
+  /**
    * Call the listener with `loaderData` of the feed, when the service told
    * about its new post by itself. The app loads new posts of this feed
    * at once instead of waiting for the next refresh.

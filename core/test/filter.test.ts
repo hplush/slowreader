@@ -286,6 +286,9 @@ describe('filter', () => {
       orphan: await addPost(testPost({ feedId: 'deleted', title: 'x' })),
       own: await addPost(
         testPost({ accountId: account.id, feedId: null, title: 'x' })
+      ),
+      story: await addPost(
+        testPost({ feedId: byAccount, story: true, title: 'z' })
       )
     }
 
@@ -294,19 +297,22 @@ describe('filter', () => {
       [posts.byAccount]: 'slow',
       [posts.feed]: 'slow',
       [posts.orphan]: 'fast',
-      [posts.own]: 'slow'
+      [posts.own]: 'slow',
+      [posts.story]: 'fast'
     })
 
     await deleteFilter(slowFilter)
+    await changeFeed(byAccount, { reading: 'slow' })
     deepEqual(await readings(), {
       [posts.byAccount]: 'slow',
       [posts.feed]: 'fast',
       [posts.orphan]: 'fast',
-      [posts.own]: 'fast'
+      [posts.own]: 'fast',
+      [posts.story]: 'fast'
     })
 
     let y = await addPost(testPost({ feedId: feed, title: 'y' }))
-    await addFilter({ action: 'delete', query: '"x" or "y"' })
+    await addFilter({ action: 'delete', query: '"x" or "y" or is:story' })
     deepEqual(Object.keys(await readings()), [posts.orphan])
     equal(await loadPost(y), undefined)
   })

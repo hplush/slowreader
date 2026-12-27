@@ -19,6 +19,7 @@ import {
   DEFAULT_REFRESH_STATISTICS,
   deleteAccount,
   deleteFeed,
+  deletePost,
   downloadingCloudData,
   fastPostsMaxAge,
   type FeedValue,
@@ -1144,19 +1145,38 @@ describe('refresh', () => {
     deepEqual(await getPostKeys('originId'), ['fast1', 'slow10'])
   })
 
-  test('deletes posts of deleted feeds', async () => {
-    let feedId = await addFeed(testFeed({ loader: 'rss' }))
+  test('deletes expired posts and posts of deleted feeds', async () => {
+    let now = Math.round(Date.now() / 1000)
+    let feedId = await addFeed(
+      testFeed({ lastOriginId: 'expired', loader: 'rss' })
+    )
     spyOn(loaders.rss, 'getPosts', () => {
-      return createPostsList(() => Promise.resolve([[], undefined]))
+      return createPostsList(() =>
+        Promise.resolve([[{ originId: 'expired' }], undefined])
+      )
     })
     await addPost([
+      testPost({ expiresAt: now - 1, feedId, originId: 'expired' }),
+      testPost({
+        expiresAt: now - 1,
+        feedId,
+        originId: 'read',
+        read: 1,
+        readAt: now
+      }),
+      testPost({ expiresAt: now + 3600, feedId, originId: 'expiring' }),
       testPost({ feedId, originId: 'feed' }),
       testPost({ feedId: 'deleted', originId: 'orphan' }),
       testPost({ feedId: null, later: 1000, originId: 'later' }),
       testPost({ accountId: 'account', feedId: null, originId: 'account' })
     ])
     await refreshPosts()
-    deepEqual(await getPostKeys('originId'), ['account', 'feed', 'later'])
+    deepEqual(await getPostKeys('originId'), [
+      'account',
+      'expiring',
+      'feed',
+      'later'
+    ])
   })
 
   test('deletes posts read more than a day ago before refresh', async () => {
@@ -1396,6 +1416,86 @@ describe('refresh of accounts', () => {
     let feed = await loadFeed(virtual)
     equal(feed!.lastOriginId, 'b1')
     equal(feed!.lastPublishedAt, 300)
+  })
+
+  test('adds stories outside of the feed’s order', async t => {
+    let now = Math.round(Date.now() / 1000)
+    let accountId = await addAccount(syncedAccount({ lastPublishedAt: now }))
+    let feedId = await addFeed(
+      testFeed({
+        accountId,
+        lastOriginId: '5',
+        lastPublishedAt: now,
+        loader: 'mastodon',
+        reading: 'slow'
+      })
+    )
+    await addFilter({ action: 'delete', query: 'is:story and "spam"' })
+    await addFilter({ action: 'slow', query: 'is:story and "useful"' })
+    spyTimeline([])
+    t.after(() => {
+      delete loaders.mastodon.account!.getStories
+    })
+    let texts = ['fun', 'spam', 'useful']
+    signedIn.getStories = (auth, feeds) => {
+      equal(auth.account.id, accountId)
+      deepEqual(
+        feeds.map(feed => feed.id),
+        [feedId]
+      )
+      if (feeds[0]!.loaderData === 'last') return Promise.resolve(new Map())
+      return Promise.resolve(
+        new Map([
+          [
+            feedId,
+            {
+              loaderData: 'last',
+              posts: texts.map(full => ({
+                full,
+                originId: `story/${full}`,
+                publishedAt: now - 3600,
+                story: true
+              }))
+            }
+          ]
+        ])
+      )
+    }
+
+    async function getReadings(): Promise<string[]> {
+      return (await loadSorted()).map(i => `${i.originId} ${i.reading}`)
+    }
+    await refreshPosts()
+    deepEqual(await getReadings(), ['story/fun fast', 'story/useful slow'])
+    equal(refreshStatistics.get().foundFast, 1)
+    equal(refreshStatistics.get().foundSlow, 1)
+
+    await deletePost((await loadPosts()).map(post => post.id))
+    await refreshPosts()
+    equal((await loadPosts()).length, 0)
+    equal(refreshStatistics.get().foundFast, 0)
+    equal((await loadFeed(feedId))!.lastOriginId, '5')
+    equal((await loadFeed(feedId))!.lastPublishedAt, now)
+
+    signedIn.getStories = () => Promise.reject(new Error('No stories'))
+    await expectWarning(() => refreshPosts(), [new Error('No stories')])
+    equal(refreshStatus.get(), 'done')
+    deepEqual(refreshErrors.get(), [])
+
+    signedIn.getStories = () => {
+      stopRefreshing()
+      return Promise.resolve(
+        new Map([
+          [
+            feedId,
+            { loaderData: 'stopped', posts: [{ originId: 'story/stopped' }] }
+          ]
+        ])
+      )
+    }
+    await refreshPosts()
+    equal((await loadPosts()).length, 0)
+    equal((await loadFeed(feedId))!.loaderData, 'last')
   })
 
   test('applies feed and global filters to the timeline', async () => {
@@ -1909,11 +2009,11 @@ describe('auto refresh', () => {
     })
 
     autoRefresh.set('never')
-    await refreshPosts({ auto: true })
+    await refreshPosts({ auto: 'start' })
     equal(load.callCount, 0)
 
     autoRefresh.set('always')
-    await refreshPosts({ auto: true })
+    await refreshPosts({ auto: 'start' })
     equal(load.callCount, 1)
     ok(Date.now() - lastRefresh.get() < 1000)
   })
@@ -1926,11 +2026,11 @@ describe('auto refresh', () => {
     })
     autoRefresh.set('free')
 
-    await refreshPosts({ auto: true })
+    await refreshPosts({ auto: 'start' })
     equal(load.callCount, 0)
 
     setTestNetwork({ saveData: false, type: 'free' })
-    await refreshPosts({ auto: true })
+    await refreshPosts({ auto: 'start' })
     equal(load.callCount, 1)
   })
 
@@ -1942,7 +2042,7 @@ describe('auto refresh', () => {
     autoRefresh.set('always')
     saveDataMode.set('on')
 
-    await refreshPosts({ auto: true })
+    await refreshPosts({ auto: 'start' })
     equal(load.callCount, 0)
 
     await refreshPosts()
@@ -1957,21 +2057,21 @@ describe('auto refresh', () => {
     autoRefresh.set('always')
 
     lastRefresh.set(Date.now() - 60_000)
-    await refreshPosts({ auto: true })
+    await refreshPosts({ auto: 'start' })
     equal(load.callCount, 0)
 
     lastRefresh.set(Date.now() - 600_000)
-    await refreshPosts({ auto: true })
+    await refreshPosts({ auto: 'start' })
     equal(load.callCount, 1)
     ok(Date.now() - lastRefresh.get() < 1000)
 
-    await refreshPosts({ auto: true })
+    await refreshPosts({ auto: 'start' })
     equal(load.callCount, 1)
   })
 
   test('does not auto refresh without feeds or at night', async () => {
     autoRefresh.set('always')
-    await refreshPosts({ auto: true })
+    await refreshPosts({ auto: 'start' })
     equal(refreshStatus.get(), 'no')
 
     await addFeed(testFeed({ loader: 'rss', url: 'https://one.com/' }))
@@ -1985,14 +2085,17 @@ describe('auto refresh', () => {
     nightLock.set({ enabled: true, from: 0, to: 24 })
     // Only the night lock must stop it, not the refresh above
     lastRefresh.set(0)
-    await refreshPosts({ auto: true })
+    await refreshPosts({ auto: 'start' })
     equal(refreshStatus.get(), 'no')
     equal(load.callCount, 0)
     equal(follows.callCount, 0)
   })
 
   test('refreshes every 15 minutes by user setting', async () => {
-    await addFeed(testFeed({ loader: 'rss', url: 'https://one.com/' }))
+    let feedId = await addFeed(
+      testFeed({ loader: 'rss', url: 'https://one.com/' })
+    )
+    await addPost(testPost({ expiresAt: 1, feedId }))
     let load = spyOn(loaders.rss, 'getPosts', () => {
       return createPostsList(() => Promise.resolve([[], undefined]))
     })
@@ -2023,6 +2126,11 @@ describe('auto refresh', () => {
     passMinutes(2)
     equal(isRefreshing.get(), false)
     equal(load.callCount, 1)
+
+    equal((await loadPosts()).length, 1)
+    saveDataMode.set('auto')
+    await refreshPosts({ auto: 'start' })
+    equal((await loadPosts()).length, 0)
   })
 
   test('stops refresh after long freeze', async () => {

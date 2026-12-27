@@ -83,8 +83,11 @@ describe('views', () => {
     let post2 = await addPost(testPost({ feedId: feed1 }))
     let post3 = await addPost(testPost({ feedId: feed2 }))
     let own = await addPost(testPost({ accountId: 'account', feedId: null }))
+    let expiring = await addPost(
+      testPost({ expiresAt: 9999999999, feedId: feed1 })
+    )
 
-    await changeRead([post1, post2, post3, own], true)
+    await changeRead([post1, post2, post3, own, expiring], true)
     deepEqual(seenBuffer.get()!.feeds, { [feed1]: 2, [feed2]: 1 })
     deepEqual(Object.fromEntries(seen.get()), { [feed1]: 2, [feed2]: 1 })
     deepEqual(await loadViews(), [])

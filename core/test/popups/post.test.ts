@@ -165,14 +165,35 @@ describe('post popup', () => {
     equal((await getTables().reactions.load()).length, 1)
   })
 
-  test('does not track reaction to coach message', async () => {
+  test('does not track reaction to coach and disappearing posts', async () => {
     await addFeed(testFeed({ id: COACH_FEED, loader: 'coach' }))
     let id = await addPost(testPost({ feedId: COACH_FEED }))
     let popup = openTestPopup('post', `id:${id}`)
     await waitLoading(popup.loading)
     equal(checkLoadedPopup(popup).reacted, undefined)
     equal(checkLoadedPopup(popup).loader, 'coach')
+
+    let url = 'https://example.com/'
+    let expiresAt = 9999999999
+    let feedId = await addFeed(testFeed({ url }))
+    let saved = await addPost(testPost({ expiresAt, feedId }))
+    let preview = getPostPopupParam({
+      loader: 'rss',
+      origin: {
+        author: { title: 'Feed', url },
+        expiresAt,
+        id: '1',
+        originId: '1',
+        url: 'https://example.com/1'
+      }
+    })
+    for (let param of [`read:${saved}`, preview]) {
+      let expiring = openTestPopup('post', param)
+      await waitLoading(expiring.loading)
+      equal(checkLoadedPopup(expiring).reacted, undefined)
+    }
     equal((await getTables().reactions.load()).length, 0)
+    equal((await getTables().samples.load()).length, 0)
   })
 
   test('shows reaction to deleted post opened by URL', async () => {

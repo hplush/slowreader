@@ -63,7 +63,8 @@ export async function sendReadPositions(): Promise<void> {
 
 /**
  * Read position marks all older posts as read in Telegram too, so it is only
- * the newest read post without unread posts under it.
+ * the newest read post without unread posts under it. Stories have own
+ * numbers and are not a part of the channel’s history.
  */
 async function queueReadPositions(postIds: string[]): Promise<void> {
   let feeds = await getCrdt().select<{ id: string; loader: LoaderName }>`
@@ -78,13 +79,15 @@ async function queueReadPositions(postIds: string[]): Promise<void> {
     if (!loaders[feed.loader].account?.setReadPosition) continue
     let [position] = await getCrdt().select<ReadPosition>`
       SELECT "originId" AS "postOriginId", "sortedAt" FROM "posts"
-      WHERE "feedId" = ${feed.id} AND "read" > 0 AND "sortedAt" < COALESCE(
-        (
-          SELECT MIN("sortedAt") FROM "posts"
-          WHERE "feedId" = ${feed.id} AND "read" = 0
-        ),
-        9007199254740991
-      )
+      WHERE "feedId" = ${feed.id} AND "read" > 0 AND "story" IS NOT TRUE
+        AND "sortedAt" < COALESCE(
+          (
+            SELECT MIN("sortedAt") FROM "posts"
+            WHERE "feedId" = ${feed.id} AND "read" = 0
+              AND "story" IS NOT TRUE
+          ),
+          9007199254740991
+        )
       ORDER BY "sortedAt" DESC LIMIT 1
     `
     if (

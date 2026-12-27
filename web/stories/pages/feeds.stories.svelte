@@ -858,6 +858,14 @@
     }}
     posts={[
       {
+        expiresAt: 9999999999,
+        feedId: 'shop',
+        full: '<p>Disappearing post can not be liked or saved for later</p>',
+        publishedAt: 3,
+        reading: 'slow',
+        url: 'https://t.me/shop/s/12'
+      },
+      {
         feedId: 'shop',
         full:
           '<p>Text can not be selected or copied. The image has no menu ' +

@@ -102,6 +102,7 @@ alt:"screenshot"
 poll:"vote"
 is:poll
 is:paid
+is:story
 is:edited
 has:gif
 ```

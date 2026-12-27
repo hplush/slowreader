@@ -282,7 +282,13 @@ export function getTestEnvironment(): Environment {
   testHistory = []
   testOAuthPages = []
   testTelegram = {
-    answers: {},
+    answers: {
+      loadActiveStories: {
+        '@type': 'error',
+        'code': 404,
+        'message': 'Not Found'
+      }
+    },
     connecting: false,
     destroyed: [],
     files: {},

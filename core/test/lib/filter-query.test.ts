@@ -327,6 +327,8 @@ describe('filter query', () => {
     equal(check('is:poll', {}), false)
     equal(check('is:paid', { paid: true }), true)
     equal(check('is:paid', { paid: null }), false)
+    equal(check('is:story', { story: true }), true)
+    equal(check('is:story', { story: null }), false)
     equal(check('is:edited', { updatedAt: -1 }), true)
     equal(check('is:edited', { updatedAt: null }), false)
     equal(check('has:warning', { warning: 'a' }), true)

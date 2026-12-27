@@ -145,8 +145,14 @@ describe('read sync', () => {
 
   test('tells the service the newest post without unread posts under it', async () => {
     let [first, second, third] = await addPosts(feedId, 3)
+    let story = await addPost(
+      testPost({ feedId, originId: 'story/2', sortedAt: 2000, story: true })
+    )
+    await addPost(
+      testPost({ feedId, originId: 'story/1', sortedAt: 500, story: true })
+    )
 
-    await changeRead([third!], true)
+    await changeRead([third!, story], true)
     deepEqual(readPositions.get(), {})
 
     await moveToLaterById(first!)

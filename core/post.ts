@@ -59,6 +59,7 @@ export type LoadedAuthor = { loaderData?: string } & PostAuthor
 export type ParsedPost = {
   author?: LoadedAuthor
   dynamic?: 'recommended' | 'sponsored'
+  expiresAt?: number
   /**
    * Home timeline shows it by this followed hashtag, the author could be
    * not followed. Not saved to the database.
@@ -104,6 +105,7 @@ export type ParsedPost = {
   repostedPart?: true
   sortedAt?: number
   selfReplyTo?: string
+  story?: true
   threadId?: string
   title?: string
   unsupported?: true
@@ -188,7 +190,7 @@ export type ReaderPostWith<Media> = {
   | 'title'
   | 'unsupported'
   | 'warning'
-> & { later?: null | number } & PostCardText
+> & { expiresAt?: null | number; later?: null | number } & PostCardText
 
 export type CardAuthor = { handle: string | undefined } & PostAuthor
 
@@ -291,16 +293,17 @@ export function loadPosts(): Promise<PostValue[]> {
 
 /**
  * Posts for the export file, in chunks, to not keep all of them in memory.
- * Without posts of protected feeds: their authors forbid to save them.
+ * Without posts of protected feeds, since their authors forbid to save them,
+ * and posts, which must disappear.
  */
 export function loadPostsForExport(
   limit: number,
   offset: number
 ): Promise<PostValue[]> {
   return getTables().posts.load`
-    WHERE "feedId" IS NULL OR "feedId" NOT IN (
+    WHERE "expiresAt" IS NULL AND ("feedId" IS NULL OR "feedId" NOT IN (
       SELECT "id" FROM "feeds" WHERE "protected" IS TRUE
-    )
+    ))
     ORDER BY "publishedAt" DESC LIMIT ${limit} OFFSET ${offset}
   `
 }
@@ -446,6 +449,13 @@ export async function deleteFastPostsBefore(time: number): Promise<void> {
   if (rows.length > 0) await deletePost(rows.map(row => row.id))
 }
 
+export async function deleteExpiredPosts(): Promise<void> {
+  let rows = await getCrdt().select<{ id: string }>`
+    SELECT "id" FROM "posts" WHERE "expiresAt" <= ${nowInSeconds()}
+  `
+  if (rows.length > 0) await deletePost(rows.map(row => row.id))
+}
+
 const HISTORY_SECONDS = 86400
 
 async function deleteReadPostsBefore(time: number): Promise<void> {
@@ -543,11 +553,13 @@ export async function changeRead(
       `
     })
   )
+  // Expiring posts can’t be liked and would make the feed look worse
   let seen = await getCrdt().select<{ count: number; feedId: string }>`
     SELECT "feedId", COUNT(*) AS "count" FROM "posts"
-    WHERE "feedId" IS NOT NULL AND ("read" = 0) = ${read ? 1 : 0} AND "id" IN (
-      SELECT "value" FROM json_each(${JSON.stringify(postIds)})
-    )
+    WHERE "feedId" IS NOT NULL AND "expiresAt" IS NULL
+      AND ("read" = 0) = ${read ? 1 : 0} AND "id" IN (
+        SELECT "value" FROM json_each(${JSON.stringify(postIds)})
+      )
     GROUP BY "feedId"
   `
   let ids = [...postIds, ...parts.flat().map(part => part.id)]
@@ -796,6 +808,7 @@ export function testPost(post: Partial<PostValue> = {}): PostValue {
   return {
     accountId: null,
     author: null,
+    expiresAt: null,
     feedId: 'feed-1',
     full: null,
     id: `post-${testPostId}`,
@@ -819,6 +832,7 @@ export function testPost(post: Partial<PostValue> = {}): PostValue {
     repostedBy: null,
     signals: null,
     sortedAt: post.publishedAt ?? 1000,
+    story: null,
     threadId: null,
     title: null,
     unsupported: null,

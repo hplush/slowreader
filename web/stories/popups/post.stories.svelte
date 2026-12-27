@@ -688,15 +688,17 @@
       loaders.telegram.getMedia = url => {
         return fetch(url === 'telegram:5/3' ? videoExample : imgExample)
       }
-      open()()
+      open(true)()
     }}
     posts={[
       {
+        expiresAt: 9999999999,
         feedId: 'feed',
         full:
           '<p>The channel forbids copying. Text can not be selected ' +
           'or copied. Image and video have no menu to save them ' +
-          'and can not be dragged out. The post is hidden on print.</p>',
+          'and can not be dragged out. The post is hidden on print. ' +
+          'It will disappear, so it can not be liked or saved for later.</p>',
         media: [
           { type: 'image', url: 'telegram:5/4' },
           {

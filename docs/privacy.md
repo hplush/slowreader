@@ -36,7 +36,7 @@ With the extension, the app downloads them directly, so these websites see your 
 
 The app connects from your device right to Telegram, not through our proxy. So Telegram sees your IP address, and our servers never get your credentials.
 
-The app signs in to your whole Telegram account, because Telegram can’t give access only to channels. The app loads only channels. It never saves or sends your private chats.
+The app signs in to your whole Telegram account, because Telegram can’t give access only to channels. The app loads only channels and their stories. It never saves or sends your private chats and stories of your contacts.
 
 Posts you read here are marked as read in Telegram.
 
@@ -80,4 +80,4 @@ If you email us, we use your email address and message only to answer you. We de
 
 ## Changes
 
-We may change this policy at any time. Check this page for the latest version. Last change: November 28, 2026. See <a href="https://github.com/hplush/slowreader/commits/main/docs/privacy.md" target="_blank">the history of changes</a> of this policy.
+We may change this policy at any time. Check this page for the latest version. Last change: December 27, 2026. See <a href="https://github.com/hplush/slowreader/commits/main/docs/privacy.md" target="_blank">the history of changes</a> of this policy.

@@ -231,12 +231,13 @@ export async function returnFromLater(
   let feed = feedId ? await loadFeed(feedId) : undefined
   let account = accountId ? await loadAccount(accountId) : undefined
   if (!feed && !account) return
-  let reading = feed
-    ? getFeedReading(
-        feed,
-        feed.accountId ? await loadAccount(feed.accountId) : undefined
-      )
-    : 'fast'
+  let reading: PostValue['reading'] =
+    feed && !post.story
+      ? getFeedReading(
+          feed,
+          feed.accountId ? await loadAccount(feed.accountId) : undefined
+        )
+      : 'fast'
   let parts = post.threadId
     ? await loadThreadPosts((feed ?? account)!.id, post.threadId)
     : [post]
@@ -306,6 +307,7 @@ function toLaterPost(
     reading: 'slow',
     replied: origin.replied,
     sortedAt: date,
+    story: origin.story,
     title: origin.title,
     unsupported: origin.unsupported,
     url: origin.url,

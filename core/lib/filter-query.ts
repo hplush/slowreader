@@ -74,6 +74,7 @@ export type FilterSource = {
   repostedBy?: null | object
   selfReplyTo?: null | string
   signals?: null | PostSignals
+  story?: boolean | null
   threadId?: null | string
   title?: null | string
   updatedAt?: null | number
@@ -435,6 +436,7 @@ const TERMS = new Map<string, TermDefinition>([
         ['quote', post => !!post.source.quoted],
         ['reply', post => !!post.source.replied],
         ['repost', post => !!post.source.repostedBy],
+        ['story', post => !!post.source.story],
         [
           'thread',
           post => {

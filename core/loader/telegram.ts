@@ -187,6 +187,7 @@ interface Session {
   premium: boolean
   sponsored: Map<string, TelegramObject>
   state: TelegramObject | undefined
+  storiesByChannel: Map<number, Record<string, unknown>[]>
   /**
    * Videos by file ID. TDLib downloads only one part of the file
    * at a time, so the next part waits for `tail`. TDLib keeps the parts
@@ -296,8 +297,8 @@ function trackPositions(
 }
 
 // Channel can change the username, but not the ID
-function toLoaderData(chatId: unknown): string {
-  return JSON.stringify({ id: String(chatId) })
+function toLoaderData(chatId: unknown, lastStory?: string): string {
+  return JSON.stringify({ id: String(chatId), lastStory })
 }
 
 let newsListeners = new Set<(loaderData: string) => void>()
@@ -331,6 +332,15 @@ function trackChat(
     channel.title = update.title
   } else if (update['@type'] === 'updateChatPhoto' && channel) {
     channel.photo = update.photo
+  } else if (
+    update['@type'] === 'updateChatActiveStories' &&
+    isObject(update.active_stories)
+  ) {
+    let { chat_id: chatId, stories } = update.active_stories
+    // Telegram also sends stories of user’s friends, we ignore them for privacy
+    if (session.channels.has(Number(chatId)) && Array.isArray(stories)) {
+      session.storiesByChannel.set(Number(chatId), stories.filter(isObject))
+    }
   } else if (
     update['@type'] === 'updateSupergroup' &&
     isObject(update.supergroup) &&
@@ -374,6 +384,7 @@ function getSession(name: string): Session {
     premium: false,
     sponsored: new Map(),
     state: undefined,
+    storiesByChannel: new Map(),
     streams: new Map(),
     supergroups: new Map(),
     waiters: new Set(),
@@ -409,6 +420,7 @@ function getSession(name: string): Session {
       created.followed.clear()
       created.forgetting.clear()
       created.files.clear()
+      created.storiesByChannel.clear()
       created.streams.clear()
       created.supergroups.clear()
       created.connected = false
@@ -1477,19 +1489,20 @@ async function loadForwardAuthor(
   urgency: Urgency
 ): Promise<PostAuthor | undefined> {
   if (!isObject(origin)) return undefined
-  if (typeof origin.sender_name === 'string') {
-    return { title: origin.sender_name }
-  }
+  let hidden = origin.sender_name ?? origin.poster_name
+  if (typeof hidden === 'string') return { title: hidden }
+  let userId =
+    Number(origin.chat_id) > 0 ? origin.chat_id : origin.sender_user_id
   try {
-    if (origin.sender_user_id) {
+    if (userId) {
       let user = await sendToTelegram(
         name,
-        { '@type': 'getUser', 'user_id': origin.sender_user_id },
+        { '@type': 'getUser', 'user_id': userId },
         urgency
       )
       let username = getUsername(user)
       return {
-        ...getAvatar('user', origin.sender_user_id, user.profile_photo),
+        ...getAvatar('user', userId, user.profile_photo),
         title: getUserName(user),
         url: username ? `https://t.me/${username}` : undefined
       }
@@ -2078,6 +2091,38 @@ async function downloadPart(
   })
 }
 
+/**
+ * Never send `openStory`: it tells Telegram about the view.
+ */
+async function loadStory(
+  name: string,
+  chatId: number,
+  storyId: number,
+  urgency: Urgency = 'now',
+  signal?: AbortSignal
+): Promise<TelegramObject> {
+  let story = await sendToTelegram(
+    name,
+    {
+      '@type': 'getStory',
+      'only_local': false,
+      'story_id': storyId,
+      'story_poster_chat_id': chatId
+    },
+    urgency,
+    signal
+  )
+  let content = isObject(story.content) ? story.content : {}
+  return {
+    ...story,
+    content: {
+      ...content,
+      // Main video can have a codec, which browsers do not play
+      video: content.alternative_video ?? content.video
+    }
+  }
+}
+
 function loadMedia(
   url: string,
   signal: AbortSignal | undefined,
@@ -2085,12 +2130,12 @@ function loadMedia(
   urgency: Urgency
 ): Promise<Response> | undefined {
   let match =
-    /^telegram:(\d+)\/(sponsored\/)?(\d+)(?:\/(\d+))?(?:\/(poster|preview|[a-z]))?$/.exec(
+    /^telegram:(\d+)\/(sponsored\/|story\/)?(\d+)(?:\/(\d+))?(?:\/(poster|preview|[a-z]))?$/.exec(
       url
     )
   if (!match) return undefined
   let chatId = -1e12 - Number(match[1])
-  // Ads have own IDs outside of post numbers
+  // Ads and stories have own IDs outside of post numbers
   let messageId = Number(match[3]) * (match[2] ? 1 : MESSAGE_ID_STEP)
   return askAnySession(async name => {
     let { files, sponsored } = getSession(name)
@@ -2098,13 +2143,19 @@ function loadMedia(
     if (!file) {
       await loadChat(name, chatId, urgency, signal)
       let message =
-        sponsored.get(`${chatId}/${messageId}`) ??
-        (await sendToTelegram(
-          name,
-          { '@type': 'getMessage', 'chat_id': chatId, 'message_id': messageId },
-          urgency,
-          signal
-        ))
+        match[2] === 'story/'
+          ? await loadStory(name, chatId, messageId, urgency, signal)
+          : (sponsored.get(`${chatId}/${messageId}`) ??
+            (await sendToTelegram(
+              name,
+              {
+                '@type': 'getMessage',
+                'chat_id': chatId,
+                'message_id': messageId
+              },
+              urgency,
+              signal
+            )))
       let content = message.content
       if (match[4]) {
         await completeCutText(name, message, urgency, signal)
@@ -2228,6 +2279,83 @@ function toPost(
     post.protected = true
   }
   return post
+}
+
+async function loadStoryPost(
+  name: string,
+  channel: PostAuthor,
+  chatId: number,
+  storyId: number,
+  isProtected: boolean
+): Promise<ParsedPost | undefined> {
+  let story: TelegramObject
+  try {
+    story = await loadStory(name, chatId, storyId, 'later')
+  } catch (e) {
+    // Story expired or was deleted after TDLib told about it
+    if (TelegramError.is(e) && [400, 404].includes(e.code)) return undefined
+    throw e
+  }
+  let publishedAt = Number(story.date)
+  let post: ParsedPost = {
+    originId: `story/${storyId}`,
+    publishedAt,
+    story: true,
+    url: `${channel.url!}/s/${storyId}`
+  }
+  if (!story.is_posted_to_chat_page) {
+    // Telegram does not tell the period, 48 hours is the longest one
+    post.expiresAt = publishedAt + 2 * 86400
+  }
+  let text = formatText(story.caption)
+  if (text) post.full = text
+  // The app protects only a whole feed, not a single post
+  let copyable = story.can_be_forwarded !== false || isProtected
+  let media =
+    copyable &&
+    toMedia(
+      `telegram:${String(-chatId - 1e12)}/story/${storyId}`,
+      story.content
+    )
+  if (media) {
+    post.media = [media[0]]
+    post.mediaSizes = [media[1]]
+  } else {
+    post.unsupported = true
+  }
+  if (isObject(story.repost_info)) {
+    let author = await loadForwardAuthor(
+      name,
+      story.repost_info.origin,
+      'later'
+    )
+    if (author) {
+      post.author = author
+      post.repostedBy = channel
+    }
+  }
+  return post
+}
+
+/**
+ * TDLib tells about stories by updates and answers 404 after the last part
+ * of the list.
+ */
+async function loadStoryList(name: string): Promise<void> {
+  try {
+    for (;;) {
+      await sendToTelegram(
+        name,
+        {
+          '@type': 'loadActiveStories',
+          'story_list': { '@type': 'storyListMain' }
+        },
+        'later'
+      )
+    }
+  } catch (e) {
+    if (!TelegramError.is(e) || e.code !== 404) throw e
+  }
 }
 
 /**
@@ -2412,6 +2540,40 @@ let telegramAccount: AccountLoader<SignInData> = {
     if (/^chatJoinResult(?!Success)/.test(result['@type'])) {
       throw new UserFacingError(t.get().telegramJoinFailed)
     }
+  },
+
+  async getStories(auth, feeds) {
+    let name = getDevice(auth)
+    await loadStoryList(name)
+    let { channels, storiesByChannel } = getSession(name)
+    let result = new Map<string, { loaderData: string; posts: ParsedPost[] }>()
+    await Promise.all(
+      feeds.map(async feed => {
+        let chatId = Number(readLoaderData(feed.loaderData, 'id'))
+        let last = Number(readLoaderData(feed.loaderData, 'lastStory') ?? 0)
+        let chat = channels.get(chatId)
+        let ids = (storiesByChannel.get(chatId) ?? [])
+          .filter(info => !info.is_live)
+          .map(info => Number(info.story_id))
+          .filter(id => id > last)
+        if (!chat || ids.length === 0) return
+        let channel: PostAuthor = {
+          ...getAvatar('channel', -chatId - 1e12, chat.photo),
+          title: String(chat.title),
+          url: feed.url
+        }
+        let posts = await Promise.all(
+          ids.map(id => {
+            return loadStoryPost(name, channel, chatId, id, !!feed.protected)
+          })
+        )
+        result.set(feed.id, {
+          loaderData: toLoaderData(chatId, String(Math.max(...ids))),
+          posts: posts.filter(post => !!post)
+        })
+      })
+    )
+    return result
   },
 
   onNews(listener) {
@@ -2637,7 +2799,11 @@ export const telegram: Loader = {
 
   async getPostSource(feed, originId) {
     let { chat, name } = await findChat(undefined, feed.url, feed.loaderData)
-    return loadAlbum(name, Number(chat.id), Number(originId) * MESSAGE_ID_STEP)
+    let chatId = Number(chat.id)
+    if (originId.startsWith('story/')) {
+      return loadStory(name, chatId, Number(originId.replace('story/', '')))
+    }
+    return loadAlbum(name, chatId, Number(originId) * MESSAGE_ID_STEP)
   },
 
   getRssUrl() {
@@ -2710,10 +2876,18 @@ export const telegram: Loader = {
 
   toAppLink(href) {
     let url = URL.parse(normalizeLink(href))
-    let link = parseLink(url)
-    if (!url || !link) return undefined
-    let { channel, post } = link
+    if (!url) return undefined
     let query = Object.fromEntries(url.searchParams)
+    let story = /^https:\/\/t\.me\/([a-z]\w{3,31})\/s\/(\d+)\/?$/i.exec(
+      url.origin + url.pathname
+    )
+    if (story) {
+      let params = { ...query, domain: story[1]!, story: story[2]! }
+      return `tg://resolve?${new URLSearchParams(params)}`
+    }
+    let link = parseLink(url)
+    if (!link) return undefined
+    let { channel, post } = link
     if (typeof channel === 'number') {
       if (!post) return undefined
       let params = { ...query, channel: String(-channel - 1e12), post }

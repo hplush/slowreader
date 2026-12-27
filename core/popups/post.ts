@@ -145,7 +145,7 @@ export function loadPopupPost(param: string): Promise<PostValue | undefined> {
 async function loadNetworkReacted(
   post: OriginPost
 ): Promise<ReactedPost | undefined> {
-  if (!post.url) return undefined
+  if (!post.url || post.expiresAt) return undefined
   let reacted = await loadReactedByUrl(post.url)
   if (reacted) return reacted
   let { author, ...withoutAuthor } = post
@@ -186,8 +186,7 @@ export const post = definePopup('post', async loader => {
   let reacted: ReactedPost | undefined
   if (stored) {
     $post = storeFromQuery(getPost(stored.id), stored, row => row)
-    // Messages of the app are not a content to rate
-    if (stored.feedId && stored.feedId !== COACH_FEED) {
+    if (stored.feedId && stored.feedId !== COACH_FEED && !stored.expiresAt) {
       reacted = await loadSavedReacted({
         feedId: stored.feedId,
         id: stored.id,

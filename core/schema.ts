@@ -297,6 +297,7 @@ let contentShape = {
   poll: optional(json(pollShape)),
   preview: optional(json(previewShape)),
   signals: optional(json(signalsShape)),
+  story: optional(boolean()),
   title: optional(string()),
   unsupported: optional(boolean()),
   // -1 for posts with the edited mark, but without the time
@@ -329,6 +330,7 @@ export const postsTable = defineCrdtTable(
     accountId: optional(string()),
     // Only when the feed is not the author, like for reposts
     author: optional(json(authorShape)),
+    expiresAt: optional(bigint()),
     feedId: optional(string()),
     later: optional(bigint()),
     loaderData: optional(string()),
@@ -365,8 +367,8 @@ export const postsTable = defineCrdtTable(
     // Parts of the thread
     ['feedId', 'threadId'],
     ['accountId', 'threadId'],
-    // Pages of the backup export
-    'publishedAt DESC'
+    'publishedAt DESC',
+    'expiresAt'
   ]
 )
 

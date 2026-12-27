@@ -44,6 +44,7 @@ import {
   getOriginKey,
   isWebFeed,
   type Loader,
+  type LoaderName,
   loaders
 } from './loader/index.ts'
 import { isFromLog } from './log.ts'
@@ -65,6 +66,7 @@ import {
 } from './missing-feeds.ts'
 import { nightLocked } from './night-lock.ts'
 import {
+  deleteExpiredPosts,
   deleteFastPostsBefore,
   deleteOldReadPosts,
   getSortedAt,
@@ -458,6 +460,12 @@ let refreshedAt = 0
 let untouched = new Map<null | number, string[]>()
 let untouchedAccounts: string[] = []
 
+function countFound(added: NewPost[]): void {
+  let fast = added.filter(post => post.reading === 'fast').length
+  increaseKey(refreshStatistics, 'foundFast', fast)
+  increaseKey(refreshStatistics, 'foundSlow', added.length - fast)
+}
+
 async function finishTarget(state: TargetRefresh): Promise<void> {
   let { newest, target } = state
   let adding = await onlyNewPosts(state.adding)
@@ -531,9 +539,7 @@ async function finishTarget(state: TargetRefresh): Promise<void> {
     })
     if (!newest) untouchedAccounts.push(target.account.id)
   }
-  let fast = adding.filter(post => post.reading === 'fast').length
-  increaseKey(refreshStatistics, 'foundFast', fast)
-  increaseKey(refreshStatistics, 'foundSlow', adding.length - fast)
+  countFound(adding)
 }
 
 function loadKnown(target: RefreshTarget): Promise<string[]> {
@@ -657,11 +663,49 @@ export async function loadRecentPosts(
   })
 }
 
+async function addStories(
+  account: AccountValue,
+  filters: FilterLoader,
+  run: number
+): Promise<void> {
+  let load = loaders[account.service].account!.getStories
+  if (!load || run !== currentRun) return
+  let { feeds, posts } = getTables()
+  let own = await feeds.load`WHERE "accountId" = ${account.id}`
+  let stories = await load(getAccountAuth(account), own)
+  if (run !== currentRun) return
+  let adding: ({ id: string } & NewPost)[] = []
+  for (let feed of own) {
+    let filter = await filters(feed, account)
+    for (let post of stories.get(feed.id)?.posts ?? []) {
+      let reading = filter(post) ?? 'fast'
+      if (reading !== 'delete') {
+        adding.push(
+          processOriginPost(
+            { ...post, id: post.originId },
+            { feedId: feed.id },
+            reading
+          )
+        )
+      }
+    }
+  }
+  await getCrdt().batch(() => {
+    if (adding.length > 0) void posts.create(adding)
+    for (let [id, { loaderData }] of stories) {
+      void feeds.update(id, { loaderData })
+    }
+  })
+  countFound(adding)
+}
+
 /**
  * `auto` refresh is for the app start and every 15 minutes.
  * It respects user settings and skips if other tab did it recently.
  */
-export async function refreshPosts({ auto = false } = {}): Promise<void> {
+export async function refreshPosts({
+  auto
+}: { auto?: 'interval' | 'start' } = {}): Promise<void> {
   if (isRefreshing.get()) return
   if (auto) {
     if (!canUseNetwork(autoRefresh.get())) return
@@ -736,6 +780,7 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
   checkDeadFeeds(feeds)
   let maxAge = fastPostsMaxAge.get()
   if (maxAge > 0) await deleteFastPostsBefore(refreshedAt - maxAge)
+  if (auto !== 'interval') await deleteExpiredPosts()
   await deleteOldReadPosts()
   await freeDatabasePages()
   if (run !== currentRun) return
@@ -833,6 +878,15 @@ export async function refreshPosts({ auto = false } = {}): Promise<void> {
     for (let [feed, error] of failed) await trackFeedError(feed, error)
   }
 
+  for (let account of accounts.filter(canUseAccount)) {
+    try {
+      await addStories(account, filters, run)
+    } catch (e) {
+      warn(e)
+    }
+  }
+  if (run !== currentRun) return
+
   try {
     await sendReadPositions()
     await deletePostsReadInService()
@@ -923,7 +977,7 @@ let remotePostsMedia = debounceTask(async () => {
   }
 }, 1000)
 
-let news = new Map<string, { loader: string; loaderData: string }>()
+let news = new Map<string, LoaderName>()
 
 /**
  * Service can push a new post to the device, like Telegram does, while
@@ -944,14 +998,13 @@ let loadingNews = debounceTask(async () => {
   }
   await getCloudClient()?.waitFor('synchronized')
   if (await requestRefreshLock(() => {})) {
-    let pushed = [...news.values()]
+    let pushed = [...news]
     news.clear()
     try {
-      for (let { loader, loaderData } of pushed) {
-        let feeds = await getTables().feeds.load`
-          WHERE "loader" = ${loader} AND "loaderData" = ${loaderData}
-        `
+      for (let [key, loader] of pushed) {
+        let feeds = await getTables().feeds.load`WHERE "loader" = ${loader}`
         for (let feed of feeds) {
+          if (getOriginKey(loader, feed.loaderData) !== key) continue
           let owner = feed.accountId
             ? await loadAccount(feed.accountId)
             : undefined
@@ -976,12 +1029,13 @@ let loadingNews = debounceTask(async () => {
 onClient(logux =>
   effect(openedDatabase, db => {
     if (!db) return
-    void refreshPosts({ auto: true })
+    void refreshPosts({ auto: 'start' })
     let unbinds = [
-      ...Object.entries<Loader>(loaders).flatMap(([loader, { account }]) => {
+      ...Object.entries<Loader>(loaders).flatMap(([name, { account }]) => {
+        let loader = name as LoaderName
         return (
           account?.onNews?.(loaderData => {
-            news.set(`${loader} ${loaderData}`, { loader, loaderData })
+            news.set(getOriginKey(loader, loaderData)!, loader)
             loadingNews.call()
           }) ?? []
         )
@@ -995,7 +1049,7 @@ onClient(logux =>
           stopRefreshing()
         }
         if (now.getTime() - lastRefresh.get() >= 15 * 60_000) {
-          void refreshPosts({ auto: true })
+          void refreshPosts({ auto: 'interval' })
         }
       }),
       getTables().posts.on('created', (tx, rows, action, meta) => {

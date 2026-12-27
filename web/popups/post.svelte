@@ -92,6 +92,7 @@
   let coach = $derived(
     popup.loader === 'coach' && 'reading' in $post ? $post : undefined
   )
+  let savable = $derived(!coach && !$post.expiresAt)
   let alreadyLiked = $derived(
     { dislike: false, like: true, none: undefined, open: undefined }[$reaction]
   )
@@ -159,7 +160,7 @@
         },
         pressed: $read
       },
-    !coach && {
+    savable && {
       color: $later ? 'accent' : undefined,
       disabled: $laterLocked,
       icon: $later ? mdiBookmarkCheck : mdiBookmarkPlusOutline,
@@ -326,7 +327,9 @@
             <Announce text={extractAnnounce} />
           </Stack>
         {/if}
-        {#if reacted || !deletable}
+        {#if
+          reacted || (readControl && !$post.later) || (savable && !deletable)
+        }
           <Stack>
             {#if reacted}
               <Radio
@@ -345,7 +348,7 @@
                 ]}
               />
             {/if}
-            {#if !deletable && !coach}
+            {#if savable && !deletable}
               <Switch
                 disabled={$laterLocked}
                 icon={mdiBookmarkPlusOutline}

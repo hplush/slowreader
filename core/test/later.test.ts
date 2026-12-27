@@ -186,8 +186,9 @@ describe('read later', () => {
   })
 
   test('moves post to Read later and back by ID', async () => {
-    let feedId = await addFeed(testFeed({ title: 'Blog' }))
+    let feedId = await addFeed(testFeed({ reading: 'slow', title: 'Blog' }))
     await addPost(testPost({ feedId, id: 'post' }))
+    await addPost(testPost({ feedId, id: 'story', story: true }))
     await moveToLaterById('post')
     let post = await load('post')
     equal(post.feedId, null)
@@ -199,6 +200,12 @@ describe('read later', () => {
     equal(back.feedId, feedId)
     equal(back.later, null)
     equal(back.read, 1)
+    equal(back.reading, 'slow')
+
+    await moveToLaterById('story')
+    equal((await load('story')).reading, 'slow')
+    await returnFromLaterById('story', false)
+    equal((await load('story')).reading, 'fast')
 
     await moveToLaterById('unknown')
     await returnFromLaterById('unknown', false)

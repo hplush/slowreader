@@ -222,6 +222,7 @@ export function toSample(post: OriginPost | PostValue): PostSample {
     replied: toSampleQuoted(post.replied),
     repostedBy: toSampleAuthor(post.repostedBy),
     signals: 'signals' in post ? post.signals : null,
+    story: post.story,
     title,
     unsupported: post.unsupported,
     updatedAt: post.updatedAt,
@@ -236,7 +237,7 @@ export function sampleToPost(
   sample: SampleValue,
   url: null | string
 ): ParsedPost {
-  let { paid, quoted, replied, unsupported, ...rest } = withoutEmpty(
+  let { paid, quoted, replied, story, unsupported, ...rest } = withoutEmpty(
     sample.post
   )
   return {
@@ -246,6 +247,7 @@ export function sampleToPost(
     ...(paid && { paid }),
     ...(quoted && { quoted: { ...quoted, media: null } }),
     ...(replied && { replied: { ...replied, media: null } }),
+    ...(story && { story }),
     ...(unsupported && { unsupported }),
     ...(url && { url })
   }
