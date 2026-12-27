@@ -30,6 +30,8 @@ import { effect } from 'nanostores'
 
 import {
   hasInAppBrowser,
+  openingOtherApp,
+  openInOtherApp,
   openLinksInBrowser,
   toBrowserIntent
 } from '../stores/links.ts'
@@ -211,8 +213,6 @@ window.addEventListener('keyup', e => {
   }
 })
 
-let openingOtherApp = false
-
 // Must be the first listener to stop Logux and busy task warnings
 window.addEventListener('beforeunload', event => {
   if (openingOtherApp || fatal.get()?.type === 'lostWrapper') {
@@ -238,12 +238,6 @@ effect(busy, task => {
     window.removeEventListener('beforeunload', blockClosing)
   }
 })
-
-function openInOtherApp(url: string): void {
-  openingOtherApp = true
-  location.href = url
-  openingOtherApp = false
-}
 
 function onLinkClick(event: MouseEvent): void {
   if (event.defaultPrevented) return

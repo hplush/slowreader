@@ -29,6 +29,14 @@ effect([installation, wrapperState], (value, wrapper) => {
   hasInAppBrowser.set(!!wrapper || (chromeAndroid && value === 'installed'))
 })
 
+export let openingOtherApp = false
+
+export function openInOtherApp(url: string): void {
+  openingOtherApp = true
+  location.href = url
+  openingOtherApp = false
+}
+
 export function toBrowserIntent(url: URL): string {
   let scheme = url.protocol.slice(0, -1)
   return (

@@ -22,6 +22,11 @@ export type WrapperState = 'connected' | 'connecting' | false
  */
 export const wrapperState = atom<WrapperState>(false)
 
+export interface WrapperStep {
+  step: string
+  time: string
+}
+
 export type WrapperFailureDetails =
   | {
       connected: boolean
@@ -31,7 +36,8 @@ export type WrapperFailureDetails =
       type: 'lost'
     }
   | { reason: string; type: 'restarted' }
-  | { type: 'found'; waitSeconds: number }
+  | { steps: WrapperStep[]; type: 'found'; waitSeconds: number }
+  | { steps: WrapperStep[]; type: 'reopened' }
 
 export type WrapperFailure = {
   time: string

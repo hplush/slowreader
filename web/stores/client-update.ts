@@ -46,16 +46,22 @@ export async function checkClientUpdate(): Promise<void> {
   }
 }
 
-function isReloadUnwanted(): boolean {
+export function isReloadHarmful(): boolean {
   let task = busy.get()
-  let logux = client.get()
   return (
-    !document.hidden ||
     !!document.activeElement?.matches(':read-write') ||
     [...document.querySelectorAll<HTMLMediaElement>('audio, video')].some(
       i => !i.paused && !i.ended && !i.muted
     ) ||
-    (task && !!task.blocking) ||
+    (task && !!task.blocking)
+  )
+}
+
+function isReloadUnwanted(): boolean {
+  let logux = client.get()
+  return (
+    !document.hidden ||
+    isReloadHarmful() ||
     (hasCloud.get() && !!logux && logux.state !== 'synchronized')
   )
 }

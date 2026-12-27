@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.widget.Button
 import androidx.browser.customtabs.CustomTabColorSchemeParams
@@ -18,11 +19,20 @@ import androidx.browser.trusted.TrustedWebActivityIntentBuilder
 private const val CHROME_STORE =
   "https://play.google.com/store/apps/details?id=com.android.chrome"
 
+private const val OPENING_TIME = 10000
+
 private const val REOPENED = "reopened"
 private const val SHARED = "shared"
 
 class ClientActivity : Activity() {
   companion object {
+    private var lastStart = 0L
+
+    // Slow start makes user to tap the icon again
+    fun isOpening(): Boolean {
+      return SystemClock.elapsedRealtime() - lastStart < OPENING_TIME
+    }
+
     fun open(context: Context, shared: String? = null) {
       start(context, Intent().putExtra(SHARED, shared))
     }
@@ -41,12 +51,14 @@ class ClientActivity : Activity() {
     }
 
     private fun start(context: Context, intent: Intent) {
+      lastStart = SystemClock.elapsedRealtime()
       context.startActivity(
         intent.setClass(context, ClientActivity::class.java).addFlags(NEW_APP)
       )
     }
   }
 
+  private val started = lastStart
   private var browser: String? = null
   private var connection: CustomTabsServiceConnection? = null
 
@@ -92,10 +104,16 @@ class ClientActivity : Activity() {
         name: ComponentName,
         client: CustomTabsClient
       ) {
+        // Newer start will open own tab and only one of them will be connected
+        if (started != lastStart) return finish()
+        Steps.add(applicationContext, "browser connected")
         client.warmup(0)
         val id = SavedSession.create(applicationContext, browser).id
         val bridge = Bridge.connect(applicationContext, client, id)
-          ?: return finish()
+        if (bridge == null) {
+          Steps.add(applicationContext, "browser refused session")
+          return finish()
+        }
         TrustedWebActivityIntentBuilder(getPage(bridge.server))
           .setDefaultColorSchemeParams(getColors(R.color.background_light))
           .setColorSchemeParams(
@@ -104,10 +122,12 @@ class ClientActivity : Activity() {
           )
           .build(bridge.session)
           .launchTrustedWebActivity(this@ClientActivity)
+        Steps.add(applicationContext, "tab opened")
       }
 
       // Android connects again after a browser crash and would open the second tab
       override fun onServiceDisconnected(name: ComponentName) {
+        Steps.add(applicationContext, "browser disconnected")
         disconnect()
       }
     }

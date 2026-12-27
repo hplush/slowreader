@@ -41,7 +41,7 @@ class BridgeService : Service() {
         message: String,
         extras: Bundle?
       ) {
-        if (isBrowser(Binder.getCallingUid())) Bridge.current?.take(message)
+        if (isBrowser(Binder.getCallingUid())) Bridge.receive(callback, message)
       }
 
       override fun getInterfaceVersion(): Int = IPostMessageService.VERSION

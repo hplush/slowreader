@@ -1,15 +1,18 @@
 package app.slowreader
 
-import android.app.ActivityManager
 import android.content.Context
+import android.net.Uri
 import android.os.Bundle
+import android.os.IBinder
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.VibrationEffect.Composition
 import android.os.VibratorManager
+import android.support.customtabs.ICustomTabsCallback
 import android.util.Base64
 import androidx.browser.customtabs.CustomTabsCallback
 import androidx.browser.customtabs.CustomTabsClient
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.browser.customtabs.CustomTabsService
 import androidx.browser.customtabs.CustomTabsSession
 import java.net.UnknownHostException
@@ -49,19 +52,36 @@ private val PRIMITIVES = mapOf(
   "tick" to Composition.PRIMITIVE_TICK
 )
 
+private val executor = Executors.newSingleThreadExecutor()
+private val downloaders = Executors.newCachedThreadPool()
+
 class Bridge private constructor(
   private val context: Context
 ) : CustomTabsCallback() {
   companion object {
+    // Closing tab could still send messages after opening of the new one
     @Volatile
-    var current: Bridge? = null
-      private set
+    private var bridges = listOf<Bridge>()
+
+    val current: Bridge?
+      get() = bridges.lastOrNull()
 
     fun connect(context: Context, client: CustomTabsClient, id: Int): Bridge? {
       val bridge = Bridge(context)
       bridge.session = client.newSession(bridge, id) ?: return null
-      current = bridge
+      bridges = (bridges + bridge).takeLast(2)
       return bridge
+    }
+
+    fun isConnected(): Boolean {
+      return bridges.any { it.send("pong") }
+    }
+
+    fun receive(callback: ICustomTabsCallback?, message: String) {
+      val sender = callback?.asBinder()
+      // Browser keeps the callback from the process before the restart
+      val bridge = bridges.find { it.binder == sender } ?: current ?: return
+      executor.execute { bridge.receive(JSONObject(message)) }
     }
   }
 
@@ -70,8 +90,10 @@ class Bridge private constructor(
   lateinit var session: CustomTabsSession
     private set
 
-  private val executor = Executors.newSingleThreadExecutor()
-  private val downloaders = Executors.newCachedThreadPool()
+  private val binder: IBinder? by lazy {
+    CustomTabsIntent.Builder(session).build().intent.extras
+      ?.getBinder(CustomTabsIntent.EXTRA_SESSION)
+  }
   private val requests = mutableMapOf<Int, Download>()
   private val vibrator = context
     .getSystemService(VibratorManager::class.java)
@@ -81,30 +103,32 @@ class Bridge private constructor(
     if (event == NAVIGATION_FINISHED) openChannel()
   }
 
-  fun take(message: String) {
-    executor.execute { receive(JSONObject(message)) }
-  }
-
-  fun isConnected(): Boolean {
-    return send("pong")
+  override fun onRelationshipValidationResult(
+    relation: Int,
+    requestedOrigin: Uri,
+    result: Boolean,
+    extras: Bundle?
+  ) {
+    Steps.add(context, "site check: $result")
   }
 
   fun resume() {
     executor.execute {
-      context.getSystemService(ActivityManager::class.java)
-        .getHistoricalProcessExitReasons(null, 0, 1)
-        .firstOrNull()
-        ?.let { send("stopped", "reason" to it.toString()) }
+      Steps.add(context, "return to opened tab")
+      getLastExit(context)?.let { send("stopped", "reason" to it) }
       // Page was reloaded while the app was stopped
       if (!hello()) openChannel()
     }
   }
 
   private fun openChannel() {
-    session.requestPostMessageChannel(server, server, Bundle())
+    val requested =
+      session.requestPostMessageChannel(server, server, Bundle())
+    Steps.add(context, "page loaded, channel requested: $requested")
   }
 
   private fun hello(): Boolean {
+    send("steps", "steps" to Steps.load(context))
     return send(
       "hello",
       "bridge" to VERSION,
@@ -120,6 +144,7 @@ class Bridge private constructor(
   private fun receive(message: JSONObject) {
     when (message.getString("type")) {
       "hello" -> {
+        Steps.add(context, "page connected")
         // Page was reloaded and will use the same IDs again
         requests.values.forEach { it.cancel() }
         requests.clear()

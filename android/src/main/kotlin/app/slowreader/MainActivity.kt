@@ -10,18 +10,24 @@ class MainActivity : Activity() {
   override fun onCreate(state: Bundle?) {
     super.onCreate(state)
     val task = ClientActivity.findTask(this)
-    if (task == null) {
-      ClientActivity.open(this)
-    } else if (intent.data?.host == "reopen" || !isTabWorking()) {
+    if (intent.data?.host == "reopen") {
+      Steps.add(this, "restart by web client")
       ClientActivity.reopenLastUrl(this)
-    } else {
+    } else if (task == null) {
+      Steps.add(this, "open")
+      ClientActivity.open(this)
+    } else if (ClientActivity.isOpening() || isTabWorking()) {
+      Steps.add(this, "show opened tab")
       task.moveToFront()
+    } else {
+      Steps.add(this, "restart, because tab is not connected")
+      ClientActivity.reopenLastUrl(this)
     }
     finish()
   }
 
   private fun isTabWorking(): Boolean {
-    return Bridge.current?.isConnected() == true ||
+    return Bridge.isConnected() ||
       SavedSession.load(this)?.onAnotherSite == true
   }
 }
