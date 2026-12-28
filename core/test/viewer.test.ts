@@ -22,6 +22,7 @@ import {
   getViewerScrollEdges,
   getViewerSwipeStep,
   getViewerZoomScroll,
+  hasPhotos,
   isSensitiveHidden,
   isViewerCloseSwipe,
   isViewerDoubleTap,
@@ -136,6 +137,11 @@ describe('viewer', () => {
         { type: 'video', url: 'https://a.com/video.mp4' }
       ]
     )
+
+    let round = { type: 'video;mode=round', url: 'https://a.com/round.mp4' }
+    let audio = { type: 'audio', url: 'https://a.com/audio.mp3' }
+    equal(hasPhotos({ media: null }, { media: [round] }), true)
+    equal(hasPhotos({ media: [audio] }, { missing: true }, null), false)
   })
 
   test('opens viewer above the post', async () => {

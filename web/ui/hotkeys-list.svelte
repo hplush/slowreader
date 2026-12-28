@@ -45,6 +45,7 @@
     {
       rows: [
         { keys: ['enter'], name: $t.openPost },
+        { keys: [HOTKEYS.photo], name: $t.photo },
         { keys: [HOTKEYS.like, HOTKEYS.dislike], name: $t.like },
         { keys: [HOTKEYS.read], name: $t.read },
         { keys: [HOTKEYS.later], name: $t.later },

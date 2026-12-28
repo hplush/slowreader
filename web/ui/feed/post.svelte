@@ -20,6 +20,7 @@
     getPostPopupParamStore,
     getReadOnDislike,
     getViewerItems,
+    hasPhotos,
     i18nFormat,
     isOpenedPost,
     laterMessages,
@@ -39,6 +40,8 @@
   import { on } from 'svelte/events'
 
   import { HOTKEYS } from '../../lib/hotkeys.ts'
+  import { autoplayInFocus } from '../../lib/media.ts'
+  import { photoHotkey } from '../../lib/photo-hotkey.ts'
   import { getReactionText } from '../../lib/post-buttons.ts'
   import { trackPostLinks } from '../../lib/post-links.ts'
   import { type PostSwipe, swipePostReaction } from '../../lib/post-swipe.ts'
@@ -55,6 +58,7 @@
   import PostLikes from '../post/likes.svelte'
   import PostMedia from '../post/media.svelte'
   import PostOpenNote from '../post/open-note.svelte'
+  import PostPhotoHint from '../post/photo-hint.svelte'
   import PostPoll from '../post/poll.svelte'
   import PostPreview from '../post/preview.svelte'
   import PostQuote from '../post/quote.svelte'
@@ -176,6 +180,7 @@
   let hotkeys = $derived(
     [
       'Enter',
+      hasPhotos(post, post.quoted, post.replied) && HOTKEYS.photo,
       reacted && [HOTKEYS.like, HOTKEYS.dislike],
       readable && HOTKEYS.read,
       movable && !post.expiresAt && HOTKEYS.later,
@@ -194,6 +199,11 @@
 
   let focused = $state(false)
 
+  let photo = $state.raw<HTMLElement>()
+  let openPhotoByKey = photoHotkey(next => {
+    photo = next
+  })
+
   let focusable: Attachment<HTMLElement> = card => {
     function takeFocus(): void {
       let active = document.activeElement
@@ -207,12 +217,14 @@
       if (document.activeElement?.matches(':focus-visible')) takeFocus()
     })
     let unbindFocus = on(card, 'focus', event => {
-      if (
-        card.matches(':focus-visible') &&
-        card.offsetHeight > innerHeight &&
-        !card.contains(event.relatedTarget as Node | null)
-      ) {
-        card.scrollIntoView()
+      let previous = event.relatedTarget as Node | null
+      if (card.matches(':focus-visible') && !card.contains(previous)) {
+        let fromList = card.parentElement!.contains(previous)
+        // Firefox does not scroll to a card, which is partly on the screen
+        card.scrollIntoView({
+          block:
+            fromList && card.offsetHeight > innerHeight ? 'start' : 'nearest'
+        })
       }
     })
     return () => {
@@ -309,6 +321,8 @@
   {@attach swipeReaction}
   {@attach !dynamic && skipTabInside}
   {@attach !dynamic && focusable}
+  {@attach !dynamic && openPhotoByKey}
+  {@attach focused && autoplayInFocus}
   aria-current={current ? 'page' : null}
   aria-describedby={states ? `feed-states-${post.id}` : undefined}
   aria-keyshortcuts={dynamic || coach || $disableHotkeyHints ? null : hotkeys}
@@ -408,7 +422,11 @@
       {#if coach}
         <PostCoach post={coach} />
       {:else}
-        <PostWarning lang={post.lang} warning={post.warning}>
+        <PostWarning
+          lang={post.lang}
+          photos={hasPhotos(post, post.quoted)}
+          warning={post.warning}
+        >
           <FormattedText
             html={intro}
             lang={post.lang}
@@ -542,6 +560,7 @@
       </footer>
     {/if}
   </article>
+  <PostPhotoHint {photo} />
   {#if states}
     <span id={`feed-states-${post.id}`} hidden>{states}</span>
   {/if}

@@ -103,6 +103,7 @@
       image.setAttribute('aria-controls', VIEWER_ID)
       image.setAttribute('aria-haspopup', 'dialog')
       image.setAttribute('aria-label', image.alt || untrack(() => $t.openImage))
+      image.dataset.photo = ''
       image.dataset.viewerUrl = url
       image.tabIndex = 0
       function openImage(event: Event): void {

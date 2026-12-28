@@ -28,6 +28,7 @@ let silenced = new WeakSet<HTMLVideoElement>()
 let starting: ReturnType<typeof setTimeout> | undefined
 let places = new Map<Element, MediaPlace>()
 let scopes: Element[] = []
+let focusedPost: Element | undefined
 let watcher: IntersectionObserver | undefined
 
 function findVideo(node: Element): HTMLVideoElement | null {
@@ -41,16 +42,23 @@ function pauseSilently(video: HTMLVideoElement): void {
   video.pause()
 }
 
-function isOnScreen(node: Element): boolean {
+function isOnScreen(node: Element, part: number): boolean {
   let rect = node.getBoundingClientRect()
   let shown = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0)
-  let video = findVideo(node)
-  let part = video && started.has(video) ? 0.9 : 1
   return shown >= Math.min(rect.height, innerHeight) * part
 }
 
+function isPlayable(node: Element, focused: boolean): boolean {
+  // Post with a tall video can be higher than the screen
+  if (focused) return isOnScreen(node, 0.5)
+  let video = findVideo(node)
+  return isOnScreen(node, video && started.has(video) ? 0.9 : 1)
+}
+
 function pauseUnpicked(): Element | undefined {
-  let scope = scopes.at(-1)
+  // Mouse could scroll the page away from the post in focus
+  let focused = !!focusedPost && isOnScreen(focusedPost, 0.01)
+  let scope = focused ? focusedPost : scopes.at(-1)
   let videos = [...slots.keys()].map(node => [node, findVideo(node)] as const)
   let picked = videos.some(([, i]) => i && !i.paused && !started.has(i))
     ? undefined
@@ -65,7 +73,7 @@ function pauseUnpicked(): Element | undefined {
             slots.get(node)!.auto &&
             !dismissed.has(node) &&
             (!scope || scope.contains(node)) &&
-            isOnScreen(node)
+            isPlayable(node, focused)
           )
         })
   for (let [node, video] of videos) {
@@ -235,6 +243,22 @@ export const autoplayOnlyInside: Attachment = popup => {
   return () => {
     scopes = scopes.filter(i => i !== popup)
     reviseVideos()
+  }
+}
+
+/**
+ * For a card in the feed: keyboard user reads the post in focus,
+ * not the upper one on the screen.
+ */
+export const autoplayInFocus: Attachment = post => {
+  if (!post.matches(':focus-visible')) return undefined
+  focusedPost = post
+  reviseVideos()
+  return () => {
+    if (focusedPost !== post) return
+    focusedPost = undefined
+    // The upper video must not start before the next post takes the focus
+    queueMicrotask(reviseVideos)
   }
 }
 

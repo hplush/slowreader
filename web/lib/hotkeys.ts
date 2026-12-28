@@ -19,6 +19,7 @@ export const HOTKEYS = {
   nextFeed: 'alt+arrowdown',
   open: 'o',
   palette: 'ctrl+k',
+  photo: 'p',
   previousFeed: 'alt+arrowup',
   read: 'r',
   readPage: 'alt+enter',

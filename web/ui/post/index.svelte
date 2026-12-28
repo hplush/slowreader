@@ -4,6 +4,7 @@
     addMediaSizes,
     getMediaOutsideText,
     getViewerItems,
+    hasPhotos,
     type LoaderName,
     type OriginPost,
     type PostValue,
@@ -105,7 +106,11 @@
       viewerSource={viewerSource && `replied:${viewerSource}`}
     />
   {/if}
-  <PostWarning lang={post.lang} warning={post.warning}>
+  <PostWarning
+    lang={post.lang}
+    photos={hasPhotos(post, post.quoted)}
+    warning={post.warning}
+  >
     {#snippet children(warningClicked)}
       {#if post.full || post.intro}
         <FormattedText

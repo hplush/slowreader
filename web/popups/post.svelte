@@ -32,6 +32,7 @@
 
   import { HOTKEYS } from '../lib/hotkeys.ts'
   import { autoplayOnlyInside } from '../lib/media.ts'
+  import { photoHotkey } from '../lib/photo-hotkey.ts'
   import {
     createShareButton,
     getLikeButtons,
@@ -48,6 +49,7 @@
   import Popup from '../ui/popup.svelte'
   import PostCoach from '../ui/post/coach.svelte'
   import Post from '../ui/post/index.svelte'
+  import PostPhotoHint from '../ui/post/photo-hint.svelte'
   import PostThreadPart from '../ui/post/thread-part.svelte'
   import Radio from '../ui/radio.svelte'
   import SmallLink from '../ui/small-link.svelte'
@@ -78,6 +80,10 @@
   let url = $derived($userPostUrl($post))
   let openLink: HTMLElement | undefined
   let announce = $state('')
+  let photo = $state.raw<HTMLElement>()
+  let openPhotoByKey = photoHotkey(next => {
+    photo = next
+  })
 
   async function extract(event: MouseEvent): Promise<void> {
     let focused = document.activeElement === event.currentTarget
@@ -200,6 +206,7 @@
   label={getPostTitle($post)}
   scrollable
   {@attach autoplayOnlyInside}
+  {@attach openPhotoByKey}
   {@attach trackPostLinks(reacted)}
 >
   <Announce text={$copied ? $commonMessages.copied : announce} />
@@ -396,4 +403,5 @@
       </Stack>
     </Stack>
   </Stack>
+  <PostPhotoHint {photo} />
 </Popup>

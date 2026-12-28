@@ -10,10 +10,12 @@
   let {
     children,
     lang,
+    photos,
     warning
   }: {
     children: Snippet<[boolean]>
     lang: null | string | undefined
+    photos: boolean
     warning: null | string | undefined
   } = $props()
 
@@ -32,6 +34,7 @@
     <div class="post-warning_button">
       <Button
         aria-expanded={shown}
+        data-photo={photos && !shown ? '' : null}
         icon={shown ? mdiEyeOffOutline : mdiEyeOutline}
         onclick={() => {
           shown = !shown

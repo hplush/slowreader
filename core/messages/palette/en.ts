@@ -23,6 +23,7 @@ export const paletteMessages = i18n('palette', {
   openPost: 'Open',
   openSite: 'Open the site',
   paste: 'Paste link to Read later',
+  photo: 'Open photo or video',
   read: 'Read or unread',
   recent: 'Recent',
   share: 'Share'

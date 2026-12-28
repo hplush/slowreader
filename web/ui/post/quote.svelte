@@ -6,6 +6,7 @@
     getMediaOutsideText,
     getQuotedText,
     getViewerItems,
+    hasPhotos,
     type LoaderName,
     router,
     postMessages as t,
@@ -101,7 +102,11 @@
       {#if quoted.author}
         <PostAuthorLine author={quoted.author} />
       {/if}
-      <PostWarning lang={quoted.lang} warning={quoted.warning}>
+      <PostWarning
+        lang={quoted.lang}
+        photos={hasPhotos(quoted)}
+        warning={quoted.warning}
+      >
         {#snippet children(warningClicked)}
           <FormattedText
             html={text}

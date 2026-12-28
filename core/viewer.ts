@@ -44,6 +44,27 @@ export function getViewerItems(media: ReaderMedia[]): ReaderMedia[] {
   return [...items.filter(i => i.fromText), ...items.filter(i => !i.fromText)]
 }
 
+/**
+ * Cards tell screen readers about the photo hotkey only for these posts,
+ * and the hotkey opens the content warning above the photos.
+ */
+export function hasPhotos(
+  ...posts: (
+    | { media?: null | PostMedia[] }
+    | { missing: true }
+    | null
+    | undefined
+  )[]
+): boolean {
+  return posts.some(post => {
+    return (
+      post &&
+      'media' in post &&
+      post.media?.some(i => isPhoto(i) || i.type.startsWith('video'))
+    )
+  })
+}
+
 let lastOpenedAlbum: undefined | ViewerAlbum
 
 /**

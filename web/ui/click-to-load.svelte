@@ -113,6 +113,7 @@
       ]
         .filter(Boolean)
         .join(', ')}
+      data-photo
       disabled={loading}
       onclick={download}
       title={label}

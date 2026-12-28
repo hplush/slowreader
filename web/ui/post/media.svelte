@@ -352,6 +352,7 @@
       if (clicked === item.url) button.focus({ preventScroll: true })
     }}
     aria-label={label}
+    data-photo
     onclick={(event: { currentTarget: HTMLElement }) => {
       toggleRound(event.currentTarget)
     }}
@@ -569,6 +570,7 @@
           ? $t.openVideo
           : $t.openImage)
       }
+      data-photo
       data-viewer-url={item.url}
       onclick={event => {
         onopen(item.url, event.currentTarget)
@@ -673,6 +675,7 @@
     {#if hidden}
       <div class="post-media_cover">
         <Button
+          data-photo
           icon={mdiEyeOutline}
           onclick={() => {
             revealMedia(media)
