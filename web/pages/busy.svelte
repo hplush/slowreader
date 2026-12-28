@@ -15,6 +15,8 @@
 {/snippet}
 
 <Captioned
+  id="page"
+  busy={pageLoading}
   caption={operation.label}
   labelled
   note={operation.blocking ? warning : undefined}

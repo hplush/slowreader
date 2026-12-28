@@ -6,13 +6,12 @@
   } from '@mdi/js'
   import {
     type FilterListItem,
-    getPopupId,
     type Loadable,
     router,
     filtersMessages as t
   } from '@slowreader/core'
 
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Button from './button.svelte'
   import Label from './label.svelte'
   import Links from './links.svelte'
@@ -41,9 +40,8 @@
       {id}
       anchor="filter"
       links={filters.value.map(filter => ({
-        controls: getPopupId('filter', filter.id),
+        ...getPopupLink($router, 'filter', filter.id),
         hint: filter.hint,
-        href: getPopupHash($router, 'filter', filter.id),
         id: filter.id,
         item: filter,
         mark: mdiChevronRight,
@@ -57,9 +55,7 @@
   {/if}
   <div class="filter-list_buttons">
     <Button
-      aria-controls={getPopupId('filter', newFilter)}
-      aria-haspopup="dialog"
-      href={getPopupHash($router, 'filter', newFilter)}
+      {...getPopupLink($router, 'filter', newFilter)}
       icon={mdiFilterPlusOutline}
       variant="attention"
     >

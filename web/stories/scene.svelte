@@ -49,6 +49,7 @@
     postFont,
     postLineHeight,
     type PostValue,
+    recentPlaces,
     refreshErrors,
     refreshStatistics,
     refreshStatus,
@@ -329,6 +330,7 @@
     cacheImages.set('always')
     cacheVideos.set('never')
     saveDataMode.set('auto')
+    recentPlaces.set([])
     setMediaCacheSize(0)
     setNetworkType({ online: true, saveData: false, type: 'free' })
     setPasskeySupport(true)

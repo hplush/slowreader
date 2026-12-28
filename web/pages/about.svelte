@@ -28,7 +28,7 @@
   import { addDebugInfo } from '../lib/debug.ts'
   import { checkClientUpdate, clientUpdate } from '../stores/client-update.ts'
   import { installApp, mobileInstall } from '../stores/install.ts'
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Announce from '../ui/announce.svelte'
   import AppIcon from '../ui/app-icon.svelte'
   import Button from '../ui/button.svelte'
@@ -185,8 +185,7 @@
     {#if $hasExperiments}
       <Stack align="center">
         <Button
-          aria-controls="experiments-list"
-          href={getPopupHash($router, 'experiments', '1')}
+          {...getPopupLink($router, 'experiments', '1')}
           icon={mdiFlaskOutline}
           size="pill"
         >

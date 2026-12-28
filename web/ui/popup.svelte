@@ -12,7 +12,11 @@
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
+  import { HOTKEYS } from '../lib/hotkeys.ts'
+  import { keepPlace } from '../lib/popup-place.ts'
+  import { focusGroup, keepFocus } from '../lib/tab-stop.ts'
   import { isIos } from '../wrapper/ios.ts'
+  import ColumnArrow from './column-arrow.svelte'
   import PopupButton, { type PopupButtonProps } from './popup-button.svelte'
   import PopupIos from './popup-ios.svelte'
 
@@ -20,7 +24,10 @@
     buttons = [],
     children,
     id,
+    label,
+    loading = false,
     reading,
+    scrollable = false,
     ...attachments
   }: {
     [attachment: symbol]: Attachment<HTMLDialogElement>
@@ -34,11 +41,15 @@
     )[]
     children: Snippet
     id: string
+    label?: string
+    loading?: boolean
     reading?: FeedValue['reading']
+    scrollable?: boolean
   } = $props()
 
   let narrow = $state(false)
   let visible = $derived(buttons.filter(i => !!i))
+  let first = $derived(visible.flat()[0])
 
   onMount(() => {
     return on(document.body, 'mousedown', e => {
@@ -58,11 +69,16 @@
     'popup': true
   }}
   {...attachments}
+  {@attach keepPlace(id)}
+  aria-busy={loading}
+  aria-label={label}
   data-anchor="popup"
+  data-keyux-hotkeys={`${id}-header`}
   open
 >
   {#if !$isIos}
     <header
+      id={`${id}-header`}
       class={{
         'is-neutral': $layoutType !== 'desktop' && $pageWarmth === 'neutral',
         'is-warm': $layoutType !== 'desktop' && $pageWarmth === 'warm',
@@ -85,6 +101,11 @@
               observer.disconnect()
             }
           }}
+          {@attach keepFocus}
+          data-keyux-ignore-hotkeys
+          data-keyux-jump={first?.variant === 'main' ? '' : null}
+          {...focusGroup('toolbar')}
+          role="toolbar"
         >
           {#each visible as item (Array.isArray(item) ? item[0].id : item.id)}
             {#if Array.isArray(item)}
@@ -105,6 +126,7 @@
         <div class="popup_close">
           <PopupButton
             icon={$layoutType === 'mobile' ? mdiChevronLeft : mdiClose}
+            hotkey={HOTKEYS.close}
             iconOnly
             id="close-popup"
             name={$t.closePopup}
@@ -116,7 +138,15 @@
       </div>
     </header>
   {/if}
-  <div class="popup_body">
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div
+    class="popup_body"
+    data-keyux-jump={
+      scrollable || !first || first.color === 'dangerous' ? '' : null
+    }
+    role={scrollable ? 'document' : null}
+    tabindex={scrollable ? -1 : null}
+  >
     <div class="popup_content">
       {@render children()}
     </div>
@@ -126,6 +156,7 @@
   {#if $isIos}
     <PopupIos buttons={visible} />
   {/if}
+  <ColumnArrow border="popup" to="back" />
 </dialog>
 
 <style lang="postcss">
@@ -138,6 +169,11 @@
       height: auto;
       padding-top: var(--safe-top);
       padding-inline-end: var(--safe-right);
+
+      &:has(:focus-visible) {
+        --hint-display: block;
+        --column-arrow-display: block;
+      }
 
       @media (--desktop) {
         @mixin background var(--main-land-color);
@@ -261,6 +297,10 @@
         isolation: isolate;
         height: 100%;
         scroll-padding-bottom: var(--bottom-panel-height);
+
+        &:focus-visible {
+          z-index: 0;
+        }
       }
 
       @media (--mobile) {

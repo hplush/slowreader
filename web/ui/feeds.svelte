@@ -4,13 +4,12 @@
     type FeedLoader,
     type FeedStats as FeedStatsValue,
     type FeedValue,
-    getPopupId,
     hasPersonAvatar,
     humanizeUrl,
     router
   } from '@slowreader/core'
 
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import FeedAvatar from './feed-avatar.svelte'
   import FeedStats from './feed-stats.svelte'
   import Links from './links.svelte'
@@ -51,9 +50,8 @@
     list.map(feed => {
       let param = popup === 'feedSettings' && 'id' in feed ? feed.id : feed.url
       return {
-        controls: getPopupId(popup, param),
+        ...getPopupLink($router, popup, param),
         hint: hints?.[feed.url],
-        href: getPopupHash($router, popup, param),
         id: param,
         item: feed,
         mark: mdiChevronRight,

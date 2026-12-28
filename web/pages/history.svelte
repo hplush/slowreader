@@ -1,7 +1,6 @@
 <script lang="ts">
   import { mdiChevronDown, mdiHistory, mdiTrashCanOutline } from '@mdi/js'
   import {
-    getPopupId,
     getPostPopupParam,
     getPostTitle,
     type HistoryPage,
@@ -11,7 +10,7 @@
     historyMessages as t
   } from '@slowreader/core'
 
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import Links from '../ui/links.svelte'
   import PageIcon from '../ui/page-icon.svelte'
@@ -25,9 +24,8 @@
     $posts.map(post => {
       let param = getPostPopupParam(post, true)
       return {
-        controls: getPopupId('post', param),
+        ...getPopupLink(undefined, 'post', param),
         hint: post.feedTitle ?? undefined,
-        href: getPopupHash(undefined, 'post', param),
         id: post.id,
         item: post,
         reading: post.reading

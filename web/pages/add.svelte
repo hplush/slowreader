@@ -36,6 +36,9 @@
     Object.fromEntries($candidates.map(i => [i.url, $t[`${i.name}Loader`]]))
   )
 
+  // Menu button opens this page too, but moves the focus to the submenu
+  let autofocus = !document.querySelector('.navbar :focus-visible')
+
   let empty = $derived(!$noResults && !$searching && !$url)
 
   let gap = $derived.by(() => {
@@ -57,7 +60,7 @@
       <Input
         anchor="add-url"
         aria-controls="add-results"
-        autofocus
+        {autofocus}
         errorId={$error || $noResults || $needAccount ? 'add-error' : undefined}
         label={$t.urlLabel}
         labelless

@@ -26,6 +26,7 @@ import { GENERAL_CATEGORY, getTables } from '../schema.ts'
 import {
   customPostFont,
   disableHaptics,
+  disableHotkeyHints,
   fastPostsMaxAge,
   generalReader,
   markReadOn,
@@ -202,6 +203,9 @@ export const importPage = createPage('import', () => {
     if (settings.customPostFont) customPostFont.set(settings.customPostFont)
     if (settings.disableHaptics !== undefined) {
       disableHaptics.set(settings.disableHaptics)
+    }
+    if (settings.disableHotkeyHints !== undefined) {
+      disableHotkeyHints.set(settings.disableHotkeyHints)
     }
     if (settings.fastPostsMaxAge !== undefined) {
       fastPostsMaxAge.set(settings.fastPostsMaxAge)

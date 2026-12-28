@@ -254,6 +254,7 @@ describe('export page', () => {
       settings: {
         customPostFont: '',
         disableHaptics: false,
+        disableHotkeyHints: false,
         fastPostsMaxAge: 604800,
         generalReader: 'feed',
         markReadOn: 'open',

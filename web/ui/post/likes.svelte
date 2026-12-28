@@ -21,6 +21,7 @@
     <Button
       aria-pressed={button.pressed}
       color={button.color}
+      hotkey={button.hotkey}
       icon={button.icon}
       joined={index === 0 ? 'start' : 'end'}
       onclick={button.onclick}

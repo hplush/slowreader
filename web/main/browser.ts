@@ -4,11 +4,11 @@ import { confirm } from '@logux/client'
 import {
   busy,
   client,
-  closeLastPopup,
   customPostFont,
   fatal,
   getAppLink,
   hasCloud,
+  layoutType,
   onSignOut,
   openedPopups,
   openLinksInApp,
@@ -25,9 +25,20 @@ import {
   useReducedMotion,
   wrapperState
 } from '@slowreader/core'
-import { focusGroupKeyUX, jumpKeyUX, pressKeyUX, startKeyUX } from 'keyux'
+import {
+  columnsKeyUX,
+  focusArrowsKeyUX,
+  focusGroupKeyUX,
+  focusGroupPolyfill,
+  hotkeyKeyUX,
+  jumpKeyUX,
+  pressKeyUX,
+  startKeyUX
+} from 'keyux'
 import { effect } from 'nanostores'
 
+import { macCompat, readPageOutsideText } from '../lib/hotkeys.ts'
+import { popupPlaceKeyUX } from '../lib/popup-place.ts'
 import {
   hasInAppBrowser,
   openingOtherApp,
@@ -194,24 +205,18 @@ document.addEventListener('visibilitychange', () => {
 })
 
 startKeyUX(window, [
+  hotkeyKeyUX([macCompat, readPageOutsideText]),
   pressKeyUX('is-pseudo-active'),
   focusGroupKeyUX(),
-  jumpKeyUX()
+  focusGroupPolyfill(),
+  columnsKeyUX(() => {
+    if (layoutType.get() !== 'desktop') return []
+    return ['#navbar_submenu', '#page', '.popup']
+  }),
+  popupPlaceKeyUX(),
+  jumpKeyUX(),
+  focusArrowsKeyUX()
 ])
-
-window.addEventListener('keyup', e => {
-  if (e.key === 'Escape') {
-    if (openedPopups.get().length > 0) {
-      let target = e.target as Element | null
-      let isSpecialKey = e.ctrlKey || e.metaKey || e.altKey || e.isComposing
-      let insideEditable =
-        target?.tagName === 'TEXTAREA' || target?.tagName === 'INPUT'
-      if (!isSpecialKey && !insideEditable) {
-        closeLastPopup()
-      }
-    }
-  }
-})
 
 // Must be the first listener to stop Logux and busy task warnings
 window.addEventListener('beforeunload', event => {

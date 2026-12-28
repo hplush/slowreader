@@ -8,7 +8,7 @@
   } from '@slowreader/core'
   import type { Snippet } from 'svelte'
 
-  import { getPopupHash } from '../../stores/url-router.ts'
+  import { getPopupLink, type PopupLink } from '../../stores/url-router.ts'
   import Icon from '../icon.svelte'
   import PostAuthorLine from './author.svelte'
 
@@ -17,21 +17,23 @@
     author,
     bigAvatar = false,
     repostedBy,
-    repostHref
+    repostLink
   }: {
     aside?: Snippet
     author: CardAuthor | null | undefined
     bigAvatar?: boolean
     repostedBy: null | PostAuthor | undefined
-    repostHref?: string
+    repostLink?: PopupLink
   } = $props()
 
   let [before, after] = $derived($t.repostedBy({ name: '\0' }).split('\0'))
 
   // Account’s posts have no feed to link, but reposter has own profile
-  let reposterHref = $derived(
-    repostHref ??
-      (repostedBy?.url && getPopupHash($router, 'feed', repostedBy.url))
+  let reposterLink = $derived(
+    repostLink ??
+      (repostedBy?.url
+        ? getPopupLink($router, 'feed', repostedBy.url)
+        : undefined)
   )
 </script>
 
@@ -41,9 +43,9 @@
       <div class="post-byline_line">
         <div class="post-byline_repost">
           <Icon path={mdiRepeatVariant} />
-          {#if reposterHref}
+          {#if reposterLink}
             <span class="post-byline_text">
-              {before}<a class="post-byline_link" href={reposterHref}>
+              {before}<a class="post-byline_link" {...reposterLink}>
                 {repostedBy.title}
               </a>{after}
             </span>

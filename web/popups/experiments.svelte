@@ -7,7 +7,7 @@
     aboutMessages as t
   } from '@slowreader/core'
 
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Links from '../ui/links.svelte'
   import Popup from '../ui/popup.svelte'
   import RichText from '../ui/rich-text.svelte'
@@ -25,12 +25,10 @@
       <RichText text={$t.experimentsDescription} />
     </Stack>
     <Links
-      id="experiments-list"
       anchor="experiment"
       links={$experiments.map(i => ({
-        controls: getPopupId('experiment', i.experiment.name),
+        ...getPopupLink($router, 'experiment', i.experiment.name),
         hint: i.hint,
-        href: getPopupHash($router, 'experiment', i.experiment.name),
         id: i.experiment.name,
         item: i.experiment,
         mark: mdiChevronRight

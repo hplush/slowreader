@@ -19,6 +19,7 @@
   import type { StoryContext } from 'storybook/internal/types'
 
   import FeedsPage from '../../pages/feeds/index.svelte'
+  import FocusArrows from '../../ui/focus-arrows.svelte'
   import Navbar from '../../ui/navbar/index.svelte'
   import videoExample from '../assets/example.webm'
   import imgExample from '../assets/long_width_example.avif'
@@ -566,6 +567,11 @@
     })
   }
 
+  async function focusSecond({ canvas }: StoryContext): Promise<void> {
+    let posts = await canvas.findAllByRole('listitem')
+    posts[1]!.focus()
+  }
+
   function multiply<Value>(array: Value[], count: number): Value[] {
     let result: Value[] = []
     for (let i = 0; i < count; i++) {
@@ -1026,7 +1032,12 @@
   </Scene>
 </Story>
 
-<Story name="Slow Category" asChild parameters={{ layout: 'fullscreen' }}>
+<Story
+  name="Slow Category"
+  asChild
+  parameters={{ layout: 'fullscreen' }}
+  play={focusSecond}
+>
   <Scene
     categories={[{ id: 'browsers', title: 'Browsers' }]}
     feeds={[
@@ -1040,6 +1051,7 @@
     route={{ params: { category: 'browsers' }, route: 'slow' }}
   >
     <FeedsPage page={pages.slow()} />
+    <FocusArrows />
   </Scene>
 </Story>
 

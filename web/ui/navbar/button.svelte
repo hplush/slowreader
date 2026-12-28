@@ -1,7 +1,10 @@
 <script lang="ts">
+  import { layoutType } from '@slowreader/core'
   import type { Snippet } from 'svelte'
   import type { MouseEventHandler } from 'svelte/elements'
 
+  import { hotkeyHint } from '../../lib/hotkeys.ts'
+  import type { PopupLink } from '../../stores/url-router.ts'
   import Clickable from '../clickable.svelte'
   import Icon from '../icon.svelte'
   import NavbarDot from './dot.svelte'
@@ -9,21 +12,20 @@
   let {
     anchor,
     children,
-    controls,
     current,
     dot,
-    href,
+    hotkey,
     icon,
     name,
     onclick,
-    size = 'inline'
-  }: {
+    size = 'inline',
+    ...link
+  }: Partial<PopupLink> & {
     anchor?: string
     children?: Snippet
-    controls?: string
     current?: boolean
     dot?: boolean
-    href?: string
+    hotkey?: string
     icon?: string
     name: string
     onclick?: MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>
@@ -32,20 +34,23 @@
 </script>
 
 <Clickable
+  {...link}
   class={{
     'is-icon': size === 'icon',
     'navbar-button': true
   }}
-  aria-controls={controls ?? null}
   aria-current={current ? 'page' : null}
+  aria-keyshortcuts={hotkey}
   data-anchor={anchor ?? null}
-  {href}
   {onclick}
   role="menuitem"
   tabindex={-1}
   title={size === 'icon' ? name : null}
 >
-  <span class="navbar-button_cap">
+  <span
+    class="navbar-button_cap"
+    {...$hotkeyHint(hotkey, $layoutType === 'desktop' ? 'below' : 'above')}
+  >
     {#if icon}
       <Icon path={icon} />
     {/if}

@@ -10,20 +10,21 @@
   } from '@slowreader/core'
   import type { StoreValue } from 'nanostores'
 
+  import { hotkeyHint } from '../lib/hotkeys.ts'
+  import type { PopupLink } from '../stores/url-router.ts'
   import Icon from './icon.svelte'
   import Label from './label.svelte'
 
   let {
     activity,
-    controls,
-    href,
+    hotkey,
     simplified,
     stats,
-    variant
-  }: {
+    variant,
+    ...link
+  }: Partial<PopupLink> & {
     activity?: StoreValue<FeedPopup['activity']>
-    controls?: string
-    href?: string
+    hotkey?: string
     simplified?: boolean
     stats: FeedStats
     variant: 'legend' | 'stacked'
@@ -65,16 +66,16 @@
 {/snippet}
 
 <svelte:element
-  this={href ? 'a' : 'div'}
+  this={link.href ? 'a' : 'div'}
+  {...link}
   class={{
     'feed-stats': true,
-    'is-link': !!href,
+    'is-link': !!link.href,
     'is-simplified': simplified,
     'is-stacked': variant === 'stacked'
   }}
-  aria-controls={controls}
-  aria-haspopup={controls ? 'dialog' : null}
-  {href}
+  aria-keyshortcuts={hotkey}
+  {...$hotkeyHint(hotkey, 'below')}
 >
   {#if variant === 'legend'}
     <div class="feed-stats_title">
@@ -176,6 +177,7 @@
       &.is-link {
         @mixin clickable;
 
+        position: relative;
         box-sizing: border-box;
         padding-block: 0.5rem;
         border-radius: calc(var(--base-radius) + var(--slider-padding));

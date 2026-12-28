@@ -11,7 +11,7 @@
     laterMessages as t
   } from '@slowreader/core'
 
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Announce from '../ui/announce.svelte'
   import Button from '../ui/button.svelte'
   import Error from '../ui/error.svelte'
@@ -36,13 +36,13 @@
   } = $derived(page)
 </script>
 
-<Page title={[$t.title, $navbar.slow]}>
+<Page busy={$loading} title={[$t.title, $navbar.slow]}>
   <Stack height="stretch">
     <Stack align="center" justify="space-between" row>
       <Title>{$t.title}</Title>
       <Stack gap="none" row width="auto">
         <Button
-          href={getPopupHash($router, 'later', '1')}
+          {...getPopupLink($router, 'later', '1')}
           icon={mdiPlusCircleOutline}
           joined={$pasteable ? 'start' : undefined}
         >
@@ -73,7 +73,12 @@
         <PageIcon path={mdiBookmarkOutline}>{$t.empty}</PageIcon>
       </Stack>
     {:else}
-      <Feed authors={$authors} posts={$posts} userPostUrl={$userPostUrl} />
+      <Feed
+        authors={$authors}
+        label={$t.title}
+        posts={$posts}
+        userPostUrl={$userPostUrl}
+      />
     {/if}
   </Stack>
 </Page>

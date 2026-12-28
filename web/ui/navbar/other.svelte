@@ -1,30 +1,9 @@
 <script lang="ts">
-  import {
-    mdiAccountMultiple,
-    mdiCardTextOutline,
-    mdiCheckCircleOutline,
-    mdiCloudSync,
-    mdiDatabaseOutline,
-    mdiExport,
-    mdiFileTree,
-    mdiFilterOutline,
-    mdiHeadHeartOutline,
-    mdiHistory,
-    mdiImport,
-    mdiInformationOutline,
-    mdiLightbulbOnOutline,
-    mdiPalette,
-    mdiPlusCircleOutline,
-    mdiRefresh,
-    mdiRss,
-    mdiRssOff,
-    mdiWifi
-  } from '@mdi/js'
+  import { mdiCheckCircleOutline, mdiRefresh } from '@mdi/js'
   import {
     accountsNeedSignIn,
     FEED_ROUTES,
     isRefreshing,
-    type OtherName,
     pageNames,
     refreshOrOpenPopup,
     refreshStatus,
@@ -35,32 +14,13 @@
     navbarMessages as t
   } from '@slowreader/core'
 
+  import { PAGE_ICONS } from '../../lib/page-icons.ts'
   import { getURL } from '../../stores/url-router.ts'
   import { isIos } from '../../wrapper/ios.ts'
   import Icon from '../icon.svelte'
   import NavbarCategory from './category.svelte'
   import NavbarItem from './item.svelte'
   import NavbarProgress from './progress.svelte'
-
-  const ICONS = {
-    about: mdiInformationOutline,
-    accounts: mdiAccountMultiple,
-    add: mdiPlusCircleOutline,
-    allFeeds: mdiRss,
-    categories: mdiFileTree,
-    cloud: mdiCloudSync,
-    coach: mdiHeadHeartOutline,
-    deadFeeds: mdiRssOff,
-    export: mdiExport,
-    filters: mdiFilterOutline,
-    history: mdiHistory,
-    import: mdiImport,
-    interface: mdiPalette,
-    network: mdiWifi,
-    posts: mdiCardTextOutline,
-    storage: mdiDatabaseOutline,
-    suggestions: mdiLightbulbOnOutline
-  } satisfies Record<OtherName, string>
 </script>
 
 {#if $isIos}
@@ -85,7 +45,7 @@
       name={$pageNames[route]}
       current={$router.route === route}
       href={getURL({ params: {}, route })}
-      icon={ICONS[route]}
+      icon={PAGE_ICONS[route]}
     />
   {/each}
 </NavbarCategory>
@@ -100,7 +60,7 @@
         (route === 'accounts' && $accountsNeedSignIn)
       }
       href={getURL({ params: {}, route })}
-      icon={ICONS[route]}
+      icon={PAGE_ICONS[route]}
     />
   {/each}
 </NavbarCategory>

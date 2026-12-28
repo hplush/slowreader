@@ -21,6 +21,7 @@ import { GENERAL_CATEGORY, getTables } from '../schema.ts'
 import {
   customPostFont,
   disableHaptics,
+  disableHotkeyHints,
   fastPostsMaxAge,
   generalReader,
   markReadOn,
@@ -202,6 +203,7 @@ export const exportPage = createPage('export', () => {
     let settings = {
       customPostFont: customPostFont.get(),
       disableHaptics: disableHaptics.get(),
+      disableHotkeyHints: disableHotkeyHints.get(),
       fastPostsMaxAge: fastPostsMaxAge.get(),
       generalReader: generalReader.get(),
       markReadOn: markReadOn.get(),

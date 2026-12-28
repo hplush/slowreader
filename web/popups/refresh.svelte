@@ -26,7 +26,7 @@
   } from '@slowreader/core'
 
   import { extensionStore } from '../main/extension.ts'
-  import { getPopupHash, getURL } from '../stores/url-router.ts'
+  import { getPopupLink, getURL } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import ErrorList from '../ui/error-list.svelte'
   import InstallExtension from '../ui/install-extension.svelte'
@@ -156,15 +156,15 @@
                 if ('account' in item) {
                   return {
                     errorText: errorToMessage(item.error),
-                    title: `${$addMessages[`${item.account.service}Loader`]} ${item.account.handle}`,
-                    url: getPopupHash($router, 'account', item.account.id)
+                    link: getPopupLink($router, 'account', item.account.id),
+                    title: `${$addMessages[`${item.account.service}Loader`]} ${item.account.handle}`
                   }
                 } else {
                   return {
                     errorText: errorToMessage(item.error),
                     feedId: item.feed.id,
-                    title: item.feed.title,
-                    url: getPopupHash($router, 'feed', item.feed.url)
+                    link: getPopupLink($router, 'feed', item.feed.url),
+                    title: item.feed.title
                   }
                 }
               }),
@@ -173,14 +173,14 @@
                   return {
                     errorText: errorToMessage(item.error),
                     title: $pageNames.storage,
-                    url: getURL('storage')
+                    link: { href: getURL('storage') }
                   }
                 } else {
                   return {
                     errorText: errorToMessage(item.error),
                     target: '_blank' as const,
                     title: item.url,
-                    url: item.url
+                    link: { href: item.url }
                   }
                 }
               })

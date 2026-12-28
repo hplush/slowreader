@@ -3,8 +3,8 @@
 
   import PostLinks from '../../ui/post-links.svelte'
 
-  let { reader }: { reader: ListReader } = $props()
+  let { label, reader }: { label?: string; reader: ListReader } = $props()
   let { list, moved } = $derived(reader)
 </script>
 
-<PostLinks autoread list={$list} moved={$moved} />
+<PostLinks autoread jump {label} list={$list} moved={$moved} />

@@ -17,7 +17,6 @@
     accountsMessages as accounts,
     addMessages,
     type FeedsPage,
-    getPopupId,
     hasPersonAvatar,
     isRefreshing,
     laterMessages as later,
@@ -35,8 +34,9 @@
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
+  import { HOTKEYS } from '../../lib/hotkeys.ts'
   import { tabStop } from '../../lib/tab-stop.ts'
-  import { getPopupHash, getURL } from '../../stores/url-router.ts'
+  import { getPopupLink, getURL } from '../../stores/url-router.ts'
   import Button from '../../ui/button.svelte'
   import FeedLink from '../../ui/feed-link.svelte'
   import FeedStats from '../../ui/feed-stats.svelte'
@@ -85,6 +85,7 @@
   let nextFrom = $derived(nextPagination?.nextFrom)
   let prevFrom = $derived(nextPagination?.prevFrom)
   let pageNumber = $derived(nextPagination?.page)
+  let label = $derived($feed?.title ?? $category?.title)
   let pages = $derived(
     reader?.pagination.type === 'number' ? reader.pagination.pages : undefined
   )
@@ -174,7 +175,10 @@
     <FeedsWelcomePage reader={$posts} />
   </Page>
 {:else}
-  <Page title={page.reading === 'slow' ? $navbar.slow : $navbar.fast}>
+  <Page
+    busy={$postsLoading || !$posts || !!$readingPage}
+    title={page.reading === 'slow' ? $navbar.slow : $navbar.fast}
+  >
     <PullToRefresh />
     <Stack height="stretch">
       <Stack align="center" justify="space-between" row>
@@ -184,14 +188,13 @@
             avatar={$feed.avatar}
             avatarRound={hasPersonAvatar($feed.loader)}
             feedId={$feed.id}
-            href={getPopupHash($router, 'feed', $feed.url)}
+            {...getPopupLink($router, 'feed', $feed.url)}
             joined="start"
             title={$feed.title}
           >
             <Button
-              aria-controls={getPopupId('feedSettings', $feed.id)}
-              aria-haspopup="dialog"
-              href={getPopupHash($router, 'feedSettings', $feed.id)}
+              hotkey={HOTKEYS.feedSettings}
+              {...getPopupLink($router, 'feedSettings', $feed.id)}
               icon={mdiTune}
               joined="end"
               size="icon"
@@ -204,7 +207,8 @@
           <FeedLink
             anchor="edit-reader"
             edit={$organize.editCategory}
-            href={getPopupHash($router, 'category', $category.id)}
+            hotkey={HOTKEYS.feedSettings}
+            {...getPopupLink($router, 'category', $category.id)}
             title={$category.title}
           />
         {:else}
@@ -212,8 +216,8 @@
         {/if}
         {#if $feed && $feedStats}
           <FeedStats
-            controls={getPopupId('stats', $feed.id)}
-            href={getPopupHash($router, 'stats', $feed.id)}
+            hotkey={HOTKEYS.feedStats}
+            {...getPopupLink($router, 'stats', $feed.id)}
             stats={$feedStats}
             variant="stacked"
           />
@@ -247,9 +251,8 @@
               {$t.feedRead}
               <Stack align="center" reading="slow">
                 <Button
-                  aria-controls={getPopupId('feed', $feed.url)}
-                  aria-haspopup="dialog"
-                  href={getPopupHash($router, 'feed', $feed.url)}
+                  data-keyux-jump
+                  {...getPopupLink($router, 'feed', $feed.url)}
                   icon={mdiTextBoxMultipleOutline}
                 >
                   {$t.allPosts}
@@ -261,9 +264,9 @@
       {:else if $posts.name === 'empty'}
         <FeedsEmptyPage reader={$posts} />
       {:else if $posts.name === 'feed'}
-        <FeedsFeedPage feedUrl={$feed?.url} reader={$posts} />
+        <FeedsFeedPage feedUrl={$feed?.url} {label} reader={$posts} />
       {:else}
-        <FeedsListPage reader={$posts} />
+        <FeedsListPage {label} reader={$posts} />
       {/if}
       {#if $dynamic?.length && $userPostUrl}
         <Feed posts={$dynamic} userPostUrl={$userPostUrl} />
@@ -284,6 +287,8 @@
         }
           <Button
             anchor="read-page"
+            aria-controls="page"
+            hotkey={HOTKEYS.readPage}
             icon={mdiCheckboxMultipleMarkedOutline}
             loader={$readingPage}
             onclick={readPage}

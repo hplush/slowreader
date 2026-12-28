@@ -233,6 +233,7 @@ On desktops, we care not only about mouse UX but also about keyboard UX. Our key
 
 - Create a path: what keys can the user press to do some action? Try to make the path shorter.
 - Make hotkeys and non-standard keys visible to the user.
+- A hotkey of a single key works only on the item in focus. Hotkeys for the whole app need <kbd>Alt</kbd> or <kbd>Ctrl</kbd>, so typing outside of a field will not run them by accident. Only <kbd>?</kbd> is an exception.
 - Think about focus. If the user starts to interact with the keyboard, move the focus to the next control.
 - <kbd>Esc</kbd> should work in as many cases as possible.
 - Don’t use only <kbd>Tab</kbd> to navigate. Mix it with arrows and hotkeys for list items.

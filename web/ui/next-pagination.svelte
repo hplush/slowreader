@@ -7,6 +7,7 @@
   } from '@mdi/js'
   import { router, feedsMessages as t } from '@slowreader/core'
 
+  import { HOTKEYS } from '../lib/hotkeys.ts'
   import { getPaginationURL, getURL } from '../stores/url-router.ts'
   import Button from './button.svelte'
   import Stack from './stack.svelte'
@@ -37,7 +38,13 @@
 
 {#if page > 0 && useful}
   <Stack padding="xl" reading="slow">
-    <Button anchor="go-useful" href={getURL('slow')} icon={mdiFire} size="wide">
+    <Button
+      anchor="go-useful"
+      aria-controls="page"
+      href={getURL('slow')}
+      icon={mdiFire}
+      size="wide"
+    >
       {$t.goUseful}
     </Button>
   </Stack>
@@ -46,6 +53,7 @@
 <Stack gap="s" row>
   {#if prev}
     <Button
+      aria-controls="page"
       href={getPaginationURL($router, prev)}
       icon={mdiArrowLeft}
       joined="start"
@@ -56,6 +64,8 @@
   {/if}
   <Button
     anchor="read-page"
+    aria-controls="page"
+    hotkey={HOTKEYS.readPage}
     icon={mdiCheckboxMultipleMarkedOutline}
     joined={readJoined}
     {loader}
@@ -72,6 +82,7 @@
   {#if next}
     <Button
       anchor="next-page"
+      aria-controls="page"
       href={getPaginationURL($router, next)}
       icon={mdiArrowRight}
       joined="end"

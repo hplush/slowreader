@@ -3,7 +3,7 @@
 
   import { waitImageDecoded } from '../../lib/image.ts'
   import { mediaSrc } from '../../lib/media.ts'
-  import { getPopupHash } from '../../stores/url-router.ts'
+  import { getPopupLink } from '../../stores/url-router.ts'
   import BrokenImage from '../broken-image.svelte'
 
   let { author, big = false }: { author: CardAuthor; big?: boolean } = $props()
@@ -15,7 +15,7 @@
 <svelte:element
   this={author.url ? 'a' : 'span'}
   class="post-author"
-  href={author.url && getPopupHash($router, 'feed', author.url)}
+  {...author.url ? getPopupLink($router, 'feed', author.url) : undefined}
 >
   {#if author.avatar && broken === author.avatar}
     <span class={{ 'is-big': big, 'post-author_avatar': true }}>

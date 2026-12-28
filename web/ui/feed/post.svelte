@@ -11,10 +11,10 @@
   } from '@mdi/js'
   import {
     changeRead,
+    disableHotkeyHints,
     type FeedAuthor,
     formatPublishedDay,
     getMediaOutsideText,
-    getPopupId,
     getPostIntro,
     getPostPopupParam,
     getPostPopupParamStore,
@@ -35,15 +35,21 @@
     type UserPostUrl
   } from '@slowreader/core'
   import type { Snippet } from 'svelte'
+  import type { Attachment } from 'svelte/attachments'
+  import { on } from 'svelte/events'
 
+  import { HOTKEYS } from '../../lib/hotkeys.ts'
+  import { getReactionText } from '../../lib/post-buttons.ts'
   import { trackPostLinks } from '../../lib/post-links.ts'
   import { type PostSwipe, swipePostReaction } from '../../lib/post-swipe.ts'
+  import { focusGroup, skipTabInside } from '../../lib/tab-stop.ts'
   import { openViewerFrom } from '../../lib/viewer.ts'
-  import { getPopupHash } from '../../stores/url-router.ts'
+  import { getPopupLink } from '../../stores/url-router.ts'
   import { playHaptic } from '../../wrapper/index.ts'
   import Button from '../button.svelte'
   import FeedLink from '../feed-link.svelte'
   import FormattedText from '../formatted-text.svelte'
+  import ListArrows from '../list-arrows.svelte'
   import PostByline from '../post/byline.svelte'
   import PostCoach from '../post/coach.svelte'
   import PostLikes from '../post/likes.svelte'
@@ -63,6 +69,7 @@
     highlight,
     later,
     likes,
+    onannounce,
     onswipe,
     post,
     userPostUrl
@@ -73,6 +80,7 @@
     highlight: boolean
     later: boolean
     likes: ReadonlyMap<string, boolean> | undefined
+    onannounce: (text: string) => void
     onswipe: (swipe: PostSwipe | undefined) => void
     post: PreviewPost | ReaderPost
     userPostUrl: UserPostUrl
@@ -123,6 +131,7 @@
   function toggleRead(): Promise<void> {
     readByDislike = false
     playHaptic(read ? 'unread' : 'read')
+    onannounce(read ? $postMessages.markedUnread : $postMessages.markedRead)
     return changeCardRead(!read)
   }
 
@@ -138,8 +147,10 @@
     try {
       if (later) {
         await returnFromLaterById(post.id, 'read' in post && post.read > 0)
+        onannounce($laterMessages.removed)
       } else {
         await moveToLaterById(post.id)
+        onannounce($laterMessages.saved)
       }
     } finally {
       moving = false
@@ -150,6 +161,67 @@
     if ('origin' in post) return likes?.get(post.url)
     return $likedPosts?.get(post.id) ?? $likedPosts?.get(post.url)
   })
+
+  let states = $derived(
+    [
+      alreadyLiked === undefined
+        ? ''
+        : getReactionText($postMessages, alreadyLiked),
+      later && $laterMessages.saved,
+      readable && read && $postMessages.readCheckbox
+    ]
+      .filter(i => !!i)
+      .join(', ')
+  )
+  let hotkeys = $derived(
+    [
+      'Enter',
+      reacted && [HOTKEYS.like, HOTKEYS.dislike],
+      readable && HOTKEYS.read,
+      movable && !post.expiresAt && HOTKEYS.later,
+      url && [HOTKEYS.share, HOTKEYS.open]
+    ]
+      .flat()
+      .filter(i => !!i)
+      .join(' ')
+  )
+
+  let postLink = $derived(
+    $param
+      ? getPopupLink(highlight ? undefined : $router, 'post', $param)
+      : undefined
+  )
+
+  let focused = $state(false)
+
+  let focusable: Attachment<HTMLElement> = card => {
+    function takeFocus(): void {
+      let active = document.activeElement
+      if (active !== card && card.contains(active)) {
+        card.focus({ preventScroll: true })
+      }
+    }
+
+    let unbindClick = on(card, 'click', takeFocus)
+    let unbindFocusIn = on(card, 'focusin', () => {
+      if (document.activeElement?.matches(':focus-visible')) takeFocus()
+    })
+    let unbindFocus = on(card, 'focus', event => {
+      if (
+        card.matches(':focus-visible') &&
+        card.offsetHeight > innerHeight &&
+        !card.contains(event.relatedTarget as Node | null)
+      ) {
+        card.scrollIntoView()
+      }
+    })
+    return () => {
+      unbindClick()
+      unbindFocusIn()
+      unbindFocus()
+    }
+  }
+
   let swiping = $state(false)
   // New handler cuts the running swipe, so post updates must not recreate it
   let swipeable = $derived(!!reacted && !dynamic)
@@ -191,7 +263,7 @@
     {aside}
     author={post.author}
     bigAvatar={!!author && !feedInHeader}
-    repostHref={feedUrl && getPopupHash($router, 'feed', feedUrl)}
+    repostLink={feedUrl ? getPopupLink($router, 'feed', feedUrl) : undefined}
     repostedBy={post.repostedBy}
   />
 {/snippet}
@@ -222,6 +294,7 @@
   {/if}
 {/snippet}
 
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <li
   class={{
     'feed-post': true,
@@ -234,140 +307,164 @@
   }}
   {@attach trackPostLinks(tracked)}
   {@attach swipeReaction}
+  {@attach !dynamic && skipTabInside}
+  {@attach !dynamic && focusable}
+  aria-current={current ? 'page' : null}
+  aria-describedby={states ? `feed-states-${post.id}` : undefined}
+  aria-keyshortcuts={dynamic || coach || $disableHotkeyHints ? null : hotkeys}
+  aria-label={coach ? (post.title ?? undefined) : undefined}
+  aria-labelledby={coach || dynamic ? undefined : `feed-content-${post.id}`}
+  data-keyux-ignore-hotkeys
+  onblur={() => {
+    focused = false
+  }}
   oncopy={event => {
     if (post.protected) event.preventDefault()
   }}
+  onfocus={() => {
+    focused = true
+  }}
+  tabindex={dynamic ? undefined : 0}
 >
   {#if !dynamic}
     <a
       class="feed-post_link"
-      aria-controls={current && $param ? getPopupId('post', $param) : null}
-      aria-current={current ? 'page' : null}
+      aria-keyshortcuts="enter"
       aria-label={coach ? (post.title ?? undefined) : undefined}
       aria-labelledby={coach ? undefined : `feed-content-${post.id}`}
       data-anchor="post"
-      href={
-        $param && getPopupHash(highlight ? undefined : $router, 'post', $param)
-      }
+      {...postLink}
+      onclick={() => {
+        if (!current) onannounce($postMessages.opened)
+      }}
     ></a>
   {/if}
-  <article id={`feed-content-${post.id}`} class="feed-post_content">
-    {#if dynamic}
-      <p class="feed-post_label">{$t[dynamic]}</p>
-    {/if}
-    {#if !hasByline}
-      <div class={{ 'feed-post_heading': true, 'is-date-only': !post.title }}>
-        {@render date()}
-        {#if post.title}
-          <h2 class="feed-post_title">
-            <FormattedText html={post.title} lang={post.lang} scroll={false} />
-          </h2>
-        {/if}
-      </div>
-    {:else if author || post.publishedAt}
-      <header class="feed-post_header">
-        {#if author && feedInHeader}
-          <div class="feed-post_author">
-            <FeedLink
-              avatar={author.avatar}
-              avatarRound={author.round}
-              avatarSize="medium"
-              feedId={author.page ? undefined : author.feedId}
-              handle={coach ? undefined : author.handle}
-              href={
-                author.page
-                  ? undefined
-                  : getPopupHash($router, 'feed', author.url)
-              }
-              title={author.title}
-              variant="secondary"
-            />
-          </div>
+  <article
+    class="feed-post_content"
+    {...focusGroup(dynamic ? undefined : 'none')}
+  >
+    <div id={`feed-content-${post.id}`} class="feed-post_text">
+      {#if dynamic}
+        <p class="feed-post_label">{$t[dynamic]}</p>
+      {/if}
+      {#if !hasByline}
+        <div class={{ 'feed-post_heading': true, 'is-date-only': !post.title }}>
           {@render date()}
-        {:else}
-          <div class="feed-post_byline">
-            {@render byline(date)}
-          </div>
-        {/if}
-      </header>
-    {/if}
-    {#if hasByline && (feedInHeader || !post.publishedAt)}
-      {@render byline(undefined)}
-    {/if}
-    {#if hasByline && post.title}
-      <h2 class="feed-post_title">
-        <FormattedText html={post.title} lang={post.lang} scroll={false} />
-      </h2>
-    {/if}
-    {#if post.replied && !post.replied.missing}
-      <PostQuote
-        caption={$postMessages.replyingTo}
-        loader={post.loader}
-        protect={post.protected}
-        quoted={post.replied}
-        {userPostUrl}
-        viewerSource={viewerSource && `replied:${viewerSource}`}
-      />
-    {/if}
-    {#if coach}
-      <PostCoach post={coach} />
-    {:else}
-      <PostWarning lang={post.lang} warning={post.warning}>
-        <FormattedText
-          html={intro}
-          lang={post.lang}
+          {#if post.title}
+            <h2 class="feed-post_title">
+              <FormattedText
+                html={post.title}
+                lang={post.lang}
+                scroll={false}
+              />
+            </h2>
+          {/if}
+        </div>
+      {:else if author || post.publishedAt}
+        <header class="feed-post_header">
+          {#if author && feedInHeader}
+            <div class="feed-post_author">
+              <FeedLink
+                avatar={author.avatar}
+                avatarRound={author.round}
+                avatarSize="medium"
+                feedId={author.page ? undefined : author.feedId}
+                handle={coach ? undefined : author.handle}
+                {...
+                  author.page
+                    ? undefined
+                    : getPopupLink($router, 'feed', author.url)
+                }
+                title={author.title}
+                variant="secondary"
+              />
+            </div>
+            {@render date()}
+          {:else}
+            <div class="feed-post_byline">
+              {@render byline(date)}
+            </div>
+          {/if}
+        </header>
+      {/if}
+      {#if hasByline && (feedInHeader || !post.publishedAt)}
+        {@render byline(undefined)}
+      {/if}
+      {#if hasByline && post.title}
+        <h2 class="feed-post_title">
+          <FormattedText html={post.title} lang={post.lang} scroll={false} />
+        </h2>
+      {/if}
+      {#if post.replied && !post.replied.missing}
+        <PostQuote
+          caption={$postMessages.replyingTo}
           loader={post.loader}
-          onopen={openPhoto}
-          published={post.publishedAt}
-          simple
-        />
-        {#if post.poll}
-          <PostPoll lang={post.lang} poll={post.poll} {post} {userPostUrl} />
-        {/if}
-        <PostMedia
-          collage
-          media={getMediaOutsideText(post.media, intro, post.intro === null)}
-          onopen={openPhoto}
-          postUrl={url}
           protect={post.protected}
-          published={post.publishedAt}
-          videos="viewer"
+          quoted={post.replied}
+          {userPostUrl}
+          viewerSource={viewerSource && `replied:${viewerSource}`}
         />
-        {#if post.quoted}
-          <PostQuote
+      {/if}
+      {#if coach}
+        <PostCoach post={coach} />
+      {:else}
+        <PostWarning lang={post.lang} warning={post.warning}>
+          <FormattedText
+            html={intro}
+            lang={post.lang}
             loader={post.loader}
-            protect={post.protected}
-            quoted={post.quoted}
-            {userPostUrl}
-            viewerSource={viewerSource && `quoted:${viewerSource}`}
+            onopen={openPhoto}
+            published={post.publishedAt}
+            simple
           />
-        {/if}
-        {#if post.preview}
-          <PostPreview
-            loader={post.loader}
-            preview={post.preview}
+          {#if post.poll}
+            <PostPoll lang={post.lang} poll={post.poll} {post} {userPostUrl} />
+          {/if}
+          <PostMedia
+            collage
+            media={getMediaOutsideText(post.media, intro, post.intro === null)}
+            onopen={openPhoto}
+            postUrl={url}
             protect={post.protected}
             published={post.publishedAt}
+            videos="viewer"
+          />
+          {#if post.quoted}
+            <PostQuote
+              loader={post.loader}
+              protect={post.protected}
+              quoted={post.quoted}
+              {userPostUrl}
+              viewerSource={viewerSource && `quoted:${viewerSource}`}
+            />
+          {/if}
+          {#if post.preview}
+            <PostPreview
+              loader={post.loader}
+              preview={post.preview}
+              protect={post.protected}
+              published={post.publishedAt}
+            />
+          {/if}
+        </PostWarning>
+        {#if post.paid}
+          <PostOpenNote
+            icon={mdiCashLock}
+            text={$postMessages.paid}
+            {url}
+            variant="good"
           />
         {/if}
-      </PostWarning>
-      {#if post.paid}
-        <PostOpenNote
-          icon={mdiCashLock}
-          text={$postMessages.paid}
-          {url}
-          variant="good"
-        />
+        {#if post.unsupported}
+          <PostOpenNote
+            icon={mdiPuzzleOutline}
+            text={$postMessages.unsupported}
+            {url}
+            variant="warning"
+          />
+        {/if}
       {/if}
-      {#if post.unsupported}
-        <PostOpenNote
-          icon={mdiPuzzleOutline}
-          text={$postMessages.unsupported}
-          {url}
-          variant="warning"
-        />
-      {/if}
-    {/if}
+    </div>
     {#if !dynamic && !coach}
       <footer class="feed-post_actions">
         {#if reacted}
@@ -375,6 +472,7 @@
             <PostLikes
               liked={alreadyLiked}
               onreact={liked => {
+                onannounce(getReactionText($postMessages, liked))
                 void readOnDislike(liked === false)
               }}
               post={reacted}
@@ -385,6 +483,7 @@
         {#if readable}
           <div class="feed-post_action">
             <Button
+              hotkey={HOTKEYS.read}
               icon={read ? mdiEyeCheck : mdiEyeCheckOutline}
               onclick={toggleRead}
               size="icon"
@@ -399,6 +498,7 @@
             <Button
               aria-pressed={later}
               color={later ? 'accent' : undefined}
+              hotkey={HOTKEYS.later}
               icon={later ? mdiBookmarkCheck : mdiBookmarkPlusOutline}
               loader={moving}
               onclick={toggleLater}
@@ -413,6 +513,7 @@
           {#if url}
             <PostShare joined="start" post={tracked} {url} />
             <Button
+              hotkey={HOTKEYS.open}
               href={url}
               icon={mdiOpenInNew}
               joined={more ? 'middle' : 'end'}
@@ -425,10 +526,7 @@
           {/if}
           {#if more}
             <Button
-              href={
-                $param &&
-                getPopupHash(highlight ? undefined : $router, 'post', $param)
-              }
+              {...postLink}
               icon={mdiChevronRight}
               joined={url ? 'end' : undefined}
               size="icon"
@@ -438,9 +536,15 @@
             </Button>
           {/if}
         </div>
+        {#if focused && !$disableHotkeyHints}
+          <div class="feed-post_arrows"><ListArrows /></div>
+        {/if}
       </footer>
     {/if}
   </article>
+  {#if states}
+    <span id={`feed-states-${post.id}`} hidden>{states}</span>
+  {/if}
 </li>
 
 <style lang="postcss">
@@ -519,7 +623,7 @@
 
       &:not(.is-current):has(.feed-post_link:hover),
       &:has(.feed-post_link:active),
-      &:has(.feed-post_link:focus-visible) {
+      &:focus-visible {
         --feed-post-background: --tune-background(--field --flat-button-hover);
       }
 
@@ -535,6 +639,19 @@
         --feed-post-background: --tune-background(--opened-feed);
 
         box-shadow: var(--current-shadow);
+      }
+
+      --hint-display: none;
+
+      scroll-margin-block: 0.625rem;
+
+      &:focus-visible {
+        --hint-display: block;
+      }
+
+      /* Without the anchor, common arrows don’t repeat arrows of the card */
+      &:has(.feed-post_actions):focus-visible {
+        anchor-name: none;
       }
     }
 
@@ -596,6 +713,10 @@
       }
     }
 
+    .feed-post_text {
+      display: contents;
+    }
+
     .feed-post_title {
       margin-top: -0.325rem;
       font: var(--post-card-title-font);
@@ -625,6 +746,28 @@
 
       @media (--mobile) {
         margin-inline: calc(-1 * var(--page-padding));
+      }
+
+      .feed-post:focus-visible & {
+        position: sticky;
+        bottom: 0;
+        z-index: 3;
+        background: var(--feed-post-background);
+        border-radius: 0 0 var(--base-radius) var(--base-radius);
+
+        @media (--no-desktop) {
+          bottom: var(--bottom-panel-height);
+        }
+      }
+    }
+
+    .feed-post_arrows {
+      position: absolute;
+      inset-inline-start: calc(100% + 0.125rem);
+      top: calc(50% - 0.375rem);
+
+      @media (--mobile) {
+        inset-inline: auto 0;
       }
     }
 

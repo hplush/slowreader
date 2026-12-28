@@ -19,6 +19,7 @@ import type { Attachment } from 'svelte/attachments'
 
 import { playHaptic } from '../wrapper/index.ts'
 import { createClipboard } from './clipboard.ts'
+import { HOTKEYS } from './hotkeys.ts'
 import { longPress } from './long-press.ts'
 import { canShare, shareUrl } from './share.ts'
 
@@ -29,12 +30,21 @@ export interface PostButton {
     name: string
     onclick: () => void
   }
+  hotkey: string
   icon: string
   iconOnly: true
   id: string
   name: string
   onclick: () => void
   pressed?: boolean
+}
+
+export function getReactionText(
+  t: StoreValue<typeof postMessages>,
+  liked: boolean | undefined
+): string {
+  if (liked === undefined) return t.reactionRemoved
+  return liked ? t.liked : t.disliked
 }
 
 export function getLikeButtons(
@@ -52,6 +62,7 @@ export function getLikeButtons(
   return [
     {
       color: 'success',
+      hotkey: HOTKEYS.like,
       icon: liked === true ? mdiThumbUp : mdiThumbUpOutline,
       iconOnly: true,
       id: 'like',
@@ -63,6 +74,7 @@ export function getLikeButtons(
     },
     {
       color: 'dangerous',
+      hotkey: HOTKEYS.dislike,
       icon: liked === false ? mdiThumbDown : mdiThumbDownOutline,
       iconOnly: true,
       id: 'dislike',
@@ -105,6 +117,7 @@ export function createShareButton(
           return {
             color,
             hold: { attach, name: t.copyUrl, onclick: copyUrl },
+            hotkey: HOTKEYS.share,
             icon: done ? mdiContentCopy : mdiShareVariantOutline,
             iconOnly: true,
             id: 'share',
@@ -117,6 +130,7 @@ export function createShareButton(
         } else {
           return {
             color,
+            hotkey: HOTKEYS.share,
             icon: done ? mdiCheck : mdiContentCopy,
             iconOnly: true,
             id: 'share',

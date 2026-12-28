@@ -26,6 +26,7 @@
     MouseEventHandler
   } from 'svelte/elements'
 
+  import { hotkeyHint } from '../lib/hotkeys.ts'
   import { hideIconsOnWrap } from '../lib/wrap.ts'
   import Clickable from './clickable.svelte'
   import Icon from './icon.svelte'
@@ -36,6 +37,7 @@
     children,
     color,
     disabled,
+    hotkey,
     icon,
     joined,
     loader,
@@ -52,6 +54,7 @@
     children: Snippet
     color?: ButtonColor
     disabled?: boolean
+    hotkey?: string
     icon?: string
     joined?: 'end' | 'middle' | 'start' | undefined
     loader?: boolean | number | string
@@ -90,6 +93,7 @@
     'is-secondary': variant === 'secondary',
     'is-wide': size === 'wide' || size === 'big'
   }}
+  aria-keyshortcuts={hotkey}
   data-anchor={anchor ?? null}
   disabled={!!loader || !!disabled}
   {onclick}
@@ -110,6 +114,10 @@
     class="button_cap"
     {@attach !!icon && !iconOnly && hideIconsOnWrap('.button_text')}
     aria-hidden={!!loader}
+    {...$hotkeyHint(
+      hotkey,
+      !iconOnly ? 'end' : hotkey?.includes('+') ? 'below' : 'corner'
+    )}
   >
     {#if icon}
       <span class="button_icon">

@@ -10,7 +10,7 @@
 
   import { waitImageDecoded } from '../../lib/image.ts'
   import { mediaSrc } from '../../lib/media.ts'
-  import { getPopupHash } from '../../stores/url-router.ts'
+  import { getPopupLink } from '../../stores/url-router.ts'
   import BrokenImage from '../broken-image.svelte'
 
   let {
@@ -33,14 +33,16 @@
 
 <a
   class={{ 'is-protected': protect, 'post-preview': true }}
-  href={popup ? getPopupHash($router, popup, preview.url) : preview.url}
   onclick={event => {
     if (!popup || event.ctrlKey || event.metaKey || event.shiftKey) return
     event.preventDefault()
     openPopup(popup, preview.url)
   }}
-  rel={popup ? undefined : 'noopener'}
-  target={popup ? undefined : '_blank'}
+  {...
+    popup
+      ? getPopupLink($router, popup, preview.url)
+      : { href: preview.url, rel: 'noopener', target: '_blank' }
+  }
 >
   {#if image && broken === image}
     <span class="post-preview_image is-broken">

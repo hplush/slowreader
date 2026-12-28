@@ -780,7 +780,7 @@
   function onKeyDown(event: KeyboardEvent): void {
     if (event.ctrlKey || event.metaKey || event.altKey) return
     if (event.key === 'Escape') {
-      // keyux blurs the viewer, so keyup closes it without animation
+      // KeyUX moves the focus out of the viewer, and keyup would not come here
       event.stopPropagation()
       escPressed = true
       return
@@ -1042,8 +1042,6 @@
   onkeydown={onKeyDown}
   onkeyup={event => {
     if (event.key === 'Escape') {
-      // Esc of the app would close the popup under the viewer too
-      event.stopPropagation()
       // Safari sends only keyup for Esc, which closed fullscreen
       if (escPressed) close()
       escPressed = false

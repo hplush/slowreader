@@ -1,9 +1,9 @@
 <script lang="ts">
   import { mdiChevronRight, mdiOpenInNew } from '@mdi/js'
-  import { getPopupId, router, type StatsPopup } from '@slowreader/core'
+  import { router, type StatsPopup } from '@slowreader/core'
   import type { StoreValue } from 'nanostores'
 
-  import { getPopupHash } from '../../stores/url-router.ts'
+  import { getPopupLink } from '../../stores/url-router.ts'
   import Icon from '../icon.svelte'
   import PageIcon from '../page-icon.svelte'
 
@@ -24,17 +24,11 @@
       <li>
         <a
           class="post-reactions_link"
-          aria-controls={
-            reaction.popup ? getPopupId('post', reaction.popup) : null
-          }
-          aria-haspopup={reaction.popup ? 'dialog' : null}
-          href={
+          {...
             reaction.popup
-              ? getPopupHash($router, 'post', reaction.popup)
-              : reaction.url
+              ? getPopupLink($router, 'post', reaction.popup)
+              : { href: reaction.url, rel: 'noopener', target: '_blank' }
           }
-          rel={reaction.popup ? null : 'noopener'}
-          target={reaction.popup ? null : '_blank'}
         >
           <span class="post-reactions_title">{reaction.title}</span>
           <span class="post-reactions_date">{reaction.reactedAt}</span>

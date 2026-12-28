@@ -2,6 +2,7 @@
   import {
     mdiAnimationOutline,
     mdiButtonCursor,
+    mdiKeyboardOutline,
     mdiThemeLightDark,
     mdiVibrate,
     mdiWeatherNight,
@@ -10,6 +11,7 @@
   import {
     customPostFont,
     disableHaptics,
+    disableHotkeyHints,
     i18nFormat,
     POST_FONTS,
     type PostFont,
@@ -130,6 +132,11 @@
         icon={mdiButtonCursor}
         label={$t.usePointer}
         reverseStore={useQuietCursor}
+      />
+      <Switch
+        icon={mdiKeyboardOutline}
+        label={$t.hotkeyHints}
+        reverseStore={disableHotkeyHints}
       />
       {#if $systemReducedMotion}
         <Switch

@@ -3,6 +3,7 @@
     authMessages,
     busy,
     currentPage,
+    disableHotkeyHints,
     layoutType,
     type LoadedPopup,
     pages,
@@ -59,10 +60,15 @@
   import StatsPopup from '../popups/stats.svelte'
   import UsagePopup from '../popups/usage.svelte'
   import ViewerPopup from '../popups/viewer.svelte'
+  import { hotkeysOpened, paletteOpened } from '../stores/keyboard-dialogs.ts'
   import Button from '../ui/button.svelte'
+  import ButtonlessHotkeys from '../ui/buttonless-hotkeys.svelte'
+  import FocusArrows from '../ui/focus-arrows.svelte'
+  import HotkeysList from '../ui/hotkeys-list.svelte'
   import Navbar from '../ui/navbar/index.svelte'
   import NavbarIos from '../ui/navbar/ios.svelte'
   import Page from '../ui/page.svelte'
+  import Palette from '../ui/palette.svelte'
   import PopupShadow from '../ui/popup-shadow.svelte'
   import { isIos } from '../wrapper/ios.ts'
 
@@ -165,6 +171,13 @@
       {:else if !viewer}
         <NavbarIos />
       {/if}
+      <ButtonlessHotkeys />
+      {#if $paletteOpened}
+        <Palette />
+      {/if}
+      {#if $hotkeysOpened}
+        <HotkeysList />
+      {/if}
     {/if}
 
     {#if $layoutType !== 'mobile'}
@@ -214,6 +227,9 @@
   </div>
   {#if viewer}
     <ViewerPopup popup={viewer} />
+  {/if}
+  {#if !$disableHotkeyHints}
+    <FocusArrows />
   {/if}
 
   {#snippet failed()}

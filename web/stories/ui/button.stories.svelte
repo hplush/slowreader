@@ -2,6 +2,7 @@
   import { defineMeta } from '@storybook/svelte'
 
   import Button from '../../ui/button.svelte'
+  import Stack from '../../ui/stack.svelte'
   import Section from '../section.svelte'
 
   let { Story } = defineMeta({
@@ -222,6 +223,15 @@
           Keep as mine with a long text
         </Button>
       </div>
+    </Section>
+    <Section focus="button" hints width={400}>
+      <Stack gap="s" row>
+        <Button hotkey="alt+enter" {icon} {onclick} size="wide">
+          With hotkey
+        </Button>
+        <Button hotkey="r" {icon} {onclick} size="icon">With hotkey</Button>
+        <Button hotkey="alt+c" {icon} {onclick} size="icon">With hotkey</Button>
+      </Stack>
     </Section>
   </Scene>
 </Story>
@@ -554,6 +564,15 @@
         <Button joined="middle" {onclick}>Middle</Button>
         <Button joined="end" {onclick}>End</Button>
       </div>
+    </Section>
+    <Section focus="button" hints width={400}>
+      <Stack gap="s" row>
+        <Button hotkey="alt+enter" {icon} {onclick} size="wide">
+          With hotkey
+        </Button>
+        <Button hotkey="r" {icon} {onclick} size="icon">With hotkey</Button>
+        <Button hotkey="alt+c" {icon} {onclick} size="icon">With hotkey</Button>
+      </Stack>
     </Section>
   </Scene>
 </Story>

@@ -77,8 +77,8 @@
         <ErrorList
           list={$feedErrors.map(([url, error]) => ({
             errorText: $t[`${error}Error`],
-            title: url,
-            url
+            link: { href: url },
+            title: url
           }))}
         />
       </Stack>

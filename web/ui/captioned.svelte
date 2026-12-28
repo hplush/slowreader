@@ -2,19 +2,23 @@
   import type { Snippet } from 'svelte'
 
   let {
+    busy = false,
     caption,
     children,
+    id,
     labelled = false,
     note
   }: {
+    busy?: boolean
     caption?: string
     children: Snippet
+    id?: string
     labelled?: boolean
     note?: Snippet
   } = $props()
 </script>
 
-<div class="captioned">
+<div {id} class="captioned" aria-busy={busy}>
   <div class="captioned_content">
     {@render children()}
   </div>

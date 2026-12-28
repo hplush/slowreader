@@ -30,7 +30,7 @@
   } from '@slowreader/core'
 
   import { autoplayOnlyInside } from '../lib/media.ts'
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import CategorySelect from '../ui/category-select.svelte'
   import FeedInfo from '../ui/feed-info.svelte'
@@ -120,8 +120,7 @@
       ? []
       : [
           $feed && {
-            controls: getPopupId('feedSettings', $feed.id),
-            href: getPopupHash($router, 'feedSettings', $feed.id),
+            ...getPopupLink($router, 'feedSettings', $feed.id),
             icon: mdiTune,
             iconOnly: 'if-narrow',
             id: 'feed-settings',
@@ -169,10 +168,9 @@
     {:else if $feed}
       <FeedInfo
         avatar={$avatar ?? $feed.avatar}
-        controls={getPopupId('feedSettings', $feed.id)}
         edit={$t.settings}
         feedId={$feed.id}
-        href={getPopupHash($router, 'feedSettings', $feed.id)}
+        {...getPopupLink($router, 'feedSettings', $feed.id)}
         loader={popup.loader}
         title={$feed.title}
         url={popup.param}
@@ -205,9 +203,7 @@
             </Button>
           {:else if $advice === 'filter'}
             <Button
-              aria-controls={getPopupId('filter', `new:feed:${$feed.id}`)}
-              aria-haspopup="dialog"
-              href={getPopupHash($router, 'filter', `new:feed:${$feed.id}`)}
+              {...getPopupLink($router, 'filter', `new:feed:${$feed.id}`)}
               icon={mdiFilterPlusOutline}
             >
               {$filtersMessages.add}
@@ -287,8 +283,7 @@
       {#if $stats}
         <FeedStats
           activity={$activity}
-          controls={getPopupId('stats', $feed.id)}
-          href={getPopupHash($router, 'stats', $feed.id)}
+          {...getPopupLink($router, 'stats', $feed.id)}
           simplified
           stats={$stats}
           variant="legend"

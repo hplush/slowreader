@@ -22,9 +22,15 @@
   } = $props()
 
   let id = $props.id()
+
+  let choice = $derived(values.filter(i => !i.disabled).length > 1)
 </script>
 
-<fieldset class="radio-list">
+<fieldset
+  class="radio-list"
+  aria-orientation={choice ? 'vertical' : null}
+  role="radiogroup"
+>
   <Label tag="legend">{label}</Label>
   <ul class="radio-list_options">
     {#each values as option (option.value)}
@@ -138,7 +144,7 @@
       inset: 0;
       appearance: none;
       background: transparent;
-      border-radius: 50%;
+      outline: none;
 
       html:not(.is-quiet-cursor)
         .radio-list_option:not(:has(:checked, :disabled))

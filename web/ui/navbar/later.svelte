@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { mdiBookmarkOutline } from '@mdi/js'
   import { laterCount, router, laterMessages as t } from '@slowreader/core'
 
+  import { PAGE_ICONS } from '../../lib/page-icons.ts'
   import { getURL } from '../../stores/url-router.ts'
   import NavbarItem from './item.svelte'
 </script>
@@ -11,7 +11,7 @@
     name={$t.title}
     current={$router.route === 'later'}
     href={getURL('later')}
-    icon={mdiBookmarkOutline}
+    icon={PAGE_ICONS.later}
     number={$laterCount}
   />
 </div>

@@ -9,6 +9,8 @@
   --text-on-accent-color: oklch(1 0 0);
   --media-loader-background: oklch(0 0 0 / 60%);
   --media-loader-hover-background: oklch(0 0 0 / 75%);
+  --palette-backdrop: oklch(0 0 0 / 20%);
+  --hotkey-background: alpha(from var(--text-color) / 10%);
   --media-loader-color: oklch(1 0 0);
   --viewer-background: oklch(0.16 0 0);
   --viewer-color: oklch(0.96 0 0);
@@ -70,6 +72,7 @@
 
 @media (prefers-color-scheme: light) {
   :root {
+    --focus-color: oklch(0.775 0.125 240);
     --selection-color: oklch(0.93 0.16 102);
     --text-color: var(--dark-text-color);
     --dangerous-text-color: oklch(0.5 0.16 20);

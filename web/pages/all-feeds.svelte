@@ -2,14 +2,13 @@
   import { mdiFilterRemoveOutline, mdiFilterVariant, mdiMagnify } from '@mdi/js'
   import {
     type AllFeedsPage,
-    getPopupId,
     layoutType,
     organizeMessages,
     router,
     allFeedsMessages as t
   } from '@slowreader/core'
 
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import Feeds from '../ui/feeds.svelte'
   import Input from '../ui/input.svelte'
@@ -53,8 +52,7 @@
         value={$text}
       />
       <Button
-        aria-controls={getPopupId('feeds', '1')}
-        href={getPopupHash($router, 'feeds', '1')}
+        {...getPopupLink($router, 'feeds', '1')}
         icon={mdiFilterVariant}
         size={$layoutType === 'mobile' ? 'icon' : 'inline'}
         variant={$changes > 0 ? 'main' : 'secondary'}

@@ -16,6 +16,7 @@
   import type { Snippet } from 'svelte'
 
   import { openViewerFrom } from '../../lib/viewer.ts'
+  import type { PopupLink } from '../../stores/url-router.ts'
   import FormattedText from '../formatted-text.svelte'
   import PostByline from './byline.svelte'
   import PostMedia from './media.svelte'
@@ -31,7 +32,7 @@
     post,
     protect = false,
     reacted,
-    repostHref,
+    repostLink,
     userPostUrl,
     viewerSource
   }: {
@@ -40,7 +41,7 @@
     post: WithHandles<OriginPost | PostValue>
     protect?: boolean | null
     reacted?: ReactedPost
-    repostHref?: string
+    repostLink?: PopupLink
     userPostUrl: UserPostUrl
     viewerSource?: string
   } = $props()
@@ -77,7 +78,7 @@
   <PostByline
     {aside}
     author={post.author}
-    {repostHref}
+    {repostLink}
     repostedBy={post.repostedBy}
   />
   {#if post.title}

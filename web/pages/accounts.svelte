@@ -15,7 +15,6 @@
     type AccountValue,
     addMessages,
     deviceSessions,
-    getPopupId,
     isSignInExpired,
     needsDeviceSignIn,
     router,
@@ -23,7 +22,7 @@
     accountsMessages as t
   } from '@slowreader/core'
 
-  import { getPopupHash, getURL } from '../stores/url-router.ts'
+  import { getPopupLink, getURL } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import Error from '../ui/error.svelte'
   import Form from '../ui/form.svelte'
@@ -109,9 +108,8 @@
           current={$opened}
           links={$accounts.value.map(account => ({
             avatar: { icon: mdiAccount, round: true, url: account.avatar },
-            controls: getPopupId('account', account.id),
+            ...getPopupLink($router, 'account', account.id),
             hint: getHint(account),
-            href: getPopupHash($router, 'account', account.id),
             id: account.id,
             item: account,
             mark: mdiChevronRight,

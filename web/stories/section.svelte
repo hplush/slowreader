@@ -8,6 +8,7 @@
     children,
     focus = false,
     height,
+    hints = false,
     hotkeys = true,
     hover = false,
     main = false,
@@ -21,6 +22,7 @@
     children: Snippet
     focus?: boolean | string
     height?: number
+    hints?: boolean
     hotkeys?: boolean
     hover?: boolean | string
     main?: boolean
@@ -78,6 +80,7 @@
 <section
   style="width: {width}px; height: {height}px;"
   class={{
+    'is-hints': hints,
     'is-main': main,
     'is-sized': width !== undefined || height !== undefined,
     'is-stack': stack,
@@ -100,6 +103,10 @@
     &.is-sized {
       margin-inline: auto;
       transform: scale(1);
+    }
+
+    &.is-hints {
+      --hint-display: block;
     }
 
     &.is-stack {

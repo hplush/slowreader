@@ -1,7 +1,8 @@
 <script lang="ts" module>
-  export interface Link<ItemValue> {
+  import type { PopupLink } from '../stores/url-router.ts'
+
+  export interface Link<ItemValue> extends Partial<PopupLink> {
     avatar?: { icon: string; round?: boolean; url: null | string }
-    controls?: string
     hint?: string
     href: string
     id: string
@@ -33,6 +34,7 @@
     current,
     id,
     item,
+    jump = false,
     label,
     links,
     nested = false,
@@ -42,6 +44,7 @@
     current?: string
     id?: string
     item: Snippet<[Value]>
+    jump?: boolean
     label?: string
     links: (Link<Value> | LinkNote<Value>)[]
     nested?: boolean
@@ -65,6 +68,7 @@
   class="links"
   {@attach !nested && tabStop()}
   aria-label={label}
+  data-keyux-jump={jump ? '' : null}
   role="menu"
 >
   {#each links as i, index (keys[index])}
@@ -87,9 +91,9 @@
             'is-warm': warmth === 'warm',
             'links_item': true
           }}
-          aria-controls={i.controls ?? null}
+          aria-controls={i['aria-controls']}
           aria-current={current === i.id ? 'page' : null}
-          aria-haspopup={i.controls ? 'dialog' : null}
+          aria-haspopup={i['aria-haspopup']}
           data-anchor={anchor}
           href={i.href}
           onblur={e => {

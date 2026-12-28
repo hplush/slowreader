@@ -4,7 +4,6 @@
     type CoachPage,
     formatDuration,
     formatHour,
-    getPopupId,
     i18nFormat,
     remindUseful,
     router,
@@ -16,7 +15,7 @@
     trackUsage
   } from '@slowreader/core'
 
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import Card from '../ui/card.svelte'
   import NightTask from '../ui/night-task.svelte'
@@ -73,8 +72,7 @@
               />
             </Stack>
             <Button
-              aria-controls={getPopupId('usage', '1')}
-              href={getPopupHash($router, 'usage', '1')}
+              {...getPopupLink($router, 'usage', '1')}
               icon={mdiChartBar}
               size="wide"
             >

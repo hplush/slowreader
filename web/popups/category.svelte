@@ -11,6 +11,7 @@
     getPopupId,
     organizeMessages as t
   } from '@slowreader/core'
+  import { jumpTo } from 'keyux'
 
   import { getURL } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
@@ -23,6 +24,13 @@
   let { popup }: { popup: CategoryPopup } = $props()
 
   let { category, reader } = $derived(popup)
+
+  async function remove(): Promise<void> {
+    if (popup.general || !confirm($t.deleteCategoryConform)) return
+    let keyboard = document.activeElement?.matches(':focus-visible')
+    await popup.remove()
+    if (keyboard) jumpTo(window, 'page')
+  }
 </script>
 
 <Popup
@@ -33,9 +41,7 @@
       icon: mdiTrashCanOutline,
       id: 'delete',
       name: $t.deleteCategory,
-      onclick() {
-        if (confirm($t.deleteCategoryConform)) popup.remove()
-      }
+      onclick: remove
     }
   ]}
 >

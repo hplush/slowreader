@@ -21,7 +21,7 @@
   import { waitImageDecoded } from '../lib/image.ts'
   import { mediaSrc, watchVideo } from '../lib/media.ts'
   import { VIEWER_ID } from '../lib/viewer.ts'
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import BrokenImage from './broken-image.svelte'
   import ClickToLoad from './click-to-load.svelte'
 
@@ -225,7 +225,10 @@
           : undefined
         if (href && popup) {
           // Link to the app itself, so a new tab opens the popup too
-          link.setAttribute('href', getPopupHash(router.get(), popup, href))
+          let props = getPopupLink(router.get(), popup, href)
+          for (let [name, value] of Object.entries(props)) {
+            link.setAttribute(name, value)
+          }
           on(link, 'click', event => {
             if (event.ctrlKey || event.metaKey || event.shiftKey) return
             event.preventDefault()

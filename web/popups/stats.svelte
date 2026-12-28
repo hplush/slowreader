@@ -20,7 +20,7 @@
   } from '@slowreader/core'
 
   import { autoplayOnlyInside } from '../lib/media.ts'
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import FeedInfo from '../ui/feed-info.svelte'
   import FeedStats from '../ui/feed-stats.svelte'
@@ -75,9 +75,8 @@
   <Stack gap="l">
     <FeedInfo
       avatar={$feed.avatar}
-      controls={getPopupId('feed', $feed.url)}
       feedId={$feed.id}
-      href={getPopupHash($router, 'feed', $feed.url)}
+      {...getPopupLink($router, 'feed', $feed.url)}
       loader={$feed.loader}
       title={$feed.title}
       url={$feed.url}

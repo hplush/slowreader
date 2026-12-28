@@ -3,10 +3,12 @@
 
   import { trackKeyboard } from '../lib/keyboard.ts'
   import { pageTitle } from '../lib/page-title.ts'
+  import ColumnArrow from './column-arrow.svelte'
 
   let {
     align = 'start',
     bottom = true,
+    busy = false,
     children,
     padding,
     thin,
@@ -14,6 +16,7 @@
   }: {
     align?: 'center' | 'start'
     bottom?: boolean
+    busy?: boolean
     children: Snippet
     padding?: boolean
     thin?: boolean
@@ -31,10 +34,13 @@
     'page': true
   }}
   {@attach pageTitle(title)}
+  aria-busy={busy}
 >
   <div class="page_center" {@attach trackKeyboard}>
     {@render children()}
   </div>
+  <ColumnArrow border="menu" to="back" />
+  <ColumnArrow border="popup" to="forward" />
 </main>
 
 <style>
@@ -46,6 +52,14 @@
       min-height: var(--safe-height);
       padding: var(--navbar-padding) var(--page-padding) 1rem
         var(--page-padding);
+
+      :root:has(:focus-visible) & {
+        --hint-display: block;
+      }
+
+      &:has(:focus-visible) {
+        --column-arrow-display: block;
+      }
 
       &.is-padding {
         padding-top: 0.725rem;

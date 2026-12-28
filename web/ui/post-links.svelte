@@ -1,6 +1,5 @@
 <script lang="ts">
   import {
-    getPopupId,
     getPostPopupParam,
     getPostTitle,
     isOpenedPost,
@@ -8,16 +7,20 @@
     type ReaderPost
   } from '@slowreader/core'
 
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import LaterMark from './later-mark.svelte'
   import Links from './links.svelte'
 
   let {
     autoread,
+    jump,
+    label,
     list,
     moved
   }: {
     autoread?: boolean
+    jump?: boolean
+    label?: string
     list: readonly ReaderPost[]
     moved?: ReadonlySet<string>
   } = $props()
@@ -29,8 +32,7 @@
       }
       let param = getPostPopupParam(post, autoread)
       return {
-        controls: getPopupId('post', param),
-        href: getPopupHash(undefined, 'post', param),
+        ...getPopupLink(undefined, 'post', param),
         id: post.id,
         item: post,
         variant: post.read ? ('read' as const) : undefined
@@ -42,6 +44,8 @@
 <Links
   anchor="post"
   current={list.find(post => isOpenedPost($openedPost, post))?.id}
+  {jump}
+  {label}
   {links}
 >
   {#snippet item(post: ReaderPost)}

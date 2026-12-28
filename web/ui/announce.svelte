@@ -1,7 +1,8 @@
 <script lang="ts">
-  let { text }: { text: string } = $props()
+  let { repeat, text }: { repeat?: object; text: string } = $props()
 </script>
 
 <div class="sr-only" aria-live="polite" role="status">
-  {text}
+  <!-- Screen reader is silent if the next text is the same -->
+  {#key repeat}{text}{/key}
 </div>

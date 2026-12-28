@@ -13,7 +13,7 @@
   } from '@slowreader/core'
 
   import { openViewerFrom } from '../../lib/viewer.ts'
-  import { getPopupHash } from '../../stores/url-router.ts'
+  import { getPopupLink, type PopupLink } from '../../stores/url-router.ts'
   import FormattedText from '../formatted-text.svelte'
   import PostAuthorLine from './author.svelte'
   import PostMedia from './media.svelte'
@@ -45,9 +45,9 @@
 
   let text = $derived(getQuotedText(quoted, !full))
 
-  let href = $derived(
+  let link = $derived(
     linked && !quoted.missing && quoted.url
-      ? getPostHref(quoted.url)
+      ? getPostLink(quoted.url)
       : undefined
   )
 
@@ -71,17 +71,15 @@
     )
   }
 
-  function getPostHref(url: string): string | undefined {
-    return canOpenPostUrl(url) ? getPopupHash($router, 'post', url) : undefined
+  function getPostLink(url: string): PopupLink | undefined {
+    return canOpenPostUrl(url) ? getPopupLink($router, 'post', url) : undefined
   }
 </script>
 
 {#snippet nested(url: null | string | undefined)}
-  {let popup = $derived(url ? getPostHref(url) : undefined)}
   <a
     class="post-quote_nested"
-    href={popup ?? url}
-    target={popup ? undefined : '_blank'}
+    {...(url && getPostLink(url)) || { href: url, target: '_blank' }}
   >
     {$t.quoteOfQuote}
   </a>
@@ -93,8 +91,8 @@
   {@render nested(quoted.url)}
 {:else}
   <blockquote {id} class="post-quote" cite={quoted.url}>
-    {#if href}
-      <a class="post-quote_link" aria-labelledby={id} {href}></a>
+    {#if link}
+      <a class="post-quote_link" aria-labelledby={id} {...link}></a>
     {/if}
     <div class="post-quote_content">
       {#if caption}

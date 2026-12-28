@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
 
+  import { focusGroup } from '../lib/tab-stop.ts'
   import Clickable from './clickable.svelte'
   import Icon from './icon.svelte'
 
@@ -39,11 +40,12 @@
   class={{ 'foldable': true, 'is-open': open && !disabled }}
   {...attachments}
 >
-  <div class="foldable_header">
+  <div id={`${id}-header`} class="foldable_header" data-keyux-ignore-hotkeys>
     <Clickable
       class="foldable_button"
       aria-controls={disabled ? undefined : id}
       aria-expanded={open}
+      data-keyux-hotkeys={`${id}-header`}
       {disabled}
       onclick={(e: MouseEvent) => {
         // Keyboard click has zero detail and is handled in onkeydown
@@ -76,7 +78,7 @@
     {@render actions(`${id}-title`)}
   </div>
   {#if open && !disabled}
-    <div {id} class="foldable_content">
+    <div {id} class="foldable_content" {...focusGroup('none')}>
       {@render children()}
     </div>
   {/if}
@@ -93,9 +95,15 @@
     }
 
     .foldable_header {
+      --hint-display: none;
+
       display: flex;
-      gap: 0.25rem;
+      gap: 0.75rem;
       align-items: center;
+
+      &:has(:focus-visible) {
+        --hint-display: block;
+      }
     }
 
     .foldable_button {

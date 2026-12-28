@@ -84,6 +84,10 @@
       />
     </div>
   </Section>
+  <Section hints toolbar>
+    <PopupButton hotkey="r" {icon} iconOnly id="hotkey" name="R" {onclick} />
+    <PopupButton hotkey="l" {icon} id="hotkey-text" name="Text" {onclick} />
+  </Section>
   <Section active="button:nth-child(3)" hover="button:nth-child(2)" toolbar>
     {#each ['Delete', 'Hover', 'Press'] as name (name)}
       <PopupButton color="dangerous" {icon} id={name} {name} {onclick} />

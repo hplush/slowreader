@@ -8,19 +8,19 @@
     type LoaderName
   } from '@slowreader/core'
 
+  import type { PopupLink } from '../stores/url-router.ts'
   import CopyButton from './copy-button.svelte'
   import FeedAvatar from './feed-avatar.svelte'
   import Icon from './icon.svelte'
 
   let {
     avatar,
-    controls,
     edit,
     feedId,
-    href,
     loader,
     title,
-    url
+    url,
+    ...link
   }: {
     avatar: null | string | undefined
     feedId?: string
@@ -28,21 +28,16 @@
     title: string
     url: string
   } & (
-    | { controls: string; edit?: string; href: string }
-    | { controls?: undefined; edit?: undefined; href?: undefined }
+    | ({ edit?: string } & PopupLink)
+    | { edit?: undefined; href?: undefined }
   ) = $props()
 </script>
 
 {#snippet content()}
   <FeedAvatar {avatar} {feedId} round={hasPersonAvatar(loader)} size="large" />
   <div class="feed-info_text">
-    {#if href && edit}
-      <a
-        class="feed-info_edit"
-        aria-controls={controls}
-        aria-haspopup="dialog"
-        {href}
-      >
+    {#if link.href && edit}
+      <a {...link} class="feed-info_edit">
         {title}
         <Icon path={mdiPencilOutline} />
         <span class="sr-only">{edit}</span>
@@ -57,7 +52,7 @@
           <span class="feed-info_secondary is-url">
             {humanizeUrl(url, loader)}
           </span>
-          {#if !href || edit}
+          {#if !link.href || edit}
             <span class="feed-info_copy">
               <CopyButton text={url} variant="plain" />
             </span>
@@ -68,13 +63,8 @@
   </div>
 {/snippet}
 
-{#if href && !edit}
-  <a
-    class="feed-info is-link"
-    aria-controls={controls}
-    aria-haspopup="dialog"
-    {href}
-  >
+{#if link.href && !edit}
+  <a {...link} class="feed-info is-link">
     {@render content()}
   </a>
 {:else}

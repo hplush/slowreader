@@ -4,6 +4,7 @@ export const interfaceMessages = i18n('interface', {
   applicationGroup: 'Application',
   fontGroup: 'Font',
   haptics: 'Haptics',
+  hotkeyHints: 'Hotkey hints',
   pageTitle: 'Interface',
   postLineHeight: 'Line spacing',
   postLineHeightCompact: 'Compact',

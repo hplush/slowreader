@@ -15,7 +15,7 @@
     organizeMessages as t
   } from '@slowreader/core'
 
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Announce from '../ui/announce.svelte'
   import FeedInfo from '../ui/feed-info.svelte'
   import FilterList from '../ui/filter-list.svelte'
@@ -53,9 +53,8 @@
   <Stack gap="l">
     <FeedInfo
       avatar={$feed.avatar}
-      controls={getPopupId('feed', $feed.url)}
       feedId={$feed.id}
-      href={getPopupHash($router, 'feed', $feed.url)}
+      {...getPopupLink($router, 'feed', $feed.url)}
       loader={$feed.loader}
       title={$feed.title}
       url={$feed.url}

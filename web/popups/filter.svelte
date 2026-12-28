@@ -20,7 +20,7 @@
     filtersMessages as t
   } from '@slowreader/core'
 
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Announce from '../ui/announce.svelte'
   import Button from '../ui/button.svelte'
   import Form from '../ui/form.svelte'
@@ -176,9 +176,8 @@
           id="filter-reacted-posts"
           anchor="post"
           links={$reacted.posts.map(post => ({
-            controls: getPopupId('post', post.param),
+            ...getPopupLink($router, 'post', post.param),
             hint: post.hint,
-            href: getPopupHash($router, 'post', post.param),
             id: post.id,
             item: post,
             variant: post.tone === 'bad' ? 'dangerous' : 'normal'
@@ -206,8 +205,7 @@
           id={`filter-${group.action}-posts`}
           anchor="post"
           links={group.posts.map(post => ({
-            controls: getPopupId('post', post.param),
-            href: getPopupHash($router, 'post', post.param),
+            ...getPopupLink($router, 'post', post.param),
             id: post.id,
             item: post,
             reading: group.action === 'delete' ? undefined : group.action,

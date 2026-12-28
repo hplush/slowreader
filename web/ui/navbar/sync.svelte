@@ -43,7 +43,7 @@
   {let iconOnly = $derived(
     $syncStatus === 'sending' || $syncStatus === 'sendingAfterWait'
   )}
-  <div class={{ 'is-icon-only': iconOnly, 'navbar-sync': true }}>
+  <div class="navbar-sync">
     <Button
       color={COLORS[$syncStatusType]}
       href={getURL({ params: {}, route: 'cloud' })}
@@ -70,14 +70,6 @@
   :global {
     .navbar-sync {
       padding: 0 0.375rem;
-
-      @media (--desktop) {
-        &.is-icon-only {
-          position: absolute;
-          bottom: 0;
-          inset-inline-start: 0;
-        }
-      }
 
       @media (--no-desktop) {
         @mixin background var(--land-color);

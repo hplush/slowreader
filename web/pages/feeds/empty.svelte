@@ -23,7 +23,14 @@
       <Stack align="center" gap="l">
         {reader.category ? $t.fastCategoryEmpty : $t.fastEmpty}
         <Stack align="center" reading="slow">
-          <Button href={getURL('slow')} icon={mdiFire}>{$t.openSlow}</Button>
+          <Button
+            aria-controls="page"
+            data-keyux-jump
+            href={getURL('slow')}
+            icon={mdiFire}
+          >
+            {$t.openSlow}
+          </Button>
         </Stack>
       </Stack>
     </PageIcon>
@@ -33,6 +40,7 @@
         {$t.slowEmpty}
         <Stack align="center" reading="slow">
           <Button
+            data-keyux-jump
             icon={mdiReload}
             loader={$isRefreshing ? $refreshProgress || true : undefined}
             onclick={() => refreshPosts()}

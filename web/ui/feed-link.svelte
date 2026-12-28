@@ -2,6 +2,8 @@
   import { mdiTune } from '@mdi/js'
   import type { Snippet } from 'svelte'
 
+  import { hotkeyHint } from '../lib/hotkeys.ts'
+  import type { PopupLink } from '../stores/url-router.ts'
   import FeedAvatar from './feed-avatar.svelte'
   import Icon from './icon.svelte'
 
@@ -14,24 +16,25 @@
     edit,
     feedId,
     handle,
-    href,
+    hotkey,
     joined,
     title,
-    variant = 'main'
-  }: {
+    variant = 'main',
+    ...link
+  }: Partial<PopupLink> & {
     anchor?: string
     avatarSize?: 'medium' | 'small'
     children?: Snippet
     edit?: string
     handle?: string
-    href?: string
+    hotkey?: string
     joined?: 'start'
     title: string
     variant?: 'main' | 'secondary'
   } & (
-    | { avatar: null | string; avatarRound: boolean; feedId?: string }
-    | { avatar?: undefined; avatarRound?: undefined; feedId?: undefined }
-  ) = $props()
+      | { avatar: null | string; avatarRound: boolean; feedId?: string }
+      | { avatar?: undefined; avatarRound?: undefined; feedId?: undefined }
+    ) = $props()
 </script>
 
 <div
@@ -62,8 +65,14 @@
       <span class="sr-only">{edit}</span>
     {/if}
   {/snippet}
-  {#if href}
-    <a class="feed-link_link" data-anchor={anchor ?? null} {href}>
+  {#if link.href}
+    <a
+      {...link}
+      class="feed-link_link"
+      aria-keyshortcuts={hotkey}
+      data-anchor={anchor ?? null}
+      {...$hotkeyHint(hotkey, 'below')}
+    >
       {@render content()}
     </a>
   {:else}
@@ -93,6 +102,7 @@
     .feed-link_link {
       @mixin clickable;
 
+      position: relative;
       display: flex;
       gap: 0.5rem;
       align-items: center;

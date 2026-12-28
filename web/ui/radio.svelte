@@ -41,6 +41,8 @@
     'radio': true
   }}
   aria-label={labelless ? label : null}
+  aria-orientation="horizontal"
+  role="radiogroup"
 >
   {#if !labelless}
     <Label tag="legend">{label}</Label>

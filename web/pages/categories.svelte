@@ -4,13 +4,14 @@
     type CategoriesPage,
     coachMessages,
     commonMessages as common,
-    getPopupId,
     layoutType,
     router,
     organizeMessages as t
   } from '@slowreader/core'
 
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { HOTKEYS } from '../lib/hotkeys.ts'
+  import { focusGroup } from '../lib/tab-stop.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import Feeds from '../ui/feeds.svelte'
   import Foldable from '../ui/foldable.svelte'
@@ -39,8 +40,7 @@
       {#snippet action()}
         <Stack gap="s" row width="auto">
           <Button
-            aria-controls={getPopupId('usage', '1')}
-            href={getPopupHash($router, 'usage', '1')}
+            {...getPopupLink($router, 'usage', '1')}
             icon={mdiChartBar}
             size={$layoutType === 'mobile' ? 'icon' : 'inline'}
           >
@@ -70,15 +70,17 @@
         <NoFeeds />
       </Stack>
     {:else}
-      <Stack gap="s" role="toolbar">
+      <Stack gap="s" jump role="toolbar">
         {#each $groups as [category, feeds] (category.id)}
           {#snippet actions(describedby: string)}
             <Button
               aria-describedby={describedby}
-              href={getPopupHash($router, 'category', category.id)}
+              {...focusGroup('none')}
+              hotkey={HOTKEYS.editCategory}
+              {...getPopupLink($router, 'category', category.id)}
               icon={mdiPencilOutline}
-              role="button"
               size="icon"
+              tabindex={-1}
             >
               {$t.editCategory}
             </Button>

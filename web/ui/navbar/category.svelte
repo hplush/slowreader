@@ -7,6 +7,8 @@
   } from '@slowreader/core'
   import type { Snippet } from 'svelte'
 
+  import { hotkeyHint, HOTKEYS } from '../../lib/hotkeys.ts'
+  import { focusGroup } from '../../lib/tab-stop.ts'
   import Clickable from '../clickable.svelte'
   import Icon from '../icon.svelte'
 
@@ -26,18 +28,26 @@
     number?: number
   } = $props()
 
+  let header = $props.id()
+
   let closed = $derived(!!href && $closedCategories.has(id))
+  let hotkey = $derived(closed ? HOTKEYS.showFeeds : HOTKEYS.hideFeeds)
 </script>
 
 <div class={{ 'is-closed': closed, 'navbar-category': true }}>
   {#if href}
-    <div class="navbar-category_header">
+    <div id={header} class="navbar-category_header" data-keyux-ignore-hotkeys>
       <Clickable
         class="navbar-category_toggle"
         aria-expanded={!closed}
+        aria-keyshortcuts={hotkey}
         aria-label={$t.categoryFeeds({ name })}
-        onclick={() => {
+        {...focusGroup('none')}
+        onclick={(event: MouseEvent) => {
           toggleCategory(id)
+          let toggle = event.currentTarget as HTMLElement
+          let link = toggle.nextElementSibling as HTMLElement
+          link.focus({ preventScroll: true })
         }}
         role="menuitem"
         tabindex={-1}
@@ -45,11 +55,17 @@
         <div class="navbar-category_icon">
           <Icon path={mdiChevronDown} />
         </div>
+        <div
+          class="navbar-category_hotkey"
+          {...$hotkeyHint(hotkey, 'corner')}
+        ></div>
       </Clickable>
       <Clickable
         class="navbar-category_link"
         aria-controls="page"
         aria-current={current ? 'page' : null}
+        aria-expanded={!closed}
+        data-keyux-hotkeys={header}
         {href}
         role="menuitem"
         tabindex={-1}
@@ -85,7 +101,13 @@
     }
 
     .navbar-category_header {
+      --hint-display: none;
+
       display: flex;
+
+      &:has(:focus-visible) {
+        --hint-display: block;
+      }
 
       @media (--no-desktop) {
         min-height: var(--control-height);
@@ -95,6 +117,7 @@
     .navbar-category_toggle {
       @mixin clickable;
 
+      position: relative;
       display: flex;
       flex-shrink: 0;
       align-items: center;
@@ -121,6 +144,12 @@
       .navbar-category_toggle:active & {
         translate: 0 1px;
       }
+    }
+
+    .navbar-category_hotkey {
+      position: absolute;
+      inset-block: 0;
+      inset-inline: 0 0.9375rem;
     }
 
     .navbar-category_link {

@@ -1,6 +1,13 @@
 <script lang="ts" module>
   import type { Attachment } from 'svelte/attachments'
 
+  import type { PopupLink } from '../stores/url-router.ts'
+
+  interface SiteLink {
+    'aria-controls'?: undefined
+    'href': string
+  }
+
   export type PopupButtonProps = {
     color?: 'accent' | 'dangerous' | 'success'
     disabled?: boolean
@@ -10,6 +17,7 @@
       name: string
       onclick: () => void
     }
+    hotkey?: string
     icon: string
     iconOnly?: 'if-narrow' | boolean
     id: string
@@ -18,12 +26,13 @@
     pressed?: boolean
     variant?: 'main' | 'plain' | 'secondary'
   } & (
-    | { controls?: string; href: string; onclick?: undefined }
-    | { controls?: undefined; href?: undefined; onclick: () => void }
+    | ({ onclick?: undefined } & (PopupLink | SiteLink))
+    | { 'aria-controls'?: undefined; 'href'?: undefined; 'onclick': () => void }
   )
 </script>
 
 <script lang="ts">
+  import { hotkeyHint } from '../lib/hotkeys.ts'
   import { hideIconsOnWrap } from '../lib/wrap.ts'
   import Clickable from './clickable.svelte'
   import Icon from './icon.svelte'
@@ -31,9 +40,9 @@
 
   let {
     color,
-    controls,
     disabled,
     hold,
+    hotkey,
     href,
     icon,
     iconOnly = false,
@@ -45,7 +54,8 @@
     onclick,
     pressed,
     tabindex,
-    variant = 'secondary'
+    variant = 'secondary',
+    ...link
   }: {
     joined?: 'end' | 'start'
     narrow?: boolean
@@ -60,6 +70,7 @@
 </script>
 
 <Clickable
+  {...link}
   class={{
     'is-color-accent': color === 'accent',
     'is-color-dangerous': color === 'dangerous',
@@ -73,15 +84,14 @@
     'is-short': short,
     'popup-button': true
   }}
-  aria-controls={controls}
-  aria-haspopup={controls ? 'dialog' : undefined}
+  aria-keyshortcuts={hotkey}
   aria-pressed={pressed}
   data-anchor={id}
   disabled={loader || !!disabled}
   {href}
   {onclick}
   {tabindex}
-  target={href && !controls ? '_blank' : undefined}
+  target={href && !link['aria-controls'] ? '_blank' : undefined}
   title={short ? name : undefined}
   {@attach sameHold}
 >
@@ -98,6 +108,7 @@
     class="popup-button_cap"
     {@attach !short && hideIconsOnWrap('.popup-button_text')}
     aria-hidden={loader}
+    {...$hotkeyHint(hotkey, 'corner')}
   >
     <span class="popup-button_icon">
       <Icon path={icon} />

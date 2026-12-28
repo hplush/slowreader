@@ -11,6 +11,7 @@
     backRoute,
     isOtherRoute,
     isRefreshing,
+    openRefresh,
     layoutType,
     menuSlider,
     nextMenuRoute,
@@ -22,17 +23,21 @@
     syncStatusType,
     navbarMessages as t
   } from '@slowreader/core'
+  import { jumpTo } from 'keyux'
   import { onMount } from 'svelte'
 
+  import { HOTKEYS } from '../../lib/hotkeys.ts'
   import { tabStop } from '../../lib/tab-stop.ts'
-  import { getPopupHash, getURL, openRoute } from '../../stores/url-router.ts'
+  import { getPopupLink, getURL, openRoute } from '../../stores/url-router.ts'
   import Announce from '../announce.svelte'
+  import ColumnArrow from '../column-arrow.svelte'
   import Icon from '../icon.svelte'
   import NavbarBalance from '../navbar/balance.svelte'
   import NavbarButton from '../navbar/button.svelte'
   import NavbarFast from '../navbar/fast.svelte'
   import NavbarFireplace from '../navbar/fireplace.svelte'
   import NavbarOther from '../navbar/other.svelte'
+  import NavbarPalette from '../navbar/palette.svelte'
   import NavbarProgress from '../navbar/progress.svelte'
   import NavbarSlow from '../navbar/slow.svelte'
   import NavbarSync from '../navbar/sync.svelte'
@@ -69,6 +74,7 @@
     if (route) {
       e.preventDefault()
       openRoute({ ...route, popups: [] }, 'push')
+      jumpTo(window, 'page')
     }
   }
 </script>
@@ -104,7 +110,9 @@
           dot={
             $refreshStatus === 'error' || $refreshStatus === 'refreshingError'
           }
-          href={getPopupHash($router, 'refresh', '1')}
+          hotkey={HOTKEYS.refresh}
+          {...getPopupLink($router, 'refresh', '1')}
+          aria-haspopup={$openRefresh ? 'dialog' : undefined}
           onclick={e => {
             e.preventDefault()
             refreshOrOpenPopup()
@@ -134,27 +142,34 @@
       <div class="navbar_slider"></div>
       <NavbarButton
         name={$t.slow}
-        controls={list}
+        aria-controls={list}
         current={$router.route === 'slow' || $router.route === 'later'}
+        hotkey={HOTKEYS.slow}
         href={getURL('slow')}
       >
         <NavbarFireplace />
       </NavbarButton>
       <NavbarButton
         name={$t.fast}
-        controls={list}
+        aria-controls={list}
         current={$router.route === 'fast'}
+        hotkey={HOTKEYS.fast}
         href={getURL('fast')}
         icon={mdiFood}
       />
     </div>
     <NavbarButton
       name={$t.menu}
-      controls={list}
+      aria-controls={list}
       current={isOtherRoute($router)}
       dot={$syncStatusType === 'error' || $accountsNeedSignIn}
+      hotkey={HOTKEYS.menu}
       href={$layoutType === 'desktop' ? getURL('add') : getURL('menu')}
       icon={mdiMenu}
+      onclick={event => {
+        // Page does not take the keyboard focus only if it is in the menu
+        event.currentTarget.focus({ focusVisible: event.detail === 0 })
+      }}
       size="icon"
     />
   </div>
@@ -177,7 +192,11 @@
         <NavbarOther />
       {/if}
     </div>
-    <NavbarSync />
+    <div class="navbar_bottom">
+      <NavbarSync />
+      <NavbarPalette />
+    </div>
+    <ColumnArrow border="menu" to="forward" />
   {/if}
 </nav>
 
@@ -194,6 +213,11 @@
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
+
+      &:has(:focus-visible) {
+        --hint-display: block;
+        --column-arrow-display: block;
+      }
 
       @media (--desktop) {
         width: calc(var(--navbar-width) + 0.3125rem);
@@ -235,6 +259,10 @@
       gap: 0.125rem;
       justify-content: stretch;
       padding: var(--navbar-padding);
+
+      > :last-child {
+        --hint-inset: auto 0;
+      }
 
       @media (--no-desktop) {
         --current-background: var(--main-land-color);
@@ -351,6 +379,12 @@
       padding: 0.25rem 0.375rem 2.25rem 0.375rem;
       margin-top: -0.25rem;
       overflow-y: auto;
+    }
+
+    .navbar_bottom {
+      display: flex;
+      align-items: center;
+      padding-bottom: 0.125rem;
     }
   }
 </style>

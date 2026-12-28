@@ -14,6 +14,8 @@
   } from '@slowreader/core'
 
   import type { PostSwipe } from '../../lib/post-swipe.ts'
+  import { focusGroup, keepFocus } from '../../lib/tab-stop.ts'
+  import Announce from '../announce.svelte'
   import Icon from '../icon.svelte'
   import FeedPost from './post.svelte'
 
@@ -22,6 +24,7 @@
     autoread = false,
     feedUrl,
     highlight = true,
+    label,
     likes,
     moved,
     posts,
@@ -31,6 +34,7 @@
     autoread?: boolean
     feedUrl?: string
     highlight?: boolean
+    label?: string
     likes?: ReadonlyMap<string, boolean>
     moved?: ReadonlySet<string>
     posts: readonly (PreviewPost | ReaderPost)[]
@@ -38,9 +42,10 @@
   } = $props()
 
   let swipe = $state.raw<PostSwipe>()
+  let announce = $state.raw({ text: '' })
 </script>
 
-<div class="feed">
+<div class="feed" data-keyux-jump>
   {#if swipe}
     <div
       style:top="{swipe.top}px"
@@ -66,7 +71,14 @@
       </div>
     </div>
   {/if}
-  <ul class="feed_list">
+  <!-- NVDA gives arrows and letters to the page only in a focusable list -->
+  <ul
+    class="feed_list"
+    {@attach keepFocus}
+    aria-label={label}
+    {...focusGroup('toolbar block')}
+    tabindex="-1"
+  >
     {#each posts as post (post.id)}
       {let author = $derived(getFeedAuthor(post, authors))}
       <FeedPost
@@ -76,6 +88,9 @@
         {highlight}
         later={!!moved?.has(post.id)}
         {likes}
+        onannounce={text => {
+          announce = { text }
+        }}
         onswipe={next => {
           swipe = next
         }}
@@ -84,6 +99,7 @@
       />
     {/each}
   </ul>
+  <Announce repeat={announce} text={announce.text} />
 </div>
 
 <style lang="postcss">

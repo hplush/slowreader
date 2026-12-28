@@ -1,19 +1,20 @@
 <script lang="ts">
+  import type { PopupLink } from '../stores/url-router.ts'
+
   type ErrorItem = {
     errorText: string
     feedId?: string
-    target?: '_blank'
+    link: { href: string; target?: '_blank' } | PopupLink
     title: string
-    url: string
   }
 
   let { list }: { list: ErrorItem[] } = $props()
 </script>
 
 <ul class="error-list">
-  {#each list as item, index (`${item.url}${index}`)}
+  {#each list as item, index (`${item.link.href}${index}`)}
     <li class="error-list_item">
-      <a class="error-list_link" href={item.url} target={item.target}>
+      <a class="error-list_link" {...item.link}>
         {item.title || item.feedId}
       </a>
       <div class="error-list_text">

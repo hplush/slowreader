@@ -72,6 +72,63 @@ html.is-quiet-cursor {
 
 :focus-visible {
   @mixin focus;
+
+  anchor-name: --focus;
+}
+
+[data-hint] {
+  &::after {
+    @mixin focus-hint;
+
+    position: absolute;
+
+    /* Above the focus outline of the next button */
+    z-index: 11;
+    box-sizing: border-box;
+    display: var(--hint-display, none);
+    min-width: 1rem;
+    padding-inline: 0.25rem;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+
+    /* Without empty text screen reader adds the key to the button name */
+    content: attr(data-hint) / '';
+  }
+
+  &[data-hint-place='corner']::after {
+    inset-inline-end: -0.1875rem;
+    bottom: -0.1875rem;
+  }
+
+  &:is([data-hint-place='above'], [data-hint-place='below'])::after {
+    inset-inline: var(--hint-inset, 0);
+    width: fit-content;
+    margin-inline: auto;
+  }
+
+  &[data-hint-place='above']::after {
+    bottom: calc(100% - 0.125rem);
+  }
+
+  &[data-hint-place='below']::after {
+    top: calc(100% - 0.125rem);
+  }
+
+  &[data-hint-place='end']::after {
+    inset-inline-end: 0.5rem;
+    top: calc(50% - 0.5rem);
+  }
+
+  &:not([data-hint-place='corner'])::after {
+    @mixin global-hint;
+  }
+
+  &:focus-visible::after,
+  :focus-visible &::after {
+    color: var(--focus-hint-color);
+    background: var(--focus-color);
+  }
 }
 
 ::selection {

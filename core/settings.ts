@@ -185,6 +185,10 @@ export const useQuietCursor = persistentBoolean('slowreader:quiet-cursor')
 
 export const disableHaptics = persistentBoolean('slowreader:disable-haptics')
 
+export const disableHotkeyHints = persistentBoolean(
+  'slowreader:disable-hotkey-hints'
+)
+
 export const viewerThumbnails = persistentBoolean(
   'slowreader:viewer-thumbnails'
 )
@@ -332,6 +336,7 @@ onClient(() =>
 export interface Settings {
   customPostFont: StoreValue<typeof customPostFont>
   disableHaptics: StoreValue<typeof disableHaptics>
+  disableHotkeyHints: StoreValue<typeof disableHotkeyHints>
   fastPostsMaxAge: StoreValue<typeof fastPostsMaxAge>
   generalReader: StoreValue<typeof generalReader>
   markReadOn: StoreValue<typeof markReadOn>

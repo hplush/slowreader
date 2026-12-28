@@ -14,7 +14,6 @@
     deadFeedsMessages,
     filtersMessages,
     getCoachRows,
-    getPopupId,
     organizeMessages,
     postMessages,
     type ReaderPost,
@@ -24,7 +23,7 @@
     coachMessages as t
   } from '@slowreader/core'
 
-  import { getPopupHash, getURL } from '../../stores/url-router.ts'
+  import { getPopupLink, getURL } from '../../stores/url-router.ts'
   import Announce from '../announce.svelte'
   import Button from '../button.svelte'
   import Error from '../error.svelte'
@@ -92,9 +91,7 @@
       <a
         id={nameId(row)}
         class="post-coach_feed post-coach_link"
-        aria-controls={getPopupId('feed', row.feed.url)}
-        aria-haspopup="dialog"
-        href={getPopupHash($router, 'feed', row.feed.url)}
+        {...getPopupLink($router, 'feed', row.feed.url)}
       >
         {row.title}
       </a>
@@ -122,10 +119,8 @@
           </Button>
         {:else if advice === 'filter'}
           <Button
-            aria-controls={getPopupId('filter', `new:feed:${row.id}`)}
-            aria-haspopup="dialog"
             aria-label={`${$filtersMessages.add} ${row.title}`}
-            href={getPopupHash($router, 'filter', `new:feed:${row.id}`)}
+            {...getPopupLink($router, 'filter', `new:feed:${row.id}`)}
             icon={mdiFilterPlusOutline}
           >
             {$filtersMessages.add}

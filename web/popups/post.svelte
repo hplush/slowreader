@@ -16,6 +16,7 @@
   import {
     commonMessages,
     getPopupId,
+    getPostTitle,
     hasPersonAvatar,
     humanizeUrl,
     laterMessages,
@@ -29,12 +30,17 @@
   } from '@slowreader/core'
   import { onMount } from 'svelte'
 
+  import { HOTKEYS } from '../lib/hotkeys.ts'
   import { autoplayOnlyInside } from '../lib/media.ts'
-  import { createShareButton, getLikeButtons } from '../lib/post-buttons.ts'
+  import {
+    createShareButton,
+    getLikeButtons,
+    getReactionText
+  } from '../lib/post-buttons.ts'
   import { trackPostLinks } from '../lib/post-links.ts'
   import { canShare, shareUrl } from '../lib/share.ts'
   import { onNextVisibility } from '../lib/visitibility.ts'
-  import { getPopupHash } from '../stores/url-router.ts'
+  import { getPopupLink } from '../stores/url-router.ts'
   import Announce from '../ui/announce.svelte'
   import Button from '../ui/button.svelte'
   import Error from '../ui/error.svelte'
@@ -71,6 +77,7 @@
 
   let url = $derived($userPostUrl($post))
   let openLink: HTMLElement | undefined
+  let announce = $state('')
 
   async function extract(event: MouseEvent): Promise<void> {
     let focused = document.activeElement === event.currentTarget
@@ -146,16 +153,19 @@
   buttons={[
     reacted &&
       getLikeButtons($t, reacted, alreadyLiked, liked => {
+        announce = getReactionText($t, liked)
         popup.readOnDislike(liked === false)
       }),
     readControl &&
       !$post.later && {
         hideFirst: true,
+        hotkey: HOTKEYS.read,
         icon: $read ? mdiEyeCheck : mdiEyeCheckOutline,
         iconOnly: true,
         id: 'read',
         name: $read ? $t.unread : $t.read,
         onclick() {
+          announce = $read ? $t.markedUnread : $t.markedRead
           readControl.set(!$read)
         },
         pressed: $read
@@ -163,12 +173,14 @@
     savable && {
       color: $later ? 'accent' : undefined,
       disabled: $laterLocked,
+      hotkey: HOTKEYS.later,
       icon: $later ? mdiBookmarkCheck : mdiBookmarkPlusOutline,
       iconOnly: true,
       id: 'later',
       loader: $laterSaving,
       name: $later ? $laterMessages.saved : $laterMessages.save,
       onclick() {
+        announce = $later ? $laterMessages.removed : $laterMessages.saved
         later.set(!$later)
       },
       pressed: $later
@@ -176,6 +188,7 @@
     url && [
       $shareButton,
       {
+        hotkey: HOTKEYS.open,
         href: url,
         icon: mdiOpenInNew,
         iconOnly: true,
@@ -184,10 +197,12 @@
       }
     ]
   ]}
+  label={getPostTitle($post)}
+  scrollable
   {@attach autoplayOnlyInside}
   {@attach trackPostLinks(reacted)}
 >
-  <Announce text={$copied ? $commonMessages.copied : ''} />
+  <Announce text={$copied ? $commonMessages.copied : announce} />
   <Stack>
     {#if !dateInByline}
       <Stack justify="space-between" row width="stretch">
@@ -198,7 +213,7 @@
             avatarSize="medium"
             feedId={$feed!.id}
             handle={coach ? undefined : humanizeUrl($feed!.url, $feed!.loader)}
-            href={getPopupHash($router, 'feed', $feed!.url)}
+            {...getPopupLink($router, 'feed', $feed!.url)}
             title={$feed!.title}
             variant="secondary"
           />
@@ -231,7 +246,7 @@
               ('protected' in $post && $post.protected)
             }
             {reacted}
-            repostHref={feed && getPopupHash($router, 'feed', $feed!.url)}
+            repostLink={feed && getPopupLink($router, 'feed', $feed!.url)}
             userPostUrl={$userPostUrl}
             viewerSource={$viewerSource}
           />

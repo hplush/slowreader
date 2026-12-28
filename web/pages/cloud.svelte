@@ -23,7 +23,6 @@
     authMessages,
     type CloudPage,
     formatTimeShort,
-    getPopupId,
     i18nFormat,
     isDemo,
     router,
@@ -36,7 +35,7 @@
     validPassword
   } from '@slowreader/core'
 
-  import { getPopupHash, getURL } from '../stores/url-router.ts'
+  import { getPopupLink, getURL } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import Card from '../ui/card.svelte'
   import DemoNote from '../ui/demo-note.svelte'
@@ -312,9 +311,8 @@
             anchor="passkey"
             current={$opened}
             links={$passkeys.value.map(passkey => ({
-              controls: getPopupId('passkey', passkey.id),
+              ...getPopupLink($router, 'passkey', passkey.id),
               hint: passkey.synced ? undefined : $t.deviceBound,
-              href: getPopupHash($router, 'passkey', passkey.id),
               id: passkey.id,
               item: passkey,
               mark: mdiChevronRight
@@ -373,9 +371,8 @@
             anchor="session"
             current={$opened}
             links={$sessions.value.map(session => ({
-              controls: getPopupId('session', session.id),
+              ...getPopupLink($router, 'session', session.id),
               hint: status(session),
-              href: getPopupHash($router, 'session', session.id),
               id: session.id,
               item: session,
               mark: mdiChevronRight

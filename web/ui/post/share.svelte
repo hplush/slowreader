@@ -28,6 +28,7 @@
 <div class="post-share">
   <Button
     color={$share.color}
+    hotkey={$share.hotkey}
     icon={$share.icon}
     {joined}
     onclick={$share.onclick}

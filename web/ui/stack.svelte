@@ -2,13 +2,14 @@
   import { readingWarmth } from '@slowreader/core'
   import type { Snippet } from 'svelte'
 
-  import { tabStop } from '../lib/tab-stop.ts'
+  import { focusGroup } from '../lib/tab-stop.ts'
 
   let {
     align = 'start',
     children,
     gap = 'm',
     height = 'auto',
+    jump = false,
     justify = 'start',
     padding,
     reading,
@@ -21,6 +22,7 @@
     children: Snippet
     gap?: 'l' | 'm' | 'none' | 's' | 'xl' | 'xs' | 'xxl'
     height?: 'auto' | 'stretch'
+    jump?: boolean
     justify?: 'center' | 'end' | 'space-between' | 'start'
     padding?: 'xl'
     reading?: 'fast' | 'slow'
@@ -61,8 +63,9 @@
     'is-wrap': wrap,
     'stack': true
   }}
-  {@attach role === 'toolbar' && tabStop('button, [role=button]')}
   aria-orientation={role && !row ? 'vertical' : null}
+  data-keyux-jump={jump ? '' : null}
+  {...focusGroup(role && (row ? role : `${role} block`))}
   {role}
 >
   {@render children()}

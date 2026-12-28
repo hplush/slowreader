@@ -71,7 +71,7 @@
       bind:this={links[button.id]}
       hidden
       href={button.href}
-      target={button.controls ? undefined : '_blank'}
+      target={button['aria-controls'] ? undefined : '_blank'}
     >
       {button.name}
     </a>

@@ -6,6 +6,7 @@ import {
 } from '@nanostores/router'
 import {
   addPopup,
+  getPopupId,
   type HistoryChange,
   type ParamlessRouteName,
   type PopupName,
@@ -236,12 +237,26 @@ export function openRoute(route: Route, change: HistoryChange): void {
   pathRouter.open(url, change !== 'push')
 }
 
-export function getPopupHash(
+export interface PopupLink {
+  'aria-controls': string
+  'aria-haspopup': 'dialog'
+  'href': string
+}
+
+/**
+ * Attributes for every link to a popup. By `aria-controls` KeyUX moves the
+ * focus into the popup, and `keepPlace()` returns it to the link.
+ */
+export function getPopupLink(
   currentRoute: Route | undefined,
   popup: PopupName,
   param: string
-): string {
-  return `#` + addPopup(currentRoute, popup, param)
+): PopupLink {
+  return {
+    'aria-controls': getPopupId(popup, param),
+    'aria-haspopup': 'dialog',
+    'href': '#' + addPopup(currentRoute, popup, param)
+  }
 }
 
 export function getHashWithoutLastPopup(currentRoute: Route): string {

@@ -14,6 +14,7 @@ import {
   cacheImages,
   customPostFont,
   disableHaptics,
+  disableHotkeyHints,
   deleteCategory,
   deleteFeed,
   deleteFilter,
@@ -174,6 +175,7 @@ describe('import page', () => {
     postLineHeight.set('relaxed')
     customPostFont.set('Comic Sans MS')
     disableHaptics.set(true)
+    disableHotkeyHints.set(true)
     useQuietCursor.set(true)
     useReducedMotion.set(true)
 
@@ -213,6 +215,7 @@ describe('import page', () => {
     postLineHeight.set('normal')
     customPostFont.set('')
     disableHaptics.set(false)
+    disableHotkeyHints.set(false)
     useQuietCursor.set(false)
     useReducedMotion.set(false)
 
@@ -253,6 +256,7 @@ describe('import page', () => {
     equal(postLineHeight.get(), 'relaxed')
     equal(customPostFont.get(), 'Comic Sans MS')
     equal(disableHaptics.get(), true)
+    equal(disableHotkeyHints.get(), true)
     equal(useQuietCursor.get(), true)
     equal(useReducedMotion.get(), true)
     deepEqual(await loadCategories(), [{ ...CATEGORY, reader: null }])

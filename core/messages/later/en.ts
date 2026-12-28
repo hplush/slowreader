@@ -12,6 +12,7 @@ export const laterMessages = i18n('later', {
   noClipboard: 'No access to the clipboard',
   notUrl: 'It is not a link to a web page',
   paste: 'Paste',
+  removed: 'Removed from Read later',
   save: 'Read later',
   saved: 'Saved to Read later',
   submit: 'Add',

@@ -5,9 +5,11 @@
 
   let {
     feedUrl,
+    label,
     reader
   }: {
     feedUrl?: string
+    label?: string
     reader: FeedReader
   } = $props()
   let { authors, list, moved, userPostUrl } = $derived(reader)
@@ -17,6 +19,7 @@
   authors={$authors}
   autoread
   {feedUrl}
+  {label}
   moved={$moved}
   posts={$list}
   userPostUrl={$userPostUrl}

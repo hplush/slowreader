@@ -8,7 +8,7 @@
   let { popup }: { popup: BasePopup } = $props()
 </script>
 
-<Popup id={`${popup.uniqueId}-loading`}>
+<Popup id={`${popup.uniqueId}-loading`} loading>
   <Stack height="stretch" justify="center">
     <Loader delayed track="popup" />
   </Stack>

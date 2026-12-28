@@ -27,6 +27,7 @@
       {#each pages.pages as page (page)}
         <Clickable
           class="number-pagination_page"
+          aria-controls="page"
           disabled={page === pages.page}
           href={getPaginationURL($router, `${page}`)}
           title={`${page + 1}`}
@@ -40,6 +41,7 @@
     <div class="number-pagination_button" aria-hidden={!pages.hasNext}>
       <Button
         anchor="next-page"
+        aria-controls="page"
         disabled={!pages.hasNext}
         href={getPaginationURL($router, `${pages.page + 1}`)}
         icon={mdiArrowRight}

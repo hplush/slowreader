@@ -601,6 +601,34 @@ let $tree = computed($state, buildTree)
 
 export const fastMenu = computed($tree, tree => tree.fast)
 
+export type MenuPlace = { reading: 'fast' | 'slow' } & (
+  | (MenuFeed & { type: 'feed' })
+  | (MenuItem & { type: 'category' })
+)
+
+/**
+ * All feeds and categories for the palette, even without unread posts.
+ */
+export const menuPlaces = computed($tree, (tree): MenuPlace[] => {
+  let places: MenuPlace[] = tree.fast.map(category => ({
+    ...category,
+    reading: 'fast',
+    type: 'category'
+  }))
+  for (let [category, feeds] of tree.slow) {
+    if (feeds.some(feed => tree.usefulFeeds.has(feed.id))) {
+      places.push({ ...category, reading: 'slow', type: 'category' })
+    }
+    for (let feed of feeds) {
+      let reading = tree.usefulFeeds.has(feed.id)
+        ? ('slow' as const)
+        : ('fast' as const)
+      places.push({ ...feed, reading, type: 'feed' })
+    }
+  }
+  return places
+})
+
 export const slowMenu = computed([$tree, $unread], (tree, unread) => {
   return unread ? buildSlowMenu(tree, unread.slow, false) : []
 })
