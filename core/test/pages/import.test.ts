@@ -13,6 +13,7 @@ import {
   busy,
   cacheImages,
   customPostFont,
+  disableHaptics,
   deleteCategory,
   deleteFeed,
   deleteFilter,
@@ -57,6 +58,8 @@ import {
   testPost,
   textSize,
   theme,
+  useQuietCursor,
+  useReducedMotion,
   waitLoading
 } from '../../index.ts'
 import {
@@ -170,6 +173,9 @@ describe('import page', () => {
     postFont.set('custom')
     postLineHeight.set('relaxed')
     customPostFont.set('Comic Sans MS')
+    disableHaptics.set(true)
+    useQuietCursor.set(true)
+    useReducedMotion.set(true)
 
     let exportPage = openPage({
       params: {},
@@ -206,6 +212,9 @@ describe('import page', () => {
     postFont.set('default')
     postLineHeight.set('normal')
     customPostFont.set('')
+    disableHaptics.set(false)
+    useQuietCursor.set(false)
+    useReducedMotion.set(false)
 
     let page = openPage({
       params: {},
@@ -243,6 +252,9 @@ describe('import page', () => {
     equal(postFont.get(), 'custom')
     equal(postLineHeight.get(), 'relaxed')
     equal(customPostFont.get(), 'Comic Sans MS')
+    equal(disableHaptics.get(), true)
+    equal(useQuietCursor.get(), true)
+    equal(useReducedMotion.get(), true)
     deepEqual(await loadCategories(), [{ ...CATEGORY, reader: null }])
     deepEqual(await loadFeeds(), [
       {

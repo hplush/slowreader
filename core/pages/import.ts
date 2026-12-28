@@ -25,6 +25,7 @@ import { addReaction, addSample } from '../reactions.ts'
 import { GENERAL_CATEGORY, getTables } from '../schema.ts'
 import {
   customPostFont,
+  disableHaptics,
   fastPostsMaxAge,
   generalReader,
   markReadOn,
@@ -40,7 +41,9 @@ import {
   showUsageBalance,
   textSize,
   theme,
-  trackUsage
+  trackUsage,
+  useQuietCursor,
+  useReducedMotion
 } from '../settings.ts'
 import { addView } from '../views.ts'
 import { isDemo } from '../welcome.ts'
@@ -197,6 +200,9 @@ export const importPage = createPage('import', () => {
     if (settings.postFont) postFont.set(settings.postFont)
     if (settings.postLineHeight) postLineHeight.set(settings.postLineHeight)
     if (settings.customPostFont) customPostFont.set(settings.customPostFont)
+    if (settings.disableHaptics !== undefined) {
+      disableHaptics.set(settings.disableHaptics)
+    }
     if (settings.fastPostsMaxAge !== undefined) {
       fastPostsMaxAge.set(settings.fastPostsMaxAge)
     }
@@ -226,6 +232,12 @@ export const importPage = createPage('import', () => {
     }
     if (settings.trackUsage !== undefined) {
       trackUsage.set(settings.trackUsage)
+    }
+    if (settings.useQuietCursor !== undefined) {
+      useQuietCursor.set(settings.useQuietCursor)
+    }
+    if (settings.useReducedMotion !== undefined) {
+      useReducedMotion.set(settings.useReducedMotion)
     }
 
     let done = startProgress(
