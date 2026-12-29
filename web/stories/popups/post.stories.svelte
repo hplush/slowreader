@@ -242,9 +242,10 @@
     canvas,
     userEvent
   }: StoryContext): Promise<void> {
+    let { extract, extractPill } = postMessages.get()
     await userEvent.click(
       await canvas.findByRole('button', {
-        name: name => name.includes(postMessages.get().extract)
+        name: name => [extract, extractPill].includes(name)
       })
     )
   }
