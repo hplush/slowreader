@@ -6,7 +6,6 @@ export const aboutMessages = i18n('about', {
   appName: 'Slow Reader',
   checkUpdates: 'Check updates',
   copyErrors: 'Copy errors',
-  debugInfo: 'Debug info',
   experimentEnabled: 'Enabled',
   experimentRecords: 'Collected records',
   experimentRecordsCount: count({
