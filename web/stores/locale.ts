@@ -1,8 +1,13 @@
 import { browser, type ComponentsJSON } from '@nanostores/i18n'
 import { LOCALES } from '@slowreader/api'
 import { detectNetworkError } from '@slowreader/core'
+import { atom } from 'nanostores'
 
-export const locale = browser({ available: LOCALES })
+let iosLocale = LOCALES.find(i => i === window.slowreaderLocale)
+
+export const locale = iosLocale
+  ? atom(iosLocale)
+  : browser({ available: LOCALES })
 
 let files = import.meta.glob<ComponentsJSON>([
   '../../core/messages/*.ts',

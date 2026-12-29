@@ -5,6 +5,9 @@
   "description": {
     "message": "Companion extension for Slow Reader to download RSS feeds"
   },
+  "lang": {
+    "message": "en"
+  },
   "name": {
     "message": "Slow Reader Extension"
   },

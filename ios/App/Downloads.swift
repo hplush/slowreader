@@ -143,10 +143,11 @@ final class Downloads: NSObject, URLSessionDataDelegate {
     guard let download = running[task] else { return }
     if let error {
       let missing = (error as? URLError)?.code == .cannotFindHost
+      let system = error as NSError
       send([
         "type": "error",
         "id": download.id,
-        "error": missing ? "ENOTFOUND" : error.localizedDescription
+        "error": missing ? "ENOTFOUND" : "\(system.domain) \(system.code)"
       ])
     } else {
       sendBody(task)

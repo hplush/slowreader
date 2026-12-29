@@ -28,6 +28,13 @@ final class Page: NSObject {
     // The web client has own setting for autoplay
     config.mediaTypesRequiringUserActionForPlayback = []
     config.preferences.isElementFullscreenEnabled = true
+    // WebKit tells the page only the first language of the phone, even if
+    // the app has no translation to it
+    config.userContentController.addUserScript(WKUserScript(
+      source: "slowreaderLocale = '\(Bundle.main.preferredLocalizations[0])'",
+      injectionTime: .atDocumentStart,
+      forMainFrameOnly: true
+    ))
     web = WKWebView(frame: .zero, configuration: config)
     super.init()
     config.userContentController.add(self, name: "slowreader")
@@ -242,7 +249,7 @@ extension Page: WKUIDelegate {
   ) async {
     await withCheckedContinuation { next in
       ask(message, actions: [
-        UIAlertAction(title: "OK", style: .default) { _ in next.resume() }
+        UIAlertAction(title: String(localized: "OK"), style: .default) { _ in next.resume() }
       ])
     }
   }
@@ -254,10 +261,10 @@ extension Page: WKUIDelegate {
   ) async -> Bool {
     await withCheckedContinuation { next in
       ask(message, actions: [
-        UIAlertAction(title: "Cancel", style: .cancel) { _ in
+        UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { _ in
           next.resume(returning: false)
         },
-        UIAlertAction(title: "OK", style: .default) { _ in
+        UIAlertAction(title: String(localized: "OK"), style: .default) { _ in
           next.resume(returning: true)
         }
       ])
@@ -297,7 +304,7 @@ extension Page: WKDownloadDelegate {
   ) {
     files.removeValue(forKey: download)
     ask(error.localizedDescription, actions: [
-      UIAlertAction(title: "OK", style: .default)
+      UIAlertAction(title: String(localized: "OK"), style: .default)
     ])
   }
 }

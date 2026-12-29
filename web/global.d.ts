@@ -69,6 +69,7 @@ declare module '*.svg?path' {
 }
 
 interface Window {
+  slowreaderLocale: string | undefined
   webkit:
     | {
         messageHandlers?: {

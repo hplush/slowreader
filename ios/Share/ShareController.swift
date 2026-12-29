@@ -35,9 +35,15 @@ final class ShareController: UIViewController {
     Task {
       if let url = await findLink() {
         SharedLinks.add(url.absoluteString)
-        await show("Will be in Read later", icon: "bookmark")
+        await show(
+          String(localized: "Will be in Read later"),
+          icon: "bookmark"
+        )
       } else {
-        await show("No link to save", icon: "exclamationmark.triangle")
+        await show(
+          String(localized: "No link to save"),
+          icon: "exclamationmark.triangle"
+        )
       }
       extensionContext?.completeRequest(returningItems: nil)
     }

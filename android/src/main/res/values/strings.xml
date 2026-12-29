@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="name">Slow Reader</string>
+  <string name="name" translatable="false">Slow Reader</string>
   <string name="default_server" translatable="false">https://slowreader.app</string>
 
   <string name="read_later">Read later</string>

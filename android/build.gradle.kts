@@ -11,6 +11,10 @@ android {
   }
   buildToolsVersion = "37.0.0"
 
+  androidResources {
+    localeFilters += listOf("en")
+  }
+
   defaultConfig {
     applicationId = "app.slowreader"
     minSdk = 35

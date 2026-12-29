@@ -122,12 +122,16 @@ final class MainController: UITabBarController, UITabBarControllerDelegate {
     let offline = (error as? URLError)?.code == .notConnectedToInternet
     var screen = UIContentUnavailableConfiguration.empty()
     screen.image = UIImage(systemName: "wifi.slash")
-    screen.text = offline ? "No internet" : "Can’t open Slow Reader"
+    screen.text = offline
+      ? String(localized: "No internet")
+      : String(localized: "Can’t open Slow Reader")
     screen.secondaryText = offline
-      ? "Only the first start needs it. Then Slow Reader works offline."
+      ? String(
+        localized: "Only the first start needs it. Then Slow Reader works offline."
+      )
       : error.localizedDescription
     screen.button = .borderedProminent()
-    screen.button.title = "Try again"
+    screen.button.title = String(localized: "Try again")
     screen.buttonProperties.primaryAction = UIAction { [weak self] _ in
       self?.page.open()
     }
