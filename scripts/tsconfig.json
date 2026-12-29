@@ -1,7 +1,9 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "composite": true
+    "moduleResolution": "bundler",
+    "module": "ESNext",
+    "lib": ["ES2025", "DOM", "DOM.Iterable"]
   },
   "include": ["*.ts", "../*.ts", "../api/events.ts", "../lint/*.ts"],
   "references": []

@@ -165,6 +165,19 @@ function replaceTexts(
   return result
 }
 
+/**
+ * Texts of the page for translators, without texts from the template.
+ */
+export function findTexts(html: string): string[] {
+  let texts = new Set<string>()
+  replaceTexts(html, key => {
+    if (!key.includes('{{')) texts.add(key)
+    return undefined
+  })
+  // Phrases are replaced from the end, but translators need the page order
+  return [...texts].toReversed()
+}
+
 async function readTexts(name: string, locale: string): Promise<Texts> {
   let file = join(LANDINGS, name, `${name}.${locale}.json`)
   if (!existsSync(file)) return {}

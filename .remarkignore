@@ -1,6 +1,7 @@
 LICENSE.md
 */dist/
 CHANGELOG.md
+*.*.md
 unreleased-changes/*.md
 !unreleased-changes/README.md
 .mex
