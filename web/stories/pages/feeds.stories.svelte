@@ -11,6 +11,7 @@
     moveToLaterById,
     navigate,
     pages,
+    postMessages,
     type PostValue,
     saveDataMode,
     syncStatus
@@ -559,7 +560,9 @@
   }
 
   async function holdShare({ canvas }: StoryContext): Promise<void> {
-    let buttons = await canvas.findAllByRole('button', { name: 'Share post' })
+    let buttons = await canvas.findAllByRole('button', {
+      name: postMessages.get().share
+    })
     await keepCopied(canvas, () => {
       buttons[0]!.dispatchEvent(
         new PointerEvent('pointerdown', { bubbles: true, isPrimary: true })

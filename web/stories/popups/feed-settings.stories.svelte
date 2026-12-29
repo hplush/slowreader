@@ -1,5 +1,10 @@
 <script lang="ts" module>
-  import { COACH_FEED, type Popup, popups } from '@slowreader/core'
+  import {
+    COACH_FEED,
+    organizeMessages,
+    type Popup,
+    popups
+  } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
   import type { StoryContext } from 'storybook/internal/types'
 
@@ -24,7 +29,9 @@
     userEvent
   }: StoryContext): Promise<void> {
     await userEvent.click(
-      await canvas.findByRole('checkbox', { name: /Download full posts/ })
+      await canvas.findByRole('checkbox', {
+        name: name => name.includes(organizeMessages.get().extract)
+      })
     )
   }
 </script>

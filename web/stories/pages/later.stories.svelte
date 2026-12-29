@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { currentTime, pages } from '@slowreader/core'
+  import { currentTime, laterMessages, pages } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import LaterPage from '../../pages/later.svelte'
@@ -18,7 +18,11 @@
 
   async function paste({ canvas, userEvent }: StoryContext): Promise<void> {
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Paste' }, { timeout: 5000 })
+      await canvas.findByRole(
+        'button',
+        { name: laterMessages.get().paste },
+        { timeout: 5000 }
+      )
     )
   }
 </script>

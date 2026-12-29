@@ -1,5 +1,10 @@
 <script lang="ts" module>
-  import { currentTime, type Popup, popups } from '@slowreader/core'
+  import {
+    currentTime,
+    organizeMessages,
+    type Popup,
+    popups
+  } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
   import type { StoryContext } from 'storybook/internal/types'
 
@@ -50,7 +55,11 @@
     canvas,
     userEvent
   }: StoryContext): Promise<void> {
-    await userEvent.click(await canvas.findByRole('tab', { name: 'Disliked' }))
+    await userEvent.click(
+      await canvas.findByRole('tab', {
+        name: organizeMessages.get().dislikedPosts
+      })
+    )
   }
 </script>
 

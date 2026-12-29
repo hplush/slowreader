@@ -8,6 +8,7 @@
     openWarnings,
     type Popup,
     popups,
+    postMessages,
     type PostValue,
     saveDataMode,
     showSensitiveMedia
@@ -231,7 +232,9 @@
     canvas,
     userEvent
   }: StoryContext): Promise<void> {
-    let buttons = await canvas.findAllByRole('button', { name: /^Play video/ })
+    let buttons = await canvas.findAllByRole('button', {
+      name: name => name.startsWith(postMessages.get().playVideo)
+    })
     await userEvent.setup({}).click(buttons.at(-1)!)
   }
 
@@ -239,7 +242,11 @@
     canvas,
     userEvent
   }: StoryContext): Promise<void> {
-    await userEvent.click(await canvas.findByRole('button', { name: /full/i }))
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: name => name.includes(postMessages.get().extract)
+      })
+    )
   }
 
   function open(autoread = false, feedId = 'feed'): () => void {

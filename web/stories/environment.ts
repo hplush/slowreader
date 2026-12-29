@@ -4,6 +4,7 @@ import { wasmWorker } from '@nanostores/sql/wasm-worker'
 import {
   type BaseRoute,
   clock,
+  commonMessages,
   getEnvironment,
   nightLock,
   type Network,
@@ -68,7 +69,7 @@ export async function keepCopied(
   }) as typeof window.setTimeout
 
   await copy()
-  await canvas.findByRole('button', { name: 'Copied' })
+  await canvas.findByRole('button', { name: commonMessages.get().copied })
   window.setTimeout = timeout
 }
 
