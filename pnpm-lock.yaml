@@ -66,7 +66,7 @@
 				"@logux/client": "0.31.1",
 				"@logux/core": "0.12.6",
 				"@mozilla/readability": "0.6.0",
-				"@nanostores/i18n": "2.0.0",
+				"@nanostores/i18n": "2.1.0",
 				"@nanostores/persistent": "1.3.5",
 				"@nanostores/sql": "0.9.0",
 				"@slowreader/api": "workspace:*",
@@ -212,7 +212,7 @@
 				"@logux/client": "0.31.1",
 				"@logux/core": "0.12.6",
 				"@mdi/js": "7.4.47",
-				"@nanostores/i18n": "2.0.0",
+				"@nanostores/i18n": "2.1.0",
 				"@nanostores/media-query": "0.1.2",
 				"@nanostores/persistent": "1.3.5",
 				"@nanostores/router": "2.0.1",
@@ -1490,8 +1490,8 @@
 			"engines": {"node": ">=14.0.0"},
 		},
 
-		"@nanostores/i18n@2.0.0": {
-			"integrity": "sha512-XYp7fRIJd6XTdbQfFudTLLcCgwiW/47J1hfH+OpEizfTaUI7LunEPVqcPnywbrY7pa3luqEIcNk8KBiCrNRwFw==",
+		"@nanostores/i18n@2.1.0": {
+			"integrity": "sha512-KGGzXe+xF69cjqKi62iGHL83axbwqcbB7xY7SvrKcfqCQXaUNzmFonUi/BGMvYetmqQDsv45NhrGL8nhXMwcmA==",
 			"engines": {"node": "^22.0.0 || ^24.0.0 || >=26.0.0"},
 			"peerDependencies": {
 				"nanostores": {

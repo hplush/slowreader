@@ -1,16 +1,25 @@
 <script generics="Value extends string" lang="ts">
   import { mdiChevronDown } from '@mdi/js'
+  import { commonMessages as t } from '@slowreader/core'
 
+  import Announce from './announce.svelte'
+  import ErrorText from './error-text.svelte'
+  import Error from './error.svelte'
   import Icon from './icon.svelte'
   import Label from './label.svelte'
+  import Loader from './loader.svelte'
 
   let {
+    error,
     label,
+    loading,
     onchange,
     value,
     values
   }: {
+    error?: unknown
     label: string
+    loading?: boolean
     onchange: (value: Value) => void
     value: Value
     values: readonly [Value, string][]
@@ -32,10 +41,17 @@
     <div class="select_overflow">
       <div class="select_text">{current}</div>
     </div>
-    <Icon path={mdiChevronDown} />
+    {#if loading}
+      <div class="select_loader">
+        <Loader delayed track="select" />
+      </div>
+    {:else}
+      <Icon path={mdiChevronDown} />
+    {/if}
     <select
       {id}
       class="select_select"
+      aria-describedby={error ? `${id}-error` : null}
       onblur={() => {
         if (document.hasFocus()) pointer = false
       }}
@@ -54,6 +70,14 @@
       {/each}
     </select>
   </div>
+  {#if loading !== undefined}
+    <Announce text={loading ? $t.loading : ''} />
+  {/if}
+  {#if error}
+    <div class="select_error">
+      <Error id={`${id}-error`}><ErrorText {error} /></Error>
+    </div>
+  {/if}
 </div>
 
 <style lang="postcss">
@@ -99,6 +123,15 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .select_loader {
+      flex-shrink: 0;
+      width: 3rem;
+    }
+
+    .select_error {
+      margin-top: 0.125rem;
     }
 
     .select_select {

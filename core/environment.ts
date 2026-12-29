@@ -2,7 +2,7 @@
 // (web, mobile native, tests, etc).
 
 import type { TestServer } from '@logux/server'
-import type { TranslationLoader } from '@nanostores/i18n'
+import type { ComponentsJSON } from '@nanostores/i18n'
 import {
   type PersistentEvents,
   type PersistentStore,
@@ -364,9 +364,9 @@ export interface Environment {
   tokensOnlyOnDevice?: boolean
 
   /**
-   * Load app's translation. Based on Nano Stores I18n API.
+   * Load all messages in the language, when user changes it.
    */
-  translationLoader: TranslationLoader
+  translationLoader: (locale: string) => Promise<ComponentsJSON>
 
   /**
    * Reload page or open app store page to get latest version.

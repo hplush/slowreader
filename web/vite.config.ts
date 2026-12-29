@@ -14,6 +14,7 @@ import {
 } from 'vite'
 
 import { getAppRoutes } from './stores/url-router.ts'
+import { jsonc } from './vite/jsonc.ts'
 import { allFeatures } from './vite/lightningcss.ts'
 import { collectPackages, type Packages, sbom } from './vite/sbom.ts'
 
@@ -211,6 +212,12 @@ export default defineConfig(() => ({
           )
             ? 'assets/world/[name]-[hash][extname]'
             : 'assets/[name]-[hash][extname]',
+        chunkFileNames: chunk =>
+          /\/core\/messages\/([^/]+\.ts|.+\.jsonc)$/.test(
+            chunk.facadeModuleId ?? ''
+          )
+            ? 'assets/locale-[name]-[hash].js'
+            : 'assets/[name]-[hash].js',
         comments: false,
         // Service worker must have the same URL in every version
         entryFileNames: chunk =>
@@ -238,6 +245,7 @@ export default defineConfig(() => ({
   },
   plugins: [
     svelte(),
+    jsonc(),
     {
       configurePreviewServer: noDemoCache,
       configureServer(server) {

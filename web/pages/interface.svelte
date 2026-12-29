@@ -8,11 +8,17 @@
     mdiWeatherNight,
     mdiWeatherSunny
   } from '@mdi/js'
+  import { type Locale, LOCALES } from '@slowreader/api'
   import {
+    changeLocale,
     customPostFont,
     disableHaptics,
     disableHotkeyHints,
+    getLanguageName,
     i18nFormat,
+    locale,
+    localeError,
+    localeLoading,
     POST_FONTS,
     type PostFont,
     postFont,
@@ -115,6 +121,18 @@
     </Stack>
     <Stack gap="m">
       <Title>{$t.applicationGroup}</Title>
+      {#if LOCALES.length > 1}
+        <Select
+          error={$localeError}
+          label={$t.language}
+          loading={!!$localeLoading}
+          onchange={value => {
+            void changeLocale(value)
+          }}
+          value={($localeLoading ?? $locale) as Locale}
+          values={LOCALES.map(code => [code, getLanguageName(code)])}
+        />
+      {/if}
       <Radio
         label={$t.theme}
         onchange={value => {

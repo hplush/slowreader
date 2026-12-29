@@ -9,6 +9,7 @@ import {
   getAppLink,
   hasCloud,
   layoutType,
+  locale,
   onSignOut,
   openedPopups,
   openLinksInApp,
@@ -46,7 +47,6 @@ import {
   openLinksInBrowser,
   toBrowserIntent
 } from '../stores/links.ts'
-import { locale } from '../stores/locale.ts'
 import { onlyTouch, pageTheme } from '../stores/media-queries.ts'
 import { restarting } from '../stores/restart.ts'
 import { openLinkByWrapper } from '../wrapper/index.ts'

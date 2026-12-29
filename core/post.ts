@@ -5,7 +5,7 @@ import { atom, type ReadableAtom } from 'nanostores'
 
 import { getClient } from './client.ts'
 import { humanizeUrl } from './format.ts'
-import { $locale } from './i18n.ts'
+import { locale } from './i18n.ts'
 import { nowInSeconds } from './lib/date.ts'
 import {
   addMarker,
@@ -793,7 +793,7 @@ export function getPostTitle(post: PostContent): string {
   } else if (post.full) {
     return toOneLine(truncateText(stripHTML(post.full), 40, 80))
   } else if (post.publishedAt) {
-    return formatter($locale)
+    return formatter(locale)
       .get()
       .time(new Date(post.publishedAt * 1000))
   } else {

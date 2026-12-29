@@ -8,6 +8,13 @@ export const SUBPROTOCOL = 4
  */
 export const VERSION = '0.20261224.0'
 
+/**
+ * Official languages of the app, landings, and docs.
+ */
+export const LOCALES = ['en'] as const
+
+export type Locale = (typeof LOCALES)[number]
+
 export * from './events.ts'
 export * from './http/common.ts'
 export * from './http/events.ts'

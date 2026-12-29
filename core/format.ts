@@ -1,13 +1,13 @@
 import { formatter, type Formatter } from '@nanostores/i18n'
 import type { StoreValue } from 'nanostores'
 
-import { $locale } from './i18n.ts'
+import { locale } from './i18n.ts'
 import { currentTime } from './lib/date.ts'
 import { type Loader, type LoaderName, loaders } from './loader/index.ts'
 import type { commonMessages, organizeMessages } from './messages/index.ts'
 import { isTooFrequent, type PostsActivity } from './posts-list.ts'
 
-export const i18nFormat = formatter($locale)
+export const i18nFormat = formatter(locale)
 
 const KILOBYTE = 1000
 const MEGABYTE = 1000 * KILOBYTE

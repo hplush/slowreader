@@ -2,6 +2,8 @@
 
 import { windowPersistentEvents } from '@nanostores/persistent'
 import {
+  loadLocale,
+  localeSetting,
   type Network,
   type NetworkType,
   printWarning,
@@ -29,7 +31,7 @@ import {
 import { savePassword } from '../lib/password.ts'
 import { updateClient } from '../stores/client-update.ts'
 import { safariNeedsInstall } from '../stores/install.ts'
-import { locale } from '../stores/locale.ts'
+import { locale, translationLoader } from '../stores/locale.ts'
 import { mobileMedia, tabletMedia } from '../stores/media-queries.ts'
 import { restarting } from '../stores/restart.ts'
 import { getURL, openRoute, urlRouter } from '../stores/url-router.ts'
@@ -45,6 +47,13 @@ import { storage } from './check-storage.ts'
 import { createDatabase, deleteLocalData, dumpDatabase } from './database.ts'
 import { detectExtension, extensionRequest } from './extension.ts'
 import { createTelegram } from './telegram.ts'
+
+try {
+  await loadLocale(localeSetting.get() ?? locale.get(), translationLoader)
+} catch (e) {
+  // eslint-disable-next-line no-console
+  console.error(e)
+}
 
 let server = location.hostname
 let proxy = '/proxy/'
@@ -191,9 +200,7 @@ setupEnvironment({
   systemFocusLock,
   telegramCreator: createTelegram,
   tokensOnlyOnDevice: isIos.get(),
-  translationLoader() {
-    return Promise.resolve({})
-  },
+  translationLoader,
   updateClient,
   warn(e) {
     let { details, title } = printWarning(e)

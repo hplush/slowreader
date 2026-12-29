@@ -37,11 +37,11 @@ import {
   hasCloud,
   hasSources,
   i18n,
-  $locale,
   lastUsage,
   isDemo,
   type ListReader,
   type Loader,
+  loadLocale,
   type DetectedFeed,
   menuLoading,
   needWelcome,
@@ -611,21 +611,15 @@ export async function expectNotMine(
   equal(detected, false)
 }
 
-export function setTestTranslation(
+export async function setTestTranslation(
   t: TestContext,
   messages: ComponentsJSON
 ): Promise<void> {
-  t.after(() => {
-    $locale.set('en')
+  t.after(async () => {
+    await loadLocale('en', () => Promise.resolve({}))
     delete i18n.cache.ru
   })
-  let blocks = Object.keys(i18n.cache.en!).map(block => [block, {}])
-  i18n.cache.ru = {
-    ...Object.fromEntries(blocks),
-    ...messages
-  } as (typeof i18n.cache)[string]
-  $locale.set('ru')
-  return Promise.resolve()
+  await loadLocale('ru', () => Promise.resolve(messages))
 }
 
 export function getErrorText(

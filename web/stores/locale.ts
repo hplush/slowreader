@@ -1,3 +1,16 @@
-import { browser, localeFrom } from '@nanostores/i18n'
+import { browser, type ComponentsJSON } from '@nanostores/i18n'
+import { LOCALES } from '@slowreader/api'
+import { detectNetworkError } from '@slowreader/core'
 
-export const locale = localeFrom(browser({ available: ['en'] as const }))
+export const locale = browser({ available: LOCALES })
+
+let files = import.meta.glob<ComponentsJSON>([
+  '../../core/messages/*.ts',
+  '!../../core/messages/index.ts'
+])
+
+export async function translationLoader(name: string): Promise<ComponentsJSON> {
+  let load = files[`../../core/messages/${name}.ts`]
+  if (!load) throw new Error(`No ${name} translation`)
+  return detectNetworkError(load)
+}
