@@ -34,6 +34,7 @@ See in action: [`slowreader.app`](https://slowreader.app/)
   - [Environment Variables](#environment-variables)
   - [Environments](#environments)
   - [Release](#release)
+  - [Translations](#translations)
   - [Self-Hosted](#self-hosted)
 - [Guides](#guides)
 
@@ -154,6 +155,7 @@ Each project has its own tools, too.
 - `pnpm -F loader-tests check-opml`: test loaders with user’s OPML RSS export.
 - `pnpm -F loader-tests test`: test loaders with different blogging platforms.
 - `pnpm changelog`: print changelog of the next release with CVEs fixed by dependencies’ updates.
+- `pnpm translate`: run agent to [translate](#translations) new and changed texts.
 - `pnpm unused-messages`: check that all messages are used.
 - `pnpm update-tools`: check for Node.js, pnpm, Gradle, and Android SDK updates.
 - `pnpm update-review`: run Multiocular to review updates.
@@ -370,6 +372,21 @@ We release every week. Version is `MAJOR.DATE.PATCH` like `0.20261012.1`: `DATE`
 7. It asks to paste the signature as a comment to `release` environment approval.
 8. It waits for [verifier](./verifier/) to check the image.
 9. It asks to open SSH in Hetzner Cloud Firewall and asks the server to deploy the version. The server checks the verifier’s signature by itself.
+
+### Translations
+
+Change only English texts. The agent translates them by `pnpm translate` before the release. It is Claude Code by default, use `AGENT=codex pnpm translate` for Codex.
+
+To fix a translation:
+
+1. Add the right word or style to `docs/development/translations.LANG.md`, so the agent will not repeat the mistake. Skip it if the mistake is only in one place.
+2. Fix current translations in files like `core/messages/BLOCK/LANG.jsonc` or `docs/NAME.LANG.md` ([all files](./docs/development/translations.md)), because the agent translates only new and changed texts. Keep the English text or hash in comments: we find outdated translations by them.
+
+To add a language:
+
+1. Add it to `LOCALES` in [`api/index.ts`](./api/index.ts) and run `pnpm translate` in Dev Container. The agent asks about the style and words, and writes the draft to `docs/development/translations.LANG.md`.
+2. Edit the draft and commit it.
+3. Run `pnpm translate` again. Check `git diff` and pictures in `.translations/`, and commit.
 
 ### Self-Hosted
 
