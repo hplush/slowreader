@@ -15,6 +15,7 @@ import {
   generateCredentials,
   getClient,
   loadFeed,
+  RELEASES_FEED,
   setupEnvironment,
   signUpByPassword,
   stateMigratedTo,
@@ -23,7 +24,7 @@ import {
   userId,
   waitLoading
 } from '../index.ts'
-import { actionMigrations } from '../migrations.ts'
+import { actionMigrations, stateMigrations } from '../migrations.ts'
 import { getTables } from '../schema.ts'
 import { getTestEnvironment, openRoute } from '../test.ts'
 import {
@@ -191,6 +192,16 @@ describe('migrations', () => {
       await changeFeed(COACH_FEED, { title: 'My coach' })
       await restart()
       equal((await loadFeed(COACH_FEED))?.title, 'My coach')
+    })
+
+    test('changes loader of the releases feed', async () => {
+      startClient()
+      await stateMigrations[5]!()
+      let id = await addFeed(testFeed({ loader: 'atom', url: RELEASES_FEED }))
+      let other = await addFeed(testFeed({ loader: 'atom' }))
+      await stateMigrations[5]!()
+      equal((await loadFeed(id))?.loader, 'releases')
+      equal((await loadFeed(other))?.loader, 'atom')
     })
   })
 

@@ -17,6 +17,7 @@ import type {
 } from './common.ts'
 import { jsonFeed } from './json-feed.ts'
 import { mastodon } from './mastodon.ts'
+import { releases } from './releases.ts'
 import { rss } from './rss.ts'
 import { rss1 } from './rss1.ts'
 import { telegram } from './telegram.ts'
@@ -48,6 +49,9 @@ export const loaders = {
   },
   get mastodon() {
     return mastodon
+  },
+  get releases() {
+    return releases
   },
   get rss() {
     return rss
@@ -83,6 +87,7 @@ export function findPostLoader(url: string): LoaderName | undefined {
 export const WEB_LOADERS: readonly LoaderName[] = [
   'atom',
   'jsonFeed',
+  'releases',
   'rss',
   'rss1'
 ]

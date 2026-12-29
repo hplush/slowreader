@@ -98,3 +98,11 @@ export function getLanguageName(code: string): string {
   let name = new Intl.DisplayNames(code, { type: 'language' }).of(code)!
   return name[0]!.toLocaleUpperCase(code) + name.slice(1)
 }
+
+/**
+ * Releases loader uses it to load the feed in the language of the app.
+ */
+export function getLocalePath(code: string, path: string): string {
+  if (code === 'en') return path
+  return path === '/' ? `/${code}` : `/${code}${path}`
+}

@@ -76,7 +76,7 @@
       {
         avatar: ICON,
         id: 'news',
-        loader: 'atom',
+        loader: 'releases',
         title: 'Example News',
         url: 'https://example.com/news.atom'
       },

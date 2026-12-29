@@ -223,10 +223,10 @@ describe('auth', () => {
       [[SLOW_READER_CATEGORY, 'Slow Reader']]
     )
     deepEqual(
-      (await loadFeeds()).map(i => [i.url, i.categoryId, i.reading]),
+      (await loadFeeds()).map(i => [i.url, i.loader, i.categoryId, i.reading]),
       [
-        ['slowreader:coach', SLOW_READER_CATEGORY, 'slow'],
-        [RELEASES_FEED, SLOW_READER_CATEGORY, 'slow']
+        ['slowreader:coach', 'coach', SLOW_READER_CATEGORY, 'slow'],
+        [RELEASES_FEED, 'releases', SLOW_READER_CATEGORY, 'slow']
       ]
     )
     equal((await loadFeeds())[0]!.id, COACH_FEED)

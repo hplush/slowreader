@@ -299,7 +299,10 @@ function toFilterFeed(
   return {
     category: titles.get(categoryId) ?? '',
     via:
-      loader === 'atom' || loader === 'jsonFeed' || loader === 'rss1'
+      loader === 'atom' ||
+      loader === 'jsonFeed' ||
+      loader === 'releases' ||
+      loader === 'rss1'
         ? 'rss'
         : loader
   }

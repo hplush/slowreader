@@ -44,7 +44,7 @@ import {
   PasskeyNoPrfError
 } from './lib/webauthn.ts'
 import { createCoachFeed } from './loader/coach.ts'
-import { commonMessages } from './messages/index.ts'
+import { addMessages, commonMessages } from './messages/index.ts'
 import { navigate } from './router.ts'
 import {
   getTables,
@@ -134,11 +134,13 @@ export async function createLocalUser(): Promise<void> {
     id: SLOW_READER_CATEGORY,
     title: 'Slow Reader'
   })
+  let title = addMessages.get().releasesTitle
   await addFeed({
     categoryId: SLOW_READER_CATEGORY,
-    loader: 'atom',
+    loader: 'releases',
+    originTitle: title,
     reading: 'slow',
-    title: 'Slow Reader releases',
+    title,
     url: RELEASES_FEED
   })
   await createCoachFeed(SLOW_READER_CATEGORY)

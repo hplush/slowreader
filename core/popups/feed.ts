@@ -197,7 +197,10 @@ export const feed = definePopup('feed', async url => {
   let existing = $feeds.get().value[0]
 
   let parsing: Promise<void>
-  if (existing && !isWebFeed(existing.loader)) {
+  if (
+    existing &&
+    (existing.loader === 'releases' || !isWebFeed(existing.loader))
+  ) {
     // `findFeed()` would lose a saved feed, which the service forgot by this
     // URL, like a Telegram channel after the username change
     candidate = {

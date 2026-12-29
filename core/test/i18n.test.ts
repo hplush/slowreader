@@ -9,6 +9,7 @@ import {
   changeLocale,
   commonMessages,
   getLanguageName,
+  getLocalePath,
   i18n,
   interfaceMessages,
   loadLocale,
@@ -121,5 +122,12 @@ describe('i18n', () => {
       Promise.resolve({ common: { loading: 'Что-то на экране' } })
     )
     equal(commonMessages.get().loading, 'Что‑то на\xA0экране')
+  })
+
+  test('returns path of translated page', () => {
+    equal(getLocalePath('en', '/'), '/')
+    equal(getLocalePath('en', '/docs/privacy'), '/docs/privacy')
+    equal(getLocalePath('ru', '/'), '/ru')
+    equal(getLocalePath('ru', '/docs/privacy'), '/ru/docs/privacy')
   })
 })

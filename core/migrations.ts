@@ -3,6 +3,7 @@
 import type { ActionMigrations } from '@logux/client'
 import { mapCrdtFields } from '@logux/client/db'
 
+import { changeFeed, loadFeedByUrl, RELEASES_FEED } from './feed.ts'
 import { createCoachFeed } from './loader/coach.ts'
 
 /**
@@ -53,5 +54,10 @@ export const actionMigrations: ActionMigrations = {
  */
 export const stateMigrations: Record<number, () => Promise<void>> = {
   // Added 2026-12-11
-  4: () => createCoachFeed()
+  4: () => createCoachFeed(),
+  // Added 2026-12-28
+  5: async () => {
+    let feed = await loadFeedByUrl(RELEASES_FEED)
+    if (feed) await changeFeed(feed.id, { loader: 'releases' })
+  }
 }

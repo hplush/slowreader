@@ -5,6 +5,7 @@ import { atom, effect } from 'nanostores'
 import { onClient } from './client.ts'
 import { isRemoteError } from './errors.ts'
 import { recalcPostsReading } from './filter.ts'
+import { locale } from './i18n.ts'
 import { getDay, nowInSeconds } from './lib/date.ts'
 import { createDownloadTask, type TextResponse } from './lib/download.ts'
 import {
@@ -541,8 +542,19 @@ export function getFeedLatestPosts(
  */
 let dataUpdates = new Map<string, Promise<string | undefined>>()
 
-onClient(() => () => {
-  dataUpdates.clear()
+onClient(() => {
+  let unbind = locale.listen(() => {
+    if (!hasDatabase()) return
+    void loadFeedByUrl(RELEASES_FEED).then(feed => {
+      if (!feed) return
+      dataUpdates.delete(feed.id)
+      void updateFeedData(feed.id)
+    })
+  })
+  return () => {
+    unbind()
+    dataUpdates.clear()
+  }
 })
 
 /**

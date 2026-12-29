@@ -29,6 +29,7 @@ import {
   openedPopups,
   organizeMessages,
   parseCoachData,
+  RELEASES_FEED,
   setPostReaction,
   suggested,
   testAccount,
@@ -124,6 +125,22 @@ describe('feed popup', () => {
       await waitLoading(popup.loading)
       equal(popup.notFound, true)
     }, [])
+  })
+
+  test('opens releases feed in any language', async () => {
+    let feedId = await addFeed(
+      testFeed({ loader: 'releases', title: 'Releases', url: RELEASES_FEED })
+    )
+    expectRequest(RELEASES_FEED).andRespond(
+      200,
+      '<feed xmlns="http://www.w3.org/2005/Atom"><title>New</title></feed>',
+      'application/atom+xml'
+    )
+    let popup = openTestPopup('feed', RELEASES_FEED)
+    await waitLoading(popup.loading)
+    equal(checkFeedPopup(popup).feed.get()?.id, feedId)
+    await checkFeedPopup(popup).posts.loading
+    equal(checkFeedPopup(popup).posts.get().error, undefined)
   })
 
   test('loads existing feed popup on 404', async () => {
