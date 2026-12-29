@@ -14,7 +14,9 @@
   } from '@mdi/js'
   import {
     type FilterPopup,
+    getLocalePath,
     getPopupId,
+    locale,
     organizeMessages as organize,
     router,
     filtersMessages as t
@@ -116,7 +118,7 @@
         >
           {#snippet action()}
             <Button
-              href="/docs/filters"
+              href={getLocalePath($locale, '/docs/filters')}
               icon={mdiScriptTextOutline}
               size="pill"
               target="_blank"

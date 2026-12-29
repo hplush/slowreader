@@ -1,6 +1,12 @@
 <script lang="ts">
   import { mdiArrowLeft } from '@mdi/js'
-  import { currentPage, authMessages as t, userId } from '@slowreader/core'
+  import {
+    currentPage,
+    getLocalePath,
+    locale,
+    authMessages as t,
+    userId
+  } from '@slowreader/core'
 
   import { hasLanding } from '../lib/landing.ts'
   import { isIos } from '../wrapper/ios.ts'
@@ -11,7 +17,12 @@
 
 {#if hasLanding && !$isIos && (!$userId || $hideMenu)}
   <div class="home-button">
-    <Button href="/" icon={mdiArrowLeft} rel="external" variant="plain">
+    <Button
+      href={getLocalePath($locale, '/')}
+      icon={mdiArrowLeft}
+      rel="external"
+      variant="plain"
+    >
       {$t.home}
     </Button>
   </div>

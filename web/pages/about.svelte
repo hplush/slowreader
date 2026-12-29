@@ -17,6 +17,8 @@
     commonMessages,
     getEnvironment,
     getIssueURL,
+    getLocalePath,
+    locale,
     router,
     saveData,
     settingsMessages,
@@ -76,7 +78,7 @@
         </Button>
       {:else if $clientUpdate === 'latest'}
         <Button
-          href={`https://slowreader.app/releases/${page.appVersion}`}
+          href={`https://slowreader.app${getLocalePath($locale, `/releases/${page.appVersion}`)}`}
           icon={mdiGift}
           size="wide"
           target="_blank"

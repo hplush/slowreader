@@ -100,7 +100,8 @@ export function getLanguageName(code: string): string {
 }
 
 /**
- * Releases loader uses it to load the feed in the language of the app.
+ * Links from the app to docs and releases and the releases loader use it
+ * to open the page or feed in the language of the app.
  */
 export function getLocalePath(code: string, path: string): string {
   if (code === 'en') return path

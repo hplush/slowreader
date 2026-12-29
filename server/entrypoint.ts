@@ -39,6 +39,7 @@ function hashInline(pattern: string, tag: RegExp): string[] {
 function buildNginxConfig(
   selfHosted: boolean,
   webOrigin: string,
+  locales: readonly string[],
   telegramApp: string | undefined,
   countDevices: boolean
 ): string {
@@ -77,6 +78,12 @@ function buildNginxConfig(
     scripts.map(url => new URL(url, webOrigin).href).join(' ')
   )
   conf = replace(conf, '__WEB_ORIGIN__', webOrigin)
+  conf = replace(
+    conf,
+    '__LOCALES__',
+    // Empty group would match any language
+    locales.filter(i => i !== 'en').join('|') || '(?!)'
+  )
   let rules = ''
 
   if (process.env.STAGING || selfHosted) {
@@ -131,6 +138,9 @@ function buildNginxConfig(
       '      if ($prefers_markdown) {\n' +
         '        rewrite ^ /index.md last;\n' +
         '      }\n' +
+        '      if (-f $document_root$entry_page) {\n' +
+        '        return 302 /$entry_locale$is_args$args;\n' +
+        '      }\n' +
         '      try_files /index.html /app.html =404;',
       '      try_files /app.html =404;'
     )
@@ -169,12 +179,13 @@ function start(
 function startNginx(
   selfHosted: boolean,
   webOrigin: string,
+  locales: readonly string[],
   telegramApp: string | undefined,
   countDevices: boolean
 ): void {
   writeFileSync(
     '/tmp/nginx.conf',
-    buildNginxConfig(selfHosted, webOrigin, telegramApp, countDevices)
+    buildNginxConfig(selfHosted, webOrigin, locales, telegramApp, countDevices)
   )
   start(
     '/usr/bin/nginx',
@@ -213,10 +224,11 @@ if (process.argv[2] === 'manifest') {
   startSandboxed(fileURLToPath(import.meta.resolve('@slowreader/proxy/server')))
 } else if (role === 'app' || role === '') {
   let { config } = await import('./lib/config.ts')
-  let { encodeTelegramApp } = await import('@slowreader/api')
+  let { encodeTelegramApp, LOCALES } = await import('@slowreader/api')
   startNginx(
     role === '',
     config.webOrigin,
+    LOCALES,
     config.telegram && encodeTelegramApp(config.telegram),
     !!config.analyticsToken
   )

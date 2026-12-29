@@ -19,6 +19,8 @@
     mdiStickerCheckOutline
   } from '@mdi/js'
   import {
+    getLocalePath,
+    locale,
     type SignUpPage,
     authMessages as t,
     userId as currentUserId
@@ -234,7 +236,7 @@
           <Note icon={mdiShieldCheckOutline} variant="good">
             {$t.privacyNote}
             <Button
-              href="/docs/privacy"
+              href={getLocalePath($locale, '/docs/privacy')}
               icon={mdiScriptTextOutline}
               size="pill"
               target="_blank"

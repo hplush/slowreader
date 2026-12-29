@@ -6,7 +6,9 @@
   } from '@mdi/js'
   import {
     type FilterListItem,
+    getLocalePath,
     type Loadable,
+    locale,
     router,
     filtersMessages as t
   } from '@slowreader/core'
@@ -63,7 +65,7 @@
     </Button>
     {#if syntax}
       <Button
-        href="/docs/filters"
+        href={getLocalePath($locale, '/docs/filters')}
         icon={mdiScriptTextOutline}
         target="_blank"
         variant="secondary"
