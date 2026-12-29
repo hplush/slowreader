@@ -109,7 +109,6 @@
         width: auto;
         height: var(--control-height);
         margin-block: auto;
-        border-radius: var(--toolbar-button-radius);
         pointer-events: auto;
 
         /* Tap on the panel edge must not go to the post under it */

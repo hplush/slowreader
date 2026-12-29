@@ -260,7 +260,7 @@
       display: flex;
 
       @media (--no-desktop) {
-        @mixin toolbar-square;
+        @mixin toolbar-circle;
 
         --toolbar-button-height: var(--toolbar-height);
 

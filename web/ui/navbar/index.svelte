@@ -367,7 +367,7 @@
       height: var(--control-height);
 
       @media (--no-desktop) {
-        @mixin toolbar-square;
+        @mixin toolbar-circle;
 
         --control-height: var(--toolbar-height);
         --slider-padding: 0rem;

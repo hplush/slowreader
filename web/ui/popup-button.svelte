@@ -128,6 +128,7 @@
       display: inline-block;
       font: var(--control-font);
       background: var(--popup-button-background);
+      border-radius: var(--base-radius);
 
       &:hover:not([aria-disabled='true']),
       &:active:not([aria-disabled='true']),
@@ -205,8 +206,6 @@
       }
 
       @media (--desktop) {
-        border-radius: var(--base-radius);
-
         &.is-secondary {
           --popup-button-background: --tune-background(--flat-button);
 
@@ -261,8 +260,6 @@
       }
 
       @media (--no-desktop) {
-        border-radius: var(--toolbar-button-radius);
-
         &.is-color-accent[aria-pressed='true'] {
           --popup-button-background: --tune-background(
             --current-tinted --colorize,
