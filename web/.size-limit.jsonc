@@ -4,6 +4,7 @@
     "path": [
       "dist/**/*",
       "!dist/ui",
+      "!dist/assets/locale-*.js",
       "!dist/index.html",
       "!dist/landing/**",
       "!dist/robots.txt",

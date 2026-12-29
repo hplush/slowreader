@@ -66,7 +66,7 @@ interface ServiceWorkerScope {
 let worker = self as unknown as ServiceWorkerScope
 let assets = SW_ASSETS
 let commit = SW_COMMIT
-// Big files only for part of users, like Telegram’s library
+// Files only for part of users, like Telegram’s library or translations
 let lazyAssets = SW_LAZY_ASSETS
 
 async function fromCache(url: string, search = ''): Promise<Response> {

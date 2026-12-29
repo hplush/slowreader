@@ -1,10 +1,8 @@
-// Save hashes of all JS files and main HTML pages to dist/manifest.json as import map’s
-// `integrity` with extra `commit` key. Server’s entrypoint.ts puts JS URLs
-// to Content-Security-Policy, so the page can run only these files,
-// and `integrity` in HTML and import map checks their content.
-// Also put precached files with hashes and app routes to the service worker.
-// TDLib files are cached on the first use: only users with Telegram account
-// need these megabytes.
+// Run after Vite build:
+// - dist/manifest.json: file hashes, server makes Content-Security-Policy
+//   from it.
+// - HTML: `integrity`, so browser checks the content of scripts.
+// - sw.js: files to work offline and app routes.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -102,7 +100,13 @@ for (let page of findDistFiles('**/*.html')) {
 }
 
 let sw = readFileSync(join(DIST, 'sw.js'), 'utf8')
-let lazy = ['assets/telegram-worker-*.js', 'assets/td_wasm-*.{js,wasm}']
+// Many users never need these files, so service worker does not download
+// them in advance and saves them only when the app loads them
+let lazy = [
+  'assets/telegram-worker-*.js',
+  'assets/td_wasm-*.{js,wasm}',
+  'assets/locale-*.js'
+]
 sw = replace(sw, 'SW_LAZY_ASSETS', hashAssets(lazy, []))
 sw = replace(
   sw,
