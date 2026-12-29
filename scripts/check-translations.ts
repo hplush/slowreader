@@ -25,6 +25,7 @@ export type Problem = {
   file: string
   key: string
 } & (
+  | { changes: string; current: string; type: 'changed' }
   | { current: string; english: string; old: string; type: 'outdated' }
   | { current: string; english: string; reason: string; type: 'broken' }
   | { english: string; type: 'missing' }
@@ -301,15 +302,11 @@ function checkDocs(locale: string): Problem[] {
       let [first] = current.split('\n', 1)
       if (first !== key) {
         let old = /^<!-- en: (\w+) -->/.exec(first!)?.[1]
-        let diff = old && git('diff', '--no-ext-diff', old, source)
+        let changes = old && git('diff', '--no-ext-diff', old, source)
         return [
-          {
-            ...place,
-            current,
-            english: diff ?? english,
-            old: old ?? '',
-            type: 'outdated' as const
-          }
+          changes
+            ? { ...place, changes, current, type: 'changed' as const }
+            : { ...place, current, english, old: '', type: 'outdated' as const }
         ]
       }
       let reason = findBroken(english, current.replace(first, ''))
@@ -351,7 +348,7 @@ function checkReleases(locale: string): Problem[] {
     let old = /<!-- en: (\w+) -->$/.exec(current)?.[1] ?? ''
     if (!key.includes(` ${old} `)) {
       let type = 'outdated' as const
-      problems.push({ area, current, english: text, file, key, old, type })
+      problems.push({ area, current, english: text, file, key, old: '', type })
       continue
     }
     let reason = parsed.has(version)
@@ -480,13 +477,6 @@ export async function checkTranslations(locale: string): Promise<Problem[]> {
   ]
 }
 
-const TITLES = {
-  broken: 'Broken',
-  extra: 'Not used anymore',
-  missing: 'Not translated',
-  outdated: 'English was changed'
-}
-
 /**
  * Full texts are for the agent, and a person needs only their beginning.
  */
@@ -495,16 +485,33 @@ export function printProblem(problem: Problem, limit = Infinity): string {
     if (text.length <= limit) return `  ${name}: ${text}`
     return `  ${name}: ${text.slice(0, limit).split('\n', 1)[0]}…`
   }
-  let lines = [
-    `${problem.file}: ${problem.key}`,
-    `  ${TITLES[problem.type]}` +
-      (problem.type === 'broken' ? `: ${problem.reason}` : '')
-  ]
-  if (problem.type === 'outdated') lines.push(add('Old', problem.old))
-  if (problem.type !== 'extra' && problem.english !== problem.key) {
-    lines.push(add('English', problem.english))
+  let lines = [`${problem.file}: ${problem.key}`]
+  if (problem.type === 'missing') {
+    lines.push(
+      problem.english === problem.key
+        ? '  Not translated'
+        : add('Not translated', problem.english)
+    )
+  } else if (problem.type === 'changed') {
+    lines.push(
+      add('Changes in English', problem.changes),
+      add('Old translation', problem.current)
+    )
+  } else if (problem.type === 'outdated') {
+    if (problem.old) lines.push(add('Old English', problem.old))
+    lines.push(
+      add('New English', problem.english),
+      add('Old translation', problem.current)
+    )
+  } else if (problem.type === 'broken') {
+    lines.push(`  Broken: ${problem.reason}`)
+    if (problem.english !== problem.key) {
+      lines.push(add('English', problem.english))
+    }
+    lines.push(add('Translation', problem.current))
+  } else {
+    lines.push('  Not used anymore')
   }
-  if ('current' in problem) lines.push(add('Translation', problem.current))
   return lines.join('\n')
 }
 
