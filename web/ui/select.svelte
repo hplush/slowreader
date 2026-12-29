@@ -108,7 +108,7 @@
         @mixin focus;
       }
 
-      &:has(.select_select:open) {
+      &:active {
         padding-top: var(--min-size);
         box-shadow: var(--pressed-shadow);
       }

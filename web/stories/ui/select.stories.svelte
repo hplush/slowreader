@@ -58,7 +58,7 @@
       ]}
     />
   </Section>
-  <Section active width={200}>
+  <Section active=".select_fake" width={200}>
     <Select
       label="Label"
       {onchange}
@@ -159,7 +159,7 @@
       ]}
     />
   </Section>
-  <Section active width={200}>
+  <Section active=".select_fake" width={200}>
     <Select
       label="Label"
       {onchange}
