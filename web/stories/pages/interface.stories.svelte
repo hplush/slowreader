@@ -19,7 +19,13 @@
 </script>
 
 <Story name="Base" asChild parameters={{ layout: 'fullscreen' }}>
-  <Scene route="interface">
+  <Scene
+    oninit={() => {
+      // @ts-expect-error Hack for tests
+      systemReducedMotion.set(false)
+    }}
+    route="interface"
+  >
     <InterfacePage />
   </Scene>
 </Story>

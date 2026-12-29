@@ -223,6 +223,7 @@
 <Story name="Refresh Error" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
     oninit={() => {
+      hasCloud.set(false)
       refreshStatus.set('error')
       refreshStatistics.set({
         ...DEFAULT_REFRESH_STATISTICS,

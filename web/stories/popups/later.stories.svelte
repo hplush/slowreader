@@ -12,6 +12,7 @@
   })
 
   // Scene re-renders children after filling the database
+  const EMPTY = popups.later('empty')
   const LOADING = popups.later('loading')
   const ERROR = popups.later('error')
 </script>
@@ -26,6 +27,16 @@
     }
   }
 </script>
+
+<Story name="Empty" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene>
+    <LoadedPopup popup={EMPTY}>
+      {#snippet loaded(popup)}
+        <LaterPopupComponent {popup} />
+      {/snippet}
+    </LoadedPopup>
+  </Scene>
+</Story>
 
 <Story
   name="Loading"

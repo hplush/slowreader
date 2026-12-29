@@ -1,6 +1,8 @@
 <script lang="ts" module>
   import { type NewFilter, type Popup, popups } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
+  import type { StoryContext } from 'storybook/internal/types'
+  import { waitFor } from 'storybook/test'
 
   import FilterPopupComponent from '../../popups/filter.svelte'
   import LoadedPopup from '../loaded-popup.svelte'
@@ -27,13 +29,29 @@
       query: 'include(svelte)'
     }
   ]
+
+  async function waitForCheck({ canvasElement }: StoryContext): Promise<void> {
+    await waitFor(
+      () => {
+        if (!canvasElement.querySelector('.filter-popup_check')) {
+          throw new Error('Filter was not checked')
+        }
+      },
+      { timeout: 5000 }
+    )
+  }
 </script>
 
 <script lang="ts">
   let popup: Popup<'filter'> | undefined = $state()
 </script>
 
-<Story name="Edit" asChild parameters={{ layout: 'fullscreen' }}>
+<Story
+  name="Edit"
+  asChild
+  parameters={{ layout: 'fullscreen' }}
+  play={waitForCheck}
+>
   <Scene
     feeds={[{ id: 'blog', title: 'Blog' }]}
     filters={FILTERS}
