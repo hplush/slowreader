@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Script to build the database and the settings for the demo mode.
 
+import type { ComponentsJSON } from '@nanostores/i18n'
 import { openDb } from '@nanostores/sql'
 import { nodeDriver } from '@nanostores/sql/node'
+import { type Locale, LOCALES } from '@slowreader/api'
 import {
   addCandidate,
   addCategory,
@@ -25,9 +27,11 @@ import {
   type ImportPage,
   isDemo,
   isRemoteError,
+  localeSetting,
   loadCategories,
   loadFeedByUrl,
   loadFeedsByCategory,
+  loadLocale,
   loadRecentPosts,
   moveLastSyncedToPast,
   moveToLater,
@@ -46,9 +50,18 @@ import {
   openRoute,
   setWarningTracking
 } from '@slowreader/core/test'
+import { atom } from 'nanostores'
+import { spawnSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import {
+  existsSync,
+  globSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 
 import {
   error,
@@ -59,17 +72,18 @@ import {
   success,
   warning
 } from '../../scripts/progress.ts'
+import { parseJsonc } from '../vite/jsonc.ts'
 
-const OPML = join(import.meta.dirname, 'demo-feeds.opml')
-const SOURCES = join(import.meta.dirname, 'demo-sources.json')
+const MESSAGES = join(import.meta.dirname, '..', '..', 'core', 'messages')
 const PUBLIC = join(import.meta.dirname, '..', 'public')
-const DATABASE = join(PUBLIC, 'demo.sqlite')
-const MANIFEST = join(PUBLIC, 'demo.json')
 
 /**
  * Categories to show in the fast mode. The rest goes to the slow mode.
+ * Language with own feeds has other names of categories.
  */
-const FAST = ['Comics', 'Art', 'Mastodon', 'Bluesky', 'Short Facts']
+const FAST: Partial<Record<Locale, string[]>> & { en: string[] } = {
+  en: ['Comics', 'Art', 'Mastodon', 'Bluesky', 'Short Facts']
+}
 
 /**
  * How deep to load the feeds’ history. Feeds publish only their latest
@@ -135,7 +149,46 @@ function seededRandom(seed: number): () => number {
   }
 }
 
+let locale = LOCALES.find(i => i === process.argv[2])
+if (!locale) {
+  // Core keeps the state of a single database in its stores
+  for (let name of LOCALES) {
+    let { status } = spawnSync(
+      process.execPath,
+      [...process.execArgv, import.meta.filename, name],
+      { stdio: 'inherit' }
+    )
+    if (status !== 0) process.exit(status ?? 1)
+  }
+  process.exit()
+}
+
+function withLocale(name: string, ext: string): string {
+  return locale === 'en' ? `${name}.${ext}` : `${name}.${locale}.${ext}`
+}
+
+function readFeeds(name: string, ext: string): string {
+  let own = join(import.meta.dirname, withLocale(name, ext))
+  return readFileSync(
+    existsSync(own) ? own : join(import.meta.dirname, `${name}.${ext}`),
+    'utf8'
+  )
+}
+
+const DATABASE = join(PUBLIC, withLocale('demo', 'sqlite'))
+const MANIFEST = join(PUBLIC, withLocale('demo', 'json'))
+
 setupNodeDom()
+await loadLocale(locale, name =>
+  Promise.resolve(
+    Object.fromEntries(
+      globSync(`*/${name}.jsonc`, { cwd: MESSAGES }).map(file => [
+        dirname(file).replace(/-./g, i => i[1]!.toUpperCase()),
+        parseJsonc(readFileSync(join(MESSAGES, file), 'utf8'))
+      ])
+    ) as ComponentsJSON
+  )
+)
 
 let warnings: unknown[] = []
 setWarningTracking(warnings)
@@ -146,9 +199,11 @@ let environment = getTestEnvironment()
 setupEnvironment({
   ...environment,
   databaseCreator: () => openDb(nodeDriver(DATABASE)),
+  locale: atom(locale),
   server: 'NO_SERVER'
 })
 let storage = environment.persistentStore
+localeSetting.set(locale)
 
 // Some feeds answer to the proxy, but not to GitHub Actions IPs, and the
 // proxy loads the feeds exactly like the web client does for the users
@@ -170,7 +225,7 @@ if (opened.route !== 'import') {
 let page = opened as ImportPage
 
 printAboveProgress('Adding feeds from demo-feeds.opml')
-let opml = readFileSync(OPML, 'utf8')
+let opml = readFeeds('demo-feeds', 'opml')
 let added: Promise<void>[] = []
 let unbindAdded = page.lastAdded.listen(url => {
   added.push(
@@ -194,7 +249,7 @@ unbindErrors()
 printAboveProgress('')
 printAboveProgress('Adding feeds from demo-sources.json')
 
-let sources = JSON.parse(readFileSync(SOURCES, 'utf8')) as Record<
+let sources = JSON.parse(readFeeds('demo-sources', 'json')) as Record<
   string,
   { title: string; url: string }[]
 >
@@ -228,7 +283,7 @@ for (let [title, feeds] of Object.entries(sources)) {
 }
 
 let categories = await loadCategories()
-for (let title of FAST) {
+for (let title of FAST[locale] ?? FAST.en) {
   let category = categories.find(i => i.title === title)
   if (!category) {
     error(new Error(`Category ${title} from FAST was not found`))
@@ -417,7 +472,7 @@ writeFileSync(
       // `slowreader:menu` caches the IDs, which this database generated, so
       // the settings work only with the database built together with them
       database: {
-        file: 'demo.sqlite',
+        file: withLocale('demo', 'sqlite'),
         sha256: createHash('sha256').update(bytes).digest('hex'),
         size: bytes.length
       },
@@ -427,9 +482,12 @@ writeFileSync(
     2
   )
 )
-success('Wrote public/demo.sqlite', `${Math.round(bytes.length / 1024)} KB`)
 success(
-  'Wrote public/demo.json',
+  `Wrote ${relative(PUBLIC, DATABASE)}`,
+  `${Math.round(bytes.length / 1024)} KB`
+)
+success(
+  `Wrote ${relative(PUBLIC, MANIFEST)}`,
   `${Math.round(statSync(MANIFEST).size / 1024)} KB`
 )
 

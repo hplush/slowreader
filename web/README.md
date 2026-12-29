@@ -71,7 +71,7 @@ We use **Svelte** as the UI framework and **Vite** as the builder.
 - `pnpm -F web size`: check [size budget](./.size-limit.jsonc) of the build.
 - `pnpm -F web check-dist`: check size budget and that the build uses all design tokens.
 - `pnpm -F web benchmark`: run [UI performance benchmark](../docs/development/benchmark.md).
-- `pnpm -F web build-demo`: load the feeds from [`web/demo/demo-feeds.opml`](./demo/demo-feeds.opml) & [`web/demo/demo-sources.json`](./demo/demo-sources.json) and write demo DB dump.
+- `pnpm -F web build-demo`: load the feeds from [`web/demo/demo-feeds.opml`](./demo/demo-feeds.opml) & [`web/demo/demo-sources.json`](./demo/demo-sources.json) and write demo DB dump for every language. Language can have own feeds in `demo-feeds.LANG.opml` and `demo-sources.LANG.json`.
 
 ## Client Storage
 

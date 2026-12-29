@@ -10,10 +10,12 @@ import sharp, { type Sharp } from 'sharp'
 import { createServer } from 'vite'
 
 import { launchChromium } from '../chromium.ts'
+import { TRANSLATIONS } from '../vite/pages.ts'
 
 const WEB = join(import.meta.dirname, '..', '..', 'web')
 const SCREENSHOTS = join(import.meta.dirname, '..', 'screenshots')
 const CLIENT = join(WEB, '..', 'core', 'client.ts')
+const CORE_URL = `/@fs${join(WEB, '..', 'core', 'index.ts')}`
 const MONO_FONT = join(
   WEB,
   'node_modules',
@@ -63,6 +65,26 @@ interface Screenshot {
   withoutNavbar?: boolean
   prepare?: (page: Page) => Promise<void>
   record?: (page: Page) => Promise<Recording>
+}
+
+async function getMessages(
+  page: Page,
+  name: string
+): Promise<Record<string, string>> {
+  return page.evaluate(
+    async ([core, store]) => {
+      let stores = (await import(core!)) as Record<
+        string,
+        { get(): Record<string, string> }
+      >
+      return Object.fromEntries(
+        Object.entries(stores[store!]!.get()).filter(
+          ([, value]) => typeof value === 'string'
+        )
+      )
+    },
+    [CORE_URL, name]
+  )
 }
 
 async function openFeed(page: Page): Promise<void> {
@@ -241,8 +263,9 @@ async function showOnlyFontSettings(page: Page): Promise<void> {
   await page.addStyleTag({
     content: '.page_center { margin-top: 1.25rem !important }'
   })
+  let { applicationGroup } = await getMessages(page, 'interfaceMessages')
   await page
-    .locator('.title', { hasText: 'Application' })
+    .locator('.title', { hasText: applicationGroup })
     .locator('..')
     .evaluate((group: HTMLElement) => {
       group.style.display = 'none'
@@ -265,39 +288,38 @@ async function checkRepostFilter(page: Page): Promise<void> {
       'padding-bottom: var(--page-padding) !important } ' +
       '.popup_content { min-height: auto !important }'
   })
-  await page.evaluate(
-    async core => {
-      let { getTables, setPostReaction } = (await import(core)) as {
-        getTables(): {
-          posts: {
-            load(
-              sql: TemplateStringsArray
-            ): Promise<
-              { feedId: string; id: string; media?: { type: string }[] }[]
-            >
-          }
+  await page.evaluate(async core => {
+    let { getTables, setPostReaction } = (await import(core)) as {
+      getTables(): {
+        posts: {
+          load(
+            sql: TemplateStringsArray
+          ): Promise<
+            { feedId: string; id: string; media?: { type: string }[] }[]
+          >
         }
-        setPostReaction(
-          post: { feedId: string; id: string },
-          type: 'dislike' | 'like'
-        ): Promise<void>
       }
-      let reposts = await getTables().posts.load`
+      setPostReaction(
+        post: { feedId: string; id: string },
+        type: 'dislike' | 'like'
+      ): Promise<void>
+    }
+    let reposts = await getTables().posts.load`
         WHERE "repostedBy" IS NOT NULL
       `
-      let [liked, disliked] = reposts.filter(
-        post => !post.media?.some(media => media.type === 'image')
-      )
-      await setPostReaction(liked!, 'like')
-      await setPostReaction(disliked!, 'dislike')
-    },
-    `/@fs${join(WEB, '..', 'core', 'index.ts')}`
-  )
-  await page.getByText('Add filter').click()
+    let [liked, disliked] = reposts.filter(
+      post => !post.media?.some(media => media.type === 'image')
+    )
+    await setPostReaction(liked!, 'like')
+    await setPostReaction(disliked!, 'dislike')
+  }, CORE_URL)
+  let { add } = await getMessages(page, 'filtersMessages')
+  let { fast } = await getMessages(page, 'commonMessages')
+  await page.getByText(add!).click()
   await page.locator('textarea').fill('is:repost and not has:photo')
-  await page.locator('.popup label', { hasText: 'Fun' }).click()
+  await page.locator('.popup label', { hasText: fast }).click()
   // Debounced check has no progress bar for waitForPage()
-  await page.getByText('liked post').first().waitFor()
+  await page.locator('.filter-popup_check > *').first().waitFor()
 }
 
 async function openMastodonAccount(page: Page): Promise<void> {
@@ -307,90 +329,81 @@ async function openMastodonAccount(page: Page): Promise<void> {
     url => url.hostname !== 'localhost',
     route => route.abort()
   )
-  await page.evaluate(
-    async core => {
-      let { addAccount, deviceSessions, hasTelegram } = (await import(
-        core
-      )) as {
-        addAccount(fields: Record<string, unknown>): Promise<string>
-        deviceSessions: {
-          set(
-            sessions: Record<string, { device: string; service: string }>
-          ): void
-        }
-        hasTelegram: { set(value: boolean): void }
+  await page.evaluate(async core => {
+    let { addAccount, deviceSessions, hasTelegram } = (await import(core)) as {
+      addAccount(fields: Record<string, unknown>): Promise<string>
+      deviceSessions: {
+        set(sessions: Record<string, { device: string; service: string }>): void
       }
-      let credentials = {
-        accessToken: 'token',
-        clientId: 'client',
-        tokenUrl: 'https://mastodon.social/oauth/token'
-      }
-      await addAccount({
-        credentials,
-        handle: '@sitnik_en@mastodon.social',
-        server: 'https://mastodon.social',
-        service: 'mastodon',
-        title: 'Andrey Sitnik',
-        url: 'https://mastodon.social/@sitnik_en'
-      })
-      await addAccount({
-        credentials,
-        handle: '@en.sitnik.es',
-        server: 'https://bsky.social',
-        service: 'bluesky',
-        title: 'Andrey Sitnik',
-        url: 'https://bsky.app/profile/en.sitnik.es'
-      })
-      let telegram = await addAccount({
-        handle: '@sitnik',
-        server: 'https://t.me',
-        service: 'telegram',
-        title: 'Andrey Sitnik',
-        url: 'https://t.me/sitnik'
-      })
-      // Without a device session the list asks to sign in to Telegram again
-      deviceSessions.set({
-        [telegram]: { device: 'device', service: 'telegram' }
-      })
-      // Add Telegram button is hidden without Slow Reader server
-      hasTelegram.set(true)
-    },
-    `/@fs${join(WEB, '..', 'core', 'index.ts')}`
-  )
+      hasTelegram: { set(value: boolean): void }
+    }
+    let credentials = {
+      accessToken: 'token',
+      clientId: 'client',
+      tokenUrl: 'https://mastodon.social/oauth/token'
+    }
+    await addAccount({
+      credentials,
+      handle: '@sitnik_en@mastodon.social',
+      server: 'https://mastodon.social',
+      service: 'mastodon',
+      title: 'Andrey Sitnik',
+      url: 'https://mastodon.social/@sitnik_en'
+    })
+    await addAccount({
+      credentials,
+      handle: '@en.sitnik.es',
+      server: 'https://bsky.social',
+      service: 'bluesky',
+      title: 'Andrey Sitnik',
+      url: 'https://bsky.app/profile/en.sitnik.es'
+    })
+    let telegram = await addAccount({
+      handle: '@sitnik',
+      server: 'https://t.me',
+      service: 'telegram',
+      title: 'Andrey Sitnik',
+      url: 'https://t.me/sitnik'
+    })
+    // Without a device session the list asks to sign in to Telegram again
+    deviceSessions.set({
+      [telegram]: { device: 'device', service: 'telegram' }
+    })
+    // Add Telegram button is hidden without Slow Reader server
+    hasTelegram.set(true)
+  }, CORE_URL)
   await page.locator('a', { hasText: '@sitnik_en@mastodon.social' }).click()
 }
 
 async function enableCoach(page: Page): Promise<void> {
   await cropSettingsPage(page)
-  await page.evaluate(
-    async core => {
-      let { getTables } = (await import(core)) as {
-        getTables(): {
-          usages: { create(row: Record<string, unknown>): Promise<void> }
-        }
+  await page.evaluate(async core => {
+    let { getTables } = (await import(core)) as {
+      getTables(): {
+        usages: { create(row: Record<string, unknown>): Promise<void> }
       }
-      let hour = 3_600_000
-      let sessions = [
-        ['slow', 20, 40],
-        ['fast', 14, 10],
-        ['slow', 9, 25],
-        ['fast', 4, 8],
-        ['slow', 2, 30]
-      ] as const
-      for (let [type, ago, minutes] of sessions) {
-        let from = Date.now() - ago * hour
-        await getTables().usages.create({
-          from,
-          id: String(from),
-          to: from + minutes * 60_000,
-          type
-        })
-      }
-    },
-    `/@fs${join(WEB, '..', 'core', 'index.ts')}`
-  )
-  await page.locator('label', { hasText: 'Show balance' }).click()
-  await page.locator('label', { hasText: 'Lock Fun at night' }).click()
+    }
+    let hour = 3_600_000
+    let sessions = [
+      ['slow', 20, 40],
+      ['fast', 14, 10],
+      ['slow', 9, 25],
+      ['fast', 4, 8],
+      ['slow', 2, 30]
+    ] as const
+    for (let [type, ago, minutes] of sessions) {
+      let from = Date.now() - ago * hour
+      await getTables().usages.create({
+        from,
+        id: String(from),
+        to: from + minutes * 60_000,
+        type
+      })
+    }
+  }, CORE_URL)
+  let { nightLock, showBalance } = await getMessages(page, 'coachMessages')
+  await page.locator('label', { hasText: showBalance }).click()
+  await page.locator('label', { hasText: nightLock }).click()
 }
 
 async function write(name: string, webp: Sharp): Promise<void> {
@@ -485,6 +498,52 @@ async function renderEncryptionCode(): Promise<string> {
   )
 }
 
+async function takeScreenshot(
+  page: Page,
+  screenshot: Screenshot,
+  locale: string,
+  name: string
+): Promise<void> {
+  await page.goto(`/copy-demo-db?locale=${locale}`)
+  await page.waitForURL('**/app')
+  if (screenshot.textSize) {
+    await page.evaluate(size => {
+      localStorage.setItem('slowreader:textSize', String(size))
+    }, screenshot.textSize)
+  }
+  await page.goto(screenshot.path)
+  // prepare() calls core, which starts only after the translation is loaded
+  await page.locator('.page').waitFor()
+  await screenshot.prepare?.(page)
+  await waitForPage(page)
+  // Demo has no cloud account, so the app shows the offline badge
+  await page.evaluate(
+    async client => {
+      let { syncStatus } = (await import(client)) as {
+        syncStatus: { set(status: string): void }
+      }
+      syncStatus.set('synchronized')
+    },
+    `/@fs${join(WEB, '..', 'core', 'client.ts')}`
+  )
+  if (screenshot.record) {
+    await saveAnimation(name, await screenshot.record(page))
+  } else {
+    let clip
+    if (screenshot.withoutNavbar) {
+      let { height, width } = page.viewportSize()!
+      let { x } = (await page.locator('.page').boundingBox())!
+      clip = { height, width: width - x, x, y: 0 }
+    }
+    await save(
+      name,
+      screenshot.area
+        ? await page.locator(screenshot.area).screenshot()
+        : await page.screenshot({ clip })
+    )
+  }
+}
+
 const LIST: Record<string, Screenshot> = {
   'accounts-laptop': {
     colorScheme: 'light',
@@ -551,8 +610,12 @@ const LIST: Record<string, Screenshot> = {
 }
 
 if (
-  !existsSync(join(WEB, 'public', 'demo.json')) ||
-  !existsSync(join(WEB, 'public', 'demo.sqlite'))
+  ['', ...TRANSLATIONS.map(i => `.${i}`)].some(locale => {
+    return (
+      !existsSync(join(WEB, 'public', `demo${locale}.json`)) ||
+      !existsSync(join(WEB, 'public', `demo${locale}.sqlite`))
+    )
+  })
 ) {
   process.stderr.write(
     styleText('red', 'Run pnpm -F web build-demo to make the demo database\n')
@@ -579,56 +642,27 @@ try {
   await save('encryption-code', await code.locator('.code').screenshot())
   await code.close()
 
-  for (let [name, screenshot] of Object.entries(LIST)) {
-    let device = DEVICES[screenshot.device]
-    let context = await browser.newContext({
-      ...device,
-      viewport: {
-        ...device.viewport,
-        height: screenshot.height ?? device.viewport.height,
-        width: screenshot.width ?? device.viewport.width
-      },
-      baseURL: server.resolvedUrls!.local[0],
-      colorScheme: screenshot.colorScheme ?? 'dark'
-    })
-    let page = await context.newPage()
-    await page.goto('/copy-demo-db')
-    await page.waitForURL('**/app')
-    if (screenshot.textSize) {
-      await page.evaluate(size => {
-        localStorage.setItem('slowreader:textSize', String(size))
-      }, screenshot.textSize)
-    }
-    await page.goto(screenshot.path)
-    await screenshot.prepare?.(page)
-    await waitForPage(page)
-    // Demo has no cloud account, so the app shows the offline badge
-    await page.evaluate(
-      async client => {
-        let { syncStatus } = (await import(client)) as {
-          syncStatus: { set(status: string): void }
-        }
-        syncStatus.set('synchronized')
-      },
-      `/@fs${join(WEB, '..', 'core', 'client.ts')}`
-    )
-    if (screenshot.record) {
-      await saveAnimation(name, await screenshot.record(page))
-    } else {
-      let clip
-      if (screenshot.withoutNavbar) {
-        let { height, width } = page.viewportSize()!
-        let { x } = (await page.locator('.page').boundingBox())!
-        clip = { height, width: width - x, x, y: 0 }
-      }
-      await save(
-        name,
-        screenshot.area
-          ? await page.locator(screenshot.area).screenshot()
-          : await page.screenshot({ clip })
+  for (let locale of ['en', ...TRANSLATIONS]) {
+    for (let [id, screenshot] of Object.entries(LIST)) {
+      let device = DEVICES[screenshot.device]
+      let context = await browser.newContext({
+        ...device,
+        viewport: {
+          ...device.viewport,
+          height: screenshot.height ?? device.viewport.height,
+          width: screenshot.width ?? device.viewport.width
+        },
+        baseURL: server.resolvedUrls!.local[0],
+        colorScheme: screenshot.colorScheme ?? 'dark'
+      })
+      await takeScreenshot(
+        await context.newPage(),
+        screenshot,
+        locale,
+        locale === 'en' ? id : `${id}.${locale}`
       )
+      await context.close()
     }
-    await context.close()
   }
 } finally {
   await browser.close()

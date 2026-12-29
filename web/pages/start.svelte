@@ -6,6 +6,7 @@
     mdiShieldLockOutline
   } from '@mdi/js'
   import {
+    locale,
     type StartPage,
     authMessages as t,
     wrapperState
@@ -51,7 +52,7 @@
             <p>{$t.localDescription1}</p>
             <p>{$t.localDescription2}</p>
             <Button
-              href="/copy-demo-db"
+              href={`/copy-demo-db?locale=${$locale}`}
               icon={mdiBinoculars}
               rel="external"
               size="wide"

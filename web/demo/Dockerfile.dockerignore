@@ -1,5 +1,5 @@
 *
-!web/public/demo.json
-!web/public/demo.sqlite
-!landings/dist/og.jpg
+!web/public/demo*.json
+!web/public/demo*.sqlite
+!landings/dist/og*.jpg
 !landings/screenshots/

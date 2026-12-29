@@ -18,7 +18,7 @@
 !scripts/*.ts
 
 !docs/*.md
-!CHANGELOG.md
+!CHANGELOG*.md
 
 !landings/
 landings/*.md
@@ -48,8 +48,8 @@ landings/vite.config.ts.timestamp*
 !web/vite/
 !web/workers/
 !web/wrapper/
-web/public/demo.json
-web/public/demo.sqlite
+web/public/demo*.json
+web/public/demo*.sqlite
 
 !server/*.ts
 !server/aaguids/

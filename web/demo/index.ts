@@ -1,3 +1,8 @@
+import type { ComponentsJSON } from '@nanostores/i18n'
+import { LOCALES } from '@slowreader/api'
+
+import { loadLocale } from '../../core/i18n.ts'
+import { demoMessages } from '../../core/messages/demo/en.ts'
 import { saveEncryptionKey } from '../lib/encryption-key.ts'
 import type { FromWorker, ToWorker } from './opfs-worker.ts'
 
@@ -18,6 +23,13 @@ if (window.trustedTypes && !window.trustedTypes.defaultPolicy) {
     }
   })
 }
+
+let wanted = new URLSearchParams(location.search).get('locale')
+let locale = LOCALES.find(i => i === wanted) ?? 'en'
+
+let translations = import.meta.glob<{ default: ComponentsJSON[string] }>(
+  '../../core/messages/demo/*.jsonc'
+)
 
 let caption = document.getElementById('caption')!
 let loader = document.getElementById('loader')!
@@ -87,24 +99,39 @@ function getRandomUserId(): string {
   ).join('')
 }
 
+async function translate(): Promise<void> {
+  await loadLocale(locale, async name => {
+    let demo = await translations[`../../core/messages/demo/${name}.jsonc`]!()
+    return { demo: demo.default }
+  })
+  let { copying } = demoMessages.get()
+  document.documentElement.lang = locale
+  document.title = `${copying} › Slow Reader`
+  loader.ariaLabel = copying
+  caption.textContent = copying
+}
+
 async function copy(): Promise<void> {
+  await translate()
   if (await appIsOpen()) {
-    message('Slow Reader is open in another tab. Close it and reload.')
+    message(demoMessages.get().appOpen)
     return
   }
   if (localStorage.getItem('slowreader:userId')) {
-    message('Slow Reader has data here. Delete it in Storage settings.')
+    message(demoMessages.get().hasData)
     return
   }
 
-  let manifest = (await (await load('/demo.json')).json()) as Manifest
+  let manifest = (await (
+    await load(locale === 'en' ? '/demo.json' : `/demo.${String(locale)}.json`)
+  ).json()) as Manifest
   let bytes = new Uint8Array(
     await (await load(`/${manifest.database.file}`)).arrayBuffer()
   )
   // The settings cache the IDs of the rows of their own build, so a database
   // from another build would leave the menu pointing to missing feeds
   if ((await sha256(bytes)) !== manifest.database.sha256) {
-    message('Demo files are from different builds. Reload the page.')
+    message(demoMessages.get().differentBuilds)
     return
   }
 
@@ -132,6 +159,8 @@ async function copy(): Promise<void> {
 
 copy().catch((e: unknown) => {
   message(
-    `Failed to copy the demo: ${e instanceof Error ? e.message : String(e)}`
+    demoMessages.get().failed({
+      error: e instanceof Error ? e.message : String(e)
+    })
   )
 })

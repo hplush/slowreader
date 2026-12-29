@@ -100,7 +100,7 @@ COPY proxy/package.json proxy/
 COPY server/package.json server/
 RUN pnpm install --frozen-lockfile --ignore-scripts --prod -F web... -F landings
 COPY docs/ docs/
-COPY CHANGELOG.md ./
+COPY CHANGELOG*.md ./
 COPY android/ android/
 COPY api/ api/
 COPY core/ core/
@@ -109,8 +109,8 @@ COPY ios/ ios/
 COPY landings/ landings/
 COPY web/ web/
 COPY --from=demo /screenshots/ landings/screenshots/
-COPY --from=demo /demo.json /demo.sqlite web/public/
-COPY --from=demo /og.jpg /og.jpg
+COPY --from=demo /demo*.json /demo*.sqlite web/public/
+COPY --from=demo /og*.jpg /
 # manifest.json takes the commit from it, since the image has no .git
 ARG COMMIT
 RUN --network=none OG_IMAGE=/og.jpg pnpm -F landings build && \

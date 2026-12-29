@@ -8,5 +8,5 @@ LABEL org.opencontainers.image.source=https://github.com/hplush/slowreader
 LABEL org.opencontainers.image.description="Demo database and screenshots of Slow Reader"
 LABEL org.opencontainers.image.licenses=AGPL-3.0-or-later
 
-COPY web/public/demo.json web/public/demo.sqlite landings/dist/og.jpg /
+COPY web/public/demo*.json web/public/demo*.sqlite landings/dist/og*.jpg /
 COPY landings/screenshots/ /screenshots/

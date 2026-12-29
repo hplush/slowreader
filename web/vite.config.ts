@@ -184,7 +184,7 @@ function trustDebugApk(server: ViteDevServer): void {
 
 function noDemoCache(server: PreviewServer | ViteDevServer): void {
   server.middlewares.use((req, res, next) => {
-    if (req.url === '/demo.json' || req.url === '/demo.sqlite') {
+    if (/^\/demo(\.[\w-]+)?\.(json|sqlite)$/.test(req.url ?? '')) {
       res.setHeader('Cache-Control', 'no-store')
     }
     next()

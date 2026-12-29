@@ -187,6 +187,7 @@ function localizeLinks(html: string, locale: string): string {
     return tag.replace(
       /(\shref=")(\/[^"#?]*)/,
       (link: string, attribute: string, path: string) => {
+        if (path === '/copy-demo-db') return `${link}?locale=${locale}`
         let page = {
           locale,
           path: path === '/index.md' ? '/' : path.replace(/\.(atom|md)$/, '')

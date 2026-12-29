@@ -16,7 +16,7 @@
       "!dist/assets/sqlite3-opfs-async-proxy-*.js",
       "!dist/assets/telegram-worker-*.js",
       "!dist/assets/td_wasm-*.{js,wasm}",
-      "!dist/demo.{json,sqlite}",
+      "!dist/demo*.{json,sqlite}",
       "!dist/icon-*.{png,svg}",
       "!dist/apple-touch-icon.png",
       "!dist/og*.jpg",
