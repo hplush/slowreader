@@ -32,7 +32,7 @@ function detectStore(): string | undefined {
   if (selfHosted.get()) {
     return undefined
   } else if (agent.includes('Firefox')) {
-    return 'https://addons.mozilla.org/ru/firefox/addon/slow-reader-extension/'
+    return 'https://addons.mozilla.org/firefox/addon/slow-reader-extension/'
   } else if (agent.includes('Safari') && !agent.includes('Chrome')) {
     return undefined
   } else {
