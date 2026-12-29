@@ -84,7 +84,7 @@ export const coach: Loader = {
   getPostSource() {
     return Promise.resolve(undefined)
   },
-  getRssUrl() {
+  getOpmlUrl() {
     return undefined
   },
 

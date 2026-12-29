@@ -110,7 +110,7 @@ function createFileWriter(type: string): FileWriter {
 
 function feedOutline(feed: FeedValue, indent: string): string {
   let loader = loaders[feed.loader]
-  let url = loader.getRssUrl ? loader.getRssUrl(feed.url) : feed.url
+  let url = loader.getOpmlUrl ? loader.getOpmlUrl(feed.url) : feed.url
   if (!url) return ''
   return (
     `${indent}<outline text="${escapeXml(feed.title)}" ` +

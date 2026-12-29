@@ -1402,7 +1402,7 @@ export const bluesky: Loader = {
     return loadSelfReplies(task, createPdsFinder(task), originId)
   },
 
-  getRssUrl(url) {
+  getOpmlUrl(url) {
     return `${url}/rss`
   },
 

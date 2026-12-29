@@ -29,7 +29,7 @@ export const releases: Loader = {
     let url = getReleasesUrl(locale.get())
     return atom.getPostSource({ ...feed, url }, originId)
   },
-  getRssUrl() {
+  getOpmlUrl() {
     return getReleasesUrl(locale.get())
   },
   getSuggestedLinksFromText() {

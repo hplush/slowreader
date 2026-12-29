@@ -86,9 +86,9 @@ describe('releases loader', () => {
 
   test('uses the feed of the current language', async t => {
     let task = createDownloadTask()
-    equal(loaders.releases.getRssUrl!(RELEASES_FEED), RELEASES_FEED)
+    equal(loaders.releases.getOpmlUrl!(RELEASES_FEED), RELEASES_FEED)
     await setTestTranslation(t, { add: { releasesTitle: 'Версии' } })
-    equal(loaders.releases.getRssUrl!(RELEASES_FEED), RU_FEED)
+    equal(loaders.releases.getOpmlUrl!(RELEASES_FEED), RU_FEED)
 
     expectFeed(RU_FEED)
     expectIcon()

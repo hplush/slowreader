@@ -2807,7 +2807,7 @@ export const telegram: Loader = {
     return loadAlbum(name, chatId, Number(originId) * MESSAGE_ID_STEP)
   },
 
-  getRssUrl() {
+  getOpmlUrl() {
     return undefined
   },
 
