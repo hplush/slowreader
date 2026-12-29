@@ -20,7 +20,7 @@ import {
   unfollowFeed
 } from '../account.ts'
 import { getCategories, getCategoryOptions } from '../category.ts'
-import { NotFoundError, ParseError } from '../errors.ts'
+import { NotFoundError, ParseError, UserFacingError } from '../errors.ts'
 import {
   addCandidate,
   changeFeed,
@@ -275,7 +275,7 @@ export const feed = definePopup('feed', async url => {
       existing = await loadFeed(feedId)
     }
   }
-  let $accountError = atom<string | undefined>()
+  let $accountError = atom<unknown>()
 
   let $feed = atom<FeedValue | undefined>(existing)
 
@@ -345,7 +345,9 @@ export const feed = definePopup('feed', async url => {
         accounts.find(i => i.follow) ??
         (noAnonymous ? accounts.find(canUseAccount) : undefined)
       if (noAnonymous && !account) {
-        $accountError.set(accountsMessages.get().signInOnDevice)
+        $accountError.set(
+          new UserFacingError(accountsMessages, 'signInOnDevice')
+        )
         return
       }
       if (account) {

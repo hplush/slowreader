@@ -3,6 +3,7 @@ import {
   atom,
   computed,
   type ReadableAtom,
+  type StoreValue,
   type WritableAtom
 } from 'nanostores'
 
@@ -49,7 +50,7 @@ export interface PaletteRow {
 }
 
 export interface Palette {
-  actions: readonly PaletteRow[]
+  actions: ReadableAtom<readonly PaletteRow[]>
   found: ReadableAtom<PaletteRow[]>
   query: WritableAtom<string>
   recent: ReadableAtom<PaletteRow[]>
@@ -103,13 +104,17 @@ function hasUnread(reader: Reader): boolean {
   )
 }
 
-function getActions(): PaletteRow[] {
-  let t = paletteMessages.get()
+function getActions(
+  t: StoreValue<typeof paletteMessages>,
+  navbar: StoreValue<typeof navbarMessages>,
+  feeds: StoreValue<typeof feedsMessages>,
+  common: StoreValue<typeof commonMessages>
+): PaletteRow[] {
   let actions: PaletteRow[] = [
     {
       id: 'refresh',
       run: refreshOrOpenPopup,
-      title: navbarMessages.get().refresh
+      title: navbar.refresh
     }
   ]
 
@@ -119,7 +124,7 @@ function getActions(): PaletteRow[] {
       id: 'readPage',
       opens: true,
       run: () => reader.readPage(),
-      title: feedsMessages.get().readPageAndNext
+      title: feeds.readPageAndNext
     })
   }
 
@@ -136,9 +141,9 @@ function getActions(): PaletteRow[] {
   }
 
   actions.push(
-    openRow('slow', t.open({ name: commonMessages.get().slow })),
-    openRow('fast', t.open({ name: commonMessages.get().fast })),
-    openRow('add', navbarMessages.get().add)
+    openRow('slow', t.open({ name: common.slow })),
+    openRow('fast', t.open({ name: common.fast })),
+    openRow('add', navbar.add)
   )
 
   if (getEnvironment().clipboard.readable.get()) {
@@ -225,9 +230,23 @@ function search(index: readonly Indexed[], query: string): PaletteRow[] {
  * Fast way to any feed, category, page, or action. Client adds own actions,
  * which core does not know.
  */
-export function createPalette(clientActions: readonly PaletteRow[]): Palette {
+export function createPalette(
+  $clientActions: ReadableAtom<readonly PaletteRow[]>
+): Palette {
   let $query = atom('')
-  let actions = [...getActions(), ...clientActions]
+  let $actions = computed(
+    [
+      $clientActions,
+      paletteMessages,
+      navbarMessages,
+      feedsMessages,
+      commonMessages
+    ],
+    (clientActions, ...messages) => [
+      ...getActions(...messages),
+      ...clientActions
+    ]
+  )
 
   let $places = computed(
     [menuPlaces, pageNames, laterMessages, commonMessages],
@@ -240,10 +259,12 @@ export function createPalette(clientActions: readonly PaletteRow[]): Palette {
     ]
   )
 
-  let $index = computed($places, places => [...places, ...actions].map(toIndex))
+  let $index = computed([$places, $actions], (places, actions) =>
+    [...places, ...actions].map(toIndex)
+  )
 
   return {
-    actions,
+    actions: $actions,
     found: computed([$index, $query], (index, query) =>
       query.trim() === '' ? [] : search(index, query)
     ),
@@ -254,7 +275,7 @@ export function createPalette(clientActions: readonly PaletteRow[]): Palette {
         .filter(row => typeof row !== 'undefined')
     ),
     async run(row) {
-      if (!actions.includes(row)) {
+      if (!$actions.get().some(action => action.id === row.id)) {
         recentPlaces.set(
           [row.id, ...recentPlaces.get().filter(id => id !== row.id)].slice(
             0,

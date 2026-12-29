@@ -9,6 +9,7 @@
 
   import { getURL } from '../stores/url-router.ts'
   import DemoNote from '../ui/demo-note.svelte'
+  import ErrorText from '../ui/error-text.svelte'
   import Error from '../ui/error.svelte'
   import Feeds from '../ui/feeds.svelte'
   import Input from '../ui/input.svelte'
@@ -83,7 +84,7 @@
       {:else if $searching}
         <Loader track="add-search" />
       {:else if $error}
-        <Error id="add-error">{$error}</Error>
+        <Error id="add-error"><ErrorText error={$error} /></Error>
       {:else if $needAccount}
         <Error id="add-error">
           <RichText

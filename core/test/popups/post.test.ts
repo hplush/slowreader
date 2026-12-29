@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, test } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 
 import {
+  errorToMessage,
   COACH_FEED,
   addFeed,
   addPost,
@@ -978,7 +979,7 @@ describe('post popup', () => {
       let broken = openTestPopup('post', 'https://mastodon.social/@jane/3')
       await waitLoading(broken.loading)
       equal(broken.notFound, false)
-      equal(broken.error, commonMessages.get().error5xx)
+      equal(errorToMessage(broken.error).get(), commonMessages.get().error5xx)
     }, [
       new HTTPStatusError(
         500,
@@ -1217,10 +1218,11 @@ describe('post popup', () => {
       '<html><body></body></html>'
     )
     equal(await popup.extract(), false)
-    deepEqual(popup.extractStatus.get(), {
-      error: organizeMessages.get().extractNoArticle,
-      status: 'failed'
-    })
+    let failed = popup.extractStatus.get()
+    equal(
+      failed?.status === 'failed' && errorToMessage(failed.error).get(),
+      organizeMessages.get().extractNoArticle
+    )
 
     let closing = await openPost('web')
     let request = expectRequest('https://a.com/1').andWait()
@@ -1240,7 +1242,10 @@ describe('post popup', () => {
     await expectWarning(async () => {
       equal(await popup.extract(), false)
     }, ['Error: Bug'])
-    deepEqual(popup.extractStatus.get(), { error: 'Bug', status: 'failed' })
+    deepEqual(popup.extractStatus.get(), {
+      error: new Error('Bug'),
+      status: 'failed'
+    })
     update.restore()
 
     expectRequest('https://a.com/1').andRespond(200, article)

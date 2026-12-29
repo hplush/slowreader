@@ -23,6 +23,7 @@ import {
   checkAndRemoveRequestMock,
   cleanClient,
   expectRequest,
+  getErrorText,
   mockRequest,
   openPage,
   openRoute,
@@ -109,7 +110,7 @@ describe('later page', () => {
     equal(page.pasteable.get(), true)
 
     await page.addFromClipboard()
-    equal(page.failure.get(), laterMessages.get().noClipboard)
+    equal(getErrorText(page.failure), laterMessages.get().noClipboard)
 
     setTestClipboard('a.com/1')
     let response = expectRequest('https://a.com/1').andWait()
@@ -158,6 +159,6 @@ describe('later page', () => {
 
     page = openPage({ params: { add: 'Only text' }, route: 'later' })
     await setTimeout(10)
-    equal(page.failure.get(), laterMessages.get().notUrl)
+    equal(getErrorText(page.failure), laterMessages.get().notUrl)
   })
 })

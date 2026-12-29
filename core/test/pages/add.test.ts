@@ -23,6 +23,7 @@ import {
 import {
   checkAndRemoveRequestMock,
   cleanClient,
+  getErrorText,
   startClient,
   expectRequest,
   getPopup,
@@ -102,13 +103,13 @@ describe('add page', () => {
     keepMount(page.error)
 
     page.search('mailto:user@example.com')
-    equal(page.error.get(), addMessages.get().invalidUrl)
+    equal(getErrorText(page.error), addMessages.get().invalidUrl)
 
     page.search('http://a b')
-    equal(page.error.get(), addMessages.get().invalidUrl)
+    equal(getErrorText(page.error), addMessages.get().invalidUrl)
 
     page.search('not URL')
-    equal(page.error.get(), addMessages.get().invalidUrl)
+    equal(getErrorText(page.error), addMessages.get().invalidUrl)
 
     equal(page.noResults.get(), false)
   })
@@ -168,7 +169,7 @@ describe('add page', () => {
 
     await reply(404)
     equal(page.searching.get(), false)
-    equal(page.error.get(), addMessages.get().unloadable)
+    equal(getErrorText(page.error), addMessages.get().unloadable)
     equal(page.noResults.get(), false)
 
     page.search('')
@@ -474,7 +475,7 @@ describe('add page', () => {
     page.search('@jane')
     await waitLoading(page.searching)
     equal(page.params.url.get(), '@jane')
-    equal(page.error.get(), addMessages.get().unknownHandle)
+    equal(getErrorText(page.error), addMessages.get().unknownHandle)
   })
 
   test('hides broken profile if handle has another one', async () => {
@@ -516,7 +517,7 @@ describe('add page', () => {
     page.search('@jane')
     await waitLoading(page.searching)
     equal(finger.aborted, true)
-    equal(page.error.get(), addMessages.get().unknownHandle)
+    equal(getErrorText(page.error), addMessages.get().unknownHandle)
 
     expectRequest(
       'https://mastodon.social/.well-known/webfinger' +
@@ -530,7 +531,7 @@ describe('add page', () => {
     page.search('@jane')
     await waitLoading(page.searching)
     equal(profile.aborted, true)
-    equal(page.error.get(), addMessages.get().unknownHandle)
+    equal(getErrorText(page.error), addMessages.get().unknownHandle)
   })
 
   test('shows network error of sure loader', async () => {
@@ -546,7 +547,7 @@ describe('add page', () => {
     ).andRespond(404)
     page.search('https://mastodon.social/@jane')
     await waitLoading(page.searching)
-    equal(page.error.get(), addMessages.get().unloadable)
+    equal(getErrorText(page.error), addMessages.get().unloadable)
   })
 
   test('does not download URL of sure loader', async () => {
@@ -838,7 +839,7 @@ describe('add page', () => {
     page.search('https://example.com/feed')
     await waitLoading(page.searching)
     equal(page.searching.get(), false)
-    equal(page.error.get(), addMessages.get().unloadable)
+    equal(getErrorText(page.error), addMessages.get().unloadable)
   })
 
   test('syncs feed URL with app URL', async () => {

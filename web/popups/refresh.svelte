@@ -3,7 +3,6 @@
   import {
     addMessages,
     deadFeedsMessages,
-    errorToMessage,
     extensionState,
     isRefreshing,
     layoutType,
@@ -155,13 +154,13 @@
               ...$refreshErrors.map(item => {
                 if ('account' in item) {
                   return {
-                    errorText: errorToMessage(item.error),
+                    error: item.error,
                     link: getPopupLink($router, 'account', item.account.id),
                     title: `${$addMessages[`${item.account.service}Loader`]} ${item.account.handle}`
                   }
                 } else {
                   return {
-                    errorText: errorToMessage(item.error),
+                    error: item.error,
                     feedId: item.feed.id,
                     link: getPopupLink($router, 'feed', item.feed.url),
                     title: item.feed.title
@@ -171,13 +170,13 @@
               ...$mediaErrors.map(item => {
                 if (item.type === 'quota') {
                   return {
-                    errorText: errorToMessage(item.error),
+                    error: item.error,
                     title: $pageNames.storage,
                     link: { href: getURL('storage') }
                   }
                 } else {
                   return {
-                    errorText: errorToMessage(item.error),
+                    error: item.error,
                     target: '_blank' as const,
                     title: item.url,
                     link: { href: item.url }

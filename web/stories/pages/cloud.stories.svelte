@@ -10,7 +10,8 @@
     passkeyOnly,
     serverInfo,
     type SessionItem,
-    syncStatus
+    syncStatus,
+    UserFacingError
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
   import { atom } from 'nanostores'
@@ -190,7 +191,9 @@
         passwordOnly: true,
         type: 'deletePasskey'
       })
-      pages.cloud().reauthError.set(cloudMessages.get().wrongPassword)
+      pages
+        .cloud()
+        .reauthError.set(new UserFacingError(cloudMessages, 'wrongPassword'))
     }}
     route="cloud"
   >

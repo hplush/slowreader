@@ -76,7 +76,7 @@
         <Title>{$t.loadError}</Title>
         <ErrorList
           list={$feedErrors.map(([url, error]) => ({
-            errorText: $t[`${error}Error`],
+            error: $t[`${error}Error`],
             link: { href: url },
             title: url
           }))}

@@ -9,7 +9,6 @@ import {
 
 import { getUserPostUrls, loadAccount } from '../account.ts'
 import {
-  errorToMessage,
   isRemoteError,
   NotFoundError,
   UserFacingError,
@@ -155,7 +154,7 @@ async function loadNetworkReacted(
 }
 
 export type PostExtractStatus =
-  | { error: string; status: 'failed' }
+  | { error: unknown; status: 'failed' }
   | { status: 'done' }
   | { status: 'downloading' }
   | { status: 'ready' }
@@ -400,10 +399,10 @@ export const post = definePopup('post', async loader => {
         return true
       } catch (e) {
         if (e instanceof Error && e.name === 'AbortError') return false
-        if (!(e instanceof UserFacingError) && !isRemoteError(e)) {
+        if (!UserFacingError.is(e) && !isRemoteError(e)) {
           warn(e)
         }
-        $extractStatus.set({ error: errorToMessage(e), status: 'failed' })
+        $extractStatus.set({ error: e, status: 'failed' })
         return false
       }
     },

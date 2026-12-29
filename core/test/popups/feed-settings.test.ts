@@ -29,6 +29,7 @@ import {
   checkLoadedPopup,
   cleanClient,
   expectRequest,
+  getErrorText,
   mockRequest,
   openRoute,
   openTestPopup,
@@ -319,7 +320,7 @@ describe('feed settings popup with accounts', () => {
 
     await popup.changeAccount(b)
     equal((await loadFeed(feedId))!.accountId, a)
-    equal(popup.accountError.get(), commonMessages.get().error5xx)
+    equal(getErrorText(popup.accountError), commonMessages.get().error5xx)
   })
 
   test('has no accounts for web feeds', async () => {

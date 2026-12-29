@@ -26,6 +26,7 @@
   import { getPopupLink, getURL } from '../../stores/url-router.ts'
   import Announce from '../announce.svelte'
   import Button from '../button.svelte'
+  import ErrorText from '../error-text.svelte'
   import Error from '../error.svelte'
   import PostOpenNote from './open-note.svelte'
 
@@ -204,7 +205,7 @@
     {/if}
   {/if}
   {#if $error}
-    <Error>{$error}</Error>
+    <Error><ErrorText error={$error} /></Error>
   {/if}
   <Announce text={announce} />
 </div>

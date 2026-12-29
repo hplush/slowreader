@@ -18,7 +18,7 @@ import { client, onClient } from './client.ts'
 import { getEnvironment, layoutType } from './environment.ts'
 import type { FilterValue } from './filter.ts'
 import { laterCount } from './later.ts'
-import { waitLoading } from './lib/stores.ts'
+import { textOf, waitLoading } from './lib/stores.ts'
 import { hasPersonAvatar } from './loader/index.ts'
 import { commonMessages, navbarMessages } from './messages/index.ts'
 import {
@@ -850,7 +850,7 @@ export function busyUntilMenuLoader(): Promise<void> {
   if (client.get()) {
     keepMount(fastMenu)
     keepMount(slowMenu)
-    return busyDuring(commonMessages.get().loadingData, () =>
+    return busyDuring(textOf(commonMessages, 'loadingData'), () =>
       waitLoading(menuLoading)
     )
   } else {

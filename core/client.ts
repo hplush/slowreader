@@ -27,6 +27,7 @@ import { busyDuring } from './busy.ts'
 import { getEnvironment, onBoot, onEnvironment } from './environment.ts'
 import { fatal, summarizeLastErrors, warn } from './errors.ts'
 import { currentTime } from './lib/date.ts'
+import { textOf } from './lib/stores.ts'
 import { commonMessages } from './messages/index.ts'
 import { actionMigrations } from './migrations.ts'
 import {
@@ -135,7 +136,7 @@ export async function resetDatabase(
   lastReset.set(failure)
 
   await busyDuring(
-    commonMessages.get().downloadingData,
+    textOf(commonMessages, 'downloadingData'),
     async () => {
       let logux = getClient()
       if (logux.connected) {

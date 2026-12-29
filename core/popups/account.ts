@@ -8,7 +8,7 @@ import {
   isSignInExpired,
   needsDeviceSignIn,
   openAccountSignInPage,
-  signInErrorToMessage,
+  toSignInError,
   startAccountSignIn,
   syncFollows,
   updateAccountProfile
@@ -19,7 +19,7 @@ import { deviceSessions } from '../device-sessions.ts'
 import { NotFoundError } from '../errors.ts'
 import { createDownloadTask } from '../lib/download.ts'
 import { setFeedQueryValue } from '../lib/feed-query.ts'
-import { storeFromColumn, waitSql } from '../lib/stores.ts'
+import { storeFromColumn, textOf, waitSql } from '../lib/stores.ts'
 import { organizeMessages } from '../messages/index.ts'
 import { closeLastPopup, navigate } from '../router.ts'
 import { type CreatedLoadedPopup, definePopup } from './common.ts'
@@ -34,7 +34,7 @@ export const account = definePopup('account', async id => {
   if (!loaded) throw new NotFoundError()
   let task = createDownloadTask()
   void updateAccountProfile(task, loaded)
-  let $signInError = atom<string | undefined>()
+  let $signInError = atom<unknown>()
   let $signingIn = atom(false)
   return {
     account: $account,
@@ -85,7 +85,7 @@ export const account = definePopup('account', async id => {
         let step = await startAccountSignIn(row.service, row[field])
         if (step.type === 'open') await openAccountSignInPage(row.service, step)
       } catch (e) {
-        $signInError.set(signInErrorToMessage(e))
+        $signInError.set(toSignInError(e))
       } finally {
         $signingIn.set(false)
       }
@@ -93,7 +93,7 @@ export const account = definePopup('account', async id => {
     signInError: $signInError,
     signingIn: $signingIn,
     updateFollows(): Promise<void> {
-      return busyDuring(organizeMessages.get().syncingFollows, () => {
+      return busyDuring(textOf(organizeMessages, 'syncingFollows'), () => {
         return syncFollows(loaded.service)
       })
     }

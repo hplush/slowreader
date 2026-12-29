@@ -4,6 +4,7 @@ import { busyDuring } from '../busy.ts'
 import { resetDatabase } from '../client.ts'
 import { getEnvironment } from '../environment.ts'
 import { formatCurrentTime } from '../format.ts'
+import { textOf } from '../lib/stores.ts'
 import { clearMediaCache } from '../media-cache.ts'
 import { storageMessages } from '../messages/index.ts'
 import { getDatabaseSize, rebuildDatabase } from '../schema.ts'
@@ -42,7 +43,7 @@ export const storagePage = createPage('storage', () => {
     },
     compact() {
       return busyDuring(
-        storageMessages.get().compacting,
+        textOf(storageMessages, 'compacting'),
         async () => {
           await rebuildDatabase()
           await updateSize()
@@ -53,7 +54,7 @@ export const storagePage = createPage('storage', () => {
     dumpDatabase: dumper
       ? () => {
           return busyDuring(
-            storageMessages.get().dumping,
+            textOf(storageMessages, 'dumping'),
             async () => {
               let file = await dumper()
               env.saveFile(`slowreader-${formatCurrentTime()}.sqlite`, file)

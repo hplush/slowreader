@@ -50,6 +50,7 @@ import { WrongPasswordError } from '../lib/keys.ts'
 import type { AccountLoader } from '../loader/common.ts'
 import {
   expectWarning,
+  getErrorText,
   getTestEnvironment,
   openPage,
   openRoute,
@@ -514,7 +515,7 @@ describe('passkey auth', () => {
     let page = openPage({ params: {}, route: 'signUp' })
     await page.submit()
     deepEqual(page.step.get(), { type: 'form' })
-    equal(page.error.get(), authMessages.get().passkeyNoPrf)
+    equal(getErrorText(page.error), authMessages.get().passkeyNoPrf)
     equal(page.hideMenu.get(), false)
     equal(hasCloud.get(), false)
     equal(saved.length, 0)
@@ -546,7 +547,7 @@ describe('passkey auth', () => {
     authenticator.prf = 'never'
     let start = openPage({ params: {}, route: 'start' })
     equal(await start.signInByPasskey(), false)
-    equal(start.signError.get(), commonMessages.get().passkeyNoPrf)
+    equal(getErrorText(start.signError), commonMessages.get().passkeyNoPrf)
     equal(start.usePassword.get(), true)
   })
 
@@ -557,7 +558,7 @@ describe('passkey auth', () => {
     setup()
     let start = openPage({ params: {}, route: 'start' })
     equal(await start.signInByPasskey(), false)
-    equal(start.signError.get(), commonMessages.get().unknownPasskey)
+    equal(getErrorText(start.signError), commonMessages.get().unknownPasskey)
     deepEqual(testSignals, [
       { credentialId: [...unknown.credentials.keys()][0], type: 'unknown' }
     ])
@@ -619,7 +620,7 @@ describe('passkey auth', () => {
     let start = openPage({ params: {}, route: 'start' })
     start.startAutofill()
     await waitFor(start.signError, error => !!error)
-    equal(start.signError.get(), commonMessages.get().unknownPasskey)
+    equal(getErrorText(start.signError), commonMessages.get().unknownPasskey)
   })
 
   test('hides unexpected autofill errors', async () => {

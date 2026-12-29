@@ -32,7 +32,7 @@ export const signUpPage = createPage('signUp', () => {
 
   let { passkeySupport } = getEnvironment()
   let $credentials = atom(generateCredentials(userId.get()))
-  let $error = atom<string | undefined>()
+  let $error = atom<unknown>()
   let $signingUp = atom(false)
   let $step = atom<SignUpStep>({ type: 'form' })
   let $usePassword = atom(!passkeySupport)
@@ -42,13 +42,16 @@ export const signUpPage = createPage('signUp', () => {
 
   let $userId = computed($credentials, credentials => credentials.userId)
   let $password = computed($credentials, credentials => credentials.password)
-  let $mailTo = computed([$userId, $password], (user, password) => {
-    return (
-      `mailto:?` +
-      `subject=${RECOVERY_SUBJECT}&` +
-      `body=${encodeURIComponent(t.get().email({ password, user }))}`
-    )
-  })
+  let $mailTo = computed(
+    [$userId, $password, t],
+    (user, password, messages) => {
+      return (
+        `mailto:?` +
+        `subject=${RECOVERY_SUBJECT}&` +
+        `body=${encodeURIComponent(messages.email({ password, user }))}`
+      )
+    }
+  )
 
   let unbindPassword = hasCloud.listen(created => {
     if (created && !$signingUp.get()) {
@@ -77,7 +80,7 @@ export const signUpPage = createPage('signUp', () => {
             userId: $userId.get()
           })
         } else if (result.type === 'noPrf') {
-          throw new UserFacingError(t.get().passkeyNoPrf)
+          throw new UserFacingError(t, 'passkeyNoPrf')
         }
       }
     },

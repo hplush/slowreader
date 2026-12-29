@@ -39,6 +39,7 @@
   import Button from '../ui/button.svelte'
   import Card from '../ui/card.svelte'
   import DemoNote from '../ui/demo-note.svelte'
+  import ErrorText from '../ui/error-text.svelte'
   import Error from '../ui/error.svelte'
   import Form from '../ui/form.svelte'
   import Input from '../ui/input.svelte'
@@ -108,7 +109,7 @@
               : $t.reauthByPasskeyDesc}
           </p>
           {#if $reauthError}
-            <Error>{$reauthError}</Error>
+            <Error><ErrorText error={$reauthError} /></Error>
           {/if}
         {:else}
           <p>{$reauth.passwordOnly ? $t.lastPasskeyDesc : $t.reauthDesc}</p>
@@ -136,7 +137,9 @@
                 bind:value={$reauthPassword}
               />
               {#if $reauthError}
-                <Error id="cloud-reauth-error">{$reauthError}</Error>
+                <Error id="cloud-reauth-error">
+                  <ErrorText error={$reauthError} />
+                </Error>
               {/if}
               <Stack gap="s" row>
                 <Button
@@ -281,7 +284,7 @@
             color="dangerous"
             icon={mdiTrashCanOutline}
             onclick={() => {
-              if (confirm(t.get().deleteWarning)) {
+              if (confirm($t.deleteWarning)) {
                 signOut()
               }
             }}
@@ -401,7 +404,7 @@
           icon={mdiTrashCanOutline}
           loader={$deletingAccount}
           onclick={() => {
-            if (confirm(t.get().deleteWarning)) {
+            if (confirm($t.deleteWarning)) {
               void page.deleteAccount()
             }
           }}

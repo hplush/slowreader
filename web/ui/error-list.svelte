@@ -1,8 +1,9 @@
 <script lang="ts">
   import type { PopupLink } from '../stores/url-router.ts'
+  import ErrorText from './error-text.svelte'
 
   type ErrorItem = {
-    errorText: string
+    error: unknown
     feedId?: string
     link: { href: string; target?: '_blank' } | PopupLink
     title: string
@@ -18,7 +19,7 @@
         {item.title || item.feedId}
       </a>
       <div class="error-list_text">
-        {item.errorText}
+        <ErrorText error={item.error} />
       </div>
     </li>
   {/each}

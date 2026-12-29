@@ -475,7 +475,7 @@ async function finishTarget(state: TargetRefresh): Promise<void> {
     if (state.fullTextBlocked) {
       await feeds.update(target.feed.id, { extract: null })
       addRefreshError({
-        error: new UserFacingError(organizeMessages.get().extractStopped),
+        error: new UserFacingError(organizeMessages, 'extractStopped'),
         feed: target.feed
       })
     } else if (fullTextError) {
@@ -807,7 +807,6 @@ export async function refreshPosts({
     totalFeeds: targets.length + unusable.length
   })
   if (unusable.length > 0) {
-    let messages = accountsMessages.get()
     refreshErrors.set(
       unusable.map(account => ({
         account: {
@@ -816,7 +815,8 @@ export async function refreshPosts({
           service: account.service
         },
         error: new UserFacingError(
-          account.expired ? messages.signInExpired : messages.notSignedInHere
+          accountsMessages,
+          account.expired ? 'signInExpired' : 'notSignedInHere'
         )
       }))
     )

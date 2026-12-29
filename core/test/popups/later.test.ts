@@ -18,6 +18,7 @@ import {
   cleanClient,
   expectRequest,
   expectWarning,
+  getErrorText,
   mockRequest,
   openRoute,
   openTestPopup,
@@ -54,7 +55,7 @@ describe('later popup', () => {
 
     popup.url.set('ftp://a.com/2')
     await popup.add()
-    equal(popup.failure.get(), laterMessages.get().notUrl)
+    equal(getErrorText(popup.failure), laterMessages.get().notUrl)
 
     let page = expectRequest('https://a.com/1').andWait()
     popup.url.set('a.com/1')
@@ -85,7 +86,7 @@ describe('later popup', () => {
     let loaded = checkLoadedPopup(await openLater())
     loaded.url.set('https://mastodon.social/@a/1')
     await expectWarning(() => loaded.add(), ['Error: Bug'])
-    equal(loaded.failure.get(), 'Bug')
+    equal(getErrorText(loaded.failure), 'Bug')
   })
 
   test('stops adding on closing', async () => {

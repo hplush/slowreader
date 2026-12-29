@@ -6,7 +6,6 @@
     mdiLogin
   } from '@mdi/js'
   import {
-    commonMessages,
     type ReloginPage,
     type StartPage,
     authMessages as t,
@@ -17,6 +16,7 @@
 
   import { getURL } from '../stores/url-router.ts'
   import Button from './button.svelte'
+  import ErrorText from './error-text.svelte'
   import Error from './error.svelte'
   import Form from './form.svelte'
   import Input from './input.svelte'
@@ -32,7 +32,14 @@
     submit: string
     title?: string
   } = $props()
-  let { password, signError, signingIn, usePassword, userId } = $derived(page)
+  let {
+    password,
+    signError,
+    signingIn,
+    usePassword,
+    userId,
+    wrongCredentials
+  } = $derived(page)
 
   let passwordInput = $state<HTMLInputElement>()
 
@@ -67,11 +74,7 @@
         name="username"
         autocomplete="username webauthn"
         disabled={$signingIn}
-        errorId={
-          $signError === commonMessages.get().invalidCredentials
-            ? 'start-server-error'
-            : undefined
-        }
+        errorId={$wrongCredentials ? 'start-server-error' : undefined}
         font="mono"
         inputmode="numeric"
         label={$t.userId}
@@ -93,11 +96,7 @@
           name="password"
           autocomplete="current-password"
           disabled={$signingIn}
-          errorId={
-            $signError === commonMessages.get().invalidCredentials
-              ? 'start-server-error'
-              : undefined
-          }
+          errorId={$wrongCredentials ? 'start-server-error' : undefined}
           font="mono"
           label={$t.password}
           required={$usePassword}
@@ -110,7 +109,7 @@
       </div>
     </Stack>
     {#if $signError}
-      <Error id="start-server-error">{$signError}</Error>
+      <Error id="start-server-error"><ErrorText error={$signError} /></Error>
     {/if}
     {#if $usePassword}
       <Button

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { commonMessages, popups } from '@slowreader/core'
+  import { HTTPStatusError, popups } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import ErrorPopup from '../../popups/error.svelte'
@@ -22,7 +22,12 @@
     <ErrorPopup
       popup={{
         ...popups.refresh('1'),
-        error: commonMessages.get().error5xx,
+        error: new HTTPStatusError(
+          500,
+          'https://example.com/',
+          '',
+          new Headers()
+        ),
         name: 'feed',
         param: 'https://example.com/'
       }}

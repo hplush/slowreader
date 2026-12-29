@@ -105,7 +105,7 @@ export async function createPasskey(
   } catch (e) {
     if (isCancel(e)) return undefined
     if (e instanceof DOMException && e.name === 'InvalidStateError') {
-      throw new UserFacingError(commonMessages.get().passkeyExists, {
+      throw new UserFacingError(commonMessages, 'passkeyExists', {
         cause: e
       })
     }

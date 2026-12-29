@@ -1,4 +1,4 @@
-import { keepMount } from 'nanostores'
+import { atom, keepMount } from 'nanostores'
 import { deepEqual, equal } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 
@@ -19,14 +19,16 @@ import {
 } from '../index.ts'
 import {
   cleanClient,
+  getErrorText,
   openRoute,
   setTestClipboard,
+  setTestTranslation,
   startClient,
   waitUntil
 } from './utils.ts'
 
 function open(clientActions: PaletteRow[] = []): Palette {
-  let palette = createPalette(clientActions)
+  let palette = createPalette(atom(clientActions))
   keepMount(palette.found)
   keepMount(palette.recent)
   return palette
@@ -168,7 +170,7 @@ describe('palette', () => {
       find(palette, title)
       await palette.run(palette.found.get()[0]!)
     }
-    await palette.run(get(palette.actions, 'add'))
+    await palette.run(get(palette.actions.get(), 'add'))
     deepEqual(
       palette.recent.get().map(i => i.title),
       ['Categories', 'Filters', 'Export', 'Import', 'Coach']
@@ -185,7 +187,9 @@ describe('palette', () => {
   test('shows only actions which are possible now', () => {
     openRoute({ params: {}, route: 'about' })
     deepEqual(
-      open().actions.map(i => i.id),
+      open()
+        .actions.get()
+        .map(i => i.id),
       ['refresh', 'slow', 'fast', 'add', 'paste']
     )
   })
@@ -196,37 +200,54 @@ describe('palette', () => {
     let post = await addPost(testPost({ feedId: feed1, reading: 'slow' }))
     await addPost(testPost({ feedId: feed2, reading: 'slow' }))
     openRoute({ params: { feed: feed1 }, route: 'slow' })
-    await waitUntil(() => open().actions.some(i => i.id === 'readPage'))
+    await waitUntil(() =>
+      open()
+        .actions.get()
+        .some(i => i.id === 'readPage')
+    )
 
     let palette = open()
     deepEqual(
-      palette.actions.map(i => i.id),
+      palette.actions.get().map(i => i.id),
       ['refresh', 'readPage', 'nextFeed', 'slow', 'fast', 'add', 'paste']
     )
-    await palette.run(get(palette.actions, 'nextFeed'))
+    await palette.run(get(palette.actions.get(), 'nextFeed'))
     deepEqual(router.get().params, { feed: feed2 })
 
     openRoute({ params: { feed: feed1 }, route: 'slow' })
-    await waitUntil(() => open().actions.some(i => i.id === 'readPage'))
-    await palette.run(get(open().actions, 'readPage'))
+    await waitUntil(() =>
+      open()
+        .actions.get()
+        .some(i => i.id === 'readPage')
+    )
+    await palette.run(get(open().actions.get(), 'readPage'))
     equal((await loadPost(post))!.read, 1)
   })
 
   test('opens Useful and Fun from any page', async () => {
     openRoute({ params: {}, route: 'about' })
     let palette = open()
-    equal(get(palette.actions, 'fast').title, 'Open Fun')
-    await palette.run(get(palette.actions, 'fast'))
+    equal(get(palette.actions.get(), 'fast').title, 'Open Fun')
+    await palette.run(get(palette.actions.get(), 'fast'))
     equal(router.get().route, 'fast')
-    await palette.run(get(palette.actions, 'slow'))
+    await palette.run(get(palette.actions.get(), 'slow'))
     equal(router.get().route, 'slow')
   })
 
-  test('adds link from the clipboard to Read later', async () => {
+  test('adds link from the clipboard to Read later', async t => {
     setTestClipboard('not a link')
     let palette = open()
-    await palette.run(get(palette.actions, 'paste'))
+    keepMount(palette.actions)
+    await palette.run(get(palette.actions.get(), 'paste'))
     equal(router.get().route, 'later')
-    equal(pages.later().failure.get(), laterMessages.get().notUrl)
+    equal(getErrorText(pages.later().failure), laterMessages.get().notUrl)
+
+    await setTestTranslation(t, {
+      later: { notUrl: 'Не ссылка' },
+      navbar: { refresh: 'Обновить' }
+    })
+    equal(getErrorText(pages.later().failure), 'Не ссылка')
+    equal(get(palette.actions.get(), 'refresh').title, 'Обновить')
+    deepEqual(find(palette, 'обновить'), ['Обновить'])
   })
 })

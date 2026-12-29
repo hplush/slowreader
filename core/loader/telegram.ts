@@ -42,6 +42,7 @@ import {
   type Loader,
   type MediaRange,
   readLoaderData,
+  type SignInLabel,
   type SignInStep,
   type Urgency
 } from './common.ts'
@@ -580,15 +581,15 @@ interface SignInData {
 function toUserError(error: unknown): unknown {
   if (!TelegramError.is(error)) return error
   if (error.code === 429 || error.message.includes('FLOOD')) {
-    return new UserFacingError(t.get().tooManyAttempts)
+    return new UserFacingError(t, 'tooManyAttempts')
   } else if (error.message.includes('PHONE_NUMBER_INVALID')) {
-    return new UserFacingError(t.get().invalidPhone)
+    return new UserFacingError(t, 'invalidPhone')
   } else if (error.message.includes('CODE_EXPIRED')) {
-    return new UserFacingError(t.get().expiredCode)
+    return new UserFacingError(t, 'expiredCode')
   } else if (/CODE_(INVALID|EMPTY)/.test(error.message)) {
-    return new UserFacingError(t.get().invalidCode)
+    return new UserFacingError(t, 'invalidCode')
   } else if (error.message.includes('PASSWORD_HASH_INVALID')) {
-    return new UserFacingError(t.get().invalidPassword)
+    return new UserFacingError(t, 'invalidPassword')
   } else {
     return error
   }
@@ -650,18 +651,18 @@ async function loadAccount(
   }
 }
 
-function getCodeLabel(state: TelegramObject): string | undefined {
+function getCodeLabel(state: TelegramObject): SignInLabel | undefined {
   let info = state.code_info
   if (!isObject(info) || !isObject(info.type)) return undefined
   let type = String(info.type['@type'])
   if (type === 'authenticationCodeTypeTelegramMessage') {
-    return t.get().codeFromApp
+    return 'codeFromApp'
   } else if (type.startsWith('authenticationCodeTypeSms')) {
-    return t.get().codeFromSms
+    return 'codeFromSms'
   } else if (type === 'authenticationCodeTypeCall') {
-    return t.get().codeFromCall
+    return 'codeFromCall'
   } else if (type === 'authenticationCodeTypeFragment') {
-    return t.get().codeFromFragment
+    return 'codeFromFragment'
   } else {
     return undefined
   }
@@ -698,7 +699,7 @@ async function toStep(
   } else {
     // Sign up, forced email setup, or another step, which app does not support
     await destroyTelegram(name)
-    throw new UserFacingError(t.get().telegramOfficialApp)
+    throw new UserFacingError(t, 'telegramOfficialApp')
   }
 }
 
@@ -2538,7 +2539,7 @@ let telegramAccount: AccountLoader<SignInData> = {
           })
     // Join request, which admin must approve, or a check by channel’s bot
     if (/^chatJoinResult(?!Success)/.test(result['@type'])) {
-      throw new UserFacingError(t.get().telegramJoinFailed)
+      throw new UserFacingError(t, 'telegramJoinFailed')
     }
   },
 
@@ -2743,7 +2744,7 @@ export const telegram: Loader = {
     let chatId = Number(chat.id)
     let id = getChannelId(chat)
     if (id === undefined) {
-      throw new UserFacingError(t.get().telegramOnlyChannels)
+      throw new UserFacingError(t, 'telegramOnlyChannels')
     }
     let channel: PostAuthor = {
       title: String(chat.title),
@@ -2829,7 +2830,7 @@ export const telegram: Loader = {
           !isObject(invite.type) ||
           invite.type['@type'] !== 'inviteLinkChatTypeChannel'
         ) {
-          throw new UserFacingError(t.get().telegramOnlyChannels)
+          throw new UserFacingError(t, 'telegramOnlyChannels')
         }
         if (!invite.chat_id) {
           return { title: String(invite.title), url: `https://t.me/${key}` }
@@ -2838,7 +2839,7 @@ export const telegram: Loader = {
       let chat = await loadChatByKey(name, key)
       let id = getChannelId(chat)
       if (id === undefined) {
-        throw new UserFacingError(t.get().telegramOnlyChannels)
+        throw new UserFacingError(t, 'telegramOnlyChannels')
       }
       return { title: String(chat.title), url: await loadChannelUrl(name, id) }
     }).catch((e: unknown) => {

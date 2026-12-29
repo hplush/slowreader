@@ -1,3 +1,4 @@
+import type { ComponentsJSON } from '@nanostores/i18n'
 import { openDb } from '@nanostores/sql'
 import { nodeDriver } from '@nanostores/sql/node'
 import type { FakeAuthenticator } from '@slowreader/server/test'
@@ -8,7 +9,7 @@ import { deepEqual, equal } from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { after, afterEach } from 'node:test'
+import { after, afterEach, type TestContext } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 
 import {
@@ -25,6 +26,7 @@ import {
   enableTestTime,
   encryptionKey,
   encryptionKeyLost,
+  errorToMessage,
   type EmptyReader,
   type Environment,
   extensionState,
@@ -34,6 +36,8 @@ import {
   type FeedReader,
   hasCloud,
   hasSources,
+  i18n,
+  $locale,
   lastUsage,
   isDemo,
   type ListReader,
@@ -605,4 +609,28 @@ export async function expectNotMine(
     return
   }
   equal(detected, false)
+}
+
+export function setTestTranslation(
+  t: TestContext,
+  messages: ComponentsJSON
+): Promise<void> {
+  t.after(() => {
+    $locale.set('en')
+    delete i18n.cache.ru
+  })
+  let blocks = Object.keys(i18n.cache.en!).map(block => [block, {}])
+  i18n.cache.ru = {
+    ...Object.fromEntries(blocks),
+    ...messages
+  } as (typeof i18n.cache)[string]
+  $locale.set('ru')
+  return Promise.resolve()
+}
+
+export function getErrorText(
+  $error: ReadableAtom<unknown>
+): string | undefined {
+  let error = $error.get()
+  return error ? errorToMessage(error).get() : undefined
 }

@@ -19,7 +19,6 @@
     type CoachFeedPopup,
     coachMessages,
     deadFeedsMessages,
-    errorToMessage,
     type FeedPopup,
     filtersMessages,
     getPopupId,
@@ -33,6 +32,7 @@
   import { getPopupLink } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import CategorySelect from '../ui/category-select.svelte'
+  import ErrorText from '../ui/error-text.svelte'
   import FeedInfo from '../ui/feed-info.svelte'
   import FeedStats from '../ui/feed-stats.svelte'
   import Feed from '../ui/feed/index.svelte'
@@ -82,7 +82,7 @@
   {:else}
     {#if value.error && !value.isLoading}
       <Note icon={mdiAlertCircleOutline} variant="dangerous">
-        {errorToMessage(value.error)}
+        <ErrorText error={value.error} />
       </Note>
     {/if}
     {#if value.hasNext}
@@ -185,7 +185,7 @@
     {/if}
     {#if $accountError}
       <Note icon={mdiAlertCircleOutline} variant="dangerous">
-        {$accountError}
+        <ErrorText error={$accountError} />
       </Note>
     {/if}
     {#if $advice && $feed && !popup.coach}

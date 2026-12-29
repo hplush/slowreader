@@ -1,9 +1,11 @@
 <script lang="ts" module>
   import {
     type AccountPopup,
+    accountsMessages,
     type AccountValue,
     GENERAL_CATEGORY,
-    testAccount
+    testAccount,
+    UserFacingError
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
   import { atom } from 'nanostores'
@@ -18,7 +20,7 @@
 
   function popup(
     account: Partial<AccountValue>,
-    signInError?: string,
+    signInError?: Error,
     needsDeviceSignIn = false
   ): AccountPopup {
     return {
@@ -92,7 +94,7 @@
           service: 'bluesky',
           title: 'Alexander Hamilton with a very long display name on Bluesky'
         },
-        'The service did not accept the sign in. Try again.'
+        new UserFacingError(accountsMessages, 'signInFailed')
       )}
     />
   </Scene>

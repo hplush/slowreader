@@ -18,7 +18,6 @@ import {
 } from './device-sessions.ts'
 import { getEnvironment, onEnvironment } from './environment.ts'
 import {
-  errorToMessage,
   HTTPStatusError,
   isRemoteError,
   NetworkError,
@@ -39,7 +38,7 @@ import { currentTime, nowInSeconds } from './lib/date.ts'
 import type { DownloadTask } from './lib/download.ts'
 import { createQueue } from './lib/queue.ts'
 import { getStableId } from './lib/stable-id.ts'
-import { type Loadable, subscribeUntil, viewOf } from './lib/stores.ts'
+import { type Loadable, subscribeUntil, textOf, viewOf } from './lib/stores.ts'
 import type {
   AccountAuth,
   FollowedAuthor,
@@ -414,35 +413,38 @@ onClient(() =>
  */
 export async function deleteAccount(accountId: string): Promise<void> {
   // Account leaves the list only in the end, after seconds of deleting posts
-  let heir = await busyDuring(accountsMessages.get().deleting, async () => {
-    let tables = getTables()
-    let account = await loadAccount(accountId)
-    let feeds = await tables.feeds.load`WHERE "accountId" = ${accountId}`
-    let other =
-      account && feeds.length > 0
-        ? (await loadAccounts(account.service)).find(i => i.id !== accountId)
-        : undefined
-    await tables.posts.deleteWhere`"accountId" = ${accountId}`
-    if (other) {
-      await tables.feeds.update(
-        feeds.map(feed => feed.id),
-        { accountId: other.id }
-      )
-    } else {
-      await tables.posts.deleteWhere`
+  let heir = await busyDuring(
+    textOf(accountsMessages, 'deleting'),
+    async () => {
+      let tables = getTables()
+      let account = await loadAccount(accountId)
+      let feeds = await tables.feeds.load`WHERE "accountId" = ${accountId}`
+      let other =
+        account && feeds.length > 0
+          ? (await loadAccounts(account.service)).find(i => i.id !== accountId)
+          : undefined
+      await tables.posts.deleteWhere`"accountId" = ${accountId}`
+      if (other) {
+        await tables.feeds.update(
+          feeds.map(feed => feed.id),
+          { accountId: other.id }
+        )
+      } else {
+        await tables.posts.deleteWhere`
         "feedId" IN (
           SELECT "id" FROM "feeds" WHERE "accountId" = ${accountId}
         )
       `
-      await deleteFeedStats(feeds.map(feed => feed.id))
-      await tables.filters.deleteWhere`
+        await deleteFeedStats(feeds.map(feed => feed.id))
+        await tables.filters.deleteWhere`
         "feedId" IN (SELECT "id" FROM "feeds" WHERE "accountId" = ${accountId})
       `
-      await tables.feeds.deleteWhere`"accountId" = ${accountId}`
+        await tables.feeds.deleteWhere`"accountId" = ${accountId}`
+      }
+      await tables.accounts.delete(accountId)
+      return other
     }
-    await tables.accounts.delete(accountId)
-    return other
-  })
+  )
   await endDeviceSession(accountId)
   if (heir) {
     // Running sync loaded feeds before they were moved to the heir
@@ -527,7 +529,7 @@ export function unfollowByAccount(
  */
 export async function unfollowFeed(
   feed: FeedValue,
-  $error: WritableAtom<string | undefined>
+  $error: WritableAtom<unknown>
 ): Promise<void> {
   let accounts = isAccountService(feed.loader)
     ? await loadAccounts(feed.loader)
@@ -930,12 +932,12 @@ export function continueAccountSignIn(
 /**
  * Other errors are app bugs: user gets a generic text, developers a warning.
  */
-export function signInErrorToMessage(error: unknown): string {
-  if (error instanceof UserFacingError || NetworkError.is(error)) {
-    return errorToMessage(error)
+export function toSignInError(error: unknown): Error {
+  if (UserFacingError.is(error) || NetworkError.is(error)) {
+    return error
   } else {
     warn(error)
-    return accountsMessages.get().signInFailed
+    return new UserFacingError(accountsMessages, 'signInFailed')
   }
 }
 
@@ -1071,7 +1073,7 @@ export function testAccount(account: Partial<AccountValue> = {}): AccountValue {
  * since offline the service will keep the old state.
  */
 export async function callAccountApi(
-  $error: WritableAtom<string | undefined>,
+  $error: WritableAtom<unknown>,
   cb: () => Promise<void>
 ): Promise<boolean> {
   $error.set(undefined)
@@ -1079,7 +1081,7 @@ export async function callAccountApi(
     await cb()
     return true
   } catch (e) {
-    $error.set(errorToMessage(e))
+    $error.set(e)
     return false
   }
 }

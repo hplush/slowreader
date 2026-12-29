@@ -43,7 +43,7 @@ export type PopupsStatus = {
   fullscreen: undefined | ViewerPopup
 } & (
   | {
-      error: string | undefined
+      error: unknown
       last: LoadedPopup<UsualPopup>
       loading: boolean
       notFound: boolean

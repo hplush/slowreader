@@ -26,6 +26,7 @@ import {
   createTextResponse,
   deletePost,
   deviceSessions,
+  errorToMessage,
   getClient,
   getAppLink,
   getEnvironment,
@@ -57,7 +58,6 @@ import {
   testAccount,
   testFeed,
   testPost,
-  UserFacingError,
   userId,
   waitLoading
 } from '../../index.ts'
@@ -74,6 +74,7 @@ import {
   cleanClient,
   expectRequest,
   expectWarning,
+  getErrorText,
   getTestEnvironment,
   mockRequest,
   openPage,
@@ -163,12 +164,12 @@ describe('telegram loader', () => {
     testTelegram.answers.checkAuthenticationCode = fail('PHONE_CODE_INVALID')
     await rejects(
       account.continueSignIn(code.data, { type: 'input', value: '1' }),
-      new UserFacingError(t.invalidCode)
+      { message: t.invalidCode, name: 'UserFacingError' }
     )
     testTelegram.answers.checkAuthenticationCode = fail('PHONE_CODE_EXPIRED')
     await rejects(
       account.continueSignIn(code.data, { type: 'input', value: '1' }),
-      new UserFacingError(t.expiredCode)
+      { message: t.expiredCode, name: 'UserFacingError' }
     )
 
     // TDLib can send the update after the answer
@@ -193,7 +194,7 @@ describe('telegram loader', () => {
     )
     await rejects(
       account.continueSignIn(code.data, { type: 'input', value: 'no' }),
-      new UserFacingError(t.invalidPassword)
+      { message: t.invalidPassword, name: 'UserFacingError' }
     )
 
     testTelegram.answers.checkAuthenticationPassword = moveTo('Ready')
@@ -229,13 +230,12 @@ describe('telegram loader', () => {
   })
 
   test('tells where Telegram sent the code', async () => {
-    let t = accountsMessages.get()
     for (let [type, label] of [
-      ['TelegramMessage', t.codeFromApp],
-      ['Sms', t.codeFromSms],
-      ['SmsWord', t.codeFromSms],
-      ['Call', t.codeFromCall],
-      ['Fragment', t.codeFromFragment],
+      ['TelegramMessage', 'codeFromApp'],
+      ['Sms', 'codeFromSms'],
+      ['SmsWord', 'codeFromSms'],
+      ['Call', 'codeFromCall'],
+      ['Fragment', 'codeFromFragment'],
       ['FirebaseIos', undefined]
     ] as const) {
       testTelegram.answers.setAuthenticationPhoneNumber = moveTo('WaitCode', {
@@ -288,26 +288,26 @@ describe('telegram loader', () => {
     testTelegram.answers.setAuthenticationPhoneNumber = fail(
       'PHONE_NUMBER_INVALID'
     )
-    await rejects(
-      account.startSignIn('phone'),
-      new UserFacingError(t.invalidPhone)
-    )
+    await rejects(account.startSignIn('phone'), {
+      message: t.invalidPhone,
+      name: 'UserFacingError'
+    })
     equal(testTelegram.destroyed.length, 1)
 
     testTelegram.answers.setAuthenticationPhoneNumber = fail(
       'Too Many Requests: retry after 100',
       429
     )
-    await rejects(
-      account.startSignIn('+34600000000'),
-      new UserFacingError(t.tooManyAttempts)
-    )
+    await rejects(account.startSignIn('+34600000000'), {
+      message: t.tooManyAttempts,
+      name: 'UserFacingError'
+    })
     testTelegram.answers.setAuthenticationPhoneNumber =
       fail('PHONE_NUMBER_FLOOD')
-    await rejects(
-      account.startSignIn('+34600000000'),
-      new UserFacingError(t.tooManyAttempts)
-    )
+    await rejects(account.startSignIn('+34600000000'), {
+      message: t.tooManyAttempts,
+      name: 'UserFacingError'
+    })
 
     testTelegram.answers.setAuthenticationPhoneNumber = fail('INTERNAL', 500)
     await rejects(account.startSignIn('+34600000000'), {
@@ -324,10 +324,10 @@ describe('telegram loader', () => {
   test('sends unsupported steps to the official app', async () => {
     testTelegram.answers.setAuthenticationPhoneNumber =
       moveTo('WaitRegistration')
-    await rejects(
-      account.startSignIn('+34600000000'),
-      new UserFacingError(accountsMessages.get().telegramOfficialApp)
-    )
+    await rejects(account.startSignIn('+34600000000'), {
+      message: accountsMessages.get().telegramOfficialApp,
+      name: 'UserFacingError'
+    })
     equal(testTelegram.destroyed.length, 1)
   })
 
@@ -3563,12 +3563,15 @@ describe('telegram loader', () => {
     mockHistory(1, { 0: [message(2)], 2: [message(1)] })
     mockChatList([news(-1001, 1), news(-1003, 1)])
     await refreshPosts()
-    deepEqual(refreshErrors.get(), [
-      {
-        account: { handle: '@other', id: other, service: 'telegram' },
-        error: new UserFacingError(accountsMessages.get().notSignedInHere)
-      }
-    ])
+    deepEqual(
+      refreshErrors.get().map(i => ({ ...i, error: i.error.message })),
+      [
+        {
+          account: { handle: '@other', id: other, service: 'telegram' },
+          error: accountsMessages.get().notSignedInHere
+        }
+      ]
+    )
     equal(refreshStatus.get(), 'error')
     deepEqual(
       new Set((await loadPosts()).map(post => `${post.feedId} ${post.url}`)),
@@ -4769,7 +4772,10 @@ describe('telegram loader', () => {
     )
     await rejects(
       telegram.isMineUrl(task, new URL('https://t.me/group')) as Promise<false>,
-      new UserFacingError(accountsMessages.get().telegramOnlyChannels)
+      {
+        message: accountsMessages.get().telegramOnlyChannels,
+        name: 'UserFacingError'
+      }
     )
     equal(await telegram.isMineUrl(task, new URL('https://t.me/lost')), false)
 
@@ -4874,7 +4880,10 @@ describe('telegram loader', () => {
     await waitLoading(reopened.loading)
     let expired = checkFeedPopup(reopened)
     equal(await expired.add(), undefined)
-    equal(expired.accountError.get(), accountsMessages.get().signInOnDevice)
+    equal(
+      getErrorText(expired.accountError),
+      accountsMessages.get().signInOnDevice
+    )
     deepEqual(await loadFeeds(), [])
 
     let missing = openTestPopup('feed', 'https://t.me/lost')
@@ -5123,7 +5132,10 @@ describe('telegram loader', () => {
     for (let user of ['https://t.me/durov', '@durov']) {
       page.search(user)
       await waitLoading(page.searching)
-      equal(page.error.get(), accountsMessages.get().telegramOnlyChannels)
+      equal(
+        getErrorText(page.error),
+        accountsMessages.get().telegramOnlyChannels
+      )
     }
 
     // Telegram’s limit of name searches should not look like unknown channel
@@ -5132,7 +5144,7 @@ describe('telegram loader', () => {
       page.search('https://t.me/news')
       await waitLoading(page.searching)
     }, [new TelegramError(429, 'Too Many Requests')])
-    equal(page.error.get(), addMessages.get().unloadable)
+    equal(getErrorText(page.error), addMessages.get().unloadable)
 
     deviceSessions.set({})
     deepEqual(await loaders.telegram.getProfilesByHandle!(task, '@news'), [])
@@ -5295,7 +5307,10 @@ describe('telegram loader', () => {
     ] as const) {
       let refused = openTestPopup(name, param)
       await waitLoading(refused.loading)
-      equal(refused.error, accountsMessages.get().telegramOnlyChannels)
+      equal(
+        errorToMessage(refused.error).get(),
+        accountsMessages.get().telegramOnlyChannels
+      )
       equal(getPopupUrl(refused), param.replace('read:', ''))
     }
     equal(getPopupUrl(openTestPopup('account', 'id')), undefined)
@@ -5391,10 +5406,10 @@ describe('telegram loader', () => {
     )
     deepEqual(await loadUrls(), [])
     type = 'inviteLinkChatTypeSupergroup'
-    await rejects(
-      telegram.isMineUrl(task, new URL(link)) as Promise<false>,
-      new UserFacingError(accountsMessages.get().telegramOnlyChannels)
-    )
+    await rejects(telegram.isMineUrl(task, new URL(link)) as Promise<false>, {
+      message: accountsMessages.get().telegramOnlyChannels,
+      name: 'UserFacingError'
+    })
     type = 'inviteLinkChatTypeChannel'
 
     testTelegram.answers.joinChatByInviteLink = {

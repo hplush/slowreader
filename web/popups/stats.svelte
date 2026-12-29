@@ -11,7 +11,6 @@
     mdiTrashCanOutline
   } from '@mdi/js'
   import {
-    errorToMessage,
     getPopupId,
     router,
     type StatsPopup,
@@ -22,6 +21,7 @@
   import { autoplayOnlyInside } from '../lib/media.ts'
   import { getPopupLink } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
+  import ErrorText from '../ui/error-text.svelte'
   import FeedInfo from '../ui/feed-info.svelte'
   import FeedStats from '../ui/feed-stats.svelte'
   import Feed from '../ui/feed/index.svelte'
@@ -111,7 +111,7 @@
           {:else}
             {#if $cards.error && !$cards.isLoading}
               <Note icon={mdiAlertCircleOutline} variant="dangerous">
-                {errorToMessage($cards.error)}
+                <ErrorText error={$cards.error} />
               </Note>
             {/if}
             {#if $cards.hasNext}

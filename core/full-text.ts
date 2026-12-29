@@ -169,7 +169,7 @@ export async function downloadFullText(
 ): Promise<string> {
   let { content } = await downloadArticle(task, url)
   if (!content) {
-    throw new UserFacingError(organizeMessages.get().extractNoArticle)
+    throw new UserFacingError(organizeMessages, 'extractNoArticle')
   }
   return content
 }

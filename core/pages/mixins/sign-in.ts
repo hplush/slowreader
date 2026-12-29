@@ -1,5 +1,10 @@
 import { SIGN_IN_ERRORS } from '@slowreader/api'
-import { atom, type WritableAtom } from 'nanostores'
+import {
+  atom,
+  computed,
+  type ReadableAtom,
+  type WritableAtom
+} from 'nanostores'
 
 import {
   reauthByPassword,
@@ -26,21 +31,22 @@ export function injectSignIn(): {
   exit: () => void
   passkeySupport: boolean
   password: WritableAtom<string>
-  signError: WritableAtom<string | undefined>
+  signError: WritableAtom<unknown>
   signInByPasskey: () => Promise<boolean>
   signInByPassword: () => Promise<boolean>
   signingIn: WritableAtom<boolean>
   startAutofill: () => void
   usePassword: WritableAtom<boolean>
   userId: WritableAtom<string>
+  wrongCredentials: ReadableAtom<boolean>
 } {
   let { passkeySupport } = getEnvironment()
   let $userId = atom('')
   let $password = atom('')
   let $signingIn = atom(false)
-  let $signError = atom<string | undefined>()
+  let $signError = atom<unknown>()
   let $usePassword = atom(!passkeySupport)
-  let $autofillError = atom<string | undefined>()
+  let $autofillError = atom<unknown>()
   let autofill: AbortController | undefined
 
   let unbindUserId = $userId.listen(() => {
@@ -53,8 +59,7 @@ export function injectSignIn(): {
   })
   // User didn’t ask for autofill, so show only errors about the chosen passkey
   let unbindAutofill = $autofillError.listen(error => {
-    let { internalError, networkError } = commonMessages.get()
-    if (error && error !== networkError && error !== internalError) {
+    if (UserFacingError.is(error) && error.code !== 'internalError') {
       $signError.set(error)
     }
   })
@@ -73,7 +78,7 @@ export function injectSignIn(): {
         } catch (e) {
           if (e instanceof PasskeyNoPrfError) {
             $usePassword.set(true)
-            throw new UserFacingError(commonMessages.get().passkeyNoPrf, {
+            throw new UserFacingError(commonMessages, 'passkeyNoPrf', {
               cause: e
             })
           }
@@ -127,6 +132,9 @@ export function injectSignIn(): {
       void byAutofill()
     },
     usePassword: $usePassword,
-    userId: $userId
+    userId: $userId,
+    wrongCredentials: computed($signError, error =>
+      UserFacingError.is(error, 'invalidCredentials')
+    )
   }
 }

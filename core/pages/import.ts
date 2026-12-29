@@ -18,6 +18,7 @@ import {
   type TextResponse
 } from '../lib/download.ts'
 import { parseDocument } from '../lib/html.ts'
+import { textOf } from '../lib/stores.ts'
 import { type FeedLoader, findFeed } from '../loader/index.ts'
 import { importMessages } from '../messages/index.ts'
 import { addPost } from '../post.ts'
@@ -305,7 +306,7 @@ export const importPage = createPage('import', () => {
 
   function importFile(file: File): Promise<void> {
     return busyDuring(
-      importMessages.get().importing,
+      textOf(importMessages, 'importing'),
       async setProgress => {
         $fileError.set(false)
         $feedErrors.set([])

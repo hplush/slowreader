@@ -34,7 +34,7 @@ import {
 import { getEnvironment } from './environment.ts'
 import { fatal, warn } from './errors.ts'
 import { warnIfOpened } from './lib/sign-out.ts'
-import { waitLoading } from './lib/stores.ts'
+import { textOf, waitLoading } from './lib/stores.ts'
 import type { LoaderName } from './loader/index.ts'
 import { type LogTracker, trackLog } from './log.ts'
 import { commonMessages } from './messages/index.ts'
@@ -685,7 +685,7 @@ async function uploadLocalData(
   let tab = logux.role === 'leader' ? { tab: logux.tabId } : {}
   if (entries.length > 0) {
     await busyDuring(
-      commonMessages.get().uploadingData,
+      textOf(commonMessages, 'uploadingData'),
       async setProgress => {
         for (let i = 0; i < entries.length; i += 100) {
           if (!hasDatabase()) return
@@ -722,7 +722,7 @@ async function finishUpload(
     return
   }
   let uploadedByOther = await busyDuring(
-    commonMessages.get().uploadingData,
+    textOf(commonMessages, 'uploadingData'),
     () => {
       return navigator.locks.request(UPLOAD_LOCK, async () => {
         if (!uploadingLocalData.get()) return true
@@ -735,11 +735,11 @@ async function finishUpload(
   if (uploadedByOther) getEnvironment().restartApp()
 }
 
-function getDownloadingLabel(logux: CrossTabClient): string {
-  let messages = commonMessages.get()
-  return logux.state === 'disconnected'
-    ? messages.waitingConnection
-    : messages.downloadingData
+function getDownloadingLabel(logux: CrossTabClient): ReadableAtom<string> {
+  return textOf(
+    commonMessages,
+    logux.state === 'disconnected' ? 'waitingConnection' : 'downloadingData'
+  )
 }
 
 /**
@@ -782,16 +782,15 @@ function showBusyUntilFilled(logux: CrossTabClient): () => void {
 /**
  * The first start has no data to load: the time goes to creating the tables.
  */
-function getOpeningLabel(crdt: CrdtDatabase): string {
-  let messages = commonMessages.get()
+function getOpeningLabel(crdt: CrdtDatabase): ReadableAtom<string> {
   if (downloadingCloudData.get()) {
-    return messages.downloadingData
+    return textOf(commonMessages, 'downloadingData')
   } else if (crdt.status.get() === 'creating') {
-    return messages.creatingDatabase
+    return textOf(commonMessages, 'creatingDatabase')
   } else if (crdt.status.get() === 'migrating') {
-    return messages.migratingDatabase
+    return textOf(commonMessages, 'migratingDatabase')
   } else {
-    return messages.loadingData
+    return textOf(commonMessages, 'loadingData')
   }
 }
 
@@ -894,7 +893,7 @@ async function migrateData(): Promise<void> {
     .filter(version => version > (row?.stateMigratedTo ?? 0))
     .toSorted((a, b) => a - b)
   if (pending.length === 0) return
-  await busyDuring(commonMessages.get().migratingDatabase, async () => {
+  await busyDuring(textOf(commonMessages, 'migratingDatabase'), async () => {
     for (let version of pending) {
       await stateMigrations[version]!()
       stateMigratedTo.set(version)

@@ -5,7 +5,7 @@ import {
   reauthByPasskey,
   reauthByPassword
 } from '../../auth.ts'
-import { errorToMessage } from '../../errors.ts'
+import { UserFacingError } from '../../errors.ts'
 import { WrongPasswordError } from '../../lib/keys.ts'
 import { PasskeyNoPrfError } from '../../lib/webauthn.ts'
 import { cloudMessages as t } from '../../messages/index.ts'
@@ -23,13 +23,13 @@ export function injectReauth<Request extends { passwordOnly: boolean }>(
   confirmByPasskey: () => Promise<void>
   confirmByPassword: () => Promise<void>
   reauth: WritableAtom<Request | undefined>
-  reauthError: WritableAtom<string | undefined>
+  reauthError: WritableAtom<unknown>
   reauthing: WritableAtom<boolean>
   reauthPassword: WritableAtom<string>
 } {
   let $reauth = atom<Request | undefined>()
   let $reauthPassword = atom('')
-  let $reauthError = atom<string | undefined>()
+  let $reauthError = atom<unknown>()
   let $reauthing = atom(false)
 
   async function confirm(
@@ -47,13 +47,13 @@ export function injectReauth<Request extends { passwordOnly: boolean }>(
     } catch (e) {
       $reauth.set(request)
       if (e instanceof WrongPasswordError) {
-        $reauthError.set(t.get().wrongPassword)
+        $reauthError.set(new UserFacingError(t, 'wrongPassword'))
       } else if (e instanceof PasskeyNoPrfError) {
-        $reauthError.set(t.get().passkeyNoPrf)
+        $reauthError.set(new UserFacingError(t, 'passkeyNoPrf'))
       } else if (e instanceof Error && e.name === 'LoguxUndoError') {
-        $reauthError.set(t.get().wrongProof)
+        $reauthError.set(new UserFacingError(t, 'wrongProof'))
       } else {
-        $reauthError.set(errorToMessage(e))
+        $reauthError.set(e)
       }
     } finally {
       $reauthing.set(false)

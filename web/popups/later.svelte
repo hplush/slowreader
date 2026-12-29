@@ -7,6 +7,7 @@
   } from '@slowreader/core'
 
   import Button from '../ui/button.svelte'
+  import ErrorText from '../ui/error-text.svelte'
   import Error from '../ui/error.svelte'
   import Form from '../ui/form.svelte'
   import Input from '../ui/input.svelte'
@@ -47,7 +48,9 @@
           </Button>
         </Stack>
         {#if $failure || $already}
-          <Error id={errorId}>{$failure ?? $t.already}</Error>
+          <Error id={errorId}>
+            {#if $failure}<ErrorText error={$failure} />{:else}{$t.already}{/if}
+          </Error>
         {/if}
       </Stack>
     </Stack>

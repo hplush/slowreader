@@ -29,6 +29,7 @@ import {
   checkLoadedPopup,
   cleanClient,
   expectWarning,
+  getErrorText,
   openPage,
   openRoute,
   openTestPopup,
@@ -159,7 +160,7 @@ describe('cloud page', () => {
     page.addPasskey()
     page.reauthPassword.set('A'.repeat(22) + password.slice(22))
     await page.confirmByPassword()
-    equal(page.reauthError.get(), 'Wrong password')
+    equal(getErrorText(page.reauthError), 'Wrong password')
     equal(page.reauth.get()?.type, 'addPasskey')
     await page.confirmByPasskey()
     equal(page.reauth.get(), undefined)
@@ -181,7 +182,7 @@ describe('cloud page', () => {
     page.deletePasskey('unknown')
     page.reauthPassword.set(password)
     await page.confirmByPassword()
-    equal(page.reauthError.get(), cloudMessages.get().wrongProof)
+    equal(getErrorText(page.reauthError), cloudMessages.get().wrongProof)
     page.cancelReauth()
 
     let second = ready(page.passkeys.get())![1]!.id
@@ -219,7 +220,7 @@ describe('cloud page', () => {
     page.addPasskey()
     await page.confirmByPasskey()
     equal(page.reauth.get()?.type, 'addPasskey')
-    ok(page.reauthError.get()?.includes('encrypted data'))
+    ok(getErrorText(page.reauthError)?.includes('encrypted data'))
   })
 
   test('shows network errors on re-auth', async () => {
@@ -233,7 +234,7 @@ describe('cloud page', () => {
     await expectWarning(async () => {
       await page.confirmByPassword()
     }, [new NetworkError(error)])
-    ok(page.reauthError.get()?.includes('internet'))
+    ok(getErrorText(page.reauthError)?.includes('internet'))
   })
 
   test('suggests second passkey for not synced one', async () => {

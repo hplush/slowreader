@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { notEmpty, type Validator, validUrl } from '@slowreader/core'
+  import {
+    notEmpty,
+    commonMessages as t,
+    type ValidationError,
+    type Validator,
+    validUrl
+  } from '@slowreader/core'
   import { onMount } from 'svelte'
   import type { HTMLInputAttributes } from 'svelte/elements'
   import { on } from 'svelte/events'
@@ -39,9 +45,11 @@
   } & Omit<HTMLInputAttributes, 'onchange' | 'oninput'> = $props()
 
   let id = $props.id()
-  let isValid = $derived(!error || !errorId)
+  let invalid = $state<ValidationError>()
+  let errorText = $derived(invalid ? $t[invalid] : error)
+  let isValid = $derived(!errorText || !errorId)
 
-  function runValidators(val: string): string | undefined {
+  function runValidators(val: string): undefined | ValidationError {
     for (let validator of [
       ...(type === 'url' ? [validUrl] : []),
       ...(props.required ? [notEmpty] : []),
@@ -57,7 +65,7 @@
     if (input) {
       if (props.autofocus) input.focus()
       return on(input, 'validate', () => {
-        error = runValidators(value)
+        invalid = runValidators(value)
       })
     }
   })
@@ -72,18 +80,18 @@
     {id}
     class={{ 'input_field': true, 'is-mono': font === 'mono' }}
     aria-disabled={disabled}
-    aria-errormessage={errorId || (error ? `${id}-error` : null)}
-    aria-invalid={error || errorId ? true : null}
+    aria-errormessage={errorId || (errorText ? `${id}-error` : null)}
+    aria-invalid={errorText || errorId ? true : null}
     aria-label={labelless ? label : null}
     data-anchor={anchor ?? null}
     data-invalid={!!runValidators(value)}
     onblur={e => {
       let current = e.currentTarget.value
-      if (current !== '') error = runValidators(current)
+      if (current !== '') invalid = runValidators(current)
     }}
     onchange={e => {
       let current = e.currentTarget.value
-      error = runValidators(current)
+      invalid = runValidators(current)
       if (onchange) onchange(current, isValid)
     }}
     oninput={e => {
@@ -94,16 +102,16 @@
     }}
     onkeyup={e => {
       if (e.key === 'Escape' && !e.isComposing) onescape?.()
-      if (error) error = runValidators(e.currentTarget.value)
+      if (invalid) invalid = runValidators(e.currentTarget.value)
     }}
     readonly={disabled}
     {type}
     {value}
     {...props}
   />
-  {#if error}
+  {#if errorText}
     <div class="input_error">
-      <Error id={`${id}-error`}>{error}</Error>
+      <Error id={`${id}-error`}>{errorText}</Error>
     </div>
   {/if}
 </div>

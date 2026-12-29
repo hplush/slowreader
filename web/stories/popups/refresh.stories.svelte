@@ -153,11 +153,11 @@
             id: 'account',
             service: 'mastodon'
           },
-          error: new UserFacingError(accountsMessages.get().signInExpired)
+          error: new UserFacingError(accountsMessages, 'signInExpired')
         },
         {
           account: { handle: '@sitnik', id: 'telegram', service: 'telegram' },
-          error: new UserFacingError(accountsMessages.get().notSignedInHere)
+          error: new UserFacingError(accountsMessages, 'notSignedInHere')
         },
         {
           error: new HTTPStatusError(500, 'server is down', '', new Headers()),
@@ -178,7 +178,7 @@
         { error: new ParseError('Unexpected end'), feed: testFeed() },
         { error: new Error(''), feed: testFeed() },
         {
-          error: new UserFacingError(organizeMessages.get().extractStopped),
+          error: new UserFacingError(organizeMessages, 'extractStopped'),
           feed: testFeed()
         }
       ])

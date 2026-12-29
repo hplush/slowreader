@@ -31,7 +31,7 @@ function toFeedAuthor(post: ReaderPost): FeedAuthor | undefined {
 async function readClipboard(): Promise<string> {
   let text = await getEnvironment().clipboard.read()
   if (text === undefined) {
-    throw new UserFacingError(laterMessages.get().noClipboard)
+    throw new UserFacingError(laterMessages, 'noClipboard')
   }
   return text
 }

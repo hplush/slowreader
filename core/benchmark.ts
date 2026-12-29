@@ -9,6 +9,7 @@ import { addCategory } from './category.ts'
 import { client } from './client.ts'
 import { addFeed } from './feed.ts'
 import { nowInSeconds } from './lib/date.ts'
+import { textOf } from './lib/stores.ts'
 import { HOUR, MINUTE, YEAR } from './lib/time.ts'
 import { setLoaderReporter } from './loader.ts'
 import { benchmarkMessages, commonMessages } from './messages/index.ts'
@@ -452,7 +453,7 @@ export async function fillBenchmarkData(): Promise<FillStatistics> {
   await startLocalUser(credentials)
   await waitBenchmarkClient()
   let filled = await busyDuring(
-    benchmarkMessages.get().creatingData,
+    textOf(benchmarkMessages, 'creatingData'),
     setProgress => {
       return fillClient((done, total) => {
         setProgress(done / total)

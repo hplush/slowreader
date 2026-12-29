@@ -1,23 +1,15 @@
 import { COMMON_ERRORS } from '@slowreader/api'
 import type { ReadableAtom, WritableAtom } from 'nanostores'
 
-import {
-  errorToMessage,
-  NetworkError,
-  UserFacingError,
-  warn
-} from '../../errors.ts'
+import { NetworkError, UserFacingError, warn } from '../../errors.ts'
 import { commonMessages as t } from '../../messages/index.ts'
 
-export function createFormSubmit<
-  Errors extends string,
-  Messages extends { [K in Errors]: string }
->(
+export function createFormSubmit<Errors extends string>(
   submit: () => Promise<void>,
   $submitting: WritableAtom<boolean>,
-  $error: WritableAtom<string | undefined>,
+  $error: WritableAtom<unknown>,
   errors: Record<Errors, string>,
-  messages: ReadableAtom<Messages>
+  messages: ReadableAtom<Record<NoInfer<Errors>, string>>
 ): () => Promise<boolean> {
   return async () => {
     $error.set(undefined)
@@ -28,22 +20,22 @@ export function createFormSubmit<
       done = true
     } catch (e) {
       if (NetworkError.is(e)) {
-        $error.set(t.get().networkError)
-      } else if (e instanceof UserFacingError) {
-        let error =
-          e.message === COMMON_ERRORS.TOO_MANY_REQUESTS
-            ? t.get().tooManyRequests
-            : errorToMessage(e)
+        $error.set(e)
+      } else if (UserFacingError.is(e)) {
+        let error = e
+        if (e.code === COMMON_ERRORS.TOO_MANY_REQUESTS) {
+          error = new UserFacingError(t, 'tooManyRequests')
+        }
         for (let code in errors) {
-          if (errors[code] === e.message) {
-            error = messages.get()[code]
+          if (errors[code] === e.code) {
+            error = new UserFacingError(messages, code)
           }
         }
         $error.set(error)
         /* node:coverage ignore next 4 */
       } else {
         warn(e)
-        $error.set(t.get().internalError)
+        $error.set(new UserFacingError(t, 'internalError'))
       }
     } finally {
       $submitting.set(false)

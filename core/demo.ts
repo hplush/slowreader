@@ -2,6 +2,7 @@ import { busyDuring } from './busy.ts'
 import { deleteCategory, loadCategories } from './category.ts'
 import { changeFeed, loadFeed, loadFeedByUrl, RELEASES_FEED } from './feed.ts'
 import { deleteOrphanFilters } from './filter.ts'
+import { textOf } from './lib/stores.ts'
 import { COACH_FEED } from './loader/coach.ts'
 import { welcomeMessages } from './messages/index.ts'
 import { deleteOrphanStats } from './reactions.ts'
@@ -37,7 +38,7 @@ export async function deleteDemo(): Promise<void> {
 }
 
 export function deleteDemoWithBusy(): Promise<void> {
-  return busyDuring(welcomeMessages.get().deleting, deleteDemo, true)
+  return busyDuring(textOf(welcomeMessages, 'deleting'), deleteDemo, true)
 }
 
 export function keepDemo(): void {

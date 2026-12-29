@@ -64,6 +64,12 @@ export type SignInField =
   | 'phone'
   | 'server'
 
+export type SignInLabel =
+  | 'codeFromApp'
+  | 'codeFromCall'
+  | 'codeFromFragment'
+  | 'codeFromSms'
+
 /**
  * Next step of the sign in. Loader could ask user for the form field
  * (like a code from SMS), open service’s page (like OAuth), show QR code
@@ -86,7 +92,7 @@ export type SignInStep<Data> =
        * Loader knows more than the field’s name, like where the service
        * sent the code.
        */
-      label?: string
+      label?: SignInLabel
       type: 'ask'
     }
   | {

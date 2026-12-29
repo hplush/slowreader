@@ -1,5 +1,10 @@
 <script lang="ts" module>
-  import { accountsMessages, deviceSessions, pages } from '@slowreader/core'
+  import {
+    accountsMessages,
+    deviceSessions,
+    pages,
+    UserFacingError
+  } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import AccountsPage from '../../pages/accounts.svelte'
@@ -86,7 +91,9 @@
         type: 'form'
       })
       pages.accounts().input.set('mastodon.example')
-      pages.accounts().error.set(accountsMessages.get().oldMastodon)
+      pages
+        .accounts()
+        .error.set(new UserFacingError(accountsMessages, 'oldMastodon'))
     }}
     route="accounts"
   >
@@ -155,7 +162,7 @@
         service: 'telegram',
         type: 'form'
       })
-      pages.accounts().label.set(accountsMessages.get().codeFromApp)
+      pages.accounts().label.set('codeFromApp')
       pages.accounts().input.set('12345')
     }}
     route="accounts"
@@ -178,7 +185,9 @@
         type: 'form'
       })
       pages.accounts().input.set('password')
-      pages.accounts().error.set(accountsMessages.get().invalidPassword)
+      pages
+        .accounts()
+        .error.set(new UserFacingError(accountsMessages, 'invalidPassword'))
     }}
     route="accounts"
   >

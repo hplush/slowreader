@@ -34,7 +34,7 @@ export const feedSettings = definePopup('feedSettings', async feedId => {
 
   let loader = $feed.get().loader
   let accounts = isAccountService(loader) ? await loadAccounts(loader) : []
-  let $accountError = atom<string | undefined>()
+  let $accountError = atom<unknown>()
 
   async function changeAccount(accountId: string | undefined): Promise<void> {
     let row = $feed.get()

@@ -42,6 +42,7 @@ import {
   checkFeedPopup,
   checkLoadedPopup,
   cleanClient,
+  getErrorText,
   startClient,
   expectRequest,
   expectWarning,
@@ -843,7 +844,7 @@ describe('feed popup with accounts', () => {
     let popup = await openAuthor()
     equal(await popup.add(), undefined)
     equal(popup.adding.get(), false)
-    equal(popup.accountError.get(), commonMessages.get().networkError)
+    equal(getErrorText(popup.accountError), commonMessages.get().networkError)
     equal((await loadFeeds()).length, 0)
   })
 
@@ -896,7 +897,7 @@ describe('feed popup with accounts', () => {
     let popup = await openSavedAuthor()
 
     await popup.remove()
-    equal(popup.accountError.get(), commonMessages.get().error5xx)
+    equal(getErrorText(popup.accountError), commonMessages.get().error5xx)
     equal(popup.deleting.get(), false)
     equal((await loadFeeds()).length, 1)
   })

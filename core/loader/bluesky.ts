@@ -925,7 +925,7 @@ async function exchangeRefreshToken(auth: AccountAuth): Promise<void> {
   } catch (e) {
     if (!HTTPStatusError.is(e, [400, 401])) throw e
     await auth.expire()
-    throw new UserFacingError(t.get().signInExpired)
+    throw new UserFacingError(t, 'signInExpired')
   }
   let refreshed = toCredentials(token, credentials)
   auth.account = { ...auth.account, credentials: refreshed }
@@ -1091,7 +1091,7 @@ async function resolveHandle(
   input: string
 ): Promise<{ did: string; handle: string; server: string }> {
   let [profile] = await bluesky.getProfilesByHandle!(task, parseHandle(input))
-  if (!profile) throw new UserFacingError(t.get().invalidHandle)
+  if (!profile) throw new UserFacingError(t, 'invalidHandle')
   let handle = profile.split('/').pop()!
   let resolved: unknown
   try {
@@ -1102,15 +1102,15 @@ async function resolveHandle(
     resolved = response.parseJson()
   } catch (e) {
     if (HTTPStatusError.is(e, [400, 404])) {
-      throw new UserFacingError(t.get().unknownHandle)
+      throw new UserFacingError(t, 'unknownHandle')
     }
     throw e
   }
   if (!isObject(resolved) || typeof resolved.did !== 'string') {
-    throw new UserFacingError(t.get().unknownHandle)
+    throw new UserFacingError(t, 'unknownHandle')
   }
   let server = await loadPds(task, resolved.did)
-  if (!server) throw new UserFacingError(t.get().unknownHandle)
+  if (!server) throw new UserFacingError(t, 'unknownHandle')
   return { did: resolved.did, handle, server }
 }
 
@@ -1139,7 +1139,7 @@ let blueskyAccount: AccountLoader<BlueskySignIn> = {
     let params =
       answer.type === 'return' ? answer.params : new URLSearchParams()
     if (params.get('iss') !== data.issuer) {
-      throw new UserFacingError(t.get().signInFailed)
+      throw new UserFacingError(t, 'signInFailed')
     }
     let token = await dpopPost(
       data.dpopKey,
@@ -1153,7 +1153,7 @@ let blueskyAccount: AccountLoader<BlueskySignIn> = {
       })
     )
     if (token.sub !== data.did) {
-      throw new UserFacingError(t.get().signInFailed)
+      throw new UserFacingError(t, 'signInFailed')
     }
     return {
       account: {
@@ -1254,7 +1254,7 @@ let blueskyAccount: AccountLoader<BlueskySignIn> = {
     )
     let issuers = resource.authorization_servers
     if (!Array.isArray(issuers) || typeof issuers[0] !== 'string') {
-      throw new UserFacingError(t.get().signInFailed)
+      throw new UserFacingError(t, 'signInFailed')
     }
     let metadata = await requestJson(
       `${issuers[0]}/.well-known/oauth-authorization-server`

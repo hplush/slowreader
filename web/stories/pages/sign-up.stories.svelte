@@ -1,5 +1,10 @@
 <script lang="ts" module>
-  import { authMessages, pages, serverInfo } from '@slowreader/core'
+  import {
+    authMessages,
+    pages,
+    serverInfo,
+    UserFacingError
+  } from '@slowreader/core'
   import { testCredentials } from '@slowreader/core/test'
   import { defineMeta } from '@storybook/svelte'
 
@@ -33,7 +38,7 @@
     oninit={() => {
       pages.signUp().credentials.set(testCredentials())
       pages.signUp().usePassword.set(true)
-      pages.signUp().error.set(authMessages.get().userIdTaken)
+      pages.signUp().error.set(new UserFacingError(authMessages, 'userIdTaken'))
     }}
     route="signUp"
     user={false}
@@ -110,7 +115,9 @@
   <Scene
     oninit={() => {
       pages.signUp().credentials.set(testCredentials())
-      pages.signUp().error.set(authMessages.get().passkeyNoPrf)
+      pages
+        .signUp()
+        .error.set(new UserFacingError(authMessages, 'passkeyNoPrf'))
     }}
     route="signUp"
     user={false}

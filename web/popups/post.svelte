@@ -15,6 +15,7 @@
   } from '@mdi/js'
   import {
     commonMessages,
+    errorToMessage,
     getPopupId,
     getPostTitle,
     hasPersonAvatar,
@@ -92,9 +93,14 @@
     }
   }
 
+  let extractError = $derived(
+    errorToMessage(
+      $extractStatus?.status === 'failed' ? $extractStatus.error : undefined
+    )
+  )
   let extractAnnounce = $derived.by(() => {
     if ($extractStatus?.status === 'done') return $t.extracted
-    if ($extractStatus?.status === 'failed') return $extractStatus.error
+    if ($extractStatus?.status === 'failed') return $extractError
     return ''
   })
   // Post in Read later keeps its feed in the author
@@ -344,7 +350,7 @@
               {/if}
             {/if}
             {#if $extractStatus?.status === 'failed'}
-              <Error>{$extractStatus.error}</Error>
+              <Error>{$extractError}</Error>
             {/if}
             <Announce text={extractAnnounce} />
           </Stack>

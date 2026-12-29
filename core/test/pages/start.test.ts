@@ -25,6 +25,7 @@ import {
 } from '../../index.ts'
 import {
   expectWarning,
+  getErrorText,
   getTestEnvironment,
   openPage,
   openRoute,
@@ -91,7 +92,8 @@ describe('start page', () => {
 
     await promise
     equal(page.signingIn.get(), false)
-    match(page.signError.get()!, /No user found/)
+    match(getErrorText(page.signError)!, /No user found/)
+    equal(page.wrongCredentials.get(), true)
 
     page.userId.set('1234567890')
     equal(typeof page.signError.get(), 'undefined')
@@ -116,7 +118,8 @@ describe('start page', () => {
       await page.signInByPassword()
     }, [new NetworkError(noDomainError)])
     equal(page.signingIn.get(), false)
-    match(page.signError.get()!, /connection/)
+    match(getErrorText(page.signError)!, /connection/)
+    equal(page.wrongCredentials.get(), false)
   })
 
   test('reports about too many requests', async () => {
@@ -141,7 +144,7 @@ describe('start page', () => {
     page.password.set(credentials.password)
 
     await page.signInByPassword()
-    match(page.signError.get()!, /try\sagain\slater/)
+    match(getErrorText(page.signError)!, /try\sagain\slater/)
   })
 
   test('reports about error without text', async () => {
@@ -166,7 +169,7 @@ describe('start page', () => {
     page.password.set(credentials.password)
 
     await page.signInByPassword()
-    equal(page.signError.get(), commonMessages.get().unknownError)
+    equal(getErrorText(page.signError), commonMessages.get().unknownError)
   })
 
   test('reports about server errors', async () => {
@@ -194,7 +197,7 @@ describe('start page', () => {
 
       await page.signInByPassword()
       equal(page.signingIn.get(), false)
-      match(page.signError.get()!, /try\sagain/)
+      match(getErrorText(page.signError)!, /try\sagain/)
     }, [new HTTPStatusError(500, 'example.com', 'DB is down', new Headers())])
   })
 

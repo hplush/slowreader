@@ -24,6 +24,7 @@
 
   import { getPopupLink, getURL } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
+  import ErrorText from '../ui/error-text.svelte'
   import Error from '../ui/error.svelte'
   import Form from '../ui/form.svelte'
   import brandBluesky from '../ui/icons/bluesky.svg?path'
@@ -263,14 +264,14 @@
                       ? 'numeric'
                       : undefined
                   }
-                  label={$label ?? $t[`${$step.field}Field`]}
+                  label={$t[$label ?? `${$step.field}Field`]}
                   required
                   type={TYPES[$step.field]}
                   bind:value={$input}
                 />
               {/key}
               {#if $error}
-                <Error id="accounts-error">{$error}</Error>
+                <Error id="accounts-error"><ErrorText error={$error} /></Error>
               {/if}
               {#if $step.service === 'mastodon'}
                 <Stack gap="s" row wrap>

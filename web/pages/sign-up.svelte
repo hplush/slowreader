@@ -27,6 +27,7 @@
   import { getURL } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import Card from '../ui/card.svelte'
+  import ErrorText from '../ui/error-text.svelte'
   import Error from '../ui/error.svelte'
   import Form from '../ui/form.svelte'
   import HomeButton from '../ui/home-button.svelte'
@@ -183,7 +184,7 @@
             {/if}
             {#if $error}
               <Error id="start-server-error">
-                {$error}
+                <ErrorText error={$error} />
               </Error>
             {/if}
             <Button

@@ -678,10 +678,10 @@ async function resolveServer(
   try {
     url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`)
   } catch {
-    throw new UserFacingError(t.get().invalidServer)
+    throw new UserFacingError(t, 'invalidServer')
   }
   if (!url.hostname.includes('.')) {
-    throw new UserFacingError(t.get().invalidServer)
+    throw new UserFacingError(t, 'invalidServer')
   }
   return url.origin
 }
@@ -697,13 +697,13 @@ async function loadMetadata(server: string): Promise<Record<string, unknown>> {
     )
   } catch (e) {
     if (HTTPStatusError.is(e, [404])) {
-      throw new UserFacingError(t.get().oldMastodon)
+      throw new UserFacingError(t, 'oldMastodon')
     }
     throw e
   }
   let methods = metadata.code_challenge_methods_supported
   if (!Array.isArray(methods) || !methods.includes('S256')) {
-    throw new UserFacingError(t.get().oldMastodon)
+    throw new UserFacingError(t, 'oldMastodon')
   }
   return metadata
 }

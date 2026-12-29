@@ -22,7 +22,7 @@ import { devtoolDisabledLoaderMethods, hasCloud } from './settings.ts'
  * will load old posts. Useful to test refresh right after OPML import.
  */
 export async function moveLastSyncedToPast(days = 30): Promise<void> {
-  await busyDuring('', async () => {
+  await busyDuring(undefined, async () => {
     await changeFeed(
       (await loadFeeds()).map(feed => feed.id),
       {

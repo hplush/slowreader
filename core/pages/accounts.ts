@@ -10,7 +10,7 @@ import {
   openAccountSignInPage,
   returnToAccountSignIn,
   setDeviceSession,
-  signInErrorToMessage,
+  toSignInError,
   startAccountSignIn,
   syncFollows
 } from '../account.ts'
@@ -18,7 +18,8 @@ import { busyDuring } from '../busy.ts'
 import { deviceSessions } from '../device-sessions.ts'
 import { getEnvironment, layoutType } from '../environment.ts'
 import { showCrash } from '../errors.ts'
-import type { SignInField, SignInStep } from '../loader/common.ts'
+import { textOf } from '../lib/stores.ts'
+import type { SignInField, SignInLabel, SignInStep } from '../loader/common.ts'
 import { loaders } from '../loader/index.ts'
 import { POPULAR_MASTODON_SERVERS } from '../loader/mastodon.ts'
 import { hasTelegram, loadTelegramApp } from '../loader/telegram.ts'
@@ -39,10 +40,10 @@ export type AccountsStep =
 
 export const accountsPage = createPage('accounts', () => {
   let env = getEnvironment()
-  let $error = atom<string | undefined>()
+  let $error = atom<unknown>()
   let $input = atom('')
   let $step = atom<AccountsStep>({ type: 'list' })
-  let $label = atom<string | undefined>()
+  let $label = atom<SignInLabel | undefined>()
   let $submitting = atom(false)
   let $service = routeParam('accounts', 'service')
 
@@ -50,7 +51,7 @@ export const accountsPage = createPage('accounts', () => {
 
   let scanning: object | undefined
 
-  function open(step: AccountsStep, label?: string): void {
+  function open(step: AccountsStep, label?: SignInLabel): void {
     signInState = undefined
     $error.set(undefined)
     $label.set(label)
@@ -71,7 +72,7 @@ export const accountsPage = createPage('accounts', () => {
     if (!known.some(i => i.id === accountId)) {
       // Feeds of the account appear only at the end of the sync,
       // so user must see that the app is still working
-      await busyDuring(organizeMessages.get().syncingFollows, () => {
+      await busyDuring(textOf(organizeMessages, 'syncingFollows'), () => {
         return syncFollows(service)
       })
       void refreshPosts()
@@ -110,7 +111,7 @@ export const accountsPage = createPage('accounts', () => {
   async function finishReturn(callback: string): Promise<void> {
     open({ type: 'list' })
     try {
-      await busyDuring(t.get().authorizing, async () => {
+      await busyDuring(textOf(t, 'authorizing'), async () => {
         let returned = await returnToAccountSignIn(callback)
         if (returned) await next(returned.service, returned.step)
       })
@@ -163,7 +164,7 @@ export const accountsPage = createPage('accounts', () => {
             })
       )
     } catch (e) {
-      $error.set(signInErrorToMessage(e))
+      $error.set(toSignInError(e))
     } finally {
       $submitting.set(false)
     }
@@ -207,7 +208,7 @@ export const accountsPage = createPage('accounts', () => {
       // User could cancel the sign in during the waiting
       if (scanning !== current) return
       openForm(service)
-      $error.set(signInErrorToMessage(e))
+      $error.set(toSignInError(e))
     }
   }
 

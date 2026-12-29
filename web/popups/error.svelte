@@ -8,6 +8,7 @@
   } from '@slowreader/core'
 
   import Button from '../ui/button.svelte'
+  import ErrorText from '../ui/error-text.svelte'
   import PageIcon from '../ui/page-icon.svelte'
   import Popup from '../ui/popup.svelte'
   import Stack from '../ui/stack.svelte'
@@ -20,7 +21,13 @@
 <Popup id={`${popup.uniqueId}-error`}>
   <Stack align="center" gap="xl">
     <PageIcon extra={mdiFire} path={mdiBookOpenPageVariant} />
-    <Title center>{popup.error ?? $t.popupNotFound}</Title>
+    <Title center>
+      {#if popup.error}
+        <ErrorText error={popup.error} />
+      {:else}
+        {$t.popupNotFound}
+      {/if}
+    </Title>
     {#if url}
       <Button href={url} icon={mdiOpenInNew} target="_blank">
         {popup.name === 'post' ? $postMessages.url : $t.popupOpenFeed}

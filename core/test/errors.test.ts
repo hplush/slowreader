@@ -8,6 +8,7 @@ import {
   getIssueURL,
   HTTPStatusError,
   lastErrors,
+  NetworkError,
   NotFoundError,
   showCrash,
   summarizeLastErrors,
@@ -18,7 +19,13 @@ import {
 } from '../errors.ts'
 import { currentTime, setCurrentTime } from '../lib/date.ts'
 import { commonMessages } from '../messages/index.ts'
-import { cleanClient, expectWarning, openRoute, startClient } from './utils.ts'
+import {
+  cleanClient,
+  expectWarning,
+  openRoute,
+  setTestTranslation,
+  startClient
+} from './utils.ts'
 
 describe('errors', () => {
   afterEach(async () => {
@@ -86,12 +93,12 @@ describe('errors', () => {
     equal(HTTPStatusError.is(new Error('502')), false)
   })
 
-  test('converts HTTP errors to messages', () => {
+  test('converts HTTP errors to messages', async t => {
     startClient()
     function message(status: number, response: string): string {
       return errorToMessage(
         new HTTPStatusError(status, 'https://a.com/', response, new Headers())
-      )
+      ).get()
     }
     equal(message(400, 'bad feed id'), 'Bad feed id')
     equal(message(400, '<html>'), commonMessages.get().error400)
@@ -100,13 +107,13 @@ describe('errors', () => {
       commonMessages.get().domainError
     )
     equal(
-      errorToMessage(new Error('ENOTFOUND')),
+      errorToMessage(new Error('ENOTFOUND')).get(),
       commonMessages.get().domainError
     )
     equal(
       errorToMessage(
         new HTTPStatusError(404, 'https://a.com/ENOTFOUND', '', new Headers())
-      ),
+      ).get(),
       commonMessages.get().error404
     )
     equal(
@@ -117,6 +124,19 @@ describe('errors', () => {
     equal(message(404, ''), commonMessages.get().error404)
     equal(message(503, 'x'), commonMessages.get().error5xx)
     equal(message(418, 'x'), 'Feed server error: 418')
+
+    let known = new UserFacingError(commonMessages, 'parseError')
+    let network = errorToMessage(new NetworkError(new Error('x')))
+    let server = new UserFacingError('Server text')
+    equal(known.code, 'parseError')
+    equal(server.code, 'Server text')
+    equal(errorToMessage(known).get(), commonMessages.get().parseError)
+    await setTestTranslation(t, {
+      common: { networkError: 'Нет сети', parseError: 'Не файл' }
+    })
+    equal(errorToMessage(known).get(), 'Не файл')
+    equal(network.get(), 'Нет сети')
+    equal(errorToMessage(server).get(), 'Server text')
   })
 
   test('never shows empty error', () => {
@@ -126,15 +146,15 @@ describe('errors', () => {
       new UserFacingError(''),
       new TelegramError(500, '')
     ]) {
-      equal(errorToMessage(error), commonMessages.get().unknownError)
+      equal(errorToMessage(error).get(), commonMessages.get().unknownError)
     }
-    equal(errorToMessage(new Error('Custom')), 'Custom')
+    equal(errorToMessage(new Error('Custom')).get(), 'Custom')
   })
 
   test('converts full disk error to message', () => {
     startClient()
     equal(
-      errorToMessage(new DOMException('', 'QuotaExceededError')),
+      errorToMessage(new DOMException('', 'QuotaExceededError')).get(),
       commonMessages.get().quotaError
     )
   })

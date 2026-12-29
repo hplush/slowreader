@@ -8,7 +8,7 @@ import {
   loadAccounts
 } from '../account.ts'
 import { layoutType } from '../environment.ts'
-import { errorToMessage, UserFacingError, warn } from '../errors.ts'
+import { UserFacingError, warn } from '../errors.ts'
 import {
   createDownloadTask,
   type DownloadTask,
@@ -52,7 +52,7 @@ function nowOrLater<Value>(
 export type AddLinksValue = Record<
   string,
   | {
-      error: string
+      error: Error
       state: 'invalid'
     }
   | {
@@ -99,12 +99,12 @@ export const addPage = createPage('add', () => {
   let $links = map<AddLinksValue>({})
   let $candidates = atom<FeedLoader[]>([])
 
-  let $error = computed([$links, t], (links, messages) => {
+  let $error = computed($links, links => {
     let first = Object.values(links)[0]
     if (first?.state === 'invalid') {
       return first.error
     } else if (first?.state === 'unloadable') {
-      return messages.unloadable
+      return new UserFacingError(t, 'unloadable')
     }
     return undefined
   })
@@ -271,7 +271,10 @@ export const addPage = createPage('add', () => {
     let httpsGuest = false
     if (!url.startsWith('https://') && !url.startsWith('http://')) {
       if (/^\w+:/.test(url)) {
-        $links.setKey(url, { error: t.get().invalidUrl, state: 'invalid' })
+        $links.setKey(url, {
+          error: new UserFacingError(t, 'invalidUrl'),
+          state: 'invalid'
+        })
         return
       } else {
         url = 'https://' + url
@@ -293,7 +296,10 @@ export const addPage = createPage('add', () => {
     if (findSimilarUrl($links.get(), url)) return
 
     if (!URL.canParse(url)) {
-      $links.setKey(url, { error: t.get().invalidUrl, state: 'invalid' })
+      $links.setKey(url, {
+        error: new UserFacingError(t, 'invalidUrl'),
+        state: 'invalid'
+      })
       return
     }
 
@@ -316,10 +322,10 @@ export const addPage = createPage('add', () => {
       try {
         ;({ feed: found, response } = await findFeed(task, url, check))
       } catch (e) {
-        if (!(e instanceof UserFacingError)) {
+        if (!UserFacingError.is(e)) {
           unloadable(e)
         } else if (task === prevTask) {
-          $links.setKey(url, { error: errorToMessage(e), state: 'invalid' })
+          $links.setKey(url, { error: e, state: 'invalid' })
         }
         return
       }
@@ -368,7 +374,10 @@ export const addPage = createPage('add', () => {
     if (task !== prevTask) return
     let links = profiles.flat()
     if (links.length === 0) {
-      $links.setKey(handle, { error: t.get().unknownHandle, state: 'invalid' })
+      $links.setKey(handle, {
+        error: new UserFacingError(t, 'unknownHandle'),
+        state: 'invalid'
+      })
     } else {
       await Promise.all(links.map(i => addLink(task, i)))
       if (task === prevTask) {

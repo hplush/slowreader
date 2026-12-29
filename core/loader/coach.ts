@@ -321,7 +321,7 @@ export function getCoachRows(
   post: Pick<ReaderPost, 'loaderData' | 'publishedAt'>
 ): {
   busy: ReadableAtom<string | undefined>
-  error: ReadableAtom<string | undefined>
+  error: ReadableAtom<unknown>
   keep(feedId: string): Promise<void>
   move(feedId: string): Promise<void>
   rows: ReadableAtom<CoachRows>
@@ -329,7 +329,7 @@ export function getCoachRows(
 } {
   let message = parseCoachMessage(post.loaderData)
   let $busy = atom<string | undefined>()
-  let $error = atom<string | undefined>()
+  let $error = atom<unknown>()
 
   async function run(feedId: string, job: () => Promise<void>): Promise<void> {
     $busy.set(feedId)

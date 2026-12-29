@@ -17,6 +17,7 @@
 
   import { getPopupLink } from '../stores/url-router.ts'
   import Announce from '../ui/announce.svelte'
+  import ErrorText from '../ui/error-text.svelte'
   import FeedInfo from '../ui/feed-info.svelte'
   import FilterList from '../ui/filter-list.svelte'
   import Input from '../ui/input.svelte'
@@ -97,7 +98,7 @@
     </Stack>
     {#if $accountError}
       <Note icon={mdiAlertCircleOutline} variant="dangerous">
-        {$accountError}
+        <ErrorText error={$accountError} />
       </Note>
     {/if}
     {#if popup.canExtract}

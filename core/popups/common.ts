@@ -2,7 +2,6 @@ import { nanoid } from 'nanoid/non-secure'
 import { atom, computed, type ReadableAtom } from 'nanostores'
 
 import {
-  errorToMessage,
   HTTPStatusError,
   isNotFoundError,
   NotFoundError,
@@ -21,10 +20,10 @@ export type BasePopup<
   Name extends PopupName = PopupName,
   Loading extends boolean = boolean,
   NotFound extends boolean = boolean,
-  ErrorMessage extends string | undefined = string | undefined
+  Failure extends Error | undefined = Error | undefined
 > = {
   destroy(): void
-  readonly error: ErrorMessage
+  readonly error: Failure
   readonly loading: ReadableAtom<Loading>
   readonly name: Name
   readonly notFound: NotFound
@@ -40,7 +39,7 @@ export interface PopupCreator<
     param: string
   ):
     | (BasePopup<Name, false, false, undefined> & Rest)
-    | BasePopup<Name, false, false, string>
+    | BasePopup<Name, false, false, Error>
     | BasePopup<Name, false, true, undefined>
     | BasePopup<Name, true, false, undefined>
 }
@@ -78,7 +77,7 @@ export function definePopup<Name extends PopupName, Rest extends Extra>(
         destroyed = true
         rest?.destroy()
       },
-      error: undefined as string | undefined,
+      error: undefined as unknown,
       loading,
       name,
       notFound: false,
@@ -116,8 +115,8 @@ export function definePopup<Name extends PopupName, Rest extends Extra>(
         if (isNotFoundError(e) || HTTPStatusError.is(e, [404, 410])) {
           popup.notFound = true
         } else {
-          if (!(e instanceof UserFacingError)) warn(e)
-          popup.error = errorToMessage(e)
+          if (!UserFacingError.is(e)) warn(e)
+          popup.error = e
         }
         popup.destroy()
         loading.set(false)

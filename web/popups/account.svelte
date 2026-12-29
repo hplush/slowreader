@@ -18,6 +18,7 @@
   import { getURL } from '../stores/url-router.ts'
   import Button from '../ui/button.svelte'
   import CategorySelect from '../ui/category-select.svelte'
+  import ErrorText from '../ui/error-text.svelte'
   import Error from '../ui/error.svelte'
   import FeedAvatar from '../ui/feed-avatar.svelte'
   import Note from '../ui/note.svelte'
@@ -105,7 +106,7 @@
             {$t.signInAgain}
           </Button>
           {#if $signInError}
-            <Error>{$signInError}</Error>
+            <Error><ErrorText error={$signInError} /></Error>
           {/if}
         </Note>
       {:else if $needsDeviceSignIn}

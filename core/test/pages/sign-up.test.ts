@@ -31,6 +31,7 @@ import {
 } from '../../index.ts'
 import {
   expectWarning,
+  getErrorText,
   getTestEnvironment,
   openPage,
   persistentDatabase,
@@ -226,7 +227,7 @@ describe('signup page', () => {
       await page.submit()
     }, [new NetworkError(noDomainError)])
     equal(page.signingUp.get(), false)
-    match(page.error.get()!, /connection/)
+    match(getErrorText(page.error)!, /connection/)
 
     page.regenerate()
     equal(page.error.get(), undefined)
@@ -263,7 +264,7 @@ describe('signup page', () => {
     )
     await page.submit()
 
-    match(page.error.get()!, /taken/)
+    match(getErrorText(page.error)!, /taken/)
     equal(page.signingUp.get(), false)
     deepEqual(page.step.get(), { type: 'form' })
     equal(page.userId.get(), user)

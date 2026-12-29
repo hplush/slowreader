@@ -32,7 +32,13 @@ import {
 } from '../index.ts'
 import { createCoachFeed } from '../loader/coach.ts'
 import { DISLIKING, fillSuggestions } from './suggestions-data.ts'
-import { cleanClient, setupNodeDom, startClient, waitFor } from './utils.ts'
+import {
+  cleanClient,
+  getErrorText,
+  setupNodeDom,
+  startClient,
+  waitFor
+} from './utils.ts'
 
 setupNodeDom()
 
@@ -367,7 +373,7 @@ describe('coach', () => {
     await waitFor(coach.rows, i => 'loading' in i && !i.loading)
     await coach.unfollow('jane')
     unbind()
-    equal(coach.error.get(), commonMessages.get().error5xx)
+    equal(getErrorText(coach.error), commonMessages.get().error5xx)
     equal(coach.busy.get(), undefined)
     notEqual(await loadFeed('jane'), undefined)
   })

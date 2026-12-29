@@ -1,5 +1,5 @@
 import { LoguxUndoError } from '@logux/client'
-import { atom, computed } from 'nanostores'
+import { atom, computed, type ReadableAtom } from 'nanostores'
 
 import { getEnvironment, onEnvironment } from './environment.ts'
 import { currentTime } from './lib/date.ts'
@@ -117,10 +117,35 @@ export function getIssueURL(title: string, debug: string): string {
  *
  * Validation errors from server, failing server or network error.
  */
-export class UserFacingError extends Error {
-  constructor(text: string, opts?: ErrorOptions) {
-    super(text, opts)
+export class UserFacingError<Key extends string = string> extends Error {
+  static is(thrown: unknown, code?: string): thrown is UserFacingError {
+    return (
+      thrown instanceof UserFacingError &&
+      (code === undefined || thrown.code === code)
+    )
+  }
+
+  code: string
+  i18n: ReadableAtom<string>
+  constructor(serverText: string)
+  constructor(
+    messages: ReadableAtom<Record<NoInfer<Key>, string>>,
+    key: Key,
+    opts?: ErrorOptions
+  )
+  constructor(
+    source: ReadableAtom<Record<Key, string>> | string,
+    key?: Key,
+    opts?: ErrorOptions
+  ) {
+    let i18n =
+      typeof source === 'string'
+        ? atom(source)
+        : computed(source, messages => messages[key!])
+    super(i18n.get(), opts)
     this.name = 'UserFacingError'
+    this.code = typeof source === 'string' ? source : key!
+    this.i18n = i18n
   }
 }
 
@@ -261,22 +286,22 @@ export function isNoDomainError(error: unknown): boolean {
 
 type PopularErrors = 202 | 400 | 401 | 403 | 404 | 451
 
-export function errorToMessage(error: unknown): string {
-  if (!(error instanceof Error)) {
-    return String(error)
-  } else if (isNoDomainError(error)) {
-    return commonMessages.get().domainError
-  } else if (HTTPStatusError.is(error)) {
-    if (
-      error.response.length > 2 &&
-      error.response.length < 100 &&
-      !error.response.includes('<html') &&
-      !error.response.startsWith('{')
-    ) {
-      return error.response.replace(/^\w/, letter => letter.toUpperCase())
-    } else {
-      let messages = commonMessages.get()
-      if (error.status >= 500 && error.status <= 599) {
+export function errorToMessage(error: unknown): ReadableAtom<string> {
+  if (UserFacingError.is(error) && error.message) return error.i18n
+  return computed(commonMessages, messages => {
+    if (!(error instanceof Error)) {
+      return String(error)
+    } else if (isNoDomainError(error)) {
+      return messages.domainError
+    } else if (HTTPStatusError.is(error)) {
+      if (
+        error.response.length > 2 &&
+        error.response.length < 100 &&
+        !error.response.includes('<html') &&
+        !error.response.startsWith('{')
+      ) {
+        return error.response.replace(/^\w/, letter => letter.toUpperCase())
+      } else if (error.status >= 500 && error.status <= 599) {
         return messages.error5xx
       } else {
         let key = `error${error.status as PopularErrors}` as const
@@ -286,16 +311,16 @@ export function errorToMessage(error: unknown): string {
           return messages.errorOther({ status: error.status })
         }
       }
+    } else if (error instanceof ParseError) {
+      return messages.parseError
+    } else if (NetworkError.is(error)) {
+      return messages.networkError
+    } else if (error.name === 'QuotaExceededError') {
+      return messages.quotaError
+    } else {
+      return error.message || messages.unknownError
     }
-  } else if (error instanceof ParseError) {
-    return commonMessages.get().parseError
-  } else if (NetworkError.is(error)) {
-    return commonMessages.get().networkError
-  } else if (error.name === 'QuotaExceededError') {
-    return commonMessages.get().quotaError
-  } else {
-    return error.message || commonMessages.get().unknownError
-  }
+  })
 }
 
 /**

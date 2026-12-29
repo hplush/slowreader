@@ -101,7 +101,7 @@
         <Button
           icon={mdiCloudDownloadOutline}
           onclick={() => {
-            if (confirm(t.get().rebuildWarning)) {
+            if (confirm($t.rebuildWarning)) {
               page.resetDatabase()
             }
           }}
@@ -115,7 +115,7 @@
           color="dangerous"
           icon={mdiTrashCanOutline}
           onclick={() => {
-            if (confirm(t.get().deleteWarning)) {
+            if (confirm($t.deleteWarning)) {
               signOut()
             }
           }}

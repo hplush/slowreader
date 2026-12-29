@@ -24,6 +24,7 @@ import {
   cleanClient,
   expectRequest,
   expectWarning,
+  getErrorText,
   mockRequest,
   openTestPopup,
   startClient,
@@ -246,7 +247,7 @@ describe('account popup', () => {
     })
 
     await popup.signInAgain()
-    equal(popup.signInError.get(), 'Server is down')
+    equal(getErrorText(popup.signInError), 'Server is down')
     equal(popup.signingIn.get(), false)
 
     void popup.signInAgain()

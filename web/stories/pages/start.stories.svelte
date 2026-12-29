@@ -3,7 +3,8 @@
     pages,
     serverInfo,
     commonMessages as t,
-    wrapperState
+    wrapperState,
+    UserFacingError
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
@@ -44,7 +45,7 @@
         .password.set(
           'PDn2M6eYaGPcG5eBC231rdJ8xJB34EryNVzP1xSjadrHbViwxHNeJ4CSEa5T18YhFT'
         )
-      pages.start().signError.set(t.get().invalidCredentials)
+      pages.start().signError.set(new UserFacingError(t, 'invalidCredentials'))
     }}
     route="start"
     user={false}
@@ -57,7 +58,7 @@
   <Scene
     oninit={() => {
       pages.start().usePassword.set(true)
-      pages.start().signError.set(t.get().passkeyNoPrf)
+      pages.start().signError.set(new UserFacingError(t, 'passkeyNoPrf'))
     }}
     route="start"
     user={false}

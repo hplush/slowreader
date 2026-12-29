@@ -2,12 +2,7 @@ import { nanoid } from 'nanoid'
 import { atom, computed, type ReadableAtom } from 'nanostores'
 
 import { loadAccount } from './account.ts'
-import {
-  errorToMessage,
-  isRemoteError,
-  UserFacingError,
-  warn
-} from './errors.ts'
+import { isRemoteError, UserFacingError, warn } from './errors.ts'
 import { type FeedValue, getFeedReading, loadFeed } from './feed.ts'
 import { downloadArticle } from './full-text.ts'
 import { nowInSeconds } from './lib/date.ts'
@@ -339,7 +334,7 @@ function toPageUrl(input: string): string {
   let url = URL.parse(/^[a-z][\w+.-]*:/i.test(text) ? text : `https://${text}`)
   // Chrome allows spaces in the domain
   if (!url || /\s/.test(text) || !/^https?:$/.test(url.protocol)) {
-    throw new UserFacingError(laterMessages.get().notUrl)
+    throw new UserFacingError(laterMessages, 'notUrl')
   }
   return url.href
 }
@@ -416,7 +411,7 @@ export async function addSharedLinks(urls: string[]): Promise<string[]> {
     try {
       await addLaterPost(task, url)
     } catch (e) {
-      if (!(e instanceof UserFacingError) && !isRemoteError(e)) warn(e)
+      if (!UserFacingError.is(e) && !isRemoteError(e)) warn(e)
       if (!isOnline()) break
       await addPost(
         toLaterPost(
@@ -437,7 +432,7 @@ export interface LaterAdding {
   adding: ReadableAtom<boolean>
   already: ReadableAtom<boolean>
   destroy(): void
-  failure: ReadableAtom<string | undefined>
+  failure: ReadableAtom<unknown>
 }
 
 export function createLaterAdding(): LaterAdding {
@@ -445,7 +440,7 @@ export function createLaterAdding(): LaterAdding {
   let $added = atom(false)
   let $adding = atom(false)
   let $already = atom(false)
-  let $failure = atom<string | undefined>()
+  let $failure = atom<unknown>()
   return {
     async add(url) {
       $added.set(false)
@@ -458,10 +453,10 @@ export function createLaterAdding(): LaterAdding {
         $already.set(result === 'already')
       } catch (e) {
         if (e instanceof Error && e.name === 'AbortError') return false
-        if (!(e instanceof UserFacingError) && !isRemoteError(e)) {
+        if (!UserFacingError.is(e) && !isRemoteError(e)) {
           warn(e)
         }
-        $failure.set(errorToMessage(e))
+        $failure.set(e)
       } finally {
         $adding.set(false)
       }

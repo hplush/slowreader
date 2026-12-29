@@ -14,6 +14,7 @@
   import { getPopupLink } from '../stores/url-router.ts'
   import Announce from '../ui/announce.svelte'
   import Button from '../ui/button.svelte'
+  import ErrorText from '../ui/error-text.svelte'
   import Error from '../ui/error.svelte'
   import Feed from '../ui/feed/index.svelte'
   import Loader from '../ui/loader.svelte'
@@ -61,7 +62,9 @@
       </Stack>
     </Stack>
     {#if $failure || $already}
-      <Error align="end">{$failure ?? $t.already}</Error>
+      <Error align="end">
+        {#if $failure}<ErrorText error={$failure} />{:else}{$t.already}{/if}
+      </Error>
     {/if}
     <Announce text={$added ? $t.saved : ''} />
     {#if $loading}

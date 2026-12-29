@@ -18,6 +18,7 @@
     paletteMessages as t
   } from '@slowreader/core'
   import { jumpTo } from 'keyux'
+  import { computed } from 'nanostores'
 
   import { HOTKEYS } from '../lib/hotkeys.ts'
   import { PAGE_ICONS } from '../lib/page-icons.ts'
@@ -27,18 +28,20 @@
   import Hotkey from './hotkey.svelte'
   import Icon from './icon.svelte'
 
-  let palette = createPalette([
-    ...($clientUpdate === 'available'
-      ? [{ id: 'update', run: updateClient, title: $aboutMessages.update }]
-      : []),
-    {
-      id: 'hotkeys',
-      run() {
-        hotkeysOpened.set(true)
-      },
-      title: $t.hotkeys
-    }
-  ])
+  let palette = createPalette(
+    computed([aboutMessages, t, clientUpdate], (about, messages, update) => [
+      ...(update === 'available'
+        ? [{ id: 'update', run: updateClient, title: about.update }]
+        : []),
+      {
+        id: 'hotkeys',
+        run() {
+          hotkeysOpened.set(true)
+        },
+        title: messages.hotkeys
+      }
+    ])
+  )
   let { actions, found, query, recent } = palette
 
   const ICONS: Record<string, string> = {
@@ -60,7 +63,7 @@
     $query.trim() === ''
       ? [
           { rows: $recent, title: $t.recent },
-          { rows: actions, title: $t.actions }
+          { rows: $actions, title: $t.actions }
         ].filter(group => group.rows.length > 0)
       : [{ rows: $found, title: undefined }]
   )
@@ -175,7 +178,7 @@
                 <span class="palette_reading">
                   {$commonMessages[row.reading]}
                 </span>
-              {:else if actions.includes(row) && row.id in HOTKEYS}
+              {:else if $actions.includes(row) && row.id in HOTKEYS}
                 <Hotkey hotkey={HOTKEYS[row.id as keyof typeof HOTKEYS]} />
               {/if}
             </div>

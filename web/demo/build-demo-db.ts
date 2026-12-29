@@ -219,7 +219,7 @@ for (let [title, feeds] of Object.entries(sources)) {
       success(`Added ${feed.title}`)
     } catch (e) {
       if (!isRemoteError(e)) throw e
-      warning(`Skipped ${feed.url}: ${errorToMessage(e)}`)
+      warning(`Skipped ${feed.url}: ${errorToMessage(e).get()}`)
       // The feed is saved before its posts
       let broken = await loadFeedByUrl(url)
       if (broken) await deleteFeed(broken.id)
@@ -268,7 +268,7 @@ delete storage['slowreader:cacheMediaReading']
 delete storage['slowreader:userId']
 for (let failed of refreshErrors.get()) {
   if ('feed' in failed) {
-    warning(`Skipped ${failed.feed.url}: ${errorToMessage(failed.error)}`)
+    warning(`Skipped ${failed.feed.url}: ${errorToMessage(failed.error).get()}`)
     await deleteFeed(failed.feed.id)
   }
 }

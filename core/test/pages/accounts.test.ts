@@ -43,6 +43,7 @@ import {
   cleanClient,
   expectRequest,
   expectWarning,
+  getErrorText,
   getPopup,
   mockRequest,
   openPage,
@@ -548,7 +549,7 @@ describe('accounts page', () => {
 
     page.input.set('not a server')
     await page.submit()
-    equal(page.error.get(), accountsMessages.get().invalidServer)
+    equal(getErrorText(page.error), accountsMessages.get().invalidServer)
     deepEqual(page.step.get(), {
       field: 'server',
       service: 'mastodon',
@@ -564,7 +565,7 @@ describe('accounts page', () => {
 
     page.input.set('localhost')
     await page.submit()
-    equal(page.error.get(), accountsMessages.get().invalidServer)
+    equal(getErrorText(page.error), accountsMessages.get().invalidServer)
 
     equal(page.mastodonServers[0], 'mastodon.social')
     expectRequest(
@@ -572,7 +573,7 @@ describe('accounts page', () => {
     ).andRespond(404)
     await page.signInTo('mas.to')
     equal(page.input.get(), 'mas.to')
-    equal(page.error.get(), accountsMessages.get().oldMastodon)
+    equal(getErrorText(page.error), accountsMessages.get().oldMastodon)
 
     equal(page.mastodonServers[0], 'mastodon.social')
     expectRequest(
@@ -580,27 +581,27 @@ describe('accounts page', () => {
     ).andRespond(404)
     await page.signInTo('mas.to')
     equal(page.input.get(), 'mas.to')
-    equal(page.error.get(), accountsMessages.get().oldMastodon)
+    equal(getErrorText(page.error), accountsMessages.get().oldMastodon)
 
     page.input.set('old.example.com')
     expectRequest(
       'https://old.example.com/.well-known/oauth-authorization-server'
     ).andRespond(404)
     await page.submit()
-    equal(page.error.get(), accountsMessages.get().oldMastodon)
+    equal(getErrorText(page.error), accountsMessages.get().oldMastodon)
 
     respond('https://old.example.com/.well-known/oauth-authorization-server', {
       ...MASTODON_METADATA,
       code_challenge_methods_supported: ['plain']
     })
     await page.submit()
-    equal(page.error.get(), accountsMessages.get().oldMastodon)
+    equal(getErrorText(page.error), accountsMessages.get().oldMastodon)
 
     expectRequest(
       'https://old.example.com/.well-known/oauth-authorization-server'
     ).andFail()
     await page.submit()
-    equal(page.error.get(), commonMessages.get().networkError)
+    equal(getErrorText(page.error), commonMessages.get().networkError)
 
     expectRequest(
       'https://old.example.com/.well-known/oauth-authorization-server'
@@ -801,7 +802,7 @@ describe('accounts page', () => {
 
     page.input.set('not handle')
     await page.submit()
-    equal(page.error.get(), accountsMessages.get().invalidHandle)
+    equal(getErrorText(page.error), accountsMessages.get().invalidHandle)
     deepEqual(page.step.get(), {
       field: 'handle',
       service: 'bluesky',
@@ -811,16 +812,16 @@ describe('accounts page', () => {
     page.input.set('@user.bsky.social')
     expectRequest(resolve).andRespond(400)
     await page.submit()
-    equal(page.error.get(), accountsMessages.get().unknownHandle)
+    equal(getErrorText(page.error), accountsMessages.get().unknownHandle)
 
     respond(resolve, {})
     await page.submit()
-    equal(page.error.get(), accountsMessages.get().unknownHandle)
+    equal(getErrorText(page.error), accountsMessages.get().unknownHandle)
 
     respond(resolve, { did: 'did:plc:user' })
     respond('https://plc.directory/did:plc:user', { service: [] })
     await page.submit()
-    equal(page.error.get(), accountsMessages.get().unknownHandle)
+    equal(getErrorText(page.error), accountsMessages.get().unknownHandle)
 
     respond(resolve, { did: 'did:plc:user' })
     respond('https://plc.directory/did:plc:user', {
@@ -830,7 +831,7 @@ describe('accounts page', () => {
     })
     respond('https://pds.example.com/.well-known/oauth-protected-resource', {})
     await page.submit()
-    equal(page.error.get(), accountsMessages.get().signInFailed)
+    equal(getErrorText(page.error), accountsMessages.get().signInFailed)
 
     expectRequest(resolve).andRespond(500)
     expectRequest(resolve).andRespond(500)
@@ -839,7 +840,7 @@ describe('accounts page', () => {
       () => page.submit(),
       [new HTTPStatusError(500, resolve, '', new Headers())]
     )
-    equal(page.error.get(), accountsMessages.get().signInFailed)
+    equal(getErrorText(page.error), accountsMessages.get().signInFailed)
 
     startBluesky('user.bsky.social')
     expectRequest('https://auth.example.com/oauth/par').andRespond(
@@ -1010,7 +1011,7 @@ describe('accounts page', () => {
 
     page.input.set('wrong')
     await page.submit()
-    equal(page.error.get(), 'Wrong code')
+    equal(getErrorText(page.error), 'Wrong code')
     equal(page.step.get().type, 'form')
 
     respond('https://mastodon.social/api/v1/accounts/verify_credentials', {
@@ -1127,7 +1128,7 @@ describe('accounts page with Telegram', () => {
       service: 'telegram',
       type: 'form'
     })
-    equal(page.label.get(), accountsMessages.get().codeFromApp)
+    equal(page.label.get(), 'codeFromApp')
     page.input.set('12345')
     await page.submit()
     await waitAccountPopup()
@@ -1301,7 +1302,7 @@ describe('accounts page with Telegram', () => {
     await page.scan('telegram')
     equal(testTelegram.destroyed.length, 3)
     equal(page.step.get().type, 'form')
-    equal(page.error.get(), accountsMessages.get().tooManyAttempts)
+    equal(getErrorText(page.error), accountsMessages.get().tooManyAttempts)
 
     // Unsupported step ends the sign in
     testTelegram.answers.requestQrCodeAuthentication = moveTo(
@@ -1313,6 +1314,6 @@ describe('accounts page with Telegram', () => {
     moveTo('WaitRegistration')()
     await setTimeout(10)
     equal(page.step.get().type, 'form')
-    equal(page.error.get(), accountsMessages.get().telegramOfficialApp)
+    equal(getErrorText(page.error), accountsMessages.get().telegramOfficialApp)
   })
 })

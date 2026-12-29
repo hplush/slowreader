@@ -10,7 +10,7 @@ import { busyDuring } from './busy.ts'
 import { onClient } from './client.ts'
 import { nowInSeconds } from './lib/date.ts'
 import { followNetworkUse } from './lib/network.ts'
-import { viewOf, waitLoading } from './lib/stores.ts'
+import { textOf, viewOf, waitLoading } from './lib/stores.ts'
 import { createSyncedSetting, syncSettings } from './lib/synced-setting.ts'
 import type { LoaderName } from './loader/index.ts'
 import { commonMessages } from './messages/index.ts'
@@ -326,7 +326,7 @@ onClient(() =>
       syncedSettingsLoading,
       () => ({ createdAt: nowInSeconds() })
     )
-    void busyDuring(commonMessages.get().loadingData, () =>
+    void busyDuring(textOf(commonMessages, 'loadingData'), () =>
       waitLoading(syncedSettingsLoading)
     )
     return unbind

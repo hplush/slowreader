@@ -34,7 +34,7 @@ import {
   unlockDataKey,
   WrongPasswordError
 } from './lib/keys.ts'
-import { waitLoading } from './lib/stores.ts'
+import { textOf, waitLoading } from './lib/stores.ts'
 import {
   createWithPrf,
   filterAssertion,
@@ -191,10 +191,7 @@ export async function signInByPasskey(
       getServerUrl()
     )
   } catch (e) {
-    if (
-      e instanceof UserFacingError &&
-      e.message === SIGN_IN_ERRORS.unknownPasskey
-    ) {
+    if (UserFacingError.is(e, SIGN_IN_ERRORS.unknownPasskey)) {
       env.signalPasskeys({ credentialId: result.response.id, type: 'unknown' })
     }
     throw e
@@ -372,10 +369,7 @@ export async function reauthByPassword(
       getServerUrl()
     )
   } catch (e) {
-    if (
-      e instanceof UserFacingError &&
-      e.message === REAUTH_ERRORS.wrongProof
-    ) {
+    if (UserFacingError.is(e, REAUTH_ERRORS.wrongProof)) {
       throw new WrongPasswordError()
     }
     throw e
@@ -477,7 +471,7 @@ export async function forgetLocalData(): Promise<void> {
  */
 export function signOut(): Promise<void> {
   return busyDuring(
-    commonMessages.get().signingOut,
+    textOf(commonMessages, 'signingOut'),
     async () => {
       if (hasCloud.get()) {
         let session = getEnvironment().getSession()

@@ -3,6 +3,7 @@ import { type CrossTabClient, loadValue } from '@logux/client'
 import type { SqlStore } from '@nanostores/sql'
 import {
   atom,
+  computed,
   effect,
   onMount,
   type ReadableAtom,
@@ -206,6 +207,17 @@ export function viewOf<Source, Value>(
   })
   result.set = write
   return result
+}
+
+/**
+ * `busyDuring()` takes it instead of `messages.get().key`, since user can change
+ * the language, while the loader is on the screen.
+ */
+export function textOf<Key extends string>(
+  messages: ReadableAtom<Record<NoInfer<Key>, string>>,
+  key: Key
+): ReadableAtom<string> {
+  return computed(messages, values => values[key])
 }
 
 /**
