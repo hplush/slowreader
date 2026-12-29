@@ -46,6 +46,7 @@
   <Scene
     oninit={() => {
       pages.signUp().credentials.set(testCredentials())
+      pages.signUp().signingUp.set(true)
     }}
     passkeys={false}
     route="signUp"
@@ -83,14 +84,14 @@
 </Story>
 
 <Story
-  name="Password Saved Dark"
+  name="Passkey Saved Dark"
   asChild
   parameters={{ layout: 'fullscreen', themes: { themeOverride: 'dark' } }}
 >
   <Scene
     oninit={() => {
       pages.signUp().credentials.set(testCredentials())
-      pages.signUp().step.set({ type: 'password' })
+      pages.signUp().step.set({ provider: 'Apple Passwords', type: 'passkey' })
       pages.signUp().saved.set(true)
     }}
     route="signUp"

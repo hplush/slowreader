@@ -6,6 +6,8 @@
     mediaErrors,
     mediaStatistics,
     NetworkError,
+    organizeMessages,
+    ParseError,
     refreshErrors,
     refreshStatistics,
     refreshStatus,
@@ -21,6 +23,15 @@
     component: RefreshPopup,
     title: 'Popups/Refresh'
   })
+
+  const HTTP_ERRORS: [status: number, response: string][] = [
+    [202, ''],
+    [400, ''],
+    [400, 'getaddrinfo ENOTFOUND example.com'],
+    [403, ''],
+    [418, ''],
+    [451, '']
+  ]
 </script>
 
 <Story name="Initial" asChild parameters={{ layout: 'fullscreen' }}>
@@ -123,8 +134,8 @@
       refreshStatus.set('refreshing')
       manyDeadFeeds.set(true)
       refreshStatistics.set({
-        errorFeeds: 2,
-        errorRequests: 2,
+        errorFeeds: 13,
+        errorRequests: 13,
         foundFast: 15,
         foundSlow: 2,
         initializing: false,
@@ -154,6 +165,21 @@
             title:
               'Veryveryverylongfeedtitletooverflowthelistinthepopupcontentareaattheleftpfthepage'
           })
+        },
+        ...HTTP_ERRORS.map(([status, response]) => ({
+          error: new HTTPStatusError(
+            status,
+            'https://example.com/feed',
+            response,
+            new Headers()
+          ),
+          feed: testFeed()
+        })),
+        { error: new ParseError('Unexpected end'), feed: testFeed() },
+        { error: new Error(''), feed: testFeed() },
+        {
+          error: new UserFacingError(organizeMessages.get().extractStopped),
+          feed: testFeed()
         }
       ])
       mediaErrors.set([

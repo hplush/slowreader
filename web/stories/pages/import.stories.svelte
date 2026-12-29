@@ -47,7 +47,7 @@
         ['https://example.com/feed1.xml', 'unloadable'],
         ['https://example.com/feed2.xml', 'unknown'],
         ['https://example.com/feed3.xml', 'exists'],
-        ['https://example.com/feed3.xml', 'exists']
+        ['https://example.com/page.html', 'noFeeds']
       ])
     }}
     route="import"

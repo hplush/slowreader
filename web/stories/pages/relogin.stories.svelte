@@ -23,7 +23,12 @@
   globals={{ viewport: { value: 'mobile2' } }}
   parameters={{ layout: 'fullscreen' }}
 >
-  <Scene route="relogin">
+  <Scene
+    oninit={() => {
+      pages.relogin().usePassword.set(true)
+    }}
+    route="relogin"
+  >
     <ReloginPage page={pages.relogin()} />
   </Scene>
 </Story>

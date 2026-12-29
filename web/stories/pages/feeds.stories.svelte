@@ -418,7 +418,7 @@
       intro: null,
       media: [
         { alt: 'Photo', type: 'image', url: imgExample },
-        { alt: 'Video', poster: imgExample, type: 'video', url: videoExample },
+        { poster: imgExample, type: 'video', url: videoExample },
         {
           alt: 'GIF',
           poster: imgExample,

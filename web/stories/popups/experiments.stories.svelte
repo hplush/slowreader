@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { type Experiment, pages } from '@slowreader/core'
+  import { aboutMessages, type Experiment, pages } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
   import { atom } from 'nanostores'
 
@@ -53,18 +53,18 @@
         experiments: atom([
           {
             experiment: experiment('errors', 'Send error counts', false),
-            hint: 'Sending'
+            hint: aboutMessages.get().experimentSending
           },
           {
             experiment: experiment(
               'long',
               'Veryveryverylongexperimenttitletooverflowthelistinthepopupcontentarea with few more words after it'
             ),
-            hint: '1234 records'
+            hint: aboutMessages.get().experimentRecordsCount(1234)
           },
           {
             experiment: experiment('telegram', 'Telegram connection log'),
-            hint: 'Enabled'
+            hint: aboutMessages.get().experimentEnabled
           },
           {
             experiment: experiment('video', 'New video player', false),

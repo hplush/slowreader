@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { busy } from '@slowreader/core'
+  import { benchmarkMessages, busy, commonMessages } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import BusyPage from '../../pages/busy.svelte'
@@ -24,7 +24,7 @@
 <Story name="Label" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
     oninit={() => {
-      busy.set({ label: 'Creating database' })
+      busy.set({ label: commonMessages.get().creatingDatabase })
     }}
   >
     <BusyPage />
@@ -35,7 +35,7 @@
   <Scene
     oninit={() => {
       busy.set({
-        label: 'Filling db with benchmark data',
+        label: benchmarkMessages.get().creatingData,
         progress: 0.72
       })
     }}
@@ -49,7 +49,7 @@
     oninit={() => {
       busy.set({
         blocking: true,
-        label: 'Uploading your data to the cloud',
+        label: commonMessages.get().uploadingData,
         progress: 0.4
       })
     }}

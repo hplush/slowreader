@@ -13,12 +13,13 @@
     title: 'Popups/Feeds'
   })
 
-  const OLD = Math.round(currentTime() / 1000) - 100 * 86400
+  const NOW = Math.round(currentTime() / 1000)
+  const OLD = NOW - 100 * 86400
 
   const ROUTE = {
     hash: 'feeds=1',
     params: {
-      q: 'habr category:code reading:useful liked:<30 seen:>37 last:>45',
+      q: 'habr category:code reading:useful liked:<30 disliked:>20 seen:>37 last:>45',
       sort: '-seen'
     },
     route: 'allFeeds' as const
@@ -53,6 +54,12 @@
       popup = popups.feeds('1')
     }}
     route={ROUTE}
+    reactions={Array.from({ length: 10 }, (_, i) => ({
+      at: NOW,
+      feedId: 'habr',
+      id: `dislike-${i}`,
+      type: 'dislike'
+    }))}
     seen={{ habr: 40 }}
   >
     <AllFeedsPage page={pages.allFeeds()} />

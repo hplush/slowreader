@@ -142,7 +142,7 @@
       full: `<p>The post number ${number} of the thread</p>`,
       merged: number !== 3,
       originId: `thread-${number}`,
-      publishedAt: 1600000000 + [0, 45, 3 * 3600, 2 * 86400][number - 1]!,
+      publishedAt: 1600000000 + [0, 0, 3 * 3600, 2 * 86400][number - 1]!,
       reading: 'slow',
       threadId: 'thread-1',
       url: `https://mastodon.social/@Mastodon/${number}`,
@@ -446,14 +446,14 @@
 <Story name="Broken Images" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
     feeds={[FEED]}
-    oninit={open()}
+    oninit={open(false, '')}
     posts={[
       {
         author: {
           avatar: 'https://example.invalid/avatar.png',
           title: 'Jane Doe'
         },
-        feedId: 'feed',
+        feedId: null,
         full:
           '<p>Images failed to load</p>' +
           '<img src="https://example.invalid/text.png" alt="">',
@@ -461,6 +461,7 @@
           { type: 'image', url: 'https://example.invalid/image.png' },
           { type: 'image', url: 'https://example.invalid/unsized.png' }
         ],
+        later: 1600000000,
         mediaSizes: [{ height: 480, width: 1920 }],
         preview: {
           image: 'https://example.invalid/preview.png',
@@ -551,7 +552,8 @@
             name: 'annual-report-of-the-very-long-company-name-2026-final.pdf',
             type: 'application/pdf',
             url: 'https://example.com/report.pdf'
-          }
+          },
+          { type: 'application/zip', url: 'https://example.com/archive.zip' }
         ],
         mediaSizes: [
           { height: 441, width: 700 },
@@ -892,6 +894,7 @@
             url: imgExample
           }
         ],
+        quoted: { missing: true },
         reading: 'slow',
         url: 'https://mastodon.social/@Mastodon/2',
         warning: `Movie spoilers ${EMOJI}`
@@ -919,7 +922,18 @@
         url: 'slowreader:coach'
       },
       { id: 'noisy', reading: 'fast', title: 'Noisy News' },
-      { id: 'mixed', keptAt: 1600000001, title: 'Mixed Blog' }
+      { id: 'mixed', keptAt: 1600000001, title: 'Mixed Blog' },
+      { id: 'filtered', title: 'Filtered Blog' }
+    ]}
+    filters={[
+      {
+        action: 'delete',
+        changedAt: 1600000001,
+        feedId: 'filtered',
+        id: 'ads',
+        priority: 100,
+        query: '"#ad"'
+      }
     ]}
     oninit={open(true, COACH_FEED)}
     posts={[
@@ -928,7 +942,8 @@
         loaderData: JSON.stringify({
           feeds: [
             { action: 'unfollow', id: 'noisy', title: 'Noisy News' },
-            { action: 'filter', id: 'mixed', title: 'Mixed Blog' }
+            { action: 'filter', id: 'mixed', title: 'Mixed Blog' },
+            { action: 'filter', id: 'filtered', title: 'Filtered Blog' }
           ],
           type: 'suggestions'
         }),

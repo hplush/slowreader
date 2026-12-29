@@ -50,13 +50,16 @@
     passkey('Work laptop', 'Google Password Manager', true)
   ]
 
+  // Name needs messages, which are not ready yet, when the module is loaded
+  type NamelessSession = Omit<SessionItem, 'name'>
+
   function session(
     id: string,
     method: SessionItem['method'],
     online: boolean,
     current = false,
     usedAt = new Date('2026-09-20T10:00:00Z')
-  ): SessionItem {
+  ): NamelessSession {
     let [browser = '', os = ''] = id.split('|')
     return {
       browser,
@@ -64,7 +67,6 @@
       current,
       id,
       method,
-      name: browser ? `${browser} on ${os}` : 'Unknown device',
       online,
       os,
       usedAt
@@ -87,15 +89,24 @@
 
   function withLists(
     passkeys: PasskeyItem[] | undefined,
-    sessions: SessionItem[] | undefined
+    sessions: NamelessSession[] | undefined
   ): CloudPage {
+    let t = cloudMessages.get()
     return {
       ...pages.cloud(),
       passkeys: atom(
         passkeys ? { status: 'ready', value: passkeys } : { status: 'loading' }
       ),
       sessions: atom(
-        sessions ? { status: 'ready', value: sessions } : { status: 'loading' }
+        sessions
+          ? {
+              status: 'ready',
+              value: sessions.map(i => ({
+                ...i,
+                name: i.browser ? t.device(i) : t.unknownDevice
+              }))
+            }
+          : { status: 'loading' }
       ),
       suggestSecondPasskey: atom(passkeys?.length === 1 && !passkeys[0]!.synced)
     }
@@ -132,6 +143,7 @@
   <Scene
     oninit={() => {
       pages.cloud().reauth.set({ passwordOnly: false, type: 'addPasskey' })
+      pages.cloud().reauthing.set(true)
     }}
     route="cloud"
   >
@@ -198,6 +210,33 @@
     route="cloud"
   >
     <CloudPageComponent page={withLists(PASSKEYS, SESSIONS)} />
+  </Scene>
+</Story>
+
+<Story name="Password Steps" asChild parameters={{ layout: 'fullscreen' }}>
+  <Scene route="cloud">
+    <CloudPageComponent
+      page={{
+        ...withLists(PASSKEYS, SESSIONS),
+        reauth: atom({ passwordOnly: false, type: 'newPassword' })
+      }}
+    />
+    <CloudPageComponent
+      page={{
+        ...withLists(PASSKEYS, SESSIONS),
+        passkeyOnly: atom(true),
+        reauth: atom({ passwordOnly: false, type: 'newPassword' })
+      }}
+    />
+    <CloudPageComponent
+      page={{
+        ...withLists(PASSKEYS, SESSIONS),
+        firstPassword: atom(true),
+        newPassword: atom(
+          'PDn2M6eYaGPcG5eBC231rdJ8xJB34EryNVzP1xSjadrHbViwxHNeJ4CSEa5T18YhFT'
+        )
+      }}
+    />
   </Scene>
 </Story>
 

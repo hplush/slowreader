@@ -38,6 +38,7 @@
           '# Spanish media\n(has:photo or has:video) and lang:es\nand not ("svelte" or "react")'
       },
       { action: 'fast', id: 'c', priority: 300, query: 'include(text)' },
+      { action: 'fast', id: 'g', priority: 400, query: 'title:"meme"' },
       {
         action: 'delete',
         feedId: 'news',

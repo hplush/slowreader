@@ -1,12 +1,22 @@
 <script lang="ts" module>
-  import { type NewFilter, type Popup, popups } from '@slowreader/core'
+  import {
+    type FilterPopup,
+    filtersMessages,
+    type NewFilter,
+    type NewSample,
+    type Popup,
+    popups,
+    type ReactionType
+  } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
   import type { StoryContext } from 'storybook/internal/types'
   import { waitFor } from 'storybook/test'
 
   import FilterPopupComponent from '../../popups/filter.svelte'
+  import Textarea from '../../ui/textarea.svelte'
   import LoadedPopup from '../loaded-popup.svelte'
   import Scene from '../scene.svelte'
+  import Section from '../section.svelte'
 
   let { Story } = defineMeta({
     component: FilterPopupComponent,
@@ -27,8 +37,53 @@
       id: 'broken',
       priority: 200,
       query: 'include(svelte)'
+    },
+    {
+      action: 'fast',
+      feedId: 'blog',
+      id: 'memes',
+      priority: 10,
+      query: 'title:"meme"'
+    },
+    {
+      action: 'slow',
+      feedId: 'blog',
+      id: 'releases',
+      priority: 20,
+      query: 'title:"release"'
     }
   ]
+
+  const REACTIONS: ReactionType[] = ['like', 'open', 'dislike']
+
+  const SAMPLES: NewSample['post'][] = [
+    { intro: 'New phone', title: 'Sponsored: phone' },
+    { intro: 'Funny picture', title: 'Meme of the day' },
+    { intro: 'What is new', title: 'Release notes' },
+    { title: 'Svelte 6' }
+  ]
+
+  const WRONG_QUERIES = [
+    '# Only comment',
+    '"erid" or "#ad',
+    '"erid" or ""',
+    '"erid" "#ad"',
+    '"erid" or',
+    '("erid" or "#ad"',
+    '"erid" or "#ad")',
+    'ad.name:"erid"',
+    'title:',
+    'has:cat',
+    'length:500',
+    `${'('.repeat(21)}"a"${')'.repeat(21)}`,
+    Array.from({ length: 101 }, () => '"a"').join(' or '),
+    `"a"${' '.repeat(2000)}`
+  ]
+
+  function getError(popup: FilterPopup, query: string): string | undefined {
+    popup.query.set(query)
+    return popup.queryError.get()
+  }
 
   async function waitForCheck({ canvasElement }: StoryContext): Promise<void> {
     await waitFor(
@@ -61,19 +116,31 @@
     posts={[
       { feedId: 'blog', id: 'post-1', title: 'Sponsored: new phone' },
       { feedId: 'blog', id: 'post-2', title: 'Svelte 6' },
-      { feedId: 'blog', id: 'post-3', title: 'Release notes' }
+      {
+        feedId: 'blog',
+        id: 'post-3',
+        reading: 'fast',
+        title: 'Release notes'
+      },
+      {
+        feedId: 'blog',
+        id: 'post-4',
+        reading: 'slow',
+        title: 'Meme of the day'
+      }
     ]}
-    reactions={[
-      { at: 1, feedId: 'blog', id: 'like', type: 'like' },
-      { at: 1, feedId: 'blog', id: 'dislike', type: 'dislike' },
-      { at: 1, feedId: 'blog', id: 'open', type: 'open' }
-    ]}
+    reactions={REACTIONS.flatMap(type => {
+      return SAMPLES.map((_, i) => ({
+        at: 1,
+        feedId: 'blog',
+        id: `${type}-${i}`,
+        type
+      }))
+    })}
     route="feeds"
-    samples={[
-      { id: 'like', post: { title: 'Svelte 6' } },
-      { id: 'dislike', post: { title: 'Sponsored: new phone' } },
-      { id: 'open', post: { intro: 'Code with #ad inside' } }
-    ]}
+    samples={REACTIONS.flatMap(type => {
+      return SAMPLES.map((post, i) => ({ id: `${type}-${i}`, post }))
+    })}
   >
     {#if popup}
       <LoadedPopup {popup}>
@@ -116,5 +183,25 @@
         <FilterPopupComponent popup={loadedPopup} />
       {/snippet}
     </LoadedPopup>
+  </Scene>
+</Story>
+
+<Story name="Errors" asChild>
+  <Scene route="filters">
+    <Section stack width={300}>
+      {#each WRONG_QUERIES as query (query)}
+        <LoadedPopup popup={popups.filter('new:global')}>
+          {#snippet loaded(loadedPopup)}
+            <Textarea
+              error={getError(loadedPopup, query)}
+              font="mono"
+              label={filtersMessages.get().query}
+              oninput={() => {}}
+              value={query}
+            />
+          {/snippet}
+        </LoadedPopup>
+      {/each}
+    </Section>
   </Scene>
 </Story>

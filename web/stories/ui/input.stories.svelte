@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import { accountsMessages } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import Input from '../../ui/input.svelte'
@@ -8,6 +9,17 @@
     component: Input,
     title: 'UI/Input'
   })
+
+  function getCodeLabels(): string[] {
+    let accounts = accountsMessages.get()
+    return [
+      accounts.codeField,
+      accounts.codeFromSms,
+      accounts.codeFromCall,
+      accounts.codeFromFragment,
+      accounts.emailCodeField
+    ]
+  }
 </script>
 
 <script lang="ts">
@@ -34,6 +46,11 @@
   <Section main stack width={200}>
     <Input label="Base" required />
     <Input error="The value is wrong" label="Wrong" required value="Wrong" />
+  </Section>
+  <Section stack width={300}>
+    {#each getCodeLabels() as label (label)}
+      <Input {label} value="12345" />
+    {/each}
   </Section>
 </Story>
 

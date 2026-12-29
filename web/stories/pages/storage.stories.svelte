@@ -45,6 +45,8 @@
     }}
     route="storage"
   >
-    <StoragePage page={storagePage()} />
+    <StoragePage
+      page={{ ...storagePage(), size: atom<number | undefined>() }}
+    />
   </Scene>
 </Story>

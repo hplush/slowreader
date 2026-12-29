@@ -18,6 +18,9 @@
   })
 
   const NOW = Math.round(currentTime() / 1000)
+  const YESTERDAY = Math.round(
+    new Date(currentTime() - 86400 * 1000).setHours(10, 0, 0, 0) / 1000
+  )
 
   const ICON =
     'data:image/svg+xml,' +
@@ -73,6 +76,7 @@
       {
         avatar: ICON,
         id: 'news',
+        loader: 'releases',
         title: 'Example News',
         url: 'https://example.com/news.atom'
       },
@@ -83,7 +87,7 @@
     }}
     reactions={[
       {
-        at: 1600000000,
+        at: YESTERDAY,
         feedId: 'news',
         id: 'old',
         type: 'like',

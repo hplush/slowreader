@@ -1,6 +1,7 @@
 <script lang="ts" module>
   import { currentTime, laterMessages, pages } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
+  import { atom } from 'nanostores'
 
   import LaterPage from '../../pages/later.svelte'
   import Scene from '../scene.svelte'
@@ -60,7 +61,7 @@
     ]}
     route="later"
   >
-    <LaterPage page={pages.later()} />
+    <LaterPage page={{ ...pages.later(), already: atom(true) }} />
   </Scene>
 </Story>
 

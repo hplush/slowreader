@@ -79,30 +79,36 @@
 
   const MASTODON_API = 'https://mastodon.social/api/v1/accounts'
 
-  const STATUSES = [1, 2, 3].map(id => ({
-    account: {
-      acct: 'jane',
-      avatar: '',
-      display_name: 'Jane',
-      id: 'jane',
-      url: 'https://mastodon.social/@jane',
-      username: 'jane'
-    },
-    card: null,
-    content: `<p>Post number ${id}</p>`,
-    created_at: new Date(currentTime() - id * 86400 * 1000).toISOString(),
-    edited_at: null,
-    id: `${id}`,
-    in_reply_to_account_id: null,
-    in_reply_to_id: null,
-    media_attachments: [],
-    poll: null,
-    reblog: null,
-    sensitive: false,
-    spoiler_text: '',
-    uri: `https://mastodon.social/users/jane/statuses/${id}`,
-    url: `https://mastodon.social/@jane/${id}`
-  }))
+  const JANE = {
+    acct: 'jane',
+    avatar: '',
+    display_name: 'Jane',
+    id: 'jane',
+    url: 'https://mastodon.social/@jane',
+    username: 'jane'
+  }
+
+  const [WEEKLY_STATUSES, MONTHLY_STATUSES] = [2, 20].map(days => {
+    return [1, 2, 3].map(id => ({
+      account: JANE,
+      card: null,
+      content: `<p>Post number ${id}</p>`,
+      created_at: new Date(
+        currentTime() - id * days * 86400 * 1000
+      ).toISOString(),
+      edited_at: null,
+      id: `${id}`,
+      in_reply_to_account_id: null,
+      in_reply_to_id: null,
+      media_attachments: [],
+      poll: null,
+      reblog: null,
+      sensitive: false,
+      spoiler_text: '',
+      uri: `https://mastodon.social/users/jane/statuses/${id}`,
+      url: `https://mastodon.social/@jane/${id}`
+    }))
+  })
 
   const ACCOUNTS = [
     {
@@ -221,7 +227,12 @@
 
 <Story name="Added Loading" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
-    feeds={[{ loader: 'atom', url: 'https://example.com/news.atom' }]}
+    feeds={[
+      { id: 'news', loader: 'atom', url: 'https://example.com/news.atom' }
+    ]}
+    oninit={() => {
+      suggested.set({ news: 'unfollow' })
+    }}
     responses={[['https://example.com/news.atom', { loading: true }]]}
   >
     <LoadedPopup popup={popups.feed('https://example.com/news.atom')}>
@@ -235,7 +246,16 @@
 <Story name="Added Loading More" asChild parameters={{ layout: 'fullscreen' }}>
   <Scene
     accounts={ACCOUNTS}
-    feeds={[{ loader: 'mastodon', url: 'https://mastodon.social/@jane' }]}
+    feeds={[
+      {
+        id: 'jane',
+        loader: 'mastodon',
+        url: 'https://mastodon.social/@jane'
+      }
+    ]}
+    oninit={() => {
+      suggested.set({ jane: 'toFun' })
+    }}
     responses={[
       [
         'https://mastodon.social/@jane',
@@ -246,13 +266,16 @@
       [
         `${MASTODON_API}/lookup?acct=jane`,
         {
-          body: JSON.stringify(STATUSES[0]!.account),
+          body: JSON.stringify(JANE),
           contentType: 'application/json'
         }
       ],
       [
         `${MASTODON_API}/jane/statuses?exclude_replies=true`,
-        { body: JSON.stringify(STATUSES), contentType: 'application/json' }
+        {
+          body: JSON.stringify(WEEKLY_STATUSES),
+          contentType: 'application/json'
+        }
       ],
       [
         `${MASTODON_API}/jane/statuses?exclude_replies=true&max_id=3`,
@@ -335,11 +358,15 @@
       {
         accountId: 'account-work',
         categoryId: null,
+        id: 'jane',
         loader: 'mastodon',
         reading: null,
         url: 'https://mastodon.social/@jane'
       }
     ]}
+    oninit={() => {
+      suggested.set({ jane: 'filter' })
+    }}
     responses={[
       [
         'https://mastodon.social/@jane',
@@ -350,13 +377,16 @@
       [
         `${MASTODON_API}/lookup?acct=jane`,
         {
-          body: JSON.stringify(STATUSES[0]!.account),
+          body: JSON.stringify(JANE),
           contentType: 'application/json'
         }
       ],
       [
         `${MASTODON_API}/jane/statuses?exclude_replies=true`,
-        { body: JSON.stringify(STATUSES), contentType: 'application/json' }
+        {
+          body: JSON.stringify(MONTHLY_STATUSES),
+          contentType: 'application/json'
+        }
       ]
     ]}
   >

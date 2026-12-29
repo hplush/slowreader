@@ -1,5 +1,6 @@
 <script lang="ts" module>
   import { mdiCheck } from '@mdi/js'
+  import { cloudMessages } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import Button from '../../ui/button.svelte'
@@ -11,6 +12,21 @@
     component: Status,
     title: 'UI/Status'
   })
+
+  function getSyncStatuses(): string[] {
+    let cloud = cloudMessages.get()
+    return [
+      cloud.disconnectedStatus,
+      cloud.connectingStatus,
+      cloud.connectingAfterWaitStatus,
+      cloud.receivingStatus,
+      cloud.sendingStatus,
+      cloud.sendingAfterWaitStatus,
+      cloud.synchronizedAfterWaitStatus,
+      cloud.wrongCredentialsStatus,
+      cloud.errorStatus({ details: 'Server is down' })
+    ]
+  }
 </script>
 
 <Story name="Base" asChild>
@@ -31,5 +47,10 @@
       <Status icon={mdiCheck} joined="start">Joined</Status>
       <Button joined="end" size="wide">Button</Button>
     </Stack>
+  </Section>
+  <Section stack width={300}>
+    {#each getSyncStatuses() as status (status)}
+      <Status label={cloudMessages.get().status}>{status}</Status>
+    {/each}
   </Section>
 </Story>

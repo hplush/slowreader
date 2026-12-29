@@ -155,7 +155,7 @@
   <Scene
     oninit={() => {
       refreshStatus.set('done')
-      syncStatus.set('disconnected')
+      syncStatus.set('wrongCredentials')
     }}
     route="add"
   >
@@ -302,7 +302,7 @@
     oninit={() => {
       refreshStatus.set('error')
       showUsageBalance.set(true)
-      addUsage(30, 20)
+      addUsage(40, 20)
     }}
   >
     <Navbar />

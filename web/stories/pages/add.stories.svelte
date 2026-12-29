@@ -126,7 +126,7 @@
 </Story>
 
 <Story name="URL Error" asChild parameters={{ layout: 'fullscreen' }}>
-  <Scene route={{ params: { url: 'not a URL' }, route: 'add' }}>
+  <Scene route={{ params: { url: 'ftp://example.com' }, route: 'add' }}>
     <AddPage page={pages.add()} />
   </Scene>
 </Story>
