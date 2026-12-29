@@ -4,6 +4,7 @@
     "path": [
       "dist/**/*",
       "!dist/ui",
+      "!dist/??/**",
       "!dist/assets/locale-*.js",
       "!dist/index.html",
       "!dist/landing/**",
@@ -18,7 +19,7 @@
       "!dist/demo.{json,sqlite}",
       "!dist/icon-*.{png,svg}",
       "!dist/apple-touch-icon.png",
-      "!dist/og.jpg",
+      "!dist/og*.jpg",
       "!dist/og/**",
       "!dist/releases/**",
       "!dist/rss/**",

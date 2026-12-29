@@ -12,7 +12,15 @@ const LANDINGS = {
 // Header repeats the hero buttons and images have no Markdown URL yet
 const SKIP = new Set(['header', 'picture', 'script', 'style', 'svg'])
 
-const VOID = new Set(['br', 'hr', 'img', 'input', 'link', 'meta', 'source'])
+export const VOID = new Set([
+  'br',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'source'
+])
 
 const INLINE = new Set(['b', 'em', 'i', 'span'])
 
@@ -23,6 +31,9 @@ const BLOCKS: Record<string, [string, string]> = {
   h3: ['### ', '']
 }
 
+export const HTML_TOKENS =
+  /<!--[\s\S]*?-->|<(\/?)([a-z][\w-]*)((?:[^>"]|"[^"]*")*)>|[^<]+/gi
+
 const ENTITIES: Record<string, string> = {
   amp: '&',
   gt: '>',
@@ -31,7 +42,7 @@ const ENTITIES: Record<string, string> = {
   quot: '"'
 }
 
-function decode(text: string): string {
+export function decode(text: string): string {
   return text.replace(
     /&(#x?)?(\w+);/g,
     (entity, code: string | undefined, name: string) => {
@@ -48,7 +59,7 @@ function attr(attributes: string, name: string): string | undefined {
   return value && decode(value)
 }
 
-function collapse(text: string): string {
+export function collapse(text: string): string {
   return text.replace(/\s+/g, ' ').trim()
 }
 
@@ -75,7 +86,7 @@ export function htmlToMarkdown(html: string): string {
   }
 
   for (let [token, closing, tag, attributes = ''] of body.matchAll(
-    /<!--[\s\S]*?-->|<(\/?)([a-z][\w-]*)((?:[^>"]|"[^"]*")*)>|[^<]+/gi
+    HTML_TOKENS
   )) {
     let name = tag?.toLowerCase()
     if (skip) {

@@ -6,8 +6,10 @@ import { docPages, docs } from './vite/docs.ts'
 import { footer } from './vite/footer.ts'
 import { images } from './vite/images.ts'
 import { inlineCss } from './vite/inline-css.ts'
+import { localePages, locales } from './vite/locales.ts'
 import { landingsMarkdown } from './vite/markdown.ts'
 import { og } from './vite/og.ts'
+import { getLocalPath, parsePage } from './vite/pages.ts'
 import { releasePages, releases } from './vite/releases.ts'
 
 export default defineConfig({
@@ -22,6 +24,7 @@ export default defineConfig({
         'rss/rss.html',
         'og/og.html',
         ...docPages,
+        ...localePages,
         ...releasePages
       ],
       output: {
@@ -54,6 +57,7 @@ export default defineConfig({
   plugins: [
     docs(),
     footer(),
+    locales(),
     images(),
     inlineCss(),
     landingsMarkdown(),
@@ -65,18 +69,9 @@ export default defineConfig({
       // nginx and the server serve every page’s dir by index.html
       generateBundle(options, bundle) {
         for (let file of Object.values(bundle)) {
-          if (file.fileName === 'root/root.html') {
-            file.fileName = 'index.html'
-          } else if (file.fileName === 'og/og.html') {
-            file.fileName = 'og/index.html'
-          } else if (file.fileName === 'rss/rss.html') {
-            file.fileName = 'rss/index.html'
-          } else if (
-            /^(docs|releases)\//.test(file.fileName) &&
-            !file.fileName.endsWith('/index.html')
-          ) {
-            file.fileName = file.fileName.replace(/\.html$/, '/index.html')
-          }
+          if (!file.fileName.endsWith('.html')) continue
+          let path = getLocalPath(parsePage(file.fileName)).slice(1)
+          file.fileName = path ? `${path}/index.html` : 'index.html'
         }
       },
       name: 'page-index'

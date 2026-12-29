@@ -5,21 +5,38 @@ import { basename, join } from 'node:path'
 import Typograf from 'typograf'
 import type { Plugin } from 'vite'
 
+import { getMarkdownPath, parsePage } from './pages.ts'
+
 const DOCS = join(import.meta.dirname, '..', '..', 'docs')
 // Vite names the result file by the page path inside `landings/`
 const PAGES = join(import.meta.dirname, '..', 'docs')
 
-export const typograf = new Typograf({
-  disableRule: '*',
-  enableRule: 'common/nbsp/*',
-  locale: ['en-US']
-})
+let typografs = new Map<string, Typograf>()
 
-let sources = readdirSync(DOCS).filter(i => i.endsWith('.md'))
+export function addNonBreaking(html: string, locale: string): string {
+  let typograf = typografs.get(locale)
+  if (!typograf) {
+    let known = Typograf.hasLocale(locale)
+    typograf = new Typograf({
+      disableRule: '*',
+      enableRule: ['common/nbsp/*', ...(known ? [`${locale}/nbsp/*`] : [])],
+      locale: [...(known ? [locale] : []), 'en-US']
+    })
+    typografs.set(locale, typograf)
+  }
+  return typograf.execute(html)
+}
 
-export const docPages = sources.map(i =>
-  join(PAGES, i.replace(/\.md$/, '.html'))
-)
+export const docPages = readdirSync(DOCS)
+  .filter(i => i.endsWith('.md'))
+  .map(i => join(PAGES, i.replace(/\.md$/, '.html')))
+
+async function readSource(page: string): Promise<string> {
+  let source = join(DOCS, basename(page, '.html') + '.md')
+  let markdown = await readFile(source, 'utf8')
+  // Translation keeps there the hash of its English file
+  return markdown.replace(/^<!-- en: \w+ -->\n+/, '')
+}
 
 export function escapeXml(text: string): string {
   return text
@@ -68,10 +85,10 @@ export function docs(): Plugin {
     enforce: 'pre',
 
     async generateBundle() {
-      for (let name of sources) {
+      for (let page of docPages) {
         this.emitFile({
-          fileName: `docs/${name}`,
-          source: await readFile(join(DOCS, name), 'utf8'),
+          fileName: getMarkdownPath(parsePage(page)).slice(1),
+          source: await readSource(page),
           type: 'asset'
         })
       }
@@ -80,17 +97,20 @@ export function docs(): Plugin {
     async load(id) {
       if (!docPages.includes(id)) return null
       let template = join(import.meta.dirname, '..', 'layout', 'layout.html')
-      let source = join(DOCS, basename(id, '.html') + '.md')
       this.addWatchFile(template)
-      this.addWatchFile(source)
+      this.addWatchFile(join(DOCS, basename(id, '.html') + '.md'))
       let [layout, markdown] = await Promise.all([
         readFile(template, 'utf8'),
-        readFile(source, 'utf8')
+        readSource(id)
       ])
+      let page = parsePage(id)
       let title = markdown.match(/^# (.+)$/m)?.[1] ?? basename(id, '.html')
       return replaceTemplate(layout, {
-        content: typograf.execute(parser.parse(markdown, { async: false })),
-        markdown: `/docs/${basename(id, '.html')}.md`,
+        content: addNonBreaking(
+          parser.parse(markdown, { async: false }),
+          page.locale
+        ),
+        markdown: getMarkdownPath(page),
         title
       })
     },

@@ -35,6 +35,7 @@ export function images(): Plugin {
   let widths = new Map<string, number[]>()
   let heights = new Map<string, number>()
   let screenshots = new Map<string, number[]>()
+  let ratios = new Map<string, number>()
 
   async function variants(
     source: string,
@@ -89,8 +90,9 @@ export function images(): Plugin {
             .filter(file => file.endsWith('.webp'))
             .map(async file => {
               let source = join(SCREENSHOTS, file)
-              let { width } = await sharp(source).metadata()
+              let { height, width } = await sharp(source).metadata()
               let name = file.replace(/\.webp$/, '')
+              ratios.set(name, height / width)
               let sizes = []
               for (let size = width; size >= 320; size /= 1.2) {
                 sizes.push(Math.round(size))
@@ -132,14 +134,23 @@ export function images(): Plugin {
       async handler(page, { filename }) {
         let html = await replaceTopColor(page, dirname(filename))
         for (let [, file] of html.matchAll(
-          /\.\.\/screenshots\/([\w-]+\.webp)/g
+          /\.\.\/screenshots\/([\w.-]+\.webp)/g
         )) {
           if (!existsSync(join(SCREENSHOTS, file!))) {
             throw new Error(`Run pnpm -F landings screenshots to make ${file}`)
           }
         }
+        // Translated screen has another height
         html = html.replace(
-          /srcset="\.\.\/screenshots\/([\w-]+)\.webp"/g,
+          /<(?:img|source)(?:[^>"]|"[^"]*")*?"\.\.\/screenshots\/([\w.-]+)\.webp"(?:[^>"]|"[^"]*")*>(?:\s*<img(?:[^>"]|"[^"]*")*>)?/g,
+          (tags: string, name: string) => {
+            let width = Number(/\swidth="(\d+)"/.exec(tags)?.[1])
+            let height = Math.round(width * ratios.get(name)!)
+            return tags.replace(/(\sheight=")\d+/, `$1${height}`)
+          }
+        )
+        html = html.replace(
+          /srcset="\.\.\/screenshots\/([\w.-]+)\.webp"/g,
           (_: string, name: string) => {
             let srcset = screenshots
               .get(name)!

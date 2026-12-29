@@ -1,15 +1,15 @@
 import type { Plugin } from 'vite'
 
-const LANDINGS = ['root/root.html', 'rss/rss.html']
+const LANDINGS = /^(root\/root|rss\/rss)\..*html$/
 
 export function inlineCss(): Plugin {
   return {
     enforce: 'post',
 
     generateBundle(options, bundle) {
-      for (let name of LANDINGS) {
-        let landing = bundle[name]
-        if (!landing || landing.type !== 'asset') continue
+      let inlined = new Set<string>()
+      for (let [name, landing] of Object.entries(bundle)) {
+        if (!LANDINGS.test(name) || landing.type !== 'asset') continue
         landing.source = landing.source
           .toString()
           .replace(
@@ -17,11 +17,12 @@ export function inlineCss(): Plugin {
             (link, file: string) => {
               let css = bundle[file]
               if (!css || css.type !== 'asset') return link
-              delete bundle[file]
+              inlined.add(file)
               return `<style>${css.source.toString()}</style>`
             }
           )
       }
+      for (let file of inlined) delete bundle[file]
     },
     name: 'inline-css'
   }
