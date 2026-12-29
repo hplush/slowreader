@@ -73,7 +73,7 @@
         grid-row: 1;
         grid-column: 3;
         margin: 0;
-        margin-inline: var(--navbar-balance-inset);
+        margin-inline: var(--navbar-balance-inset) var(--base-radius);
         margin-top: 0.5rem;
       }
     }

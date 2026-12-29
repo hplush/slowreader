@@ -310,6 +310,17 @@
 </Story>
 
 <Story
+  name="Dark Mobile"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen', themes: { themeOverride: 'dark' } }}
+>
+  <Scene>
+    <Navbar />
+  </Scene>
+</Story>
+
+<Story
   name="Tablet"
   asChild
   globals={{ viewport: { value: 'tablet' } }}

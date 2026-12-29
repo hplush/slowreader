@@ -261,7 +261,6 @@
       }
 
       @media (--no-desktop) {
-        corner-shape: round;
         border-radius: var(--toolbar-button-radius);
 
         &.is-color-accent[aria-pressed='true'] {
@@ -320,7 +319,6 @@
 
       @media (--no-desktop) {
         min-height: var(--toolbar-button-height);
-        corner-shape: inherit;
         border-radius: inherit;
 
         .popup-button.is-short & {

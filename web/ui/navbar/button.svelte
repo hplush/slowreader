@@ -108,13 +108,28 @@
         box-sizing: border-box;
         width: auto;
         height: var(--control-height);
-
-        /* Tap area is bigger than the hover background */
-        border: var(--slider-padding) solid transparent;
+        margin-block: auto;
         border-radius: var(--toolbar-button-radius);
-        corner-shape: round;
-        background-clip: padding-box;
         pointer-events: auto;
+
+        /* Tap on the panel edge must not go to the post under it */
+        &::after {
+          position: absolute;
+          inset: calc(-1 * var(--slider-padding)) 0;
+          content: '';
+        }
+
+        &.is-icon {
+          margin-inline-end: var(--slider-padding);
+
+          &::after {
+            inset-inline-end: calc(-1 * var(--slider-padding));
+          }
+        }
+
+        &:not(.is-icon):first-of-type::after {
+          inset-inline-start: calc(-1 * var(--slider-padding));
+        }
       }
 
       &:hover:not([aria-current='page']),

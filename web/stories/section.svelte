@@ -139,8 +139,7 @@
       @media (--no-desktop) {
         padding: var(--toolbar-padding);
         background: var(--toolbar-color);
-        corner-shape: round;
-        border-radius: calc(0.5 * var(--toolbar-height));
+        border-radius: calc(var(--base-radius) + var(--toolbar-padding));
       }
     }
   }

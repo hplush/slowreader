@@ -242,9 +242,8 @@
         margin: 0;
         scrollbar-width: none;
         background: var(--toolbar-color);
-        corner-shape: round;
-        border-radius: calc(0.5 * var(--toolbar-height));
-        box-shadow: var(--float-box-shadow);
+        border-radius: calc(var(--base-radius) + var(--toolbar-padding));
+        box-shadow: var(--toolbar-shadow);
         pointer-events: auto;
 
         &:not(:has(*)) {

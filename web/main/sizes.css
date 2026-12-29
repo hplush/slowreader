@@ -36,7 +36,7 @@
     --toolbar-button-height: calc(
       var(--toolbar-height) - 2 * var(--toolbar-padding)
     );
-    --toolbar-button-radius: calc(0.5 * var(--toolbar-button-height));
+    --toolbar-button-radius: var(--base-radius);
     --bottom-panel-height: calc(
       var(--toolbar-height) + 0.5rem + max(0.5rem, var(--safe-bottom))
     );

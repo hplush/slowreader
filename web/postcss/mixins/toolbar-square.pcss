@@ -1,11 +1,12 @@
 @define-mixin toolbar-square {
-  --toolbar-button-radius: calc(0.3 * var(--toolbar-height));
+  --toolbar-button-radius: calc(
+    var(--base-radius) + var(--toolbar-padding)
+  );
   --toolbar-pressed-color: transparent;
 
   background: var(--toolbar-color);
-  corner-shape: round;
   border-radius: var(--toolbar-button-radius);
-  box-shadow: var(--float-box-shadow);
+  box-shadow: var(--toolbar-shadow);
 
   &:active {
     box-shadow: var(--toolbar-pressed-shadow);

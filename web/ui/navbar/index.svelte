@@ -224,8 +224,7 @@
       }
 
       @media (--no-desktop) {
-        --control-height: var(--toolbar-height);
-        --toolbar-button-radius: calc(0.5 * var(--toolbar-height));
+        --control-height: var(--toolbar-button-height);
         --slider-padding: var(--toolbar-padding);
         --navbar-gap: min(0.5rem, 0.02 * var(--popup-size));
         --navbar-side-padding: min(1rem, 0.04 * var(--popup-size));
@@ -287,6 +286,8 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-column: 3;
+        padding-block: var(--slider-padding);
+        padding-inline-start: var(--slider-padding);
       }
     }
 
@@ -308,11 +309,11 @@
       }
 
       @media (--no-desktop) {
-        inset-inline-end: calc(-1 * var(--control-height));
+        inset-inline-end: calc(
+          -1 * var(--slider-padding) - var(--control-height)
+        );
         background: var(--toolbar-color);
-        corner-shape: round;
-        border-radius: calc(0.5 * var(--toolbar-height));
-        box-shadow: var(--float-box-shadow);
+        box-shadow: var(--toolbar-shadow);
       }
     }
 
@@ -347,11 +348,15 @@
       }
 
       @media (--no-desktop) {
-        corner-shape: round;
-        border-radius: calc(0.5 * var(--toolbar-height));
+        width: calc(50% - 0.5 * var(--slider-padding));
+
+        .navbar.is-fast & {
+          inset-inline-start: calc(50% + 0.5 * var(--slider-padding));
+        }
 
         .navbar.is-other & {
-          inset-inline-start: calc(100% + var(--slider-padding));
+          inset-inline-start: 100%;
+          width: var(--control-height);
         }
       }
     }
@@ -364,6 +369,7 @@
       @media (--no-desktop) {
         @mixin toolbar-square;
 
+        --control-height: var(--toolbar-height);
         --slider-padding: 0rem;
       }
     }
