@@ -7,7 +7,7 @@
   } from '@slowreader/core'
   import type { Snippet } from 'svelte'
 
-  import { hotkeyHint, HOTKEYS } from '../../lib/hotkeys.ts'
+  import { hotkeyHint, HOTKEYS, menuHotkeys } from '../../lib/hotkeys.ts'
   import { focusGroup } from '../../lib/tab-stop.ts'
   import Clickable from '../clickable.svelte'
   import Icon from '../icon.svelte'
@@ -69,6 +69,7 @@
         {href}
         role="menuitem"
         tabindex={-1}
+        {...$hotkeyHint(current ? undefined : $menuHotkeys[href], 'inline')}
       >
         <span class="navbar-category_text">{name}</span>
         {#if closed && number}
@@ -155,6 +156,8 @@
     .navbar-category_link {
       @mixin clickable;
 
+      --hint-display: var(--near-hint-display, none);
+
       position: relative;
       display: flex;
       flex-grow: 1;
@@ -196,8 +199,9 @@
     }
 
     .navbar-category_number {
+      order: 1;
       padding-inline-start: 0.5rem;
-      margin-inline: auto -0.375rem;
+      margin-inline-end: -0.375rem;
       font: var(--tertiary-font);
 
       .navbar-category_link:not([aria-current='page']):active & {
@@ -218,6 +222,8 @@
 
     .navbar-category_text {
       display: block;
+      flex-grow: 1;
+      flex-shrink: 1;
       font: var(--secondary-font);
 
       .navbar-category_link:not([aria-current='page']):active & {

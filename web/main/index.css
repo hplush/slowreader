@@ -120,6 +120,12 @@ html.is-quiet-cursor {
     top: calc(50% - 0.5rem);
   }
 
+  &[data-hint-place='inline']::after {
+    position: static;
+    flex-shrink: 0;
+    margin-inline-start: 0.5rem;
+  }
+
   &:not([data-hint-place='corner'])::after {
     @mixin global-hint;
   }

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
+  import { hotkeyHint, menuHotkeys } from '../../lib/hotkeys.ts'
   import Clickable from '../clickable.svelte'
   import Icon from '../icon.svelte'
   import NavbarDot from './dot.svelte'
@@ -38,7 +39,13 @@
   tabindex={-1}
   title={name && name.length > 15 ? name : null}
 >
-  <span class="navbar-item_cap">
+  <span
+    class="navbar-item_cap"
+    {...$hotkeyHint(
+      href && !current ? $menuHotkeys[href] : undefined,
+      'inline'
+    )}
+  >
     {#if icon}
       <div class="navbar-item_icon">
         <Icon path={icon} />
@@ -113,6 +120,8 @@
     }
 
     .navbar-item_cap {
+      --hint-display: var(--near-hint-display, none);
+
       box-sizing: border-box;
       display: flex;
       align-items: center;
@@ -149,6 +158,8 @@
     }
 
     .navbar-item_number {
+      order: 1;
+      padding-inline-start: 0.5rem;
       margin-inline-end: -0.375rem;
       font: var(--tertiary-font);
       color: var(--secondary-text-color);

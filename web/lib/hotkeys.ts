@@ -1,6 +1,13 @@
-import { disableHotkeyHints } from '@slowreader/core'
+import {
+  disableHotkeyHints,
+  layoutType,
+  nextMenuRoute,
+  previousMenuRoute
+} from '@slowreader/core'
 import { getHotKeyHint, hotkeyMacCompat, type Transformer } from 'keyux'
 import { computed } from 'nanostores'
+
+import { getURL } from '../stores/url-router.ts'
 
 export const macCompat = hotkeyMacCompat()
 
@@ -53,9 +60,24 @@ export const hotkeyHint = computed(
   disabled =>
     (
       hotkey: string | undefined,
-      place: 'above' | 'below' | 'corner' | 'end'
+      place: 'above' | 'below' | 'corner' | 'end' | 'inline'
     ): object => {
       if (disabled || !hotkey) return {}
       return { 'data-hint': getHint(hotkey), 'data-hint-place': place }
     }
+)
+
+/**
+ * Menu items find their hint by own URL. With thousands of feeds, comparing
+ * routes in every item is slow.
+ */
+export const menuHotkeys = computed(
+  [layoutType, nextMenuRoute, previousMenuRoute],
+  (layout, next, previous) => {
+    let hotkeys: Record<string, string> = {}
+    if (layout !== 'desktop') return hotkeys
+    if (previous) hotkeys[getURL(previous)] = HOTKEYS.previousFeed
+    if (next) hotkeys[getURL(next)] = HOTKEYS.nextFeed
+    return hotkeys
+  }
 )

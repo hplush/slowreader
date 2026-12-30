@@ -7,6 +7,7 @@ To move around the app:
 - Command palette by <kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd> on Mac) or the button at the bottom of the menu. Type a few letters to open any feed, category, or settings, or to run an action, like checking for new posts.
 - <kbd>↑</kbd> and <kbd>↓</kbd> move between posts, <kbd>←</kbd> and <kbd>→</kbd> between the menu, posts, and the opened post.
 - <kbd>Alt</kbd> + <kbd>U</kbd> opens Useful, <kbd>Alt</kbd> + <kbd>N</kbd> opens Fun, <kbd>Alt</kbd> + <kbd>M</kbd> opens feeds and settings.
+- <kbd>Alt</kbd> + <kbd>↑</kbd> and <kbd>Alt</kbd> + <kbd>↓</kbd> open the previous and next feed.
 
 To read posts:
 

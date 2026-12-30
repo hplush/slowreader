@@ -420,6 +420,11 @@
       padding: 0.25rem 0.375rem 2.25rem 0.375rem;
       margin-top: -0.25rem;
       overflow-y: auto;
+
+      /* Focus in the menu moves by ↑ and ↓, so Alt+↑ and Alt+↓ are noise */
+      :root:has(:focus-visible) &:not(:has(:focus-visible)) {
+        --near-hint-display: block;
+      }
     }
 
     .navbar_bottom {
