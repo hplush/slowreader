@@ -1,6 +1,6 @@
 #!/bin/bash
-# Release new version: move unreleased-changes/ to CHANGELOG.md, tag,
-# wait for the image, sign it by hardware key, and deploy it to our server.
+# Release the version from pnpm prepare-release: tag it, wait for the image,
+# sign it by hardware key, and deploy it to our server.
 #
 # Run it outside Dev Container.
 #
@@ -39,11 +39,6 @@ action() {
 error() {
   printf "$RED%s$RESET\n" "$1" >&2
   exit 1
-}
-ask() {
-  printf "$YELLOW"
-  read -r "${@:2}" -p "$1" ANSWER
-  printf "$GRAY"
 }
 deploy() {
   step "Waiting for the verifier"
@@ -113,8 +108,10 @@ fi
 # Fixes are cherry-picked to release branch to skip unreleased features
 if [ "${1:-}" = "fix" ]; then
   BRANCH=release
-else
+elif [ -z "${1:-}" ]; then
   BRANCH=main
+else
+  error "Usage: ./scripts/release.sh [fix]"
 fi
 if [ "$(git -C "$ROOT" branch --show-current)" != "$BRANCH" ]; then
   error "Switch to $BRANCH branch"
@@ -123,6 +120,19 @@ if [ -n "$(git -C "$ROOT" status --porcelain)" ]; then
   error "Commit or stash changes first"
 fi
 git -C "$ROOT" pull --ff-only
+
+VERSION=$(sed -n "s/^export const VERSION = '\(.*\)'$/\1/p" "$ROOT/api/index.ts")
+if git -C "$ROOT" rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
+  error "$VERSION was already released, run pnpm prepare-release${1:+ $1} in Dev Container"
+fi
+if [ -n "$(find "$ROOT/unreleased-changes" -name '*.md' ! -name README.md)" ]; then
+  error "Move unreleased-changes/ to $VERSION in CHANGELOG.md and run pnpm prepare-release${1:+ $1} in Dev Container"
+fi
+for file in "$ROOT"/CHANGELOG*.md; do
+  if ! grep -qxF "## $VERSION" "$file"; then
+    error "${file##*/} has no $VERSION, run pnpm prepare-release${1:+ $1} in Dev Container"
+  fi
+done
 
 # It is not a CVE database check: Node.js marks releases with security fixes,
 # so a newer one in the same line means that our version has known issues
@@ -139,25 +149,22 @@ fi
 success "Node.js $NODE has no newer security release"
 
 if [ "$BRANCH" = "main" ]; then
-  step "Waiting for staging to deploy $(git -C "$ROOT" rev-parse --short HEAD)"
+  git -C "$ROOT" push -q origin main
+  HEAD=$(git -C "$ROOT" rev-parse HEAD)
+  step "Waiting for staging to deploy ${HEAD:0:8}"
+  TRIES=0
   until [ "$(curl -fsS https://dev.slowreader.app/manifest.json | jq -r .commit)" \
-    = "$(git -C "$ROOT" rev-parse HEAD)" ]; do
+    = "$HEAD" ]; do
+    # GitHub allows only 60 requests per hour without a token
+    if [ $((TRIES % 4)) -eq 0 ]; then
+      FAILED=$(curl -fsS "https://api.github.com/repos/$REPO/actions/workflows/main.yml/runs?head_sha=$HEAD&per_page=1" \
+        | jq -r '.workflow_runs[0] | select(.conclusion != null and .conclusion != "success") | .html_url' \
+        || true)
+      [ -z "$FAILED" ] || error "Tests failed: $FAILED"
+    fi
+    TRIES=$((TRIES + 1))
     sleep 15
   done
-fi
-
-# MAJOR.DATE.PATCH
-CURRENT=$(sed -n "s/^export const VERSION = '\(.*\)'$/\1/p" "$ROOT/api/index.ts")
-IFS=. read -r MAJOR DATE PATCH <<< "$CURRENT"
-if [ "${1:-}" = "fix" ]; then
-  VERSION="$MAJOR.$DATE.$((PATCH + 1))"
-elif [ -z "${1:-}" ]; then
-  VERSION="$MAJOR.$(date -u +%Y%m%d).0"
-else
-  error "Usage: ./scripts/release.sh [fix]"
-fi
-if git -C "$ROOT" rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
-  error "$VERSION was already released, use ./scripts/release.sh fix"
 fi
 
 grep -v 'valid-before=' "$ROOT/verifier/allowed_signers" \
@@ -168,14 +175,9 @@ if [ ! -s "$WORK/key.pub" ]; then
   error "Add hardware key from verifier/allowed_signers to ssh-agent (YubiKey PIV: ssh-add -s /usr/lib64/libykcs11.so.2)"
 fi
 
-printf "$RESET"
-"$ROOT/scripts/changelog.sh" "$VERSION" "$WORK/changes.md"
-echo
-ask "Release $VERSION with these changes? [y/N] "
-[ "$ANSWER" = "y" ] || exit 1
-
-# The demo database must be in the format of the released code. Fixes keep
-# the pinned demo, since the demo workflow builds main, which can be newer.
+# The demo database must be in the format of the released code, and its
+# screenshots show new translations. Fixes keep the pinned demo, since
+# the demo workflow builds main, which can be newer.
 if [ "$BRANCH" = "main" ]; then
   DEMO=hplush/slowreader-demo
   DEMO_TOKEN=$(curl -fsS "https://ghcr.io/token?scope=repository:$DEMO:pull" \
@@ -200,26 +202,11 @@ if [ "$BRANCH" = "main" ]; then
     "$ROOT/Dockerfile"
   rm "$ROOT/Dockerfile.bak"
   git -C "$ROOT" add Dockerfile
-  git -C "$ROOT" commit --no-verify -m "Update demo database"
+  # Hooks need Dev Container tools, and we change only generated text
+  git -C "$ROOT" commit --no-verify -m "Release $VERSION version"
   success "Demo database is updated"
 fi
 
-{
-  echo "# Change Log"
-  echo
-  cat "$WORK/changes.md"
-  tail -n +2 "$ROOT/CHANGELOG.md"
-} > "$WORK/CHANGELOG.md"
-mv "$WORK/CHANGELOG.md" "$ROOT/CHANGELOG.md"
-git -C "$ROOT" rm -q --ignore-unmatch \
-  'unreleased-changes/feature-*.md' 'unreleased-changes/improvement-*.md' \
-  'unreleased-changes/security-*.md' 'unreleased-changes/fix-*.md'
-sed -i.bak "s/^export const VERSION = '.*'$/export const VERSION = '$VERSION'/" \
-  "$ROOT/api/index.ts"
-rm "$ROOT/api/index.ts.bak"
-git -C "$ROOT" add CHANGELOG.md api/index.ts
-# Hooks need Dev Container tools, and we change only generated text
-git -C "$ROOT" commit --no-verify -m "Release $VERSION version"
 git -C "$ROOT" tag -a "$VERSION" -m "$VERSION"
 RELEASED=$(git -C "$ROOT" rev-parse HEAD)
 if [ "$BRANCH" = "main" ]; then

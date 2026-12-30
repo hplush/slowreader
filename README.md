@@ -114,7 +114,7 @@ Slow Reader is a local-first app. Clients do most of the work, and the server ju
   - [`docs/development/`](./docs/development/): guides for developers.
 - [`Dockerfile`](./Dockerfile): single production image for the app and proxy, where `ROLE` environment variable chooses what to run.
 - [`infra/`](./infra/): production servers config.
-- [`unreleased-changes/`](./unreleased-changes/): changes for the next release, which `scripts/release.sh` moves to [`CHANGELOG.md`](./CHANGELOG.md).
+- [`unreleased-changes/`](./unreleased-changes/): changes for the next release, which `pnpm prepare-release` moves to [`CHANGELOG.md`](./CHANGELOG.md).
 - [`verifier/`](./verifier/): scripts to check that releases are reproducible and `slowreader.app` runs a verified release.
 - [`lint/`](./lint/): oxlint plugins with project rules.
 - [`scripts/`](./scripts/): scripts to test project and configure Google Cloud. Check the script’s descriptions for further details.
@@ -155,6 +155,7 @@ Each project has its own tools, too.
 - `pnpm -F loader-tests check-opml`: test loaders with user’s OPML RSS export.
 - `pnpm -F loader-tests test`: test loaders with different blogging platforms.
 - `pnpm changelog`: print changelog of the next release with CVEs fixed by dependencies’ updates.
+- `pnpm prepare-release`: update the version, write the changelog of the next [release](#release), and translate it with other new texts.
 - `pnpm translate`: run agent to [translate](#translations) new and changed texts.
 - `pnpm unused-messages`: check that all messages are used.
 - `pnpm update-tools`: check for Node.js, pnpm, Gradle, and Android SDK updates.
@@ -355,23 +356,23 @@ We release every week. Version is `MAJOR.DATE.PATCH` like `0.20261012.1`: `DATE`
 
 `release` branch always has the latest release.
 
-1. Run `./scripts/release.sh` outside Dev Container:
-   - Weekly release: run it without arguments from `main`. It moves `release` branch to `main`.
-   - Quick fix with all changes from `main`:
-     1. Run `git switch release && git pull && git merge --ff-only origin/main`.
-     2. Run `./scripts/release.sh fix`.
-   - Quick fix without unreleased features from `main`:
-     1. Run `git switch release && git pull`.
-     2. Run `git cherry-pick COMMIT` for every fix from `main`.
-     3. Run `./scripts/release.sh fix`. After pushing the release it merges `release` back to `main`. If merge has conflicts, resolve them and push `main`.
-2. It stops if Node.js has a newer security release in the same major version.
-3. On weekly release it compares SBOM of the previous release and staging, finds CVEs fixed by dependencies’ updates in [OSV](https://osv.dev/), Node.js and nginx changelogs, and adds them to the changelog.
-4. On weekly release it asks you to click `Run workflow` in [Demo Database workflow](./.github/workflows/demo-db.yml) and pins the new demo image. Quick fixes keep the pinned demo.
-5. It moves [`unreleased-changes/`](./unreleased-changes/) to [`CHANGELOG.md`](./CHANGELOG.md), updates the version, tags the release, and waits for the image from [release workflow](./.github/workflows/release.yml).
-6. It asks to touch the hardware key from [`verifier/allowed_signers`](./verifier/allowed_signers) to sign the image.
-7. It asks to paste the signature as a comment to `release` environment approval.
-8. It waits for [verifier](./verifier/) to check the image.
-9. It asks to open SSH in Hetzner Cloud Firewall and asks the server to deploy the version. The server checks the verifier’s signature by itself.
+1. Switch to the branch:
+   - Weekly release: `git switch main && git pull`.
+   - Quick fix with all changes from `main`: `git switch release && git pull && git merge --ff-only origin/main`.
+   - Quick fix without unreleased features from `main`: `git switch release && git pull` and `git cherry-pick COMMIT` for every fix from `main`.
+2. Run `pnpm prepare-release` in Dev Container, or `pnpm prepare-release fix` for a quick fix:
+   - It moves [`unreleased-changes/`](./unreleased-changes/) to [`CHANGELOG.md`](./CHANGELOG.md), updates the version, and [translates](#translations) new texts.
+   - On weekly release it compares SBOM of the previous release and staging, finds CVEs fixed by dependencies’ updates in [OSV](https://osv.dev/), Node.js and nginx changelogs, and adds them to the changelog.
+   - It asks you to check changes in the editor and pictures in `.translations/`, and commits them.
+   - If something failed in the middle, run it again.
+3. Run `./scripts/release.sh` outside Dev Container, or `./scripts/release.sh fix` for a quick fix. Weekly release moves `release` branch to `main`. Quick fix merges `release` back to `main`. If merge has conflicts, resolve them and push `main`.
+4. It stops if Node.js has a newer security release in the same major version, or if tests of the commit failed.
+5. On weekly release it asks you to click `Run workflow` in [Demo Database workflow](./.github/workflows/demo-db.yml) and pins the new demo image in the release commit. Quick fixes keep the pinned demo.
+6. It tags the release and waits for the image from [release workflow](./.github/workflows/release.yml).
+7. It asks to touch the hardware key from [`verifier/allowed_signers`](./verifier/allowed_signers) to sign the image.
+8. It asks to paste the signature as a comment to `release` environment approval.
+9. It waits for [verifier](./verifier/) to check the image.
+10. It asks to open SSH in Hetzner Cloud Firewall and asks the server to deploy the version. The server checks the verifier’s signature by itself.
 
 ### Translations
 

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Print changelog of the next release for pnpm changelog and release.sh.
+# Print changelog of the next release for pnpm changelog
+# and prepare-release.sh.
 
 set -euo pipefail
 shopt -s nullglob
@@ -54,8 +55,7 @@ changelog_cves() {
     | { grep -oE 'CVE-[0-9]{4}-[0-9]+' || true; } | sort -u
 }
 
-# Staging runs main, so the new SBOM is there. Release runs outside
-# Dev Container, so it must not build the SBOM by running dependencies.
+# Staging runs main, so its SBOM lists dependencies of the next release
 touch "$WORK/deps.md" "$WORK/deps.tsv"
 PREVIOUS=$(git -C "$ROOT" describe --tags --abbrev=0)
 # Generated files would hide the size of real changes
