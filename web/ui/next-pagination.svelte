@@ -63,6 +63,7 @@
     </Button>
   {/if}
   <Button
+    alwaysHint
     anchor="read-page"
     aria-controls="page"
     hotkey={HOTKEYS.readPage}

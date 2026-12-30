@@ -286,6 +286,7 @@
           $list?.some(post => !post.read && !$moved?.has(post.id))
         }
           <Button
+            alwaysHint
             anchor="read-page"
             aria-controls="page"
             hotkey={HOTKEYS.readPage}

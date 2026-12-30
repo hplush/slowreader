@@ -233,6 +233,18 @@
         <Button hotkey="alt+c" {icon} {onclick} size="icon">With hotkey</Button>
       </Stack>
     </Section>
+    <Section width={400}>
+      <Button
+        alwaysHint
+        hotkey="alt+enter"
+        {icon}
+        {onclick}
+        size="wide"
+        variant="attention"
+      >
+        Always with hotkey
+      </Button>
+    </Section>
   </Scene>
 </Story>
 
@@ -573,6 +585,18 @@
         <Button hotkey="r" {icon} {onclick} size="icon">With hotkey</Button>
         <Button hotkey="alt+c" {icon} {onclick} size="icon">With hotkey</Button>
       </Stack>
+    </Section>
+    <Section width={400}>
+      <Button
+        alwaysHint
+        hotkey="alt+enter"
+        {icon}
+        {onclick}
+        size="wide"
+        variant="attention"
+      >
+        Always with hotkey
+      </Button>
     </Section>
   </Scene>
 </Story>

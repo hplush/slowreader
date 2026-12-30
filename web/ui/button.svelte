@@ -33,6 +33,7 @@
   import Loader from './loader.svelte'
 
   let {
+    alwaysHint,
     anchor,
     children,
     color,
@@ -50,6 +51,7 @@
     | ({ href: string } & HTMLAnchorAttributes)
     | ({ href?: undefined } & HTMLButtonAttributes)
   ) & {
+    alwaysHint?: boolean
     anchor?: string
     children: Snippet
     color?: ButtonColor
@@ -72,6 +74,7 @@
   {...props}
   class={{
     'button': true,
+    'is-always-hint': alwaysHint,
     'is-attention': variant === 'attention',
     'is-big': size === 'big',
     'is-color-accent': color === 'accent',
@@ -149,6 +152,12 @@
 
       &&:active {
         box-shadow: var(--pressed-shadow);
+      }
+
+      &.is-always-hint {
+        @media (--desktop) {
+          --hint-display: block;
+        }
       }
 
       &.is-loader {
@@ -378,6 +387,24 @@
         height: 100%;
       }
 
+      .button.is-wide &[data-hint] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto minmax(max-content, 1fr);
+        gap: 0;
+
+        /* Balances the hint to keep text in the center */
+        &::before {
+          content: '';
+        }
+
+        &::after {
+          position: static;
+          grid-column: 4;
+          justify-self: end;
+          margin-inline-start: var(--control-gap);
+        }
+      }
+
       .button.is-icon & {
         width: var(--control-height);
         padding: 0;
@@ -419,6 +446,12 @@
     .button_text {
       flex-shrink: 1;
       overflow-wrap: anywhere;
+
+      .button.is-wide
+        .button_cap[data-hint]:not(.is-iconless)
+        .button_icon + & {
+        margin-inline-start: var(--control-gap);
+      }
     }
 
     .button_loader {
