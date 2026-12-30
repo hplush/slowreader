@@ -1,5 +1,5 @@
 // Finds stories, which show the message. translate.ts takes screenshots
-// of them.
+// of them, and check-message-stories.ts finds messages without a story.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'

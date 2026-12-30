@@ -6,15 +6,17 @@ on:
     branches:
       - main
     paths:
+      - 'core/messages/*/en.ts'
       - '.github/workflows/messages.yml'
   pull_request:
     paths:
+      - 'core/messages/*/en.ts'
       - '.github/workflows/messages.yml'
 permissions:
   contents: read
 jobs:
-  unused:
-    name: Find Unused
+  messages:
+    name: Find Unused or Without Story
     runs-on: ubuntu-latest
     steps:
       - name: Harden the runner
@@ -28,6 +30,7 @@ jobs:
             release-assets.githubusercontent.com:443
             objects.githubusercontent.com:443
             registry.npmjs.org:443
+            storybook.js.org:443
             tuf-repo-cdn.sigstore.dev:443
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,4 +53,4 @@ jobs:
         uses: $/.github/actions/init-node
       - name: Run script
         if: steps.should_run.outputs.should_run == 'true'
-        run: pnpm unused-messages
+        run: pnpm message-stories

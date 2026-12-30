@@ -157,7 +157,7 @@ Each project has its own tools, too.
 - `pnpm changelog`: print changelog of the next release with CVEs fixed by dependencies’ updates.
 - `pnpm prepare-release`: update the version, write the changelog of the next [release](#release), and translate it with other new texts.
 - `pnpm translate`: run agent to [translate](#translations) new and changed texts.
-- `pnpm unused-messages`: check that all messages are used.
+- `pnpm message-stories`: find messages, which are not used or not shown in any story.
 - `pnpm update-tools`: check for Node.js, pnpm, Gradle, and Android SDK updates.
 - `pnpm update-review`: run Multiocular to review updates.
 - `pnpm update-browsers`: update target browsers of web client.

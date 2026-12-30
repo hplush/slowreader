@@ -15,7 +15,7 @@
     "changelog": "./scripts/changelog.sh",
     "prepare-release": "./scripts/prepare-release.sh",
     "translate": "node ./scripts/translate.ts",
-    "unused-messages": "node scripts/check-unused-messages.ts",
+    "message-stories": "node ./scripts/check-message-stories.ts",
     "update-browsers": "node web/scripts/update-browsers.ts",
     "update-tools": "node ./scripts/update-tools.ts",
     "update-docker": "node ./scripts/update-docker.ts",
