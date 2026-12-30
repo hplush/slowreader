@@ -44,7 +44,7 @@
       --navbar-width: 0px;
     }
 
-    &.is-short-menu {
+    &:not(.is-floating-menu) {
       --toolbar-height: min(2.25rem, 0.15 * var(--popup-size));
       --toolbar-padding: var(--slider-padding);
       --bottom-panel-height: calc(

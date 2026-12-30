@@ -29,6 +29,7 @@ import {
   disableHaptics,
   disableHotkeyHints,
   fastPostsMaxAge,
+  floatingMenu,
   generalReader,
   markReadOn,
   newFeedPosts,
@@ -38,7 +39,6 @@ import {
   postLineHeight,
   remindUseful,
   removeTrackers,
-  shortMenu,
   showReadFeeds,
   showSensitiveMedia,
   showUsageBalance,
@@ -212,6 +212,9 @@ export const importPage = createPage('import', () => {
     if (settings.fastPostsMaxAge !== undefined) {
       fastPostsMaxAge.set(settings.fastPostsMaxAge)
     }
+    if (settings.floatingMenu !== undefined) {
+      floatingMenu.set(settings.floatingMenu)
+    }
     if (settings.generalReader) generalReader.set(settings.generalReader)
     if (settings.markReadOn) markReadOn.set(settings.markReadOn)
     if (settings.newFeedPosts !== undefined) {
@@ -226,9 +229,6 @@ export const importPage = createPage('import', () => {
     }
     if (settings.removeTrackers !== undefined) {
       removeTrackers.set(settings.removeTrackers)
-    }
-    if (settings.shortMenu !== undefined) {
-      shortMenu.set(settings.shortMenu)
     }
     if (settings.showReadFeeds !== undefined) {
       showReadFeeds.set(settings.showReadFeeds)

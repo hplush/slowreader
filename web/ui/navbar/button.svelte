@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { layoutType, shortMenu } from '@slowreader/core'
+  import { floatingMenu, layoutType } from '@slowreader/core'
   import type { Snippet } from 'svelte'
   import type { MouseEventHandler } from 'svelte/elements'
 
@@ -36,8 +36,8 @@
 <Clickable
   {...link}
   class={{
+    'is-floating': $floatingMenu,
     'is-icon': size === 'icon',
-    'is-short': $shortMenu,
     'navbar-button': true
   }}
   aria-current={current ? 'page' : null}
@@ -131,7 +131,7 @@
           inset-inline-start: calc(-1 * var(--slider-padding));
         }
 
-        &.is-short {
+        &:not(.is-floating) {
           &::after {
             inset-block: -0.375rem;
           }

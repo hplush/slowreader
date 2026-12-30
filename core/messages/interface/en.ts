@@ -2,6 +2,7 @@ import { i18n } from '../../i18n.ts'
 
 export const interfaceMessages = i18n('interface', {
   applicationGroup: 'Application',
+  floatingMenu: 'Floating menu',
   fontGroup: 'Font',
   haptics: 'Haptics',
   hotkeyHints: 'Hotkey hints',
@@ -19,7 +20,6 @@ export const interfaceMessages = i18n('interface', {
     'Read less, but better. Pick the font that is easy for your eyes and keeps long posts calm.',
   postFontPreviewTitle: 'Font preview',
   postFontSystem: 'System',
-  shortMenu: 'Short menu',
   systemDisabledAnimations: 'Animations are disabled in system',
   textSize: 'Text size',
   textSizeDecrease: 'Smaller text',

@@ -15,6 +15,7 @@
     customPostFont,
     disableHaptics,
     disableHotkeyHints,
+    floatingMenu,
     getLanguageName,
     i18nFormat,
     layoutType,
@@ -26,7 +27,6 @@
     postFont,
     postLineHeight,
     settingsMessages,
-    shortMenu,
     interfaceMessages as t,
     textSize,
     theme,
@@ -151,7 +151,11 @@
         ]}
       />
       {#if $layoutType !== 'desktop' && !$isIos}
-        <Switch icon={mdiDockBottom} label={$t.shortMenu} store={shortMenu} />
+        <Switch
+          icon={mdiDockBottom}
+          label={$t.floatingMenu}
+          store={floatingMenu}
+        />
       {/if}
       <Switch
         icon={mdiButtonCursor}

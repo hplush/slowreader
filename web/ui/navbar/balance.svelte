@@ -1,6 +1,6 @@
 <script lang="ts">
   import {
-    shortMenu,
+    floatingMenu,
     showUsageBalance,
     navbarMessages as t,
     trackUsage,
@@ -25,8 +25,8 @@
 
 <div
   class={{
+    'is-floating': $floatingMenu,
     'is-hidden': !$showUsageBalance || !$trackUsage,
-    'is-short': $shortMenu,
     'navbar-balance': true
   }}
 >
@@ -78,7 +78,7 @@
         margin-inline: var(--navbar-balance-inset) var(--base-radius);
         margin-top: 0.5rem;
 
-        &.is-short {
+        &:not(.is-floating) {
           margin-top: 0.4375rem;
         }
       }
@@ -140,7 +140,7 @@
         top: 0;
         translate: 0 -50%;
 
-        .navbar-balance:not(.is-short) & {
+        .navbar-balance.is-floating & {
           background: --tune-color(--toolbar-color, --balance-marker);
         }
       }

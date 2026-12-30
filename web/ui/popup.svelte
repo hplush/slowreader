@@ -3,10 +3,10 @@
   import {
     closeLastPopup,
     type FeedValue,
+    floatingMenu,
     layoutType,
     pageWarmth,
     readingWarmth,
-    shortMenu,
     commonMessages as t
   } from '@slowreader/core'
   import { flushSync, onMount, type Snippet } from 'svelte'
@@ -65,8 +65,8 @@
 <dialog
   {id}
   class={{
+    'is-floating': $floatingMenu,
     'is-neutral': reading && $readingWarmth[reading] === 'neutral',
-    'is-short': $shortMenu,
     'is-warm': reading && $readingWarmth[reading] === 'warm',
     'popup': true
   }}
@@ -220,7 +220,7 @@
         width: var(--popup-size);
         pointer-events: none;
 
-        .popup.is-short & {
+        .popup:not(.is-floating) & {
           --current-background: var(--toolbar-color);
           --toolbar-button-height: var(--toolbar-height);
 
@@ -255,7 +255,7 @@
         border-radius: calc(var(--base-radius) + var(--toolbar-padding));
         pointer-events: auto;
 
-        .popup:not(.is-short) & {
+        .popup.is-floating & {
           background: var(--toolbar-color);
           box-shadow: var(--toolbar-shadow);
         }
@@ -279,7 +279,7 @@
         margin-inline-end: auto;
         pointer-events: auto;
 
-        .popup:not(.is-short) & {
+        .popup.is-floating & {
           @mixin toolbar-circle;
         }
       }
@@ -297,7 +297,7 @@
         padding: 0.5rem min(1rem, 0.04 * var(--popup-size))
           max(0.5rem, var(--safe-bottom)) min(1rem, 0.04 * var(--popup-size));
 
-        .popup.is-short & {
+        .popup:not(.is-floating) & {
           padding-block: 0.375rem max(0.375rem, var(--safe-bottom));
         }
       }

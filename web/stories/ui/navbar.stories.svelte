@@ -5,13 +5,13 @@
     closedCategories,
     DEFAULT_REFRESH_STATISTICS,
     type FeedValue,
+    floatingMenu,
     getTables,
     hasCloud,
     mediaStatistics,
     type PostValue,
     refreshStatistics,
     refreshStatus,
-    shortMenu,
     showReadFeeds,
     showUsageBalance,
     syncStatus
@@ -322,14 +322,14 @@
 </Story>
 
 <Story
-  name="Short Mobile"
+  name="Not Floating Mobile"
   asChild
   globals={{ viewport: { value: 'mobile2' } }}
   parameters={{ layout: 'fullscreen' }}
 >
   <Scene
     oninit={() => {
-      shortMenu.set(true)
+      floatingMenu.set(false)
       refreshStatus.set('error')
       showUsageBalance.set(true)
       addUsage(40, 20)

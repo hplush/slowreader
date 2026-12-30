@@ -2,8 +2,8 @@
   import {
     COACH_FEED,
     currentTime,
+    floatingMenu,
     popups,
-    shortMenu,
     suggested
   } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
@@ -316,7 +316,7 @@
 </Story>
 
 <Story
-  name="Added Short Mobile"
+  name="Added Not Floating Mobile"
   asChild
   globals={{ viewport: { value: 'mobile2' } }}
   parameters={{ layout: 'fullscreen' }}
@@ -332,7 +332,7 @@
       }
     ]}
     oninit={() => {
-      shortMenu.set(true)
+      floatingMenu.set(false)
     }}
     reactions={[
       { at: NOW, feedId: 'hourly', id: 'liked', type: 'like' },

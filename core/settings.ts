@@ -189,7 +189,7 @@ export const disableHotkeyHints = persistentBoolean(
   'slowreader:disable-hotkey-hints'
 )
 
-export const shortMenu = persistentBoolean('slowreader:short-menu')
+export const floatingMenu = persistentBoolean('slowreader:floating-menu', true)
 
 export const viewerThumbnails = persistentBoolean(
   'slowreader:viewer-thumbnails'
@@ -340,6 +340,7 @@ export interface Settings {
   disableHaptics: StoreValue<typeof disableHaptics>
   disableHotkeyHints: StoreValue<typeof disableHotkeyHints>
   fastPostsMaxAge: StoreValue<typeof fastPostsMaxAge>
+  floatingMenu: StoreValue<typeof floatingMenu>
   generalReader: StoreValue<typeof generalReader>
   markReadOn: StoreValue<typeof markReadOn>
   newFeedPosts: StoreValue<typeof newFeedPosts>
@@ -349,7 +350,6 @@ export interface Settings {
   postLineHeight: PostLineHeight
   remindUseful: StoreValue<typeof remindUseful>
   removeTrackers: StoreValue<typeof removeTrackers>
-  shortMenu: StoreValue<typeof shortMenu>
   showReadFeeds: StoreValue<typeof showReadFeeds>
   showSensitiveMedia: StoreValue<typeof showSensitiveMedia>
   showUsageBalance: StoreValue<typeof showUsageBalance>

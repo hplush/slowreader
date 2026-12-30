@@ -6,6 +6,7 @@ import {
   client,
   customPostFont,
   fatal,
+  floatingMenu,
   getAppLink,
   hasCloud,
   layoutType,
@@ -19,7 +20,6 @@ import {
   postLineHeight,
   type Route,
   router,
-  shortMenu,
   textSize,
   theme,
   themeMode,
@@ -146,8 +146,8 @@ postLineHeight.subscribe(height => {
   root.classList.toggle('is-post-line-height-relaxed', height === 'relaxed')
 })
 
-shortMenu.subscribe(short => {
-  root.classList.toggle('is-short-menu', short)
+floatingMenu.subscribe(floating => {
+  root.classList.toggle('is-floating-menu', floating)
 })
 
 useQuietCursor.subscribe(quiet => {

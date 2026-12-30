@@ -24,6 +24,7 @@
     extensionState,
     fastPostsMaxAge,
     type FeedValue,
+    floatingMenu,
     generalReader,
     getTables,
     hasCloud,
@@ -59,7 +60,6 @@
     saveDataMode,
     seenBuffer,
     serverInfo,
-    shortMenu,
     showReadFeeds,
     showSensitiveMedia,
     showUsageBalance,
@@ -313,7 +313,7 @@
     postLineHeight.set('normal')
     customPostFont.set('')
     showSensitiveMedia.set(false)
-    shortMenu.set(false)
+    floatingMenu.set(true)
     showReadFeeds.set(false)
     openWarnings.set(false)
     removeTrackers.set(true)

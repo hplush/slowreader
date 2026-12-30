@@ -42,7 +42,7 @@ import {
   nightLock,
   openWarnings,
   removeTrackers,
-  shortMenu,
+  floatingMenu,
   showReadFeeds,
   postFont,
   postLineHeight,
@@ -140,7 +140,7 @@ describe('import page', () => {
     markReadOn.set('open')
     newFeedPosts.set(10)
     removeTrackers.set(true)
-    shortMenu.set(false)
+    floatingMenu.set(true)
     showReadFeeds.set(false)
     await cleanClient()
     restoreAll()
@@ -165,7 +165,7 @@ describe('import page', () => {
     nightLock.set({ enabled: true, from: 22, to: 6 })
     openWarnings.set(true)
     removeTrackers.set(false)
-    shortMenu.set(true)
+    floatingMenu.set(false)
     showReadFeeds.set(true)
     remindUseful.set(false)
     showUsageBalance.set(false)
@@ -206,7 +206,7 @@ describe('import page', () => {
     nightLock.set({ enabled: false, from: 23, to: 7 })
     openWarnings.set(false)
     removeTrackers.set(true)
-    shortMenu.set(false)
+    floatingMenu.set(true)
     showReadFeeds.set(false)
     remindUseful.set(true)
     showUsageBalance.set(true)
@@ -248,7 +248,7 @@ describe('import page', () => {
     deepEqual(nightLock.get(), { enabled: true, from: 22, to: 6 })
     equal(openWarnings.get(), true)
     equal(removeTrackers.get(), false)
-    equal(shortMenu.get(), true)
+    equal(floatingMenu.get(), false)
     equal(showReadFeeds.get(), true)
     equal(remindUseful.get(), false)
     equal(showUsageBalance.get(), false)
