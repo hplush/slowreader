@@ -101,7 +101,16 @@ function runAgent(prompt: string, pictures: string[] = []): void {
           '--allowedTools',
           'Read,Grep,Glob,Edit,Write'
         ],
-    { input: prompt, stdio: ['pipe', 'inherit', 'inherit'] }
+    {
+      input:
+        `${prompt}\n\n` +
+        'Nobody can answer during this run, so do not ask questions or offer ' +
+        'next steps: decide by yourself. Change only translations and the ' +
+        'list of words. If a text can not be fixed there, finish all others ' +
+        'and list the problem at the end of your answer as a short note ' +
+        'for the human review.',
+      stdio: ['pipe', 'inherit', 'inherit']
+    }
   )
   if (status !== 0) {
     print('Agent failed. Run pnpm translate again to continue', 'red')
