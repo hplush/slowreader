@@ -137,6 +137,23 @@ html.is-quiet-cursor {
   }
 }
 
+/* Tap on a text field gives :focus-visible without a real keyboard */
+html.is-only-touch:has(
+    :is(
+      input:not(
+        [type='checkbox'],
+        [type='file'],
+        [type='radio'],
+        [type='range']
+      ),
+      select,
+      textarea
+    ):focus-visible
+  )
+  [data-hint]::after {
+  display: none;
+}
+
 ::selection {
   background: var(--selection-color);
 }
