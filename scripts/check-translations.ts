@@ -121,9 +121,14 @@ function compare(
 
 type Base = Record<string, string> | string
 
+// Agents write a regular space instead of a non-breaking one
+function normalizeSpaces(text: string): string {
+  return text.replaceAll('\u00A0', ' ')
+}
+
 function joinForms(base: Base): string {
   let text = typeof base === 'string' ? base : Object.values(base).join(' | ')
-  return text.replaceAll('\n', '\\n')
+  return normalizeSpaces(text).replaceAll('\n', '\\n')
 }
 
 export function toBlock(folder: string): string {
@@ -167,7 +172,7 @@ export function parseMessages(jsonc: string): Map<string, Translated> {
   let comments = new Map(
     Array.from(jsonc.matchAll(/^ {2}\/\/ (.*)\n {2}"(\w+)":/gm), i => [
       i[2]!,
-      i[1]!
+      normalizeSpaces(i[1]!)
     ])
   )
   return new Map(
