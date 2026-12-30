@@ -131,8 +131,9 @@ function writeStyle(locale: string): void {
           `the texts yet. Read ${GUIDE}, core/messages/*/en.ts, ` +
           'landings/root/root.html, landings/rss/rss.html, and docs/*.md. ' +
           `Then write the draft of ${style} with the sections, which ` +
-          `${GUIDE} describes. Ask me about style and words, where you see ` +
-          'a few good options, with an example of each.'
+          `${GUIDE} describes. Write it in ${getName(locale)}, but keep ` +
+          '`## Style` and `## Words` titles in English. Ask me about style ' +
+          'and words, where you see a few good options, with an example of each.'
       ],
       { stdio: 'inherit' }
     )
