@@ -31,7 +31,7 @@
 
   @media (--no-desktop) {
     --navbar-padding: 0.5rem;
-    --toolbar-height: min(3.5rem, 0.15 * var(--popup-size));
+    --toolbar-height: min(3.25rem, 0.15 * var(--popup-size));
     --toolbar-padding: min(0.375rem, 0.015 * var(--popup-size));
     --toolbar-button-height: calc(
       var(--toolbar-height) - 2 * var(--toolbar-padding)
@@ -59,7 +59,7 @@
   }
 
   @media (--bigger-font), (--biggest-font) {
-    --toolbar-height: min(3.125rem, 0.15 * var(--popup-size));
+    --toolbar-height: min(2.875rem, 0.15 * var(--popup-size));
   }
 
   @media (--tablet) {
