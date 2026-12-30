@@ -189,6 +189,8 @@ export const disableHotkeyHints = persistentBoolean(
   'slowreader:disable-hotkey-hints'
 )
 
+export const shortMenu = persistentBoolean('slowreader:short-menu')
+
 export const viewerThumbnails = persistentBoolean(
   'slowreader:viewer-thumbnails'
 )
@@ -347,6 +349,7 @@ export interface Settings {
   postLineHeight: PostLineHeight
   remindUseful: StoreValue<typeof remindUseful>
   removeTrackers: StoreValue<typeof removeTrackers>
+  shortMenu: StoreValue<typeof shortMenu>
   showReadFeeds: StoreValue<typeof showReadFeeds>
   showSensitiveMedia: StoreValue<typeof showSensitiveMedia>
   showUsageBalance: StoreValue<typeof showUsageBalance>

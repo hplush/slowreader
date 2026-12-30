@@ -59,6 +59,7 @@
     saveDataMode,
     seenBuffer,
     serverInfo,
+    shortMenu,
     showReadFeeds,
     showSensitiveMedia,
     showUsageBalance,
@@ -312,6 +313,7 @@
     postLineHeight.set('normal')
     customPostFont.set('')
     showSensitiveMedia.set(false)
+    shortMenu.set(false)
     showReadFeeds.set(false)
     openWarnings.set(false)
     removeTrackers.set(true)

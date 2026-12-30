@@ -1,5 +1,11 @@
 <script lang="ts" module>
-  import { COACH_FEED, currentTime, popups, suggested } from '@slowreader/core'
+  import {
+    COACH_FEED,
+    currentTime,
+    popups,
+    shortMenu,
+    suggested
+  } from '@slowreader/core'
   import { defineMeta } from '@storybook/svelte'
 
   import FeedPopupComponent from '../../popups/feed.svelte'
@@ -310,7 +316,7 @@
 </Story>
 
 <Story
-  name="Added Mobile"
+  name="Added Short Mobile"
   asChild
   globals={{ viewport: { value: 'mobile2' } }}
   parameters={{ layout: 'fullscreen' }}
@@ -325,6 +331,9 @@
         url: 'https://example.com/news/hourly/feeds/very-long-path/atom.xml'
       }
     ]}
+    oninit={() => {
+      shortMenu.set(true)
+    }}
     reactions={[
       { at: NOW, feedId: 'hourly', id: 'liked', type: 'like' },
       { at: NOW, feedId: 'hourly', id: 'disliked', type: 'dislike' },

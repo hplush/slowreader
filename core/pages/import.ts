@@ -38,6 +38,7 @@ import {
   postLineHeight,
   remindUseful,
   removeTrackers,
+  shortMenu,
   showReadFeeds,
   showSensitiveMedia,
   showUsageBalance,
@@ -225,6 +226,9 @@ export const importPage = createPage('import', () => {
     }
     if (settings.removeTrackers !== undefined) {
       removeTrackers.set(settings.removeTrackers)
+    }
+    if (settings.shortMenu !== undefined) {
+      shortMenu.set(settings.shortMenu)
     }
     if (settings.showReadFeeds !== undefined) {
       showReadFeeds.set(settings.showReadFeeds)

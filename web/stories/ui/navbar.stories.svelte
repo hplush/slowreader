@@ -11,6 +11,7 @@
     type PostValue,
     refreshStatistics,
     refreshStatus,
+    shortMenu,
     showReadFeeds,
     showUsageBalance,
     syncStatus
@@ -316,6 +317,25 @@
   parameters={{ layout: 'fullscreen', themes: { themeOverride: 'dark' } }}
 >
   <Scene>
+    <Navbar />
+  </Scene>
+</Story>
+
+<Story
+  name="Short Mobile"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene
+    oninit={() => {
+      shortMenu.set(true)
+      refreshStatus.set('error')
+      showUsageBalance.set(true)
+      addUsage(40, 20)
+    }}
+    route="fast"
+  >
     <Navbar />
   </Scene>
 </Story>

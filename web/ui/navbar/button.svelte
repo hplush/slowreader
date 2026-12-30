@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { layoutType } from '@slowreader/core'
+  import { layoutType, shortMenu } from '@slowreader/core'
   import type { Snippet } from 'svelte'
   import type { MouseEventHandler } from 'svelte/elements'
 
@@ -37,6 +37,7 @@
   {...link}
   class={{
     'is-icon': size === 'icon',
+    'is-short': $shortMenu,
     'navbar-button': true
   }}
   aria-current={current ? 'page' : null}
@@ -128,6 +129,20 @@
 
         &:not(.is-icon):first-of-type::after {
           inset-inline-start: calc(-1 * var(--slider-padding));
+        }
+
+        &.is-short {
+          &::after {
+            inset-block: -0.375rem;
+          }
+
+          &.is-icon {
+            margin-inline-end: 0;
+          }
+
+          &:active:not([aria-current='page']) {
+            box-shadow: var(--pressed-shadow);
+          }
         }
       }
 

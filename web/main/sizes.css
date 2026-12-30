@@ -44,6 +44,14 @@
       --navbar-width: 0px;
     }
 
+    &.is-short-menu {
+      --toolbar-height: min(2.25rem, 0.15 * var(--popup-size));
+      --toolbar-padding: var(--slider-padding);
+      --bottom-panel-height: calc(
+        var(--toolbar-height) + 0.375rem + max(0.375rem, var(--safe-bottom))
+      );
+    }
+
     /* System menu is already a part of the safe area */
     &.is-ios {
       --bottom-panel-height: calc(0.5rem + var(--safe-bottom));

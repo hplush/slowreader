@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    shortMenu,
     showUsageBalance,
     navbarMessages as t,
     trackUsage,
@@ -25,6 +26,7 @@
 <div
   class={{
     'is-hidden': !$showUsageBalance || !$trackUsage,
+    'is-short': $shortMenu,
     'navbar-balance': true
   }}
 >
@@ -75,6 +77,10 @@
         margin: 0;
         margin-inline: var(--navbar-balance-inset) var(--base-radius);
         margin-top: 0.5rem;
+
+        &.is-short {
+          margin-top: 0.4375rem;
+        }
       }
     }
 
@@ -132,8 +138,11 @@
 
       @media (--no-desktop) {
         top: 0;
-        background: --tune-color(--toolbar-color, --balance-marker);
         translate: 0 -50%;
+
+        .navbar-balance:not(.is-short) & {
+          background: --tune-color(--toolbar-color, --balance-marker);
+        }
       }
 
       > svg {

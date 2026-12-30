@@ -19,6 +19,7 @@ import {
   postLineHeight,
   type Route,
   router,
+  shortMenu,
   textSize,
   theme,
   themeMode,
@@ -143,6 +144,10 @@ effect([postFont, customPostFont], (font, custom) => {
 postLineHeight.subscribe(height => {
   root.classList.toggle('is-post-line-height-compact', height === 'compact')
   root.classList.toggle('is-post-line-height-relaxed', height === 'relaxed')
+})
+
+shortMenu.subscribe(short => {
+  root.classList.toggle('is-short-menu', short)
 })
 
 useQuietCursor.subscribe(quiet => {

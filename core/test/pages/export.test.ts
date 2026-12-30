@@ -265,6 +265,7 @@ describe('export page', () => {
         postLineHeight: 'normal',
         remindUseful: true,
         removeTrackers: true,
+        shortMenu: false,
         showReadFeeds: false,
         showSensitiveMedia: false,
         showUsageBalance: false,

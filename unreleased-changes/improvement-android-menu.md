@@ -1,3 +1,7 @@
-# Floating Menu
+# New Menu for Phones and Tablets
 
-Phones and tablets have a new menu in Android style. Posts are visible around it, and buttons are bigger. Popups have the same panel. On tablets, the menu and feed list moved to the left, and popup buttons moved to the bottom, closer to the thumb.
+The menu now floats above posts in Android style and has bigger buttons. Popups have the same panel.
+
+If you want more space for posts, enable Short menu in Interface settings: menu and popup buttons will be in a thin panel at the bottom of the screen.
+
+On tablets, the menu and feed list moved to the left, and popup buttons moved to the bottom, closer to the thumb.

@@ -20,6 +20,7 @@
     refreshStatus,
     refreshTotalProgress,
     router,
+    shortMenu,
     syncStatusType,
     navbarMessages as t
   } from '@slowreader/core'
@@ -85,6 +86,7 @@
   class={{
     'is-fast': $menuSlider === 'fast',
     'is-other': $menuSlider === 'other',
+    'is-short': $shortMenu,
     'is-slow': $menuSlider === 'slow',
     'navbar': true
   }}
@@ -250,6 +252,24 @@
       @media (--mobile) {
         padding-inline-end: var(--safe-right);
       }
+
+      @media (--no-desktop) {
+        &.is-short {
+          @mixin background var(--main-land-color);
+
+          --control-height: var(--toolbar-height);
+
+          grid-template-columns: auto var(--navbar-gap) minmax(0, 1fr) auto;
+          box-shadow: var(--bottom-panel-shadow);
+          pointer-events: auto;
+        }
+      }
+
+      @media (--tablet) {
+        &.is-short {
+          padding-inline-end: calc(var(--popup-size) + var(--safe-right));
+        }
+      }
     }
 
     .navbar_main {
@@ -274,6 +294,10 @@
         gap: 0;
         padding: 0.5rem var(--navbar-side-padding)
           max(0.5rem, var(--safe-bottom)) var(--navbar-side-padding);
+
+        .navbar.is-short & {
+          padding-block: 0.375rem max(0.375rem, var(--safe-bottom));
+        }
       }
     }
 
@@ -286,8 +310,15 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-column: 3;
-        padding-block: var(--slider-padding);
-        padding-inline-start: var(--slider-padding);
+
+        .navbar:not(.is-short) & {
+          padding-block: var(--slider-padding);
+          padding-inline-start: var(--slider-padding);
+        }
+
+        .navbar.is-short & {
+          margin-inline-end: var(--slider-padding);
+        }
       }
     }
 
@@ -300,20 +331,20 @@
       box-shadow: var(--field-shadow);
       transition: right var(--simple-time) var(--slide-easing);
 
-      @media (--desktop) {
-        .navbar.is-other & {
-          inset-inline-end: calc(
-            -1 * var(--slider-padding) - var(--control-height)
-          );
-        }
-      }
-
-      @media (--no-desktop) {
+      .navbar.is-other & {
         inset-inline-end: calc(
           -1 * var(--slider-padding) - var(--control-height)
         );
-        background: var(--toolbar-color);
-        box-shadow: var(--toolbar-shadow);
+      }
+
+      @media (--no-desktop) {
+        .navbar:not(.is-short) & {
+          inset-inline-end: calc(
+            -1 * var(--slider-padding) - var(--control-height)
+          );
+          background: var(--toolbar-color);
+          box-shadow: var(--toolbar-shadow);
+        }
       }
     }
 
@@ -348,13 +379,15 @@
       }
 
       @media (--no-desktop) {
-        width: calc(50% - 0.5 * var(--slider-padding));
+        .navbar:not(.is-short) & {
+          width: calc(50% - 0.5 * var(--slider-padding));
+        }
 
-        .navbar.is-fast & {
+        .navbar.is-fast:not(.is-short) & {
           inset-inline-start: calc(50% + 0.5 * var(--slider-padding));
         }
 
-        .navbar.is-other & {
+        .navbar.is-other:not(.is-short) & {
           inset-inline-start: 100%;
           width: var(--control-height);
         }
@@ -367,10 +400,12 @@
       height: var(--control-height);
 
       @media (--no-desktop) {
-        @mixin toolbar-circle;
+        .navbar:not(.is-short) & {
+          @mixin toolbar-circle;
 
-        --control-height: var(--toolbar-height);
-        --slider-padding: 0rem;
+          --control-height: var(--toolbar-height);
+          --slider-padding: 0rem;
+        }
       }
     }
 

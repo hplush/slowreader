@@ -6,6 +6,7 @@
     layoutType,
     pageWarmth,
     readingWarmth,
+    shortMenu,
     commonMessages as t
   } from '@slowreader/core'
   import { flushSync, onMount, type Snippet } from 'svelte'
@@ -65,6 +66,7 @@
   {id}
   class={{
     'is-neutral': reading && $readingWarmth[reading] === 'neutral',
+    'is-short': $shortMenu,
     'is-warm': reading && $readingWarmth[reading] === 'warm',
     'popup': true
   }}
@@ -217,6 +219,15 @@
         z-index: 1;
         width: var(--popup-size);
         pointer-events: none;
+
+        .popup.is-short & {
+          --current-background: var(--toolbar-color);
+          --toolbar-button-height: var(--toolbar-height);
+
+          background: var(--main-land-color);
+          box-shadow: var(--bottom-panel-shadow);
+          pointer-events: auto;
+        }
       }
     }
 
@@ -241,10 +252,13 @@
         padding: 0 var(--toolbar-padding);
         margin: 0;
         scrollbar-width: none;
-        background: var(--toolbar-color);
         border-radius: calc(var(--base-radius) + var(--toolbar-padding));
-        box-shadow: var(--toolbar-shadow);
         pointer-events: auto;
+
+        .popup:not(.is-short) & {
+          background: var(--toolbar-color);
+          box-shadow: var(--toolbar-shadow);
+        }
 
         &:not(:has(*)) {
           display: none;
@@ -260,12 +274,14 @@
       display: flex;
 
       @media (--no-desktop) {
-        @mixin toolbar-circle;
-
         --toolbar-button-height: var(--toolbar-height);
 
         margin-inline-end: auto;
         pointer-events: auto;
+
+        .popup:not(.is-short) & {
+          @mixin toolbar-circle;
+        }
       }
     }
 
@@ -280,6 +296,10 @@
         gap: min(0.5rem, 0.02 * var(--popup-size));
         padding: 0.5rem min(1rem, 0.04 * var(--popup-size))
           max(0.5rem, var(--safe-bottom)) min(1rem, 0.04 * var(--popup-size));
+
+        .popup.is-short & {
+          padding-block: 0.375rem max(0.375rem, var(--safe-bottom));
+        }
       }
     }
 

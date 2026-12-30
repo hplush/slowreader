@@ -2,6 +2,7 @@
   import {
     mdiAnimationOutline,
     mdiButtonCursor,
+    mdiDockBottom,
     mdiKeyboardOutline,
     mdiThemeLightDark,
     mdiVibrate,
@@ -16,6 +17,7 @@
     disableHotkeyHints,
     getLanguageName,
     i18nFormat,
+    layoutType,
     locale,
     localeError,
     localeLoading,
@@ -24,6 +26,7 @@
     postFont,
     postLineHeight,
     settingsMessages,
+    shortMenu,
     interfaceMessages as t,
     textSize,
     theme,
@@ -43,6 +46,7 @@
   import Switch from '../ui/switch.svelte'
   import Title from '../ui/title.svelte'
   import { hasHaptics } from '../wrapper/index.ts'
+  import { isIos } from '../wrapper/ios.ts'
 
   let fontNames: Record<PostFont, string> = $derived({
     'atkinson': 'Atkinson Hyperlegible',
@@ -146,6 +150,9 @@
           ['dark', $t.themeDark, mdiWeatherNight]
         ]}
       />
+      {#if $layoutType !== 'desktop' && !$isIos}
+        <Switch icon={mdiDockBottom} label={$t.shortMenu} store={shortMenu} />
+      {/if}
       <Switch
         icon={mdiButtonCursor}
         label={$t.usePointer}

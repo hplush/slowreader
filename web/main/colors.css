@@ -107,6 +107,9 @@
     --stats-liked-color: oklch(0.62 0.16 150);
     --stats-opened-color: oklch(0.82 0.1 150);
     --stats-disliked-color: oklch(0.62 0.18 25);
+    --bottom-panel-shadow:
+      --linear-shadow(0 0 0.375rem oklch(0 0 0 / 5%)),
+      inset 0 0.5px 0 0 oklch(1 0 0);
     --float-box-shadow: --soft-shadow(0 0.3rem 0.3rem oklch(0 0 0 / 10%));
     --popup-shadow:
       inset 1px 0 0 oklch(1 0 0), --soft-shadow(0 0 0.6rem oklch(0 0 0 / 10%));
@@ -218,6 +221,9 @@
     --placeholder-l: 0.15;
     --gutter-hover-l: 0.03;
     --slider-hover-background: oklch(1 0 0 / 2%);
+    --bottom-panel-shadow:
+      --linear-shadow(0 0 0.375rem oklch(0 0 0 / 30%)),
+      inset 0 0.5px 0 0 oklch(1 0 0 / 30%);
     --float-box-shadow: --soft-shadow(0 0.3rem 0.3rem oklch(0 0 0 / 30%));
     --popup-shadow:
       inset 1px 0 0 oklch(1 0 0 / 10%),
