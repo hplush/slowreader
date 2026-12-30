@@ -22,6 +22,7 @@ import {
   failWrapperRequests,
   onWrapperMessage
 } from './index.ts'
+import { listenPort } from './port.ts'
 import {
   forgetState,
   isRestartUseless,
@@ -159,10 +160,8 @@ function onMessage(message: FromAndroid): void {
   }
 }
 
-function onConnect(event: MessageEvent): void {
-  let site = `android-app://${location.hostname}`
-  if (event.origin !== site && !event.origin.startsWith(`${site}/`)) return
-  port = event.ports[0]!
+function onConnect(next: MessagePort): void {
+  port = next
   port.addEventListener('message', (e: MessageEvent<string>) => {
     onMessage(JSON.parse(e.data) as FromAndroid)
   })
@@ -217,7 +216,7 @@ export function detectAndroid(): void {
   navigation.addEventListener('currententrychange', saveLastUrl)
   connectWrapper({ openLink, post, wait: waitWrapper })
   wrapperState.set('connecting')
-  window.addEventListener('message', onConnect)
+  listenPort(onConnect)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (!fatal.get()) saveState()

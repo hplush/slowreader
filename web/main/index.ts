@@ -1,4 +1,5 @@
 import './trusted-types.ts'
+import '../wrapper/port.ts'
 import './environment.ts'
 import './browser.ts'
 

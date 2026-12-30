@@ -159,13 +159,22 @@ class Bridge private constructor(
       "fetch" -> fetch(message.getInt("id"), message.getJSONObject("request"))
       "abort" -> requests.remove(message.getInt("id"))?.cancel()
       "leave" -> SavedSession.saveOnAnotherSite(context, true)
-      "ping" -> send("pong")
+      "ping" -> {
+        val result = post("pong")
+        if (result != CustomTabsService.RESULT_SUCCESS) {
+          Steps.add(context, "answer failed: $result")
+        }
+      }
     }
   }
 
   private fun send(type: String, vararg fields: Pair<String, Any>): Boolean {
+    return post(type, *fields) == CustomTabsService.RESULT_SUCCESS
+  }
+
+  private fun post(type: String, vararg fields: Pair<String, Any>): Int {
     val message = JSONObject(mapOf("type" to type, *fields)).toString()
-    return session.postMessage(message, null) == CustomTabsService.RESULT_SUCCESS
+    return session.postMessage(message, null)
   }
 
   private fun vibrate(steps: JSONArray) {
