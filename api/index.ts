@@ -11,7 +11,7 @@ export const VERSION = '0.20261224.0'
 /**
  * Official languages of the app, landings, and docs.
  */
-export const LOCALES = ['en'] as const
+export const LOCALES = ['en', 'ru'] as const
 
 export type Locale = (typeof LOCALES)[number]
 
