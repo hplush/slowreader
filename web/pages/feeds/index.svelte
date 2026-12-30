@@ -188,6 +188,7 @@
             avatar={$feed.avatar}
             avatarRound={hasPersonAvatar($feed.loader)}
             feedId={$feed.id}
+            hotkey={HOTKEYS.feed}
             {...getPopupLink($router, 'feed', $feed.url)}
             joined="start"
             title={$feed.title}

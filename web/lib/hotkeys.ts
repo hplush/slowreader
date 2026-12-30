@@ -16,6 +16,7 @@ export const HOTKEYS = {
   dislike: '-',
   editCategory: 'e',
   fast: 'alt+n',
+  feed: 'alt+f',
   feedSettings: 'alt+c',
   feedStats: 'alt+i',
   hideFeeds: '-',

@@ -118,7 +118,6 @@
       }
 
       .feed-link.is-joined-start & {
-        z-index: 1;
         border-start-end-radius: 0;
         border-end-end-radius: 0;
       }

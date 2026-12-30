@@ -7,6 +7,7 @@ export const paletteMessages = i18n('palette', {
   columns: 'Menu, posts, and post',
   empty: 'Nothing found',
   everywhere: 'Everywhere',
+  feed: 'Feed details and unfollow',
   feedSettings: 'Feed or category settings',
   feedStats: 'Feed stats',
   hideFeeds: 'Hide or show its feeds',

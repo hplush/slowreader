@@ -18,6 +18,7 @@
         { keys: [HOTKEYS.previousFeed, HOTKEYS.nextFeed], name: $t.nearFeed },
         { keys: [HOTKEYS.readPage], name: $feedsMessages.readPageAndNext },
         { keys: [HOTKEYS.refresh], name: $navbarMessages.refresh },
+        { keys: [HOTKEYS.feed], name: $t.feed },
         { keys: [HOTKEYS.feedSettings], name: $t.feedSettings },
         { keys: [HOTKEYS.feedStats], name: $t.feedStats },
         { keys: [HOTKEYS.slow], name: $navbarMessages.slow },

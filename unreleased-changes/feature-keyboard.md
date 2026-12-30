@@ -18,6 +18,7 @@ To read posts:
 
 To manage feeds:
 
+- <kbd>Alt</kbd> + <kbd>F</kbd> opens details of the current feed, where you can unfollow it.
 - <kbd>Alt</kbd> + <kbd>C</kbd> opens settings of the current feed or category, <kbd>Alt</kbd> + <kbd>I</kbd> opens stats of the feed.
 - <kbd>-</kbd> and <kbd>=</kbd> hide and show feeds of the category in the menu. <kbd>E</kbd> edits the category on the Categories page.
 
