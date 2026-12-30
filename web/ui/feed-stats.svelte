@@ -187,6 +187,7 @@
           justify-content: center;
           height: var(--control-height);
           padding: 0 0.5rem;
+          margin-inline-end: -0.5rem;
         }
 
         &:hover,
