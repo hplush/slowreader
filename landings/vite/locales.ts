@@ -26,7 +26,9 @@ const ORIGIN = 'https://slowreader.app'
 
 // Path to the font file from a page for languages, which have own
 // `@font-face` in layout.css
-const FONTS: Partial<Record<string, string>> = {}
+const FONTS: Partial<Record<string, string>> = {
+  ru: '../node_modules/@fontsource-variable/source-sans-3/files/source-sans-3-cyrillic-wght-normal.woff2'
+}
 
 export type Texts = Record<string, string>
 

@@ -55,6 +55,7 @@
       "!dist/landing/*.css",
       "!dist/landing/*.woff",
       "!dist/landing/noto-*-{cyrillic,greek,devanagari,vietnamese}-*.woff2",
+      "!dist/landing/source-sans-3-cyrillic-*.woff2",
       "!dist/landing/*-latin-ext-*.woff2"
     ],
     // +30-80 KB for screenshots

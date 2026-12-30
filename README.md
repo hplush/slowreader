@@ -385,7 +385,7 @@ To fix a translation:
 
 To add a language:
 
-1. If the language is not in Latin, add a font with its alphabet to [`landings/layout/layout.css`](./landings/layout/layout.css): Catamaran has only Latin. Use the same `font-family` and `unicode-range`, so other pages will not download it.
+1. If the language is not in Latin or Cyrillic, add a font with its alphabet to [`landings/layout/layout.css`](./landings/layout/layout.css): Catamaran has only Latin. Use the same `font-family` and `unicode-range`, so other pages will not download it.
 2. Add it to `LOCALES` in [`api/index.ts`](./api/index.ts) and run `pnpm translate` in Dev Container. The agent asks about the style and words, and writes the draft to `docs/development/translations.LANG.md`.
 3. Edit the draft and commit it.
 4. Run `pnpm translate` again. Check `git diff` and pictures in `.translations/`, and commit.

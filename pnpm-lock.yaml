@@ -100,6 +100,7 @@
 		"landings": {
 			"dependencies": {
 				"@fontsource-variable/catamaran": "6.0.0",
+				"@fontsource-variable/source-sans-3": "6.0.1",
 				"marked": "18.4.4",
 				"playwright": "1.66.1",
 				"postcss": "8.5.35",
@@ -1018,6 +1019,10 @@
 
 		"@fontsource-variable/noto-serif@6.0.0": {
 			"integrity": "sha512-Ml+gXHEswVAJcbckJkLHAzkPCdDltkt0SpsBQ0I4QT3v/ZMSQao2e/6IPmfdrtUNl04RaYs9CXcK3AH/Uqt0wA==",
+		},
+
+		"@fontsource-variable/source-sans-3@6.0.1": {
+			"integrity": "sha512-5bfe9YT3MvsDi9LvHMcdn3PtMjNrGPrV89g8k0+H39kuEr8n6hRVCd+LI21mY0FiVUKiSyBIOOWQolWzGbA22Q==",
 		},
 
 		"@fontsource-variable/source-serif-4@6.0.0": {

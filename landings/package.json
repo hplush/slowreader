@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fontsource-variable/catamaran": "6.0.0",
+    "@fontsource-variable/source-sans-3": "6.0.1",
     "marked": "18.4.4",
     "playwright": "1.66.1",
     "postcss": "8.5.35",
