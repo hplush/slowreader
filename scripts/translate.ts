@@ -469,9 +469,8 @@ async function takePictures(locale: string, texts: Text[]): Promise<Picture[]> {
         startProgress(stories.size)
         await inParallel(browser, [...stories], async (page, [id, shown]) => {
           let files = await saveStory(page, storybook.url, id, locale, dir)
-          for (let file of files) {
-            pictures.push({ file, texts: shown.map(i => messages.get(i)!) })
-          }
+          let visible = shown.map(i => messages.get(i)!)
+          pictures.push(...files.map(file => ({ file, texts: visible })))
           nextProgress()
         })
       } finally {
@@ -551,14 +550,19 @@ async function review(
   }
   for (let batch of split(pictures, i => i.length >= 25)) {
     let files = batch.map(i => relative(ROOT, i.file))
-    let shown = new Set(batch.flatMap(i => i.texts))
+    let groups = [...Map.groupBy(batch, i => i.texts)].map(
+      ([shown, same]) =>
+        `${same.map(i => relative(ROOT, i.file)).join('\n')}\n` +
+        shown.map(printText).join('\n')
+    )
     let opened = new Set<string>()
     await runAgent(
       locale,
       intro +
         'Open every picture. English and the translation are side by side ' +
-        `or one above another:\n${files.join('\n')}\n\n` +
-        `Texts on them:\n${[...shown].map(printText).join('\n')}`,
+        'or one above another. After pictures of the same page there are ' +
+        'texts to find and check on them:\n\n' +
+        groups.join('\n\n'),
       line => {
         for (let i of files) if (line.includes(i)) opened.add(i)
         // Agent still thinks after opening the last picture
