@@ -3,7 +3,6 @@ import { atom, onMount, type ReadableAtom, type WritableAtom } from 'nanostores'
 
 import { canUseAccount, getAccountAuth, loadAccounts } from '../account.ts'
 import { onClient } from '../client.ts'
-import { layoutType } from '../environment.ts'
 import { isRemoteError, warn } from '../errors.ts'
 import { loadFeed } from '../feed.ts'
 import { currentTime } from '../lib/date.ts'
@@ -171,7 +170,7 @@ export async function readAndMove(
             }
           : current
       )
-    } else if (layoutType.get() === 'desktop') {
+    } else {
       let next = nextUnreadRoute(filter.reading, filter) ?? {
         params: {},
         route
@@ -196,8 +195,6 @@ export async function readAndMove(
       } else {
         navigate({ ...next, popups: [] }, true)
       }
-    } else {
-      navigate({ params: {}, popups: [], route }, true)
     }
   }
   readingPage.set(false)

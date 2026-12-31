@@ -297,6 +297,21 @@ describe('feeds page', () => {
       equal(page.params.feed.get(), next)
       equal(page.posts.get()!.name, 'list')
     }
+
+    setLayoutType('mobile')
+    await addPost(testPost({ feedId: feed1, reading: 'slow' }))
+    await setTimeout(10)
+    await waitLoading(page.loading)
+    await ensureReader(page.posts, 'list').readPage()
+    await setTimeout(10)
+    equal(page.params.feed.get(), feed1)
+    equal(page.menu.get(), false)
+
+    await waitLoading(page.loading)
+    await ensureReader(page.posts, 'list').readPage()
+    await setTimeout(10)
+    equal(page.params.feed.get(), undefined)
+    equal(page.menu.get(), true)
   })
 
   test('reopens the feed with posts loaded during the reading', async () => {
@@ -418,35 +433,6 @@ describe('feeds page', () => {
     // is closed here to finish its cleaning before the client is cleaned
     openRoute({ params: {}, route: 'about' })
     await setTimeout(50)
-  })
-
-  test('opens the menu after the last page was read outside of the desktop', async () => {
-    setLayoutType('mobile')
-    busyUntilMenuLoader()
-    await waitLoading(busy)
-    let feed1 = await addFeed(
-      testFeed({
-        categoryId: await addCategory({ title: 'A1' }),
-        reader: 'list'
-      })
-    )
-    let feed2 = await addFeed(
-      testFeed({
-        categoryId: await addCategory({ title: 'A2' }),
-        reader: 'list'
-      })
-    )
-    await addPost(testPost({ feedId: feed1, reading: 'slow' }))
-    await addPost(testPost({ feedId: feed2, reading: 'slow' }))
-    await setTimeout(10)
-
-    let page = openPage({ params: { feed: feed1 }, route: 'slow' })
-    await waitLoading(page.loading)
-    await ensureReader(page.posts, 'list').readPage()
-    await setTimeout(10)
-
-    equal(page.params.feed.get(), undefined)
-    equal(page.menu.get(), true)
   })
 
   test('says all read while read posts wait for deletion', async () => {
@@ -656,12 +642,22 @@ describe('feeds page', () => {
     equal(page.params.category.get(), category3)
     equal(ensureReader(page.posts, 'feed').list.get().length, 1)
 
+    setLayoutType('mobile')
+    await addPost(testPost({ feedId: second, reading: 'fast' }))
+    await setTimeout(10)
     await waitLoading(page.loading)
     await ensureReader(page.posts, 'feed').readPage()
     await setTimeout(10)
 
     equal(router.get().route, 'fast')
     equal(page.params.category.get(), category1)
+    equal(page.menu.get(), false)
+
+    await waitLoading(page.loading)
+    await ensureReader(page.posts, 'feed').readPage()
+    await setTimeout(10)
+    equal(page.params.category.get(), category2)
+    equal(page.menu.get(), false)
   })
 
   test('opens the first fast category with posts', async () => {

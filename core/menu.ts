@@ -690,9 +690,11 @@ export function nextUnreadRoute(
   let tree = $tree.get()
   if (reading === 'fast') {
     let unread = unreadFastMenu.get()
-    let next = tree.all
-      .slice(tree.all.findIndex(i => i.id === current.categoryId) + 1)
-      .find(i => unread.includes(i))
+    let index = tree.all.findIndex(i => i.id === current.categoryId)
+    let next = [
+      ...tree.all.slice(index + 1),
+      ...tree.all.slice(0, Math.max(index, 0))
+    ].find(i => unread.includes(i))
     return next && { params: { category: next.id }, route: 'fast' }
   } else {
     let unread = slowMenu.get().flatMap(([, feeds]) => feeds.map(i => i[0].id))
@@ -716,8 +718,7 @@ export function nextUnreadRoute(
       }
       return { params: { feed: next.id }, route: 'slow' }
     }
-    if (laterCount.get()) return { params: {}, route: 'later' }
-    return undefined
+    return firstUnreadSlowRoute()
   }
 }
 
