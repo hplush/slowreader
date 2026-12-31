@@ -117,7 +117,7 @@
 - self-hosted — на своём сервере.
 - swipe gestures — управление жестами. Не «управление свайпами».
 - open source — открытый код. Не «открытый исходный код».
-- “No junkification” → «Не испортимся».
+- “No enshittification” → «Не испортимся».
 - supply chain attack — атака через зависимости.
 - VC funding — венчурные деньги.
 - Under construction — В разработке.
