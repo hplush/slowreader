@@ -1,4 +1,5 @@
 import type { StorybookConfig } from '@storybook/svelte-vite'
+import { join } from 'node:path'
 import type { InlineConfig } from 'vite'
 
 export default {
@@ -18,6 +19,19 @@ export default {
     config.publicDir = 'public'
     config.plugins = [
       ...(config.plugins ?? []),
+      {
+        enforce: 'pre',
+        name: 'mock-environment',
+        resolveId(source, importer) {
+          if (
+            source === './environment.ts' &&
+            importer?.endsWith('/main/browser.ts')
+          ) {
+            return join(import.meta.dirname, '../stories/environment.ts')
+          }
+          return undefined
+        }
+      },
       {
         enforce: 'pre',
         name: 'mock-version',
