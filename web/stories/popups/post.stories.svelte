@@ -3,6 +3,7 @@
     autoplayVideos,
     COACH_FEED,
     type FeedValue,
+    floatingMenu,
     getPostPopupParam,
     loaders,
     openWarnings,
@@ -361,6 +362,37 @@
       }
     ]}
     responses={[['https://example.com/news/1', { loading: true }]]}
+  >
+    {#if popup}
+      <LoadedPopup {popup}>
+        {#snippet loaded(loadedPopup)}
+          <PostPopupComponent popup={loadedPopup} />
+        {/snippet}
+      </LoadedPopup>
+    {/if}
+  </Scene>
+</Story>
+
+<Story
+  name="Not Floating Mobile"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene
+    feeds={[FEED]}
+    oninit={() => {
+      floatingMenu.set(false)
+      open()()
+    }}
+    posts={[
+      {
+        ...POST,
+        author: { feedId: 'feed', title: FEED.title, url: FEED.url },
+        later: 1600000000
+      }
+    ]}
+    reactions={[{ at: 1600000000, feedId: 'feed', id: 'post-1', type: 'like' }]}
   >
     {#if popup}
       <LoadedPopup {popup}>

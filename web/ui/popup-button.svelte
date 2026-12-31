@@ -173,6 +173,7 @@
         --popup-button-background: var(--accent-color);
 
         color: var(--text-on-accent-color);
+        box-shadow: var(--hard-button-shadow);
 
         &:hover:not([aria-disabled='true']),
         &:active:not([aria-disabled='true']),
@@ -212,18 +213,10 @@
           box-shadow: var(--flat-control-shadow);
         }
 
-        &.is-main {
-          box-shadow: var(--hard-button-shadow);
-        }
-
         &.is-plain:hover:not([aria-disabled='true']),
         &.is-plain:active:not([aria-disabled='true']),
         &.is-plain:focus-visible {
           background: --tune-background(--flat-button --flat-button-hover);
-        }
-
-        &:active {
-          box-shadow: var(--pressed-shadow);
         }
 
         &.is-color-dangerous {
@@ -244,10 +237,6 @@
           box-shadow: var(--flat-success-shadow);
         }
 
-        &[aria-pressed='true']:not(:active) {
-          box-shadow: var(--field-shadow);
-        }
-
         &.is-joined-start {
           border-start-end-radius: 0;
           border-end-end-radius: 0;
@@ -260,13 +249,6 @@
       }
 
       @media (--no-desktop) {
-        &.is-color-accent[aria-pressed='true'] {
-          --popup-button-background: --tune-background(
-            --current-tinted --colorize,
-            --accent
-          );
-        }
-
         &:not(.is-main, [aria-pressed='true']) {
           &:hover:not([aria-disabled='true']),
           &:focus-visible {
@@ -277,6 +259,14 @@
         &.is-secondary:active:not([aria-pressed='true']) {
           background: var(--slider-hover-background);
         }
+      }
+
+      &:active {
+        box-shadow: var(--popup-button-pressed-shadow, var(--pressed-shadow));
+      }
+
+      &[aria-pressed='true']:not(:active) {
+        box-shadow: var(--field-shadow);
       }
     }
 
@@ -302,15 +292,15 @@
         transition: opacity 0s 100ms;
       }
 
+      .popup-button:active & {
+        translate: 0 1px;
+      }
+
       @media (--desktop) {
         min-height: var(--control-height);
 
         .popup-button.is-short & {
           width: var(--control-height);
-        }
-
-        .popup-button:active & {
-          translate: 0 1px;
         }
       }
 
@@ -320,10 +310,6 @@
 
         .popup-button.is-short & {
           width: var(--toolbar-button-height);
-        }
-
-        .popup-button:active & {
-          background: var(--toolbar-pressed-color);
         }
       }
     }

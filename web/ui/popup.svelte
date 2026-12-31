@@ -221,7 +221,6 @@
         pointer-events: none;
 
         .popup:not(.is-floating) & {
-          --current-background: var(--toolbar-color);
           --toolbar-button-height: var(--toolbar-height);
 
           background: var(--main-land-color);
@@ -260,6 +259,12 @@
           box-shadow: var(--toolbar-shadow);
         }
 
+        /* Scroll area cuts button shadows without extra space */
+        .popup:not(.is-floating) & {
+          height: calc(var(--toolbar-height) + 0.75rem);
+          margin-block: -0.375rem;
+        }
+
         &:not(:has(*)) {
           display: none;
         }
@@ -281,6 +286,8 @@
 
         .popup.is-floating & {
           @mixin toolbar-circle;
+
+          --popup-button-pressed-shadow: none;
         }
       }
     }
