@@ -448,12 +448,18 @@ async function saveAnimation(
   name: string,
   { end, frames }: Recording
 ): Promise<void> {
-  let changes = frames.filter(
-    (frame, index) => !frames[index - 1]?.image.equals(frame.image)
+  // Chromium encodes frames in parallel and can send them in the wrong order
+  let sorted = frames.toSorted((a, b) => a.time - b.time)
+  let changes = sorted.filter(
+    (frame, index) => !sorted[index - 1]?.image.equals(frame.image)
   )
   let delay = changes.map(
     (frame, index) => (changes[index + 1]?.time ?? end) - frame.time
   )
+  // sharp cuts the list in its own error
+  if (delay.some(ms => ms < 0 || ms > 65535)) {
+    throw new Error(`Wrong frame delays in ${name}: ${delay.join(', ')}`)
+  }
   let animation = sharp(
     changes.map(frame => frame.image),
     { join: { animated: true } }
