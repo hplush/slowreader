@@ -4,7 +4,7 @@
   // Check updates
   "checkUpdates": "Проверить обновления",
   // Copy errors
-  "copyErrors": "Скопировать ошибки",
+  "copyErrors": "Лог ошибок",
   // Enabled
   "experimentEnabled": "Включён",
   // Collected records
@@ -32,7 +32,7 @@
   // About
   "pageTitle": "О приложении",
   // Report an issue
-  "reportIssue": "Сообщить об ошибке",
+  "reportIssue": "Сообщить о баге",
   // Source
   "source": "Код",
   // Update app

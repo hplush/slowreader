@@ -50,7 +50,7 @@
   // Reload the app
   "reloadButton": "Перезагрузить приложение",
   // Report an issue
-  "reportButton": "Сообщить об ошибке",
+  "reportButton": "Сообщить о баге",
   // Restart the app
   "restartButton": "Перезапустить приложение",
   // Update client now
