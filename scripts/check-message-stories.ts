@@ -30,8 +30,6 @@ const WITHOUT_STORY = [
   'coach.deadFeedsTitle',
   'coach.localDataTitle',
   'coach.suggestionsTitle',
-  // Interface page hides the select until we have the second language
-  'interface.language',
   // Native menu and toolbar of iOS
   'navbar.menuTab',
   'navbar.more',
