@@ -68,6 +68,7 @@ export const organizeMessages = i18n('organize', {
     many: '{count} posts seen',
     one: '{count} post seen'
   }),
+  statsThousands: params('{count}K'),
   syncingFollows: 'Loading your follows…',
   title: 'Feed name',
   tooFrequent: 'Feed posts too often',

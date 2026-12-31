@@ -17,6 +17,26 @@ function checkTop() {
 addEventListener('scroll', checkTop, { passive: true })
 checkTop()
 
+function closeLanguages() {
+  for (let i of document.querySelectorAll('.languages')) i.open = false
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.languages_button')) closeLanguages()
+})
+document.addEventListener('focusout', e => {
+  // Safari does not focus clicked links, so the click would be lost
+  if (e.relatedTarget && !e.relatedTarget.closest('.languages')) {
+    closeLanguages()
+  }
+})
+document.addEventListener('keydown', e => {
+  let opened = document.querySelector('.languages[open]')
+  if (e.key === 'Escape' && opened) {
+    closeLanguages()
+    opened.querySelector('.languages_button').focus()
+  }
+})
+
 function track(name) {
   if (location.hostname !== 'slowreader.app') return
   let url = new URL(location.href)

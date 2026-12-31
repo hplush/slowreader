@@ -1,0 +1,170 @@
+{
+  // Action
+  "action": "Действие",
+  // Add filter
+  "add": "Добавить фильтр",
+  // Broken
+  "broken": "Сломан",
+  // Delete
+  "delete": "Удалить",
+  // Delete filter
+  "deleteFilter": "Удалить фильтр",
+  // Deletes {count} disliked posts | Deletes {count} disliked post
+  "dislikeDelete": {
+    "one": "Удалит {count} пост с дизлайком",
+    "few": "Удалит {count} поста с дизлайком",
+    "many": "Удалит {count} постов с дизлайком"
+  },
+  // Moves {count} disliked posts to Fun | Moves {count} disliked post to Fun
+  "dislikeFast": {
+    "one": "Перенесёт в Забаву {count} пост с дизлайком",
+    "few": "Перенесёт в Забаву {count} поста с дизлайком",
+    "many": "Перенесёт в Забаву {count} постов с дизлайком"
+  },
+  // Moves {count} disliked posts to Useful | Moves {count} disliked post to Useful
+  "dislikeSlow": {
+    "one": "Перенесёт в Пользу {count} пост с дизлайком",
+    "few": "Перенесёт в Пользу {count} поста с дизлайком",
+    "many": "Перенесёт в Пользу {count} постов с дизлайком"
+  },
+  // Can’t check {count} disliked posts | Can’t check {count} disliked post
+  "dislikeUnknown": {
+    "one": "Не удалось проверить {count} пост с дизлайком",
+    "few": "Не удалось проверить {count} поста с дизлайком",
+    "many": "Не удалось проверить {count} постов с дизлайком"
+  },
+  // Disliked
+  "disliked": "Дизлайк",
+  // {error}, char {position}
+  "errorAt": "{error}, символ {position}",
+  // More than 20 nested parentheses
+  "depthError": "Больше 20 вложенных скобок",
+  // Write which posts to filter
+  "emptyError": "Напишите, какие посты фильтровать",
+  // Text in quotes is empty
+  "emptyTextError": "Пустой текст в кавычках",
+  // Expected text in quotes or a term
+  "expectedError": "Нужен текст в кавычках или условие",
+  // Closing parenthesis without opening one
+  "extraParenError": "Закрывающая скобка без открывающей",
+  // Longer than 2,000 chars
+  "longError": "Длиннее 2000 символов",
+  // Wrong name before :
+  "nameError": "Неверное имя перед :",
+  // Expected < or > and a number, like length:<500
+  "numberError": "Нужен знак < или > и число, например length:<500",
+  // Write “and” or “or” between terms
+  "operatorError": "Между условиями нужно «and» или «or»",
+  // Parenthesis is not closed
+  "parenError": "Скобка не закрыта",
+  // Quote is not closed
+  "quoteError": "Кавычка не закрыта",
+  // More than 100 terms
+  "termsError": "Больше 100 условий",
+  // Put text in quotes, like "word"
+  "textError": "Текст должен быть в кавычках, например \"слово\"",
+  // Wrong value
+  "valueError": "Неверное значение",
+  // Wrong value, allowed: {values}
+  "errorValues": "Неверное значение, можно: {values}",
+  // Move to Fun
+  "fast": "Перенести в Забаву",
+  // {count} filters | {count} filter
+  "feedFilters": {
+    "one": "{count} фильтр",
+    "few": "{count} фильтра",
+    "many": "{count} фильтров"
+  },
+  // Feeds with own filters
+  "feeds": "Подписки со своими фильтрами",
+  // Help
+  "help": "Справка",
+  // Filters for all feeds. Feeds have own filters in their settings, which are asked first.
+  "globalNote": "Фильтры для всех подписок. В настройках подписки есть её собственные фильтры, они проверяются первыми.",
+  // Deletes {count} liked posts | Deletes {count} liked post
+  "likeDelete": {
+    "one": "Удалит {count} пост с лайком",
+    "few": "Удалит {count} поста с лайком",
+    "many": "Удалит {count} постов с лайком"
+  },
+  // Moves {count} liked posts to Fun | Moves {count} liked post to Fun
+  "likeFast": {
+    "one": "Перенесёт в Забаву {count} пост с лайком",
+    "few": "Перенесёт в Забаву {count} поста с лайком",
+    "many": "Перенесёт в Забаву {count} постов с лайком"
+  },
+  // Moves {count} liked posts to Useful | Moves {count} liked post to Useful
+  "likeSlow": {
+    "one": "Перенесёт в Пользу {count} пост с лайком",
+    "few": "Перенесёт в Пользу {count} поста с лайком",
+    "many": "Перенесёт в Пользу {count} постов с лайком"
+  },
+  // Can’t check {count} liked posts | Can’t check {count} liked post
+  "likeUnknown": {
+    "one": "Не удалось проверить {count} пост с лайком",
+    "few": "Не удалось проверить {count} поста с лайком",
+    "many": "Не удалось проверить {count} постов с лайком"
+  },
+  // Liked
+  "liked": "Лайк",
+  // Move down, now {number} of {count}
+  "moveDown": "Опустить, сейчас {number} из {count}",
+  // Now {number} of {count}
+  "moved": "Теперь {number} из {count}",
+  // Move up, now {number} of {count}
+  "moveUp": "Поднять, сейчас {number} из {count}",
+  // Deletes {count} opened posts | Deletes {count} opened post
+  "openDelete": {
+    "one": "Удалит {count} открытый пост",
+    "few": "Удалит {count} открытых поста",
+    "many": "Удалит {count} открытых постов"
+  },
+  // Moves {count} opened posts to Fun | Moves {count} opened post to Fun
+  "openFast": {
+    "one": "Перенесёт в Забаву {count} открытый пост",
+    "few": "Перенесёт в Забаву {count} открытых поста",
+    "many": "Перенесёт в Забаву {count} открытых постов"
+  },
+  // Moves {count} opened posts to Useful | Moves {count} opened post to Useful
+  "openSlow": {
+    "one": "Перенесёт в Пользу {count} открытый пост",
+    "few": "Перенесёт в Пользу {count} открытых поста",
+    "many": "Перенесёт в Пользу {count} открытых постов"
+  },
+  // Can’t check {count} opened posts | Can’t check {count} opened post
+  "openUnknown": {
+    "one": "Не удалось проверить {count} открытый пост",
+    "few": "Не удалось проверить {count} открытых поста",
+    "many": "Не удалось проверить {count} открытых постов"
+  },
+  // Opened
+  "opened": "Открыт",
+  // Query
+  "query": "Запрос",
+  // Save
+  "save": "Сохранить",
+  // Move to Useful
+  "slow": "Перенести в Пользу",
+  // Query syntax
+  "syntax": "Синтаксис запросов",
+  // Filters
+  "title": "Фильтры",
+  // Deletes {count} unread posts | Deletes {count} unread post
+  "unreadDelete": {
+    "one": "Удалит {count} непрочитанный пост",
+    "few": "Удалит {count} непрочитанных поста",
+    "many": "Удалит {count} непрочитанных постов"
+  },
+  // Moves {count} unread posts to Fun | Moves {count} unread post to Fun
+  "unreadFast": {
+    "one": "Перенесёт в Забаву {count} непрочитанный пост",
+    "few": "Перенесёт в Забаву {count} непрочитанных поста",
+    "many": "Перенесёт в Забаву {count} непрочитанных постов"
+  },
+  // Moves {count} unread posts to Useful | Moves {count} unread post to Useful
+  "unreadSlow": {
+    "one": "Перенесёт в Пользу {count} непрочитанный пост",
+    "few": "Перенесёт в Пользу {count} непрочитанных поста",
+    "many": "Перенесёт в Пользу {count} непрочитанных постов"
+  }
+}

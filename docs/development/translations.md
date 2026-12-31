@@ -56,7 +56,11 @@ The first line of `docs/NAME.LANG.md` has the hash of the English file. The scri
 <!-- en: 88cce25f -->
 
 # Политика конфиденциальности
+
+Это перевод. Если он расходится с <a href="/docs/privacy" hreflang="en">английской версией</a>, верна английская.
 ```
+
+`docs/privacy.LANG.md` is a legal document. Always start it with the note from the example above in your language, even though English does not have it. Never delete this note. Keep the link with `hreflang="en"`, so it opens the English page.
 
 If only a part of the English file was changed, the script shows the diff. Change only the same paragraphs.
 

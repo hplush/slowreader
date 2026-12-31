@@ -1,0 +1,128 @@
+{
+  // Add Bluesky
+  "addBluesky": "Добавить Bluesky",
+  // Add Mastodon
+  "addMastodon": "Добавить Mastodon",
+  // Add Telegram
+  "addTelegram": "Добавить Telegram",
+  // Add account
+  "addTitle": "Новый аккаунт",
+  // Signing in…
+  "authorizing": "Вход…",
+  // Bluesky sign in
+  "blueskyTitle": "Вход в Bluesky",
+  // Cancel
+  "cancel": "Отменить",
+  // Telegram login code
+  "codeField": "Код для входа в Telegram",
+  // Code from Telegram app
+  "codeFromApp": "Код из приложения Telegram",
+  // Code from phone call
+  "codeFromCall": "Код из телефонного звонка",
+  // Code from fragment.com
+  "codeFromFragment": "Код с fragment.com",
+  // Code from SMS
+  "codeFromSms": "Код из SMS",
+  // Delete account
+  "deleteAccount": "Удалить аккаунт",
+  // Delete this account from Slow Reader?
+  "deleteConfirm": "Удалить этот аккаунт из Slow Reader?",
+  // Deleting account…
+  "deleting": "Удаление аккаунта…",
+  // Sign in to {service} to load images and video.
+  "deviceSignInMedia": "Для загрузки фото и видео нужен вход в {service}.",
+  // This device is not signed in to {service}
+  "deviceNotSignedIn": "На этом устройстве нет входа в {service}",
+  // Signed in on another device. Here you only read synced posts.
+  "deviceSignInNote": "Вход выполнен на другом устройстве. Здесь видны только синхронизированные посты.",
+  // Sign in on this device to get new posts.
+  "deviceSignInPosts": "Для новых постов нужен вход на этом устройстве.",
+  // Code from email
+  "emailCodeField": "Код из письма",
+  // The code expired. Cancel and sign in again.
+  "expiredCode": "Код устарел. Отмените вход и начните заново.",
+  // Sign in to get their new posts, images, and video.
+  "feedsAlreadyHere": "Без входа не загрузятся новые посты, фото и видео.",
+  // Type of feeds
+  "feedsType": "Тип подписок",
+  // Use for new subscriptions
+  "follow": "Использовать для новых подписок",
+  // Follow authors on the service by this account
+  "followNote": "Подписываться на авторов в самом сервисе с этого аккаунта",
+  // Handle
+  "handle": "Имя пользователя",
+  // Your handle
+  "handleField": "Имя пользователя",
+  // Wrong code
+  "invalidCode": "Неверный код",
+  // Enter a handle like @user.bsky.social
+  "invalidHandle": "Нужно имя пользователя, например @user.bsky.social",
+  // Wrong password
+  "invalidPassword": "Неверный пароль",
+  // Enter a phone number with country code like +1 (212) 555-0123
+  "invalidPhone": "Нужен номер телефона с кодом страны, например +1 (212) 555-0123",
+  // Enter a server like mastodon.social
+  "invalidServer": "Нужен адрес сервера, например mastodon.social",
+  // Mastodon sign in
+  "mastodonTitle": "Вход в Mastodon",
+  // Name
+  "name": "Имя",
+  // Add your social media accounts to read their feed in Slow Reader
+  "noAccounts": "Здесь можно добавить аккаунты соцсетей и читать их ленту в Slow Reader",
+  // Not signed in on this device
+  "notSignedInHere": "Нет входа на этом устройстве",
+  // Your server runs Mastodon older than 4.3. Ask its admin to update it.
+  "oldMastodon": "На сервере стоит Mastodon старее 4.3. Попросите администратора обновить его.",
+  // Social Accounts
+  "pageTitle": "Аккаунты соцсетей",
+  // Two-step verification password
+  "passwordField": "Облачный пароль",
+  // Your phone number
+  "phoneField": "Номер телефона",
+  // Our server can’t use your {service} account. We’re open source, so anyone can check.
+  "safeDesc": "Наш сервер не может пользоваться аккаунтом {service}. Наш код открыт, и безопасность сервера может проверить каждый.",
+  // Your sign-in stays on your devices
+  "safeTitle": "Данные для входа остаются на устройствах",
+  // QR code to sign in
+  "scanCode": "QR-код для входа",
+  // Send code
+  "sendCode": "Получить код",
+  // Sending code…
+  "sendingCode": "Отправка кода…",
+  // Server or your handle
+  "serverField": "Сервер или имя пользователя",
+  // Sign in
+  "signIn": "Войти",
+  // Sign in again
+  "signInAgain": "Войти снова",
+  // Sign in to {service} again
+  "signInAgainTitle": "Повторный вход в {service}",
+  // Sign in expired
+  "signInExpired": "Вход устарел",
+  // The service did not accept the sign in. Try again.
+  "signInFailed": "Сервис не принял вход. Попробуйте ещё раз.",
+  // Sign in on this device
+  "signInOnDevice": "Войти на этом устройстве",
+  // Telegram asks for more steps to join this channel. Join it in the official Telegram app, and it will appear here.
+  "telegramJoinFailed": "Для подписки на этот канал Telegram требует дополнительных шагов. Подпишитесь на него в официальном приложении Telegram, и он появится здесь.",
+  // Finish this step in the official Telegram app, then sign in here again
+  "telegramOfficialApp": "Завершите этот шаг в официальном приложении Telegram и снова войдите здесь",
+  // Slow Reader supports only Telegram channels, not users, bots, or groups
+  "telegramOnlyChannels": "Slow Reader поддерживает только каналы Telegram, но не пользователей, ботов и группы",
+  // Scan in Telegram on your phone:
+  "telegramScan": "Отсканируйте в Telegram на телефоне:",
+  // Settings → Devices → Link Desktop Device
+  "telegramScanPath": "Настройки → Устройства → Подключить устройство",
+  // Telegram sign in
+  "telegramTitle": "Вход в Telegram",
+  // Too many attempts. Telegram asks to wait before the next one.
+  "tooManyAttempts": "Слишком много попыток. Telegram просит подождать перед следующей.",
+  // Can’t find this handle
+  "unknownHandle": "Такое имя пользователя не найдено",
+  // Update
+  "updateFollows": "Обновить",
+  // Sign-in by code instead
+  "useForm": "Войти по коду",
+  // Sign in by QR code
+  "useScan": "Войти по QR-коду"
+}

@@ -3,11 +3,10 @@ import { defineConfig } from 'vite'
 import { allFeatures } from '../web/vite/lightningcss.ts'
 import { sbom } from '../web/vite/sbom.ts'
 import { docPages, docs } from './vite/docs.ts'
-import { footer } from './vite/footer.ts'
 import { images } from './vite/images.ts'
 import { inlineCss } from './vite/inline-css.ts'
+import { layout } from './vite/layout.ts'
 import { localePages, locales } from './vite/locales.ts'
-import { landingsMarkdown } from './vite/markdown.ts'
 import { og } from './vite/og.ts'
 import { getLocalPath, parsePage } from './vite/pages.ts'
 import { releasePages, releases } from './vite/releases.ts'
@@ -56,11 +55,10 @@ export default defineConfig({
   },
   plugins: [
     docs(),
-    footer(),
+    layout(),
     locales(),
     images(),
     inlineCss(),
-    landingsMarkdown(),
     og(),
     releases(),
     sbom('landing/sbom.cdx.json'),

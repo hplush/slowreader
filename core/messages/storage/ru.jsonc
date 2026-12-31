@@ -1,0 +1,36 @@
+{
+  // Clear media
+  "clearMedia": "Удалить фото и видео",
+  // Compact DB
+  "compact": "Сжать базу",
+  // Compacting the database
+  "compacting": "Сжатие базы данных",
+  // Dangerous action
+  "dangerousTitle": "Опасное действие",
+  // Delete all local data
+  "deleteData": "Удалить все данные на устройстве",
+  // This action cannot be undone. Are you sure you want to delete your data?
+  "deleteWarning": "Удалить данные? Это нельзя отменить.",
+  // Dump DB
+  "dump": "Выгрузить базу",
+  // Keep fast posts
+  "fastLifetime": "Хранить посты из Забавы",
+  // 2 days
+  "fastLifetimeDays": "2 дня",
+  // Forever
+  "fastLifetimeForever": "Всегда",
+  // 1 week
+  "fastLifetimeWeek": "1 неделю",
+  // Offline media size
+  "mediaSize": "Размер фото и видео для офлайна",
+  // Dumping the database
+  "dumping": "Выгрузка базы данных",
+  // Rebuild database from the cloud
+  "rebuild": "Восстановить базу из облака",
+  // The app will be blocked for a while. Continue?
+  "rebuildWarning": "Восстановить базу из облака? Приложение будет какое-то время недоступно.",
+  // Database size
+  "size": "Размер базы данных",
+  // Calculating…
+  "sizeLoading": "Подсчёт…"
+}

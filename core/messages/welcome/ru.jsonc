@@ -1,0 +1,70 @@
+{
+  // Leave the demo mode to add your own feeds.
+  "addDesc": "Чтобы добавить свои подписки, выйдите из деморежима.",
+  // Delete the demo feeds
+  "clean": "Удалите демо-подписки",
+  // Choose what to do with the demo feeds before you create an account.
+  "cloudDesc": "Перед созданием аккаунта выберите, что делать с демо-подписками.",
+  // Deleting the demo feeds
+  "deleting": "Удаление демо-подписок",
+  // You are in the demo mode
+  "demoTitle": "Включён деморежим",
+  // Clean demo
+  "drop": "Удалить демо",
+  // Add feeds
+  "emptyAdd": "Добавить",
+  // Import RSS feeds
+  "emptyImport": "Импорт RSS",
+  // You haven’t subscribed to any feed yet
+  "emptyText": "Подписок пока нет",
+  // Press **Mark read** at the end of demo feeds
+  "explore": "Нажмите **Прочитано** в конце ленты",
+  // Install the browser extension
+  "extension": "Установите расширение для браузера",
+  // Light posts to read quickly.\n\n**Fine to miss**: short videos, jokes, noisy news, guilty pleasures.
+  "fastDesc": "Лёгкие посты для быстрого чтения.\n\n**Не жалко пропустить**: короткие видео, шутки, шумные новости, постыдные удовольствия.",
+  // You read all Fun posts of this category
+  "fastCategoryEmpty": "Вся Забава в этой категории прочитана",
+  // You read all Fun posts
+  "fastEmpty": "Вся Забава прочитана",
+  // Fun feeds
+  "fastFeeds": "Подписки в Забаве",
+  // Add social feeds or/and import RSS
+  "import": "Добавьте соцсети или RSS",
+  // Install
+  "install": "Установить",
+  // Install the app
+  "installApp": "Установите приложение",
+  // [Install] via **…** → **Share** → **Add to Home Screen**, or create a cloud account
+  "installSteps": "[Установите] через **…** → **Поделиться** → **На экран «Домой»** или создайте облачный аккаунт",
+  // Sign up for cloud
+  "signUp": "Создать облачный аккаунт",
+  // Safari deletes your feeds after 7 days without visits
+  "installWarning": "Safari удаляет подписки, если не открывать сайт 7 дней",
+  // Keep as mine
+  "keep": "Оставить",
+  // Import RSS
+  "openImport": "Импортировать RSS",
+  // Read Useful posts
+  "openSlow": "Читать Пользу",
+  // Back to welcome
+  "openWelcome": "Вернуться к первым шагам",
+  // Welcome
+  "pageTitle": "Добро пожаловать",
+  // Start reading
+  "read": "Начните читать",
+  // Download new posts
+  "refresh": "Загрузить новые посты",
+  // To start over, delete data in [{storage}]
+  "reset": "Чтобы начать заново, удалите данные на странице [{storage}]",
+  // Deep, long posts to read slowly and mindfully.\n\n**Knowledge over emotion**, **quality over quantity**: experts’ blogs, newsletters, book summaries, detailed threads.
+  "slowDesc": "Глубокие длинные посты для медленного и вдумчивого чтения.\n\n**Знания важнее эмоций**, **качество важнее количества**: блоги экспертов, рассылки, пересказы книг, подробные треды.",
+  // You read all Useful posts
+  "slowEmpty": "Вся Польза прочитана",
+  // Useful feeds
+  "slowFeeds": "Подписки в Пользе",
+  // Choose what to do with the demo feeds:
+  "storageDesc": "Выберите, что делать с демо-подписками:",
+  // Get the most out of our app
+  "title": "Как получить от приложения максимум"
+}

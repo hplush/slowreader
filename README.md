@@ -157,6 +157,7 @@ Each project has its own tools, too.
 - `pnpm changelog`: print changelog of the next release with CVEs fixed by dependencies’ updates.
 - `pnpm prepare-release`: update the version, write the changelog of the next [release](#release), and translate it with other new texts.
 - `pnpm translate`: run agent to [translate](#translations) new and changed texts.
+- `pnpm translate check LANG`: run agent to review all texts of the language on screenshots and fix mistakes, without translating new texts.
 - `pnpm message-stories`: find messages, which are not used or not shown in any story.
 - `pnpm update-tools`: check for Node.js, pnpm, Gradle, and Android SDK updates.
 - `pnpm update-review`: run Multiocular to review updates.
@@ -378,6 +379,8 @@ We release every week. Version is `MAJOR.DATE.PATCH` like `0.20261012.1`: `DATE`
 
 Change only English texts. The agent translates them by `pnpm translate` before the release. It is Claude Code by default, use `AGENT=codex pnpm translate` for Codex.
 
+Problems, which the agent can’t fix by translation, like a layout too small for long words, are saved to `FIX_FOR_TRANSLATE.md`. Fix them in the code and delete the file, git ignores it.
+
 To fix a translation:
 
 1. Add the right word or style to `docs/development/translations.LANG.md`, so the agent will not repeat the mistake. Skip it if the mistake is only in one place.
@@ -389,7 +392,7 @@ To add a language:
 2. Add it to `LOCALES` in [`api/index.ts`](./api/index.ts) and run `pnpm translate` in Dev Container. The agent asks about the style and words, and writes the draft to `docs/development/translations.LANG.md`.
 3. Edit the draft and commit it.
 4. Run `pnpm translate` again. Check `git diff` and pictures in `.translations/`, and commit.
-5. Optionally, add feeds in this language for the demo to `web/demo/demo-feeds.LANG.opml` and `web/demo/demo-sources.LANG.json`, and put their categories for Fun to `FAST` in [`build-demo-db.ts`](./web/demo/build-demo-db.ts). Without them, the demo has a translated interface and English posts.
+5. Optionally, add feeds in this language for the demo to `web/demo/demo-feeds.LANG.opml` and `web/demo/demo-sources.LANG.json`, and put their categories for Fun to `FAST` in [`build-demo-db.ts`](./web/demo/build-demo-db.ts). In [`screenshots.ts`](./landings/scripts/screenshots.ts), set a feed for the phone screenshot in `SWIPED_FEEDS` and translate posts of the filter screenshot in `FAKE_REPOSTS`. Without them, the demo has a translated interface and English posts.
 
 ### Self-Hosted
 

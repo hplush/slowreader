@@ -1,0 +1,58 @@
+{
+  // The app tried to download the data again, but the local database is still broken. Deleting the local data is the last thing, which can help.
+  "brokenDatabaseDescription": "Приложение попробовало загрузить данные заново, но база на устройстве всё ещё повреждена. Последнее средство — удалить данные на устройстве.",
+  // Local database is broken
+  "brokenDatabaseText": "База данных на устройстве повреждена",
+  // Broken DB
+  "brokenDatabaseTitle": "Повреждённая база",
+  // Delete local data
+  "cleanButton": "Удалить данные на устройстве",
+  // Reload the app. If it happens again, contact the developers.
+  "crashDescription": "Перезагрузите приложение. Если сбой повторится, напишите разработчикам.",
+  // The app crashed
+  "crashText": "В приложении сбой",
+  // Crash
+  "crashTitle": "Сбой",
+  // Download data from the cloud
+  "downloadButton": "Загрузить данные из облака",
+  // Send this error to the developers
+  "error": "Отправьте эту ошибку разработчикам",
+  // Home
+  "home": "На главную",
+  // Android stopped the app
+  "lostWrapperText": "Android остановил приложение",
+  // Stopped
+  "lostWrapperTitle": "Остановлено",
+  // This browser doesn’t allow Slow Reader to use local database.
+  "noDbDescription": "Этот браузер не разрешает Slow Reader хранить базу данных на устройстве.",
+  // Your feeds can not be saved
+  "noDbText": "Подписки нельзя сохранить",
+  // No DB
+  "noDbTitle": "Нет базы",
+  // Page not found
+  "notFoundText": "Страница не найдена",
+  // 404
+  "notFoundTitle": "404",
+  // Your client is too old
+  "outdatedText": "Веб-версия слишком старая",
+  // Outdated
+  "outdatedTitle": "Старая версия",
+  // Your app is too old
+  "outdatedWrapperText": "Приложение слишком старое",
+  // Outdated
+  "outdatedWrapperTitle": "Старая версия",
+  // Cloud communication error
+  "rejectedText": "Ошибка связи с облаком",
+  // Rejected
+  "rejectedTitle": "Отклонено",
+  // Update to new version
+  "newVersionButton": "Обновить до новой версии",
+  // Reload the app
+  "reloadButton": "Перезагрузить приложение",
+  // Report an issue
+  "reportButton": "Сообщить об ошибке",
+  // Restart the app
+  "restartButton": "Перезапустить приложение",
+  // Update client now
+  "updateButton": "Обновить сейчас"
+}

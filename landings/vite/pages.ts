@@ -35,16 +35,16 @@ export function getMarkdownPath(page: Page): string {
 
 export function isTranslated({ locale, path }: Page): boolean {
   if (locale === 'en') return true
-  if (path === '/og') {
+  if (path === '/og' || path === '/releases') {
     return existsSync(join(LANDINGS, 'layout', `layout.${locale}.json`))
   } else if (path.startsWith('/docs/')) {
     return existsSync(join(ROOT, `${path}.${locale}.md`))
-  } else if (path.startsWith('/releases')) {
+  } else if (path.startsWith('/releases/')) {
     let changelog = join(ROOT, `CHANGELOG.${locale}.md`)
-    if (!existsSync(changelog)) return false
     let version = path.slice('/releases/'.length)
     return (
-      !version || readFileSync(changelog, 'utf8').includes(`\n## ${version}\n`)
+      existsSync(changelog) &&
+      readFileSync(changelog, 'utf8').includes(`\n## ${version}\n`)
     )
   }
   let name = path === '/' ? 'root' : path.slice(1)

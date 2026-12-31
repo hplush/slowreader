@@ -1,0 +1,104 @@
+{
+  // Account
+  "account": "Аккаунт",
+  // Any
+  "any": "Неважно",
+  // Category
+  "category": "Категория",
+  // {count} days | {count} day
+  "days": {
+    "one": "{count} дня",
+    "few": "{count} дней",
+    "many": "{count} дней"
+  },
+  // Disliked
+  "disliked": "Дизлайки",
+  // {count} feeds found | {count} feed found
+  "found": {
+    "one": "Найдена {count} подписка",
+    "few": "Найдено {count} подписки",
+    "many": "Найдено {count} подписок"
+  },
+  // {found} of {all} feeds
+  "foundOf": "Подписки: {found} из {all}",
+  // Last post newer than
+  "lastNewer": "Последний пост не старше",
+  // Last post older than
+  "lastOlder": "Последний пост старше",
+  // less than {count}%
+  "lessThanPercent": "меньше {count} %",
+  // Liked+opened
+  "liked": "Лайки и открытые",
+  // Month
+  "month": "Месяца",
+  // more than {count}
+  "moreThan": "больше {count}",
+  // more than {count}%
+  "moreThanPercent": "больше {count} %",
+  // No feeds match the search
+  "notFound": "Подходящих подписок нет",
+  // Search by title or URL
+  "search": "Поиск по названию или адресу",
+  // Reset filters
+  "resetFilters": "Сбросить фильтры",
+  // Seen posts in 90 days
+  "seen": "Просмотрено постов за 90 дней",
+  // Show all feeds
+  "showAllFeeds": "Показать все",
+  // Show {count} feeds | Show {count} feed
+  "showFeeds": {
+    "one": "Показать {count} подписку",
+    "few": "Показать {count} подписки",
+    "many": "Показать {count} подписок"
+  },
+  // 6 months
+  "sixMonths": "6 месяцев",
+  // Sort
+  "sort": "Сортировка",
+  // Sort & Filter
+  "sortAndFilter": "Сортировка и фильтры",
+  // Sort & Filter: {count}
+  "sortAndFilterChanged": "Сортировка и фильтры: {count}",
+  // Least disliked
+  "sortDislikedLeast": "Меньше дизлайков",
+  // Most disliked
+  "sortDislikedMost": "Больше дизлайков",
+  // Fewest posts per day
+  "sortFrequencyFewest": "Меньше постов в день",
+  // Most posts per day
+  "sortFrequencyMost": "Больше постов в день",
+  // Newest last post
+  "sortLastNewest": "Недавно были посты",
+  // Oldest last post
+  "sortLastOldest": "Давно не было постов",
+  // Least liked+opened
+  "sortLikedLeast": "Меньше лайков и открытых",
+  // Most liked+opened
+  "sortLikedMost": "Больше лайков и открытых",
+  // Least seen
+  "sortSeenLeast": "Меньше просмотренных",
+  // Most seen
+  "sortSeenMost": "Больше просмотренных",
+  // Title A–Z
+  "sortTitle": "Название А–Я",
+  // Title Z–A
+  "sortTitleReversed": "Название Я–А",
+  // Source
+  "source": "Источник",
+  // All feeds
+  "title": "Все подписки",
+  // {count} feeds | {count} feed
+  "total": {
+    "one": "{count} подписка",
+    "few": "{count} подписки",
+    "many": "{count} подписок"
+  },
+  // 2 years
+  "twoYears": "2 лет",
+  // Web feed
+  "webFeed": "Сайт",
+  // Week
+  "week": "Недели",
+  // Year
+  "year": "Года"
+}

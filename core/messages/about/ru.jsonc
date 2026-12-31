@@ -1,0 +1,44 @@
+{
+  // Slow Reader
+  "appName": "Slow Reader",
+  // Check updates
+  "checkUpdates": "Проверить обновления",
+  // Copy errors
+  "copyErrors": "Скопировать ошибки",
+  // Enabled
+  "experimentEnabled": "Включён",
+  // Collected records
+  "experimentRecords": "Собранные записи",
+  // {count} records | {count} record
+  "experimentRecordsCount": {
+    "one": "{count} запись",
+    "few": "{count} записи",
+    "many": "{count} записей"
+  },
+  // Experiments
+  "experiments": "Эксперименты",
+  // Ways to help developers: debug data collectors for bug hunts and, now and then, previews of unfinished features.
+  "experimentsDescription": "Здесь можно помочь разработчикам: собрать данные для поиска ошибок, а иногда — попробовать ещё не готовые функции.",
+  // Sending
+  "experimentSending": "Отправка",
+  // Install app to home screen
+  "install": "Добавить на главный экран",
+  // Latest. What’s new
+  "latest": "Последняя версия. Что нового",
+  // Offline
+  "offline": "Офлайн",
+  // **Open source**. Anyone, even LLMs, can see how the app works and verify our promises.
+  "opensource": "**Открытый код**. Любой, даже LLM, может посмотреть, как работает приложение, и проверить наши обещания.",
+  // About
+  "pageTitle": "О приложении",
+  // Report an issue
+  "reportIssue": "Сообщить об ошибке",
+  // Source
+  "source": "Код",
+  // Update app
+  "update": "Обновить приложение",
+  // Verification
+  "verification": "Проверка",
+  // App version
+  "version": "Версия приложения"
+}

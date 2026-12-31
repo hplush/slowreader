@@ -1,6 +1,5 @@
 import { marked } from 'marked'
-import { readFileSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import type { Plugin } from 'vite'
 
@@ -21,7 +20,6 @@ const ORIGIN = 'https://slowreader.app'
 
 export const LABELS = {
   all: 'All releases',
-  english: 'All releases in English',
   feed: 'Atom feed',
   feedTitle: 'Slow Reader releases',
   overview: 'Overview',
@@ -71,18 +69,28 @@ function getChangelogFile(locale: string): string {
   return join(ROOT, locale === 'en' ? 'CHANGELOG.md' : `CHANGELOG.${locale}.md`)
 }
 
+function readReleases(locale: string): Release[] {
+  let file = getChangelogFile(locale)
+  return existsSync(file) ? parseChangelog(readFileSync(file, 'utf8')) : []
+}
+
 async function readChangelog(locale: string): Promise<Changelog> {
-  let [all, translated] = await Promise.all(
-    ['en', locale].map(async i =>
-      parseChangelog(await readFile(getChangelogFile(i), 'utf8'))
-    )
-  )
   return {
-    all: all!,
+    all: readReleases('en'),
     locale,
     t: await loadLabels(locale),
-    translated: translated!
+    translated: readReleases(locale)
   }
+}
+
+function localizeChanges(
+  { locale, translated }: Changelog,
+  release: Release
+): { changes: string; locale: string } {
+  let local = translated.find(i => i.version === release.version)
+  return local
+    ? { changes: local.changes, locale }
+    : { changes: release.changes, locale: 'en' }
 }
 
 function findPrevious(
@@ -102,8 +110,7 @@ let changelogs = ['en', ...TRANSLATIONS].filter(locale =>
 
 export const releasePages = changelogs.flatMap(locale => {
   let suffix = locale === 'en' ? '' : `.${locale}`
-  let changelog = readFileSync(getChangelogFile(locale), 'utf8')
-  return ['index', ...parseChangelog(changelog).map(i => i.version)].map(name =>
+  return ['index', ...readReleases(locale).map(i => i.version)].map(name =>
     join(PAGES, `${name}${suffix}.html`)
   )
 })
@@ -149,8 +156,8 @@ function releaseMarkdown(
       ? ` · [+${formatLines(release.lines.added, locale)} ` +
         `−${formatLines(release.lines.removed, locale)}](${compareUrl(release, prev)})`
       : ''
-  let changes =
-    level === 1 ? release.changes.replace(/^### /gm, '## ') : release.changes
+  let { changes } = localizeChanges(changelog, release)
+  if (level === 1) changes = changes.replace(/^### /gm, '## ')
   return (
     `${'#'.repeat(level)} ${title}\n\n` +
     `_${formatDate(release, locale)}${lines}_\n\n${changes}\n`
@@ -162,20 +169,15 @@ function getReleasePath(locale: string, release: Release): string {
 }
 
 function listMarkdown(changelog: Changelog): string {
-  let { locale, t, translated } = changelog
+  let { all, t } = changelog
   return (
     `# ${t(LABELS.releases)}\n\n` +
-    translated
-      .map(i =>
-        releaseMarkdown(
-          changelog,
-          i,
-          `[${i.version}](${getReleasePath(locale, i)})`,
-          2
-        )
-      )
-      .join('\n') +
-    (locale === 'en' ? '' : `\n[${t(LABELS.english)}](/releases)\n`)
+    all
+      .map(i => {
+        let path = getReleasePath(localizeChanges(changelog, i).locale, i)
+        return releaseMarkdown(changelog, i, `[${i.version}](${path})`, 2)
+      })
+      .join('\n')
   )
 }
 
@@ -188,14 +190,18 @@ function renderRelease(
   let { locale } = changelog
   let prev = findPrevious(changelog, release)
   let side = tag === 'h1' ? 'h2' : 'h3'
-  let [intro, ...sections] = toHtml(release.changes, locale).split(
+  let text = localizeChanges(changelog, release)
+  let lang = text.locale === locale ? '' : ` lang="${text.locale}"`
+  let [intro, ...sections] = toHtml(text.changes, text.locale).split(
     /<h3>(.*?)<\/h3>/
   )
-  let rows = intro!.trim() ? [`<div class="releases_text">${intro}</div>`] : []
+  let rows = intro!.trim()
+    ? [`<div class="releases_text"${lang}>${intro}</div>`]
+    : []
   for (let i = 0; i < sections.length; i += 2) {
     rows.push(
-      `<${side} class="releases_side">${sections[i]}</${side}>` +
-        `<div class="releases_text">${sections[i + 1]}</div>`
+      `<${side} class="releases_side"${lang}>${sections[i]}</${side}>` +
+        `<div class="releases_text"${lang}>${sections[i + 1]}</div>`
     )
   }
   let lines =
@@ -216,7 +222,7 @@ function renderRelease(
 }
 
 function renderList(changelog: Changelog): string {
-  let { locale, t, translated } = changelog
+  let { all, t } = changelog
   let feed = escapeXml(t(LABELS.feed))
   return (
     `<div class="releases"><h1>${escapeXml(t(LABELS.releases))}` +
@@ -224,7 +230,7 @@ function renderList(changelog: Changelog): string {
     `<svg aria-label="${feed}" role="img" viewBox="4 4 16 16">` +
     '<path d="M6.18,15.64A2.18,2.18 0 0,1 8.36,17.82C8.36,19 7.38,20 6.18,20C5,20 4,19 4,17.82A2.18,2.18 0 0,1 6.18,15.64M4,4.44A15.56,15.56 0 0,1 19.56,20H16.73A12.73,12.73 0 0,0 4,7.27V4.44M4,10.1A9.9,9.9 0 0,1 13.9,20H11.07A7.07,7.07 0 0,0 4,12.93V10.1Z" />' +
     '</svg></a></h1>' +
-    translated
+    all
       .map(i =>
         renderRelease(
           changelog,
@@ -234,11 +240,6 @@ function renderList(changelog: Changelog): string {
         )
       )
       .join('') +
-    (locale === 'en'
-      ? ''
-      : '<nav class="releases_pages">' +
-        '<a class="releases_page is-end" href="/releases" hreflang="en">' +
-        `${escapeXml(t(LABELS.english))}</a></nav>`) +
     '</div>'
   )
 }
@@ -278,19 +279,20 @@ function releaseTime(release: Release): string {
     .replace('.000', '')
 }
 
-function renderAtom({ all, locale, t, translated }: Changelog): string {
+function renderAtom(changelog: Changelog): string {
+  let { all, locale, t } = changelog
   let list = ORIGIN + getLocalPath({ locale, path: '/releases' })
   let entries = all.map(i => {
-    let local = translated.find(j => j.version === i.version)
-    let url = ORIGIN + getReleasePath(local ? locale : 'en', i)
+    let text = localizeChanges(changelog, i)
+    let url = ORIGIN + getReleasePath(text.locale, i)
     return `
-  <entry${local ? '' : ' xml:lang="en"'}>
+  <entry${text.locale === locale ? '' : ` xml:lang="${text.locale}"`}>
     <title>${i.version}</title>
     <id>${ORIGIN}/releases/${i.version}</id>
     <link href="${url}" />
     <updated>${releaseTime(i)}</updated>
     <content type="html">${escapeXml(
-      local ? toHtml(local.changes, locale) : toHtml(i.changes, 'en')
+      toHtml(text.changes, text.locale)
     )}</content>
   </entry>`
   })
@@ -347,10 +349,8 @@ export function releases(): Plugin {
       let page = parsePage(id)
       this.addWatchFile(getChangelogFile('en'))
       this.addWatchFile(getChangelogFile(page.locale))
-      let [layout, changelog] = await Promise.all([
-        readFile(template, 'utf8'),
-        readChangelog(page.locale)
-      ])
+      let layout = readFileSync(template, 'utf8')
+      let changelog = await readChangelog(page.locale)
       let { t, translated } = changelog
       let release = translated.find(i => i.version === basename(page.path))
       return replaceTemplate(

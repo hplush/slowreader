@@ -1,0 +1,88 @@
+{
+  // About the app
+  "about": "О приложении",
+  // Social Accounts
+  "accounts": "Аккаунты соцсетей",
+  // Add feed
+  "add": "Добавить подписку",
+  // All feeds
+  "allFeeds": "Все подписки",
+  // Back
+  "back": "Назад",
+  // Too much Fun
+  "balanceBad": "Слишком много Забавы",
+  // Good balance of Useful and Fun
+  "balanceGood": "Хороший баланс Пользы и Забавы",
+  // More Fun than Useful
+  "balanceNeutral": "Забавы больше, чем Пользы",
+  // Categories
+  "categories": "Категории",
+  // Feeds of {name}
+  "categoryFeeds": "Подписки категории «{name}»",
+  // Cloud Account
+  "cloudAccount": "Облачный аккаунт",
+  // Backup & Sync Cloud
+  "cloudBackup": "Облако и синхронизация",
+  // Coach
+  "coach": "Тренер",
+  // Connecting…
+  "connectingStatus": "Подключение…",
+  // Dead feeds
+  "deadFeeds": "Мёртвые подписки",
+  // Network
+  "network": "Сеть",
+  // Error
+  "error": "Ошибка",
+  // Sync error
+  "errorStatus": "Ошибка облака",
+  // Export
+  "export": "Экспорт",
+  // Fun
+  "fast": "Забава",
+  // Manage feeds
+  "feeds": "Управление подписками",
+  // Reading history
+  "history": "История чтения",
+  // Import
+  "import": "Импорт",
+  // Filters
+  "filters": "Фильтры",
+  // Interface
+  "interface": "Интерфейс",
+  // Feeds & settings
+  "menu": "Подписки и настройки",
+  // Menu
+  "menuTab": "Меню",
+  // More
+  "more": "Ещё",
+  // Offline
+  "offlineStatus": "Офлайн",
+  // Posts
+  "posts": "Посты",
+  // Checking feeds for new posts…
+  "postRefreshing": "Проверка новых постов…",
+  // Downloading…
+  "receivingStatus": "Загрузка…",
+  // Check for new posts
+  "refresh": "Проверить новые посты",
+  // Feeds refreshing finished
+  "refreshingDone": "Проверка новых постов закончена",
+  // An error during feeds refreshing
+  "refreshingError": "Проверка новых постов прошла с ошибкой",
+  // Saving…
+  "sending": "Сохранение…",
+  // Settings
+  "settings": "Настройки",
+  // Useful
+  "slow": "Польза",
+  // Storage
+  "storage": "Хранилище",
+  // Storage and Exit
+  "storageAndSignOut": "Хранилище и выход",
+  // Suggestions
+  "suggestions": "Советы",
+  // Synchronized
+  "synchronizedAfterWaitStatus": "Сохранено",
+  // Auth failed
+  "wrongCredentialsStatus": "Ошибка входа"
+}

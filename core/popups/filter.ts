@@ -28,7 +28,7 @@ import {
   printFilterQuery,
   type QueryError
 } from '../lib/filter-query.ts'
-import { filtersMessages, organizeMessages } from '../messages/index.ts'
+import { filtersMessages } from '../messages/index.ts'
 import { getPostTitle, loadPostsById } from '../post.ts'
 import { sampleToPost } from '../reactions.ts'
 import { closeLastPopup } from '../router.ts'
@@ -98,9 +98,9 @@ export type FilterAffectedPost = {
 const TONES = ['bad', 'unknown', 'good']
 
 const GROUP_LABELS = {
-  dislike: 'dislikedPosts',
-  like: 'likedPosts',
-  open: 'openedPosts'
+  dislike: 'disliked',
+  like: 'liked',
+  open: 'opened'
 } as const
 
 const ACTIONS = ['delete', 'slow', 'fast'] as const
@@ -240,13 +240,13 @@ export const filter = definePopup('filter', async param => {
       })
     }),
     reacted: computed(
-      [$samples, $reactedLimit, organizeMessages],
-      (samples, limit, organize) => {
+      [$samples, $reactedLimit, filtersMessages],
+      (samples, limit, t) => {
         let affected = (samples?.affected ?? [])
           .map(sample => {
             let post = sampleToPost(sample, sample.url)
             return {
-              hint: organize[GROUP_LABELS[sample.group]],
+              hint: t[GROUP_LABELS[sample.group]],
               id: sample.id,
               param: getPostPopupParam(sample),
               title: getPostTitle(post),

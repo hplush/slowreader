@@ -1,0 +1,116 @@
+{
+  // {time} after
+  "afterFirst": "+{time}",
+  // ALT
+  "alt": "ALT",
+  // Audio
+  "audioFile": "Аудио",
+  // Copy post URL
+  "copyUrl": "Скопировать адрес поста",
+  // Dislike
+  "dislike": "Диз\u00ADлайк",
+  // Disliked
+  "disliked": "Дизлайк поставлен",
+  // Download
+  "download": "Скачать",
+  // Download image
+  "downloadImage": "Загрузить фото",
+  // Download & show
+  "downloadSensitive": "Загрузить и показать",
+  // Full
+  "extract": "Полный",
+  // Download full post
+  "extractPill": "Загрузить полный пост",
+  // Full post downloaded
+  "extracted": "Полный пост загружен",
+  // File
+  "file": "Файл",
+  // Sensitive media
+  "sensitiveMedia": "18+",
+  // Hide text
+  "hideSpoiler": "Скрыть текст",
+  // Hide
+  "hideWarning": "Скрыть",
+  // Hide images
+  "hideThumbnails": "Скрыть фото",
+  // {current} / {total}
+  "imageCounter": "{current} / {total}",
+  // Image description
+  "imageDescription": "Описание фото",
+  // Image {current} of {total}
+  "imagePosition": "Фото {current} из {total}",
+  // Next image
+  "nextImage": "Следующее фото",
+  // Like
+  "like": "Лайк",
+  // Liked
+  "liked": "Лайк поставлен",
+  // Marked as read
+  "markedRead": "Отмечен прочитанным",
+  // Marked as unread
+  "markedUnread": "Отмечен непрочитанным",
+  // None
+  "noReaction": "Нет",
+  // Open
+  "openReaction": "Открыт",
+  // Post opened
+  "opened": "Пост открыт",
+  // Play video
+  "playVideo": "Включить видео",
+  // Play with sound
+  "playWithSound": "Включить со звуком",
+  // Pause video
+  "pauseVideo": "Поставить видео на паузу",
+  // Previous image
+  "previousImage": "Предыдущее фото",
+  // Stop loading
+  "stopLoading": "Остановить загрузку",
+  // Poll options
+  "poll": "Варианты ответа",
+  // Quoted post is unavailable
+  "quoteMissing": "Цитируемый пост недоступен",
+  // Quote…
+  "quoteOfQuote": "Цитата…",
+  // Stats for feed
+  "reaction": "Для статистики подписки",
+  // Mark post as read
+  "read": "Отметить пост прочитанным",
+  // Reaction removed
+  "reactionRemoved": "Реакция убрана",
+  // Post was read
+  "readCheckbox": "Пост прочитан",
+  // In reply to
+  "replyingTo": "В ответ на",
+  // Open image
+  "openImage": "Открыть фото",
+  // Open video
+  "openVideo": "Открыть видео",
+  // Open in the app
+  "openInApp": "Открыть оригинал",
+  // Paid content
+  "paid": "Платный пост",
+  // Right after
+  "rightAfter": "Сразу после",
+  // Share post
+  "share": "Поделиться постом",
+  // Share
+  "shareMedia": "Поделиться",
+  // Reposted by {name}
+  "repostedBy": "Репост от {name}",
+  // Show sensitive media
+  "showSensitive": "Показать 18+",
+  // Show hidden text
+  "showSpoiler": "Показать скрытый текст",
+  // Show all images
+  "showThumbnails": "Показать все фото",
+  // Show post
+  "showWarning": "Показать",
+  // Mark post as unread
+  "unread": "Отметить пост непрочитанным",
+  // Unsupported
+  "unsupported": "Не поддерживается",
+  // Open post
+  "url": "Открыть пост",
+  // Open post to vote
+  "vote": "Открыть пост и проголосовать"
+}

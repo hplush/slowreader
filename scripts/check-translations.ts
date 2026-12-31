@@ -264,6 +264,7 @@ export function loadLandings(): Map<string, Set<string>> {
   let common = new Set([
     ...findTexts(read('landings/layout/layout.html')),
     ...findTexts(read('landings/layout/footer.html')),
+    ...findTexts(read('landings/layout/languages.html')),
     ...findTexts(read('landings/og/og.html').replace(/<title>.*<\/title>/, '')),
     ...Object.values(LABELS)
   ])
@@ -314,7 +315,11 @@ function checkDocs(locale: string): Problem[] {
             : { ...place, current, english, old: '', type: 'outdated' as const }
         ]
       }
-      let reason = findBroken(english, current.replace(first, ''))
+      let withoutOriginalLink = current.replace(
+        /<a [^>]*hreflang="en"[^>]*>.*?<\/a>/,
+        ''
+      )
+      let reason = findBroken(english, withoutOriginalLink.replace(first, ''))
       return reason
         ? [{ ...place, current, english, reason, type: 'broken' as const }]
         : []

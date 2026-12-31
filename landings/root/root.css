@@ -23,6 +23,50 @@ body {
   position: relative;
   align-self: stretch;
   inline-size: 0;
+
+  /* Button must push the languages, which are in the footer on phone */
+  @media (--no-mobile) {
+    display: grid;
+    grid-template-columns: 0fr;
+    align-items: center;
+    inline-size: auto;
+    transition:
+      grid-template-columns 300ms,
+      margin 300ms;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    :root.is-scrolled & {
+      grid-template-columns: 1fr;
+    }
+
+    :root.is-user:not(.is-scrolled) & {
+      margin-inline-start: calc(-1 * var(--header-gap));
+    }
+  }
+}
+
+.languages_button {
+  /* Hero image has a bright window under the transparent header */
+  @media (--desktop) {
+    :root.is-top .header & {
+      text-shadow:
+        0 1px 0.25rem oklch(0 0 0 / 90%),
+        0 1px 1.5rem oklch(0 0 0 / 95%);
+      paint-order: stroke fill;
+      -webkit-text-stroke: 0.08rem oklch(0 0 0 / 55%);
+    }
+  }
+}
+
+.languages_icon {
+  @media (--desktop) {
+    :root.is-top .header & {
+      filter: drop-shadow(0 0 0.125rem oklch(0 0 0 / 90%));
+    }
+  }
 }
 
 .button {
@@ -30,11 +74,23 @@ body {
     position: absolute;
     inset-block: 0;
     inset-inline-end: 0;
+
+    @media (--no-mobile) {
+      position: static;
+      min-inline-size: 0;
+    }
+  }
+
+  :root:not(.is-scrolled) .header_dock & {
+    @media (--no-mobile) {
+      padding-inline: 0;
+    }
   }
 
   .header &:is(.is-app, .is-demo) {
     transition:
       border-radius 300ms,
+      padding 300ms,
       opacity 200ms,
       visibility 200ms;
 
@@ -582,6 +638,11 @@ main > .section.is-mobile {
   font-weight: 500;
   line-height: 1.5;
 
+  /* Terms are longer than in English and take the place from the text */
+  &:not(:lang(en)) {
+    max-inline-size: 34rem;
+  }
+
   @media (--mobile) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -971,7 +1032,8 @@ main > .section.is-mobile {
   }
 }
 
-.header_name {
+.header_name,
+.header .languages {
   /* Networks section is light, unlike others, so white name gets lost there */
   color: oklch(
     from var(--section-color, oklch(0.25 0.03 70)) clamp(0, (0.6 - l) * 1000, 1)

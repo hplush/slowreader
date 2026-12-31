@@ -1,0 +1,96 @@
+{
+  // {count} more on the {page} page
+  "deadFeedsMore": "И ещё {count} на странице «{page}»",
+  // These feeds are broken or silent for a long time.
+  "deadFeedsText": "Эти подписки сломаны или давно молчат.",
+  // Broken and silent feeds on {date}
+  "deadFeedsTitle": "Сломанные и молчащие подписки на {date}",
+  // Filter added
+  "filterAdded": "Фильтр добавлен",
+  // To lock Fun in Work or Sleep Focus too, open iOS Settings → Focus, select a Focus, add Slow Reader to its filters, and turn on Lock Fun.
+  "focusLockNote": "Чтобы закрывать Забаву ещё и в фокусировании «Работа» или «Сон», откройте в iOS Настройки → Фокусирование, выберите фокусирование, добавьте Slow Reader в его фильтры и включите «Закрыть Забаву».",
+  // From
+  "from": "С",
+  // Kept
+  "kept": "Оставлена",
+  // Messages
+  "messages": "Сообщения",
+  // Moved
+  "moved": "Перенесена",
+  // Lock Fun at night
+  "nightLock": "Ночью только Польза",
+  // Keeps late-night Fun scrolling from eating your sleep. Solve a math task if you need to open Fun.
+  "nightLockNote": "Не даёт залипнуть в Забаве вместо сна. Если Забава всё-таки нужна, придётся решить пример.",
+  // Your feeds and reading history are stored only on this device and will be lost with it. A cloud account keeps a copy and lets you read on your phone and computer at the same time. Or set a monthly reminder to export the app state.
+  "localDataText": "Подписки и история чтения хранятся только на этом устройстве и пропадут вместе с ним. В облачном аккаунте есть их копия, и с ним можно читать и на телефоне, и на компьютере. Или поставьте ежемесячное напоминание делать резервную копию.",
+  // Back up your app state
+  "localDataTitle": "Сделайте резервную копию",
+  // Fun feed is locked until {time}
+  "locked": "Забава закрыта до {time}",
+  // Fun feed is locked by system Focus
+  "lockedBySystem": "Забава закрыта системным фокусированием",
+  // Coach
+  "pageTitle": "Тренер",
+  // Remind about Useful
+  "remindUseful": "Напоминать о Пользе",
+  // Helps you not get stuck in Fun when you have time for long Useful posts.
+  "remindUsefulNote": "Помогает не застрять в Забаве, когда есть время на длинные посты из Пользы.",
+  // Show balance
+  "showBalance": "Показывать баланс",
+  // Smile near Useful and Fun menu
+  "showBalanceNote": "Смайлик в меню",
+  // Solve a task to change settings until {time}
+  "settingsLocked": "До {time} настройки можно изменить, только решив пример",
+  // By your likes, dislikes, opened posts, and reading time, the {page} page suggests these changes:
+  "suggestionsText": "По лайкам, дизлайкам, открытым постам и времени чтения страница «{page}» предлагает такие изменения:",
+  // Suggested changes to your feeds on {date}
+  "suggestionsTitle": "Советы по подпискам на {date}",
+  // Theme warmth
+  "themeWarmth": "Оттенок темы",
+  // Auto
+  "themeWarmthAuto": "Авто",
+  // Neutral
+  "themeWarmthNeutral": "Серый",
+  // Warm colors feel cozy and keep you reading. Auto keeps warmth for Useful, so Fun is easier to leave.
+  "themeWarmthNote": "Тёплые цвета уютны, и с ними хочется читать дальше. «Авто» включает их только в Пользе, чтобы из Забавы было легче уйти.",
+  // Warm
+  "themeWarmthWarm": "Тёплый",
+  // To
+  "to": "До",
+  // Unfollowed
+  "unfollowed": "Удалена",
+  // Unlock
+  "unlock": "Открыть",
+  // Reading time by category
+  "usageCategories": "Время чтения по категориям",
+  // {type}, {duration}
+  "usageCategoryPart": "{type}, {duration}",
+  // 24h ago
+  "usageDayAgo": "24 ч назад",
+  // Reading statistics are turned off.
+  "usageDisabled": "Статистика чтения выключена.",
+  // You haven’t read anything in the last 7 days. Once you start, you’ll see how much time you spend on each category.
+  "usageEmpty": "За последние 7 дней ничего не прочитано. Потом здесь будет видно, сколько времени уходит на каждую категорию.",
+  // now
+  "usageNow": "сейчас",
+  // {minutes} min/day
+  "usagePerDay": "{minutes} мин/день",
+  // {type}, {duration}, {from}–{to}
+  "usagePart": "{type}, {duration}, {from}–{to}",
+  // {type}, {duration}, {time}
+  "usagePartAt": "{type}, {duration}, {time}",
+  // 24h sessions
+  "usageSessions": "Чтение за 24 часа",
+  // Stats
+  "usageShort": "Статистика",
+  // When you see how you spend your reading time, it is easier to change your habits.
+  "usageNote": "Когда видно, на что уходит время чтения, легче менять привычки.",
+  // Reading statistics
+  "usageTitle": "Статистика чтения",
+  // Last 7 days
+  "usageWeek": "Последние 7 дней",
+  // Turn on in Coach
+  "usageTurnOn": "Включить в Тренере",
+  // Wrong answer. Try another task.
+  "wrong": "Неверно. Попробуйте другой пример."
+}

@@ -1,0 +1,52 @@
+{
+  // Actions
+  "actions": "Действия",
+  // Menu, posts, and post
+  "columns": "Меню, посты и пост",
+  // Nothing found
+  "empty": "Ничего не найдено",
+  // Everywhere
+  "everywhere": "Везде",
+  // Feed details and unfollow
+  "feed": "Сведения о подписке и отписка",
+  // Feed or category settings
+  "feedSettings": "Настройки подписки или категории",
+  // Feed stats
+  "feedStats": "Статистика подписки",
+  // Hide or show its feeds
+  "hideFeeds": "Скрыть или показать её подписки",
+  // Hotkeys
+  "hotkeys": "Горячие клавиши",
+  // Jump to…
+  "jump": "Перейти к…",
+  // Read later
+  "later": "Читать позже",
+  // Like or dislike
+  "like": "Лайк или дизлайк",
+  // Other feed
+  "nearFeed": "Другая подписка",
+  // Next feed
+  "nextFeed": "Следующая подписка",
+  // On the Categories page
+  "onCategories": "На странице «Категории»",
+  // On a category in the menu
+  "onCategory": "На категории в меню",
+  // On a post
+  "onPost": "На посте",
+  // Open {name}
+  "open": "Открыть: {name}",
+  // Open
+  "openPost": "Открыть",
+  // Open the site
+  "openSite": "Открыть сайт",
+  // Paste link to Read later
+  "paste": "Вставить ссылку в «Читать позже»",
+  // Open photo or video
+  "photo": "Открыть фото или видео",
+  // Read or unread
+  "read": "Прочитано или не прочитано",
+  // Recent
+  "recent": "Недавние",
+  // Share
+  "share": "Поделиться"
+}

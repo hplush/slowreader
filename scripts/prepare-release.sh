@@ -71,7 +71,7 @@ else
 fi
 
 cd "$ROOT"
-node ./scripts/translate.ts
+node --no-experimental-webstorage ./scripts/translate.ts
 
 while true; do
   echo

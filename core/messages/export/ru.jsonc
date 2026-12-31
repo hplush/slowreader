@@ -1,0 +1,16 @@
+{
+  // Full backup
+  "backupTitle": "Полная резервная копия",
+  // Use it to backup reader state or to migrate to custom server
+  "descBackup": "Нужна, чтобы сохранить состояние читалки или переехать на свой сервер",
+  // OPML file for other readers. Telegram channels are not included.
+  "descOPML": "Файл OPML для других читалок. Каналы Telegram в него не попадут.",
+  // For other RSS readers
+  "opmlTitle": "Для других RSS-читалок",
+  // Backup app state
+  "submitBackup": "Сделать резервную копию",
+  // Export OPML
+  "submitOPML": "Экспортировать OPML",
+  // Export
+  "title": "Экспорт"
+}

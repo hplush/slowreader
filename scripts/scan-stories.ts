@@ -320,6 +320,8 @@ export async function findStories(
     : { messages: {}, stories: '' }
   let hash = hashStories()
   let picked = pickStories(messages, cache.messages)
+  printAboveProgress(`Checking messages in ${picked.size} stories`, 'status')
+  startProgress(picked.size)
   let current = await readStories(browser, url, [...picked.keys()])
   let outdated =
     [...picked].some(([id, shown]) =>

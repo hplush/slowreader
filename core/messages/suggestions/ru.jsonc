@@ -1,0 +1,44 @@
+{
+  // All feeds
+  "allFeeds": "Все подписки",
+  // We recommend changes by your {likes}, {dislikes}, opened posts, and reading time. React more for better advice.
+  "description": "Мы советуем изменения по {likes}, {dislikes}, открытым постам и времени чтения. Чем больше реакций, тем точнее советы.",
+  // dislikes
+  "dislikes": "дизлайкам",
+  // No suggestions yet
+  "empty": "Советов пока нет",
+  // Add a filter
+  "filter": "Добавить фильтр",
+  // We recommend adding a filter
+  "filterNote": "Советуем добавить фильтр",
+  // You like some of their posts and dislike others.
+  "filterWhy": "Одни посты в них получают лайки, а другие — дизлайки.",
+  // Keep as is
+  "keep": "Не менять",
+  // likes
+  "likes": "лайкам",
+  // Move
+  "move": "Перенести",
+  // Turn on reading statistics for better suggestions. They are private: only your devices can read them.
+  "statsOff": "Включите статистику чтения, чтобы советы стали точнее. Она приватна: мы не можем её прочитать.",
+  // Suggestions
+  "title": "Советы",
+  // Move to Fun
+  "toFun": "Перенести в Забаву",
+  // We recommend moving it to Fun
+  "toFunNote": "Советуем перенести в Забаву",
+  // Other feeds need your Useful time more.
+  "toFunWhy": "Время на Пользу лучше отдать другим подпискам.",
+  // Move to Useful
+  "toUseful": "Перенести в Пользу",
+  // We recommend moving it to Useful
+  "toUsefulNote": "Советуем перенести в Пользу",
+  // You like them more than other feeds and have time for them.
+  "toUsefulWhy": "Они нравятся больше других подписок, и на них есть время.",
+  // Unfollow
+  "unfollow": "Отписаться",
+  // We recommend unfollowing it
+  "unfollowNote": "Советуем отписаться",
+  // You dislike them, or have no time for them while other feeds are better.
+  "unfollowWhy": "Они не нравятся, или на них нет времени, а другие подписки лучше."
+}

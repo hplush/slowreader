@@ -54,12 +54,6 @@ declare module '*.svelte' {
   export default component
 }
 
-declare module '*.jsonc' {
-  import type { TranslationsJSON } from '@nanostores/i18n'
-  let messages: TranslationsJSON
-  export default messages
-}
-
 declare module '*.avif'
 declare module '*.png'
 

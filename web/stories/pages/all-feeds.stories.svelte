@@ -79,7 +79,7 @@
     feeds={FEEDS}
     reactions={REACTIONS}
     route={{ params: { sort: 'title' }, route: 'allFeeds' }}
-    seen={{ a: 12, long: 9, social: 30 }}
+    seen={{ a: 12, long: 9, social: 1234 }}
   >
     <AllFeedsPage page={pages.allFeeds()} />
   </Scene>

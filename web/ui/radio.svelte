@@ -170,6 +170,10 @@
         translate: 0 1px;
       }
 
+      .radio_gutter.is-iconless & {
+        padding-inline: 0.25rem;
+      }
+
       .radio.is-icon & {
         width: var(--control-height);
         padding: 0;

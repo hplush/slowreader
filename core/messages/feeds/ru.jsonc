@@ -1,0 +1,24 @@
+{
+  // Show all posts
+  "allPosts": "Показать все посты",
+  // You read all posts of this feed
+  "feedRead": "Все посты этой подписки прочитаны",
+  // Enough scrolling, go to Useful
+  "goUseful": "Хватит залипать, пора в Пользу",
+  // Open post to see more content
+  "more": "Открыть пост целиком",
+  // Next
+  "nextPage": "Дальше",
+  // Open post link
+  "openPostLink": "Открыть ссылку поста",
+  // Back
+  "prevPage": "Назад",
+  // Mark read
+  "readPage": "Прочитано",
+  // Mark read & next
+  "readPageAndNext": "Прочитано, дальше",
+  // Recommended
+  "recommended": "Рекомендация",
+  // Sponsored
+  "sponsored": "Реклама"
+}

@@ -1,0 +1,40 @@
+{
+  // Atom
+  "atomLoader": "Atom",
+  // Bluesky
+  "blueskyLoader": "Bluesky",
+  // Slow Reader
+  "coachLoader": "Slow Reader",
+  // There seems to be a mistake in the URL. Please check it.
+  "invalidUrl": "Возможно, в адресе ошибка.",
+  // JSON Feed
+  "jsonFeedLoader": "JSON Feed",
+  // Mastodon
+  "mastodonLoader": "Mastodon",
+  // Slow Reader supports {service}, but needs your account to read it.\n\n[Add {service} account] and open this link again.
+  "needAccount": "Slow Reader поддерживает {service}, но для чтения нужен аккаунт.\n\n[Добавьте аккаунт {service}] и снова откройте эту ссылку.",
+  // No feeds were found on this website.\n\nPlease check the URL or [open an issue] if it looks correct.
+  "noResults": "На этом сайте не нашлось подписок.\n\nВозможно, в адресе ошибка. Если он верный, [сообщите нам].",
+  // Releases
+  "releasesLoader": "Релизы",
+  // Slow Reader releases
+  "releasesTitle": "Релизы Slow Reader",
+  // RSS 1.0
+  "rss1Loader": "RSS 1.0",
+  // RSS
+  "rssLoader": "RSS",
+  // Or bring everything you already follow:
+  "importGuide": "Или перенесите сразу все подписки:",
+  // Enter a website, Telegram channel, Mastodon or Bluesky profile.
+  "searchGuide": "Введите сайт, канал Telegram, профиль Mastodon или Bluesky.",
+  // Telegram
+  "telegramLoader": "Telegram",
+  // Add
+  "title": "Добавить",
+  // This user was not found on supported social networks.
+  "unknownHandle": "Такого пользователя нет в поддерживаемых соцсетях.",
+  // Can’t open this website
+  "unloadable": "Не удалось открыть сайт",
+  // Web page URL or social media handle
+  "urlLabel": "Адрес сайта или имя пользователя"
+}

@@ -1,0 +1,144 @@
+{
+  // Connecting… Unsaved changes.
+  "connectingAfterWaitStatus": "Подключение… Есть несохранённые изменения.",
+  // Connecting…
+  "connectingStatus": "Подключение…",
+  // Create cloud account
+  "createAccount": "Создать облачный аккаунт",
+  // Dangerous action
+  "dangerousTitle": "Опасное действие",
+  // Delete your data from the cloud
+  "deleteAccount": "Удалить данные из облака",
+  // This action cannot be undone. Are you sure you want to delete your data?
+  "deleteWarning": "Удалить данные? Это нельзя отменить.",
+  // Offline
+  "disconnectedStatus": "Офлайн",
+  // Error: {details}
+  "errorStatus": "Ошибка: {details}",
+  // Sign out on this device
+  "exit": "Выйти на этом устройстве",
+  // Delete unsaved data and sign out
+  "exitWaitSync": "Удалить несохранённые данные и выйти",
+  // You don’t have a cloud account. Your data is stored only on this device.
+  "noCloudDesc1": "Облачного аккаунта пока нет. Данные хранятся только на этом устройстве.",
+  // To use the same account on another device or back up your data, create a cloud account.
+  "noCloudDesc2": "Облачный аккаунт нужен, чтобы читать на другом устройстве и иметь резервную копию данных.",
+  // No cloud account
+  "noCloudTitle": "Нет облачного аккаунта",
+  // Your passkey provider can’t protect encrypted data. Use another provider.
+  "passkeyNoPrf": "Провайдер passkey не умеет защищать зашифрованные данные. Используйте другого провайдера.",
+  // Wrong password
+  "wrongPassword": "Неверный пароль",
+  // Server did not accept the proof. Try again.
+  "wrongProof": "Сервер не принял подтверждение. Попробуйте ещё раз.",
+  // Profile
+  "pageTitle": "Профиль",
+  // Downloading…
+  "receivingStatus": "Загрузка…",
+  // Sending unsaved changes…
+  "sendingAfterWaitStatus": "Отправка несохранённых изменений…",
+  // Syncing…
+  "sendingStatus": "Синхронизация…",
+  // Stable server
+  "stableServer": "Стабильный сервер",
+  // This is a development preview server. Your data in the cloud can be lost here.
+  "stagingDesc": "Это тестовый сервер для разработки. Данные в облаке здесь могут пропасть.",
+  // Sync status
+  "status": "Синхронизация",
+  // Online. All changes saved.
+  "synchronizedAfterWaitStatus": "Онлайн. Все изменения сохранены.",
+  // Online
+  "synchronizedStatus": "Онлайн",
+  // User ID
+  "userId": "ID пользователя",
+  // Offline. Unsaved changes.
+  "waitStatus": "Офлайн. Есть несохранённые изменения.",
+  // Wrong credentials error
+  "wrongCredentialsStatus": "Неверные данные для входа",
+  // Passkeys
+  "passkeysTitle": "Passkey",
+  // No passkeys. We recommend them, since they are safer than the password.
+  "noPasskeys": "Passkey пока нет. Мы рекомендуем его добавить: он безопаснее пароля.",
+  // Add passkey
+  "addPasskey": "Добавить passkey",
+  // Cancel
+  "cancel": "Отменить",
+  // Passkey name
+  "passkeyName": "Название passkey",
+  // Delete
+  "delete": "Удалить",
+  // Created
+  "created": "Создан",
+  // Last used
+  "used": "Последнее использование",
+  // Type
+  "passkeyType": "Тип",
+  // Device-bound
+  "deviceBound": "На одном устройстве",
+  // Synced
+  "synced": "Синхронизируется",
+  // Provider
+  "provider": "Провайдер",
+  // Add a passkey on another device
+  "secondPasskeyTitle": "Добавьте passkey на другом устройстве",
+  // Your only passkey works on one device. If you lose it, you will need the password.
+  "secondPasskeyDesc": "Единственный passkey работает только на одном устройстве. Если его потерять, понадобится пароль.",
+  // Password
+  "passwordTitle": "Пароль",
+  // Generate new password
+  "generateNewPassword": "Создать новый пароль",
+  // Create backup password
+  "createPassword": "Создать запасной пароль",
+  // You sign in only with passkeys. A backup password helps if you lose access to all of them.
+  "passkeyOnlyDesc": "Сейчас войти можно только с passkey. Запасной пароль поможет, если не останется ни одного доступного passkey.",
+  // All other devices were signed out.
+  "firstPasswordDesc": "На всех других устройствах выполнен выход.",
+  // Old password stopped working. All other devices were signed out.
+  "newPasswordDesc": "Старый пароль больше не работает. На всех других устройствах выполнен выход.",
+  // Devices
+  "sessionsTitle": "Устройства",
+  // {browser} on {os}
+  "device": "{browser}, {os}",
+  // Unknown device
+  "unknownDevice": "Неизвестное устройство",
+  // Signed in with
+  "signInMethod": "Способ входа",
+  // Password
+  "byPassword": "Пароль",
+  // Deleted passkey
+  "byDeletedPasskey": "Удалённый passkey",
+  // Status
+  "sessionStatus": "Статус",
+  // This device
+  "thisDevice": "Это устройство",
+  // Online
+  "online": "Онлайн",
+  // Sign out
+  "signOutSession": "Выйти",
+  // Sign out from all other devices
+  "signOutOthers": "Выйти на всех других устройствах",
+  // Confirm adding passkey
+  "reauthAddPasskey": "Подтвердите добавление passkey",
+  // Confirm passkey deletion
+  "reauthDeletePasskey": "Подтвердите удаление passkey",
+  // Confirm password change
+  "reauthNewPassword": "Подтвердите смену пароля",
+  // Confirm that it is you with the current password or a passkey.
+  "reauthDesc": "Для защиты аккаунта нужен текущий пароль или passkey.",
+  // Confirm that it is you with a passkey.
+  "reauthByPasskeyDesc": "Для защиты аккаунта нужен passkey.",
+  // Confirm password creation
+  "reauthCreatePassword": "Подтвердите создание пароля",
+  // Without passkeys, you can sign in only with a password. Create a backup password first.
+  "createPasswordFirst": "Без passkey войти можно только с паролем. Сначала создайте запасной пароль.",
+  // Without passkeys, you can sign in only with the password. Enter it to be sure you remember it.
+  "lastPasskeyDesc": "Без passkey войти можно только с паролем. Введите его, чтобы убедиться, что он не забыт.",
+  // Lost the password? Generate a new one with a passkey first.
+  "lostPassword": "Пароль потерян? Сначала создайте новый с помощью passkey.",
+  // Confirm
+  "confirm": "Подтвердить",
+  // Confirm with passkey
+  "confirmByPasskey": "Подтвердить с passkey",
+  // Confirming…
+  "confirming": "Подтверждение…"
+}

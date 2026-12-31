@@ -1,0 +1,78 @@
+{
+  // Allow the sites
+  "allowExtension": "Разрешить доступ к сайтам",
+  // On start and every 15 minutes
+  "autoRefresh": "При запуске и каждые 15 минут",
+  // Always
+  "cacheAlways": "Всегда",
+  // Wi-Fi
+  "cacheFree": "Wi-Fi",
+  // Save images for offline
+  "cacheImages": "Сохранять фото для офлайна",
+  // Never
+  "cacheNever": "Никогда",
+  // Save media of posts
+  "cacheMediaReading": "Сохранять фото и видео из постов",
+  // All
+  "cacheMediaReadingAll": "Все",
+  // None
+  "cacheMediaReadingNone": "Нет",
+  // Useful
+  "cacheMediaReadingSlow": "Польза",
+  // Save small videos for offline
+  "cacheVideos": "Сохранять небольшие видео для офлайна",
+  // Extension
+  "extension": "Расширение",
+  // The browser makes the requests itself. It is the fastest way, and nobody in the middle knows what you read.
+  "extensionDesc": "Запросы делает сам браузер. Это самый быстрый способ, и о прочитанном не узнаёт ни один посредник.",
+  // Network requests
+  "method": "Сетевые запросы",
+  // Mobile apps can’t use browser extensions, so the proxy is the only option.
+  "mobileProxy": "Мобильным приложениям недоступны расширения браузера, поэтому остаётся только прокси.",
+  // App works without network
+  "offline": "Приложение работает без сети",
+  // Offline
+  "offlineGroup": "Офлайн",
+  // The extension makes the requests right from your browser: it is faster, and nobody in the middle knows what you read.
+  "noExtension": "Расширение делает запросы прямо из браузера: это быстрее, и о прочитанном не узнаёт ни один посредник.",
+  // Install the extension
+  "installExtension": "Установить расширение",
+  // Network
+  "pageTitle": "Сеть",
+  // Auto-refresh
+  "refreshGroup": "Автообновление",
+  // Connection
+  "requestsGroup": "Подключение",
+  // Save Data
+  "saveData": "Экономия трафика",
+  // Auto
+  "saveDataAuto": "Авто",
+  // Images by click, no auto-downloads
+  "saveDataLabel": "Фото по нажатию, без автозагрузки",
+  // Save Data mode is on. Media is not saved.
+  "saveDataCache": "Экономия трафика включена. Фото и видео не сохраняются.",
+  // Save Data mode is on. Auto-refresh is off.
+  "saveDataRefresh": "Экономия трафика включена. Автообновление выключено.",
+  // Off
+  "saveDataOff": "Выкл.",
+  // On
+  "saveDataOn": "Вкл.",
+  // Paid
+  "saveDataPaid": "Моб.",
+  // No extension for this browser
+  "unsupportedBrowser": "Для этого браузера нет расширения",
+  // If you installed the extension, reload the page.
+  "installedExtension": "Если расширение уже установлено, перезагрузите страницу.",
+  // Reload the app
+  "reloadApp": "Перезагрузить приложение",
+  // Proxy
+  "proxy": "Прокси",
+  // Our server makes the requests for you. Use it if the sites are blocked in your country or you don’t trust your operator.
+  "proxyDesc": "Запросы делает наш сервер. Подойдёт, если сайты заблокированы в стране или нет доверия к оператору.",
+  // The extension has no permission to send requests to the sites with your feeds.
+  "restrictedExtension": "У расширения нет разрешения отправлять запросы к сайтам подписок.",
+  // App
+  "wrapper": "Приложение",
+  // Your phone makes the requests itself. It is the fastest way, and nobody in the middle knows what you read.
+  "wrapperDesc": "Запросы делает сам телефон. Это самый быстрый способ, и о прочитанном не узнаёт ни один посредник."
+}

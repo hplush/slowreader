@@ -1,4 +1,4 @@
-import { encodeTelegramApp } from '@slowreader/api'
+import { encodeTelegramApp, LOCALES } from '@slowreader/api'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { execSync } from 'node:child_process'
 import { X509Certificate } from 'node:crypto'
@@ -38,6 +38,16 @@ const LANDING_TYPES: Record<string, string> = {
   '.webp': 'image/webp',
   '.woff2': 'font/woff2'
 }
+
+// Visitors from other sites get the landing in their browser’s language.
+// nginx.conf does the same in production, change both.
+const TRANSLATIONS = LOCALES.filter(i => i !== 'en').join('|')
+const ENTRY_LOCALE = new RegExp(
+  '^document (none|same-site|cross-site):' +
+    `((?!\\s*(en|${TRANSLATIONS})\\b)[^,]*,)*` +
+    `\\s*(?<first>${TRANSLATIONS})\\b`,
+  'i'
+)
 
 function replaceIcon(html: string, icon: string): string {
   return html
@@ -103,9 +113,26 @@ function appIndex(server: PreviewServer | ViteDevServer, root: string): void {
 }
 
 function landing(server: ViteDevServer): void {
+  let dist = join(import.meta.dirname, '../landings/dist')
   server.middlewares.use((req, res, next) => {
-    let path = normalize(req.url!.split('?')[0]!).replace(/^(\.\.[/\\])+/, '')
-    let file = join(import.meta.dirname, '../landings/dist', path)
+    let [url, query] = req.url!.split('?')
+    let path = normalize(url!).replace(/^(\.\.[/\\])+/, '')
+    let target = req.headers['sec-fetch-dest']
+    let site = req.headers['sec-fetch-site']
+    let language = req.headers['accept-language']
+    let locale = ENTRY_LOCALE.exec(`${target} ${site}:${language}`)?.groups!
+      .first
+    if (
+      locale &&
+      !LOCALES.some(i => i === path.split('/')[1]) &&
+      existsSync(join(dist, locale, path, 'index.html'))
+    ) {
+      let page = `/${locale}${path.replace(/\/$/, '')}`
+      res.writeHead(302, { Location: query ? `${page}?${query}` : page })
+      res.end()
+      return
+    }
+    let file = join(dist, path)
     // Versions like 0.20261022.3 look like a file extension
     if (!LANDING_TYPES[extname(file)]) file = join(file, 'index.html')
     let type = LANDING_TYPES[extname(file)]

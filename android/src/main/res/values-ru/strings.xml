@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Read later -->
+  <string name="read_later">Читать позже</string>
+
+  <!-- Change server -->
+  <string name="change_server">Сменить сервер</string>
+  <!-- Server domain -->
+  <string name="server_domain">Домен сервера</string>
+  <!-- Open -->
+  <string name="open">Открыть</string>
+  <!-- Checking… -->
+  <string name="checking">Проверка…</string>
+  <!-- Not Slow Reader server -->
+  <string name="not_slow_reader">Это не сервер Slow Reader</string>
+  <!-- Use %s -->
+  <string name="use_server">Использовать %s</string>
+
+  <!-- Update your Slow Reader server -->
+  <string name="outdated_title">Обновите сервер Slow Reader</string>
+  <!-- %s is too old for this app. Update it or use another server. -->
+  <string name="outdated_description">Сервер %s слишком старый для этого приложения. Обновите его или используйте другой сервер.</string>
+
+  <!-- Install a browser -->
+  <string name="no_browser_title">Установите браузер</string>
+  <!-- Slow Reader needs a browser based on Chromium, like Chrome, Brave, or Edge. It doesn’t have to be your default browser. -->
+  <string name="no_browser_description">Для Slow Reader нужен браузер на основе Chromium, например Chrome, Brave или Edge. Делать его браузером по умолчанию не обязательно.</string>
+  <!-- Install Chrome -->
+  <string name="install_chrome">Установить Chrome</string>
+</resources>

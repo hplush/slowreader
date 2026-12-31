@@ -1,0 +1,34 @@
+{
+  // Add
+  "add": "Ссылка",
+  // Add to Read later
+  "addTitle": "Добавить в «Читать позже»",
+  // This post is already in Read later
+  "already": "Этот пост уже в «Читать позже»",
+  // Delete from Read later
+  "delete": "Удалить из «Читать позже»",
+  // Press “Read later” on a post or add a link to read it later
+  "empty": "Нажмите «Читать позже» у поста или добавьте ссылку, чтобы прочитать её потом",
+  // Moved to {section}
+  "moved": "Перенесено в «{section}»",
+  // No access to the clipboard
+  "noClipboard": "Нет доступа к буферу обмена",
+  // It is not a link to a web page
+  "notUrl": "Это не ссылка на веб-страницу",
+  // Paste
+  "paste": "Вставить",
+  // Removed from Read later
+  "removed": "Удалено из «Читать позже»",
+  // Read later
+  "save": "Читать позже",
+  // Saved to Read later
+  "saved": "Добавлено в «Читать позже»",
+  // Add
+  "submit": "Добавить",
+  // Read later
+  "title": "Читать позже",
+  // Undo
+  "undo": "Отменить",
+  // Link to the post
+  "url": "Ссылка на пост"
+}

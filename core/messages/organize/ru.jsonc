@@ -1,0 +1,130 @@
+{
+  // Feed seems abandoned
+  "abandoned": "Похоже, подписка заброшена",
+  // {service} account
+  "account": "Аккаунт {service}",
+  // Account
+  "accountReading": "Аккаунт",
+  // Add category
+  "addCategory": "Добавить категорию",
+  // Add
+  "addShort": "Добавить",
+  // Anonymous
+  "anonymous": "Анонимно",
+  // Categories
+  "categoriesTitle": "Категории",
+  // Delete category
+  "deleteCategory": "Удалить категорию",
+  // All feeds in this category will be moved to General. Are you sure you want to continue?
+  "deleteCategoryConform": "Удалить категорию? Все её подписки перейдут в «Общее».",
+  // This will permanently delete the feed, including its statistics and posts. Are you sure?
+  "deleteConform": "Удалить подписку вместе с постами и статистикой? Это нельзя отменить.",
+  // Disliked
+  "dislikedPosts": "Дизлайки",
+  // Download full posts
+  "extract": "Загружать полные посты",
+  // The site asks robots in robots.txt not to download its pages
+  "extractBlocked": "Сайт в robots.txt просит роботов не загружать его страницы",
+  // Checking site rules for robots…
+  "extractChecking": "Проверка правил сайта для роботов…",
+  // Many authors dislike it, especially if ads pay for their work. Consider supporting them directly.
+  "extractDonate": "Многим авторам это не нравится, особенно если их работу оплачивает реклама. Их можно поддержать напрямую.",
+  // Downloading unread posts…
+  "extractDownloading": "Загрузка непрочитанных постов…",
+  // The post’s page has no article
+  "extractNoArticle": "На странице поста нет статьи",
+  // Full posts turned off: the site now forbids robots in robots.txt
+  "extractStopped": "Полные посты выключены: сайт теперь запрещает роботов в robots.txt",
+  // Edit category
+  "editCategory": "Изменить категорию",
+  // This will delete the feed and leave the private channel. You can return only by an invite. Are you sure?
+  "deleteFinalConform": "Удалить подписку и выйти из частного канала? Вернуться можно будет только по приглашению.",
+  // Fun
+  "fast": "Забава",
+  // {count} new per day
+  "perDay": "Новых в день: {count}",
+  // {count} new per month
+  "perMonth": "Новых в месяц: {count}",
+  // {count} new per week
+  "perWeek": "Новых в неделю: {count}",
+  // {count} new per year
+  "perYear": "Новых в год: {count}",
+  // {count} feeds | {count} feed
+  "feedsCount": {
+    "one": "{count} подписка",
+    "few": "{count} подписки",
+    "many": "{count} подписок"
+  },
+  // Feeds
+  "feedsTitle": "Подписки",
+  // Last post {time}
+  "lastPost": "Последний пост {time}",
+  // Liked
+  "likedPosts": "Лайки",
+  // Follow
+  "follow": "Подписаться",
+  // More posts
+  "morePosts": "Ещё посты",
+  // No dislikes
+  "noDislikedPosts": "Дизлайков нет",
+  // No likes
+  "noLikedPosts": "Лайков нет",
+  // Open a post, share it, or click a link in it, and it will be here for 90 days
+  "noOpenedPosts": "Откройте пост, поделитесь им или перейдите по ссылке из него, и он будет здесь 90 дней",
+  // Opened
+  "openedPosts": "Открытые",
+  // Open website
+  "openWebsite": "Открыть сайт",
+  // Posts list
+  "postsList": "Список постов",
+  // Reset stats
+  "resetStats": "Сбросить статистику",
+  // This will delete the feed’s statistics, likes, and dislikes. Are you sure?
+  "resetStatsConfirm": "Удалить статистику, лайки и дизлайки этой подписки?",
+  // Same as account
+  "sameAsAccount": "Как у аккаунта",
+  // Settings
+  "settings": "Настройки",
+  // Show feeds
+  "showFeeds": "Показать подписки",
+  // Useful
+  "slow": "Польза",
+  // Last 90 days
+  "stats": "За 90 дней",
+  // {count} disliked
+  "statsDisliked": "Дизлайков: {count}",
+  // {share} disliked
+  "statsDislikedShare": "Дизлайков: {share}",
+  // {count} liked
+  "statsLiked": "Лайков: {count}",
+  // {share} liked or opened
+  "statsLikedOrOpened": "С лайком или открытых: {share}",
+  // {count} opened
+  "statsOpened": "Открытых: {count}",
+  // {count} only seen
+  "statsOther": "Только просмотренных: {count}",
+  // {count} posts seen | {count} post seen
+  "statsSeen": {
+    "one": "Просмотрен {count} пост",
+    "few": "Просмотрено {count} поста",
+    "many": "Просмотрено {count} постов"
+  },
+  // {count}K
+  "statsThousands": "{count}К",
+  // Loading your follows…
+  "syncingFollows": "Загрузка подписок…",
+  // Feed name
+  "title": "Название подписки",
+  // Feed posts too often
+  "tooFrequent": "Слишком частые посты",
+  // Feed type
+  "type": "Тип подписки",
+  // Unfollow
+  "unfollow": "Отписаться",
+  // Feed view
+  "view": "Вид постов",
+  // Cards
+  "viewFeed": "Карточки",
+  // Titles
+  "viewList": "Заголовки"
+}

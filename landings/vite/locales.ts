@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { Plugin } from 'vite'
 
-import { addNonBreaking } from './docs.ts'
-import { insertFooter } from './footer.ts'
+import { addNonBreaking, replaceTemplate } from './docs.ts'
+import { insertLayout } from './layout.ts'
 import {
   collapse,
   decode,
@@ -221,30 +221,30 @@ function getLanguageName(locale: string): string {
 }
 
 function linkLanguages(html: string, { locale, path }: Page): string {
-  let others = ['en', ...TRANSLATIONS]
+  let pages = ['en', ...TRANSLATIONS]
     .map(i => ({ locale: i, path }))
     .filter(isTranslated)
-  if (others.length === 1 || path === '/og') return html
+  if (pages.length === 1 || path === '/og') {
+    return html.replaceAll(/<details class="languages">.*?<\/details>/gs, '')
+  }
   let alternates = [
-    ...others.map(i => [i.locale, getLocalPath(i)] as const),
+    ...pages.map(i => [i.locale, getLocalPath(i)] as const),
     ['x-default', path] as const
   ].map(([lang, href]) => {
     return `<link rel="alternate" hreflang="${lang}" href="${ORIGIN}${href}" />\n`
   })
-  let links = others
-    .filter(i => i.locale !== locale)
-    .map(i => {
-      let lang = `hreflang="${i.locale}" lang="${i.locale}"`
-      return (
-        `<li><a class="footer_link" href="${getLocalPath(i)}" ${lang}>` +
-        `${getLanguageName(i.locale)}</a></li>`
-      )
-    })
-  let list = html.lastIndexOf('</ul>')
-  return (html.slice(0, list) + links.join('') + html.slice(list)).replace(
-    '</head>',
-    `${alternates.join('')}</head>`
-  )
+  let links = pages.map(i => {
+    let current = i.locale === locale ? ' aria-current="page"' : ''
+    return (
+      `<li><a class="languages_link" href="${getLocalPath(i)}"` +
+      ` hreflang="${i.locale}" lang="${i.locale}"${current}>` +
+      `${getLanguageName(i.locale)}</a></li>`
+    )
+  })
+  return replaceTemplate(html, {
+    language: getLanguageName(locale),
+    links: links.join('')
+  }).replace('</head>', `${alternates.join('')}</head>`)
 }
 
 async function localizePage(html: string, page: Page): Promise<string> {
@@ -277,6 +277,10 @@ async function localizePage(html: string, page: Page): Promise<string> {
   return linkLanguages(result, page)
 }
 
+const ENGLISH_PAGES = ['root', 'rss'].map(name => {
+  return join(LANDINGS, name, `${name}.html`)
+})
+
 export const localePages = TRANSLATIONS.flatMap(locale =>
   ['root', 'rss', 'og']
     .map(name => join(LANDINGS, name, `${name}.${locale}.html`))
@@ -300,10 +304,10 @@ export function locales(): Plugin {
     },
 
     async generateBundle() {
-      for (let file of localePages) {
+      for (let file of [...ENGLISH_PAGES, ...localePages]) {
         if (basename(file).startsWith('og.')) continue
         let page = parsePage(file)
-        let html = await insertFooter(await readEnglish(file))
+        let html = await insertLayout(await readEnglish(file))
         this.emitFile({
           fileName: getMarkdownPath(page).slice(1),
           source: htmlToMarkdown(await localizePage(html, page)),

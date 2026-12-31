@@ -1,0 +1,126 @@
+{
+  // Change server
+  "changeServer": "Сменить сервер",
+  // Continue
+  "continue": "Продолжить",
+  // Or create your empty account:
+  "createEmpty": "Или создайте пустой аккаунт:",
+  // Cloud
+  "createAccount": "Облачный",
+  // See demo
+  "demo": "Посмотреть демо",
+  // // Send this email to yourself\n// If you forget your password, you can search for it later here\n\nUser ID: {user}\nPassword: {password}
+  "email": "// Отправьте это письмо себе\n// Если пароль забудется, его можно будет найти здесь\n\nID пользователя: {user}\nПароль: {password}",
+  // Log out
+  "exit": "Выйти",
+  // Forgot password?
+  "forgotPassword": "Не помню пароль",
+  // Forgot password
+  "forgotTitle": "Забытый пароль",
+  // We can’t restore a lost password
+  "forgotNoRecovery": "Мы не можем восстановить пароль",
+  // It’s the trade-off for privacy. Your data is encrypted by your password. Our server never sees this password.
+  "forgotDesc": "Это плата за приватность. Данные зашифрованы паролем, а наш сервер никогда его не видит.",
+  // Emailed password to yourself?
+  "forgotEmailTitle": "Возможно, пароль есть в почте",
+  // Search your mail for:
+  "forgotEmailSearch": "Поищите письмо с темой:",
+  // Email subject
+  "forgotEmailSubject": "Тема письма",
+  // Start again
+  "forgotAgain": "Начать заново",
+  // Feeds are easy to subscribe to again in a new account.
+  "forgotAgainDesc": "В новом аккаунте несложно подписаться на всё заново.",
+  // Back to sign in
+  "backToSignIn": "Вернуться ко входу",
+  // Home
+  "home": "На главную",
+  // Slow Reader works right on your device. No account needed.
+  "localDescription1": "Slow Reader работает прямо на устройстве. Аккаунт не нужен.",
+  // You can create an account later to sync across devices.
+  "localDescription2": "Аккаунт для синхронизации между устройствами можно создать позже.",
+  // Slow Reader uses end-to-end encryption. If you lose your password, no one will be able to decrypt your data.
+  "noRecoveryDesc": "В Slow Reader сквозное шифрование. Если потерять пароль, никто не сможет расшифровать данные.",
+  // No password recovery
+  "noRecoveryTitle": "Пароль нельзя восстановить",
+  // Sign in to your account
+  "oldUser": "Войти в аккаунт",
+  // After the beta, sync will need a small monthly fee. Self-hosting stays free.
+  "payWarning": "После беты синхронизация будет стоить небольшую сумму в месяц. На своём сервере\u00A0— бесплатно.",
+  // Your data is encrypted. We can’t read it or track you.
+  "privacyNote": "Данные зашифрованы. Мы не можем ни прочитать их, ни следить за пользователями.",
+  // Privacy Policy
+  "privacyPolicy": "Конфиденциальность",
+  // Your ID is random, so no one can link the account to you.
+  "randomNote": "ID случайный, поэтому никто не узнает, чей это аккаунт.",
+  // Regenerate User ID
+  "regenerateCredentials": "Сменить ID пользователя",
+  // Log in again
+  "relogin": "Войти снова",
+  // Re-enter your credentials
+  "reloginForm": "Введите данные для входа ещё раз",
+  // Re-login
+  "reloginTitle": "Повторный вход",
+  // I’ve saved my password
+  "savedPromise": "Пароль сохранён",
+  // I will add another passkey
+  "addAnotherPasskey": "Добавить ещё один passkey",
+  // Save your password
+  "savePassword": "Сохраните пароль",
+  // Save backup password
+  "saveBackupPassword": "Сохраните запасной пароль",
+  // Password
+  "password": "Пароль",
+  // Signing in…
+  "signingIn": "Вход…",
+  // Creating account…
+  "signingUp": "Создание аккаунта…",
+  // Create account
+  "signup": "Создать аккаунт",
+  // Create account with passkey
+  "signupWithPasskey": "Создать аккаунт с passkey",
+  // Sign in with passkey
+  "signInWithPasskey": "Войти с passkey",
+  // Sign in with password
+  "signInWithPassword": "Войти с паролем",
+  // Use password instead
+  "usePassword": "Использовать пароль",
+  // Use passkey instead
+  "usePasskey": "Использовать passkey",
+  // Generated password
+  "generatedPassword": "Сгенерированный пароль",
+  // Passkey saved
+  "passkeySaved": "Passkey сохранён",
+  // Passkey saved in {provider}
+  "passkeySavedIn": "Passkey сохранён: {provider}",
+  // Sign in with it on your devices.
+  "passkeySavedDesc": "С ним можно входить на своих устройствах.",
+  // This passkey works only on this device
+  "deviceOnlyTitle": "Этот passkey работает только на этом устройстве",
+  // Save the password or add a passkey on another device.
+  "deviceOnlyDesc": "Сохраните пароль или добавьте passkey на другом устройстве.",
+  // This passkey can’t be used: your passkey provider can’t protect encrypted data. Use another provider or a password.
+  "passkeyNoPrf": "Этот passkey не подходит: его провайдер не умеет защищать зашифрованные данные. Используйте другого провайдера или пароль.",
+  // Sign up
+  "signupTitle": "Создание аккаунта",
+  // Local
+  "startLocal": "Локальный",
+  // Start
+  "startTitle": "Начало",
+  // Email password to myself
+  "toEmail": "Отправить пароль себе на почту",
+  // Anonymous User ID
+  "signUpUserId": "Анонимный ID пользователя",
+  // User ID
+  "userId": "ID пользователя",
+  // User
+  "paperUser": "ID",
+  // Server did not accept the passkey. Try again.
+  "invalidPasskey": "Сервер не принял passkey. Попробуйте ещё раз.",
+  // Sign-up is disabled by DISABLE_SIGN_UP on this server
+  "signUpDisabled": "На этом сервере создание аккаунтов отключено через DISABLE_SIGN_UP",
+  // This User ID is already taken
+  "userIdTaken": "Этот ID пользователя уже занят",
+  // Your session was removed from the server
+  "wrongCredentials": "Сеанс удалён с сервера"
+}

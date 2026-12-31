@@ -49,7 +49,6 @@
 <style>
   :global {
     .paper {
-      position: relative;
       margin: 0.25rem 0 0.5rem 0;
       padding: 0.5rem 0;
       background: var(--paper-background);
@@ -62,9 +61,7 @@
     }
 
     .paper_copy {
-      position: absolute;
-      inset-block-end: 0.5rem;
-      inset-inline-start: 0.5rem;
+      padding: 0.25rem 0.5rem 0 0.5rem;
     }
 
     .paper_line {

@@ -41,6 +41,30 @@ const DEVICES = {
   }
 }
 
+const SWIPED_FEEDS: { en: string } & Partial<Record<string, string>> = {
+  en: 'Atlas Obscura',
+  ru: 'Arzamas'
+}
+
+interface Reposts {
+  dislike: string
+  like: string
+}
+
+// Real feeds can have no reposts without photos
+const FAKE_REPOSTS: { en: Reposts } & Partial<Record<string, Reposts>> = {
+  en: {
+    dislike: 'Giveaway! Repost and follow us to win a new phone. Only today!',
+    like: 'Small tip: read one long article before you open any feed.'
+  },
+  ru: {
+    dislike:
+      'Розыгрыш! Сделайте репост и подпишитесь, чтобы выиграть телефон. ' +
+      'Только сегодня!',
+    like: 'Маленький совет: сначала прочитайте одну длинную статью, потом ленту.'
+  }
+}
+
 interface Frame {
   image: Buffer
   time: number
@@ -63,7 +87,7 @@ interface Screenshot {
   textSize?: number
   width?: number
   withoutNavbar?: boolean
-  prepare?: (page: Page) => Promise<void>
+  prepare?: (page: Page, locale: string) => Promise<void>
   record?: (page: Page) => Promise<Recording>
 }
 
@@ -85,10 +109,6 @@ async function getMessages(
     },
     [CORE_URL, name]
   )
-}
-
-async function openFeed(page: Page): Promise<void> {
-  await page.locator('a[href^="/slow/"]').first().click()
 }
 
 async function waitForPage(page: Page): Promise<void> {
@@ -113,8 +133,12 @@ async function waitForPage(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready)
 }
 
-async function holdLikeSwipe(page: Page): Promise<void> {
-  await openFeed(page)
+async function holdLikeSwipe(page: Page, locale: string): Promise<void> {
+  await page
+    .locator('a[href^="/slow/"]', {
+      hasText: SWIPED_FEEDS[locale] ?? SWIPED_FEEDS.en
+    })
+    .click()
   await waitForPage(page)
   let { height, width } = page.viewportSize()!
   let cdp = await page.context().newCDPSession(page)
@@ -281,38 +305,41 @@ async function cropSuggestionsPage(page: Page): Promise<void> {
   })
 }
 
-async function checkRepostFilter(page: Page): Promise<void> {
+async function checkRepostFilter(page: Page, locale: string): Promise<void> {
   await page.addStyleTag({
     content:
       '.popup_body { height: auto !important; ' +
       'padding-bottom: var(--page-padding) !important } ' +
       '.popup_content { min-height: auto !important }'
   })
-  await page.evaluate(async core => {
-    let { getTables, setPostReaction } = (await import(core)) as {
-      getTables(): {
-        posts: {
-          load(
-            sql: TemplateStringsArray
-          ): Promise<
-            { feedId: string; id: string; media?: { type: string }[] }[]
-          >
-        }
+  await page.evaluate(
+    async ([core, reposts]) => {
+      let { addPost, loadFeeds, setPostReaction } = (await import(core)) as {
+        addPost(post: Record<string, unknown>): Promise<string>
+        loadFeeds(): Promise<{ id: string }[]>
+        setPostReaction(
+          post: { feedId: string; id: string },
+          type: 'dislike' | 'like'
+        ): Promise<void>
       }
-      setPostReaction(
-        post: { feedId: string; id: string },
-        type: 'dislike' | 'like'
-      ): Promise<void>
-    }
-    let reposts = await getTables().posts.load`
-        WHERE "repostedBy" IS NOT NULL
-      `
-    let [liked, disliked] = reposts.filter(
-      post => !post.media?.some(media => media.type === 'image')
-    )
-    await setPostReaction(liked!, 'like')
-    await setPostReaction(disliked!, 'dislike')
-  }, CORE_URL)
+      let feedId = (await loadFeeds())[0]!.id
+      let now = Math.floor(Date.now() / 1000)
+      for (let type of ['like', 'dislike'] as const) {
+        let id = await addPost({
+          feedId,
+          intro: reposts[type],
+          originId: `screenshot-${type}`,
+          publishedAt: now,
+          read: 0,
+          reading: 'fast',
+          repostedBy: { name: 'Slow Reader' },
+          sortedAt: now
+        })
+        await setPostReaction({ feedId, id }, type)
+      }
+    },
+    [CORE_URL, FAKE_REPOSTS[locale] ?? FAKE_REPOSTS.en] as const
+  )
   let { add } = await getMessages(page, 'filtersMessages')
   let { fast } = await getMessages(page, 'commonMessages')
   await page.getByText(add!).click()
@@ -514,7 +541,7 @@ async function takeScreenshot(
   await page.goto(screenshot.path)
   // prepare() calls core, which starts only after the translation is loaded
   await page.locator('.page').waitFor()
-  await screenshot.prepare?.(page)
+  await screenshot.prepare?.(page, locale)
   await waitForPage(page)
   // Demo has no cloud account, so the app shows the offline badge
   await page.evaluate(

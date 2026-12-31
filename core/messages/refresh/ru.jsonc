@@ -1,0 +1,34 @@
+{
+  // Checked for new posts: {all}
+  "checked": "Проверено подписок: {all}",
+  // Checking for new posts: {done}/{all}
+  "count": "Проверка новых постов: {done}/{all}",
+  // Many feeds are deleted or abandoned. Unfollow them for faster feeds update.
+  "deadFeeds": "Многие подписки удалены или заброшены. Без них проверка новых постов будет быстрее.",
+  // Errors
+  "errors": "Ошибки",
+  // The extension may fix it by loading feeds privately from your browser.
+  "extension": "Может помочь расширение: оно загружает подписки прямо из браузера, без посредников.",
+  // Preparing feeds…
+  "initializingFeeds": "Подготовка подписок…",
+  // Loading your follows…
+  "initializingFollows": "Загрузка подписок…",
+  // Asking other devices to wait…
+  "initializingLock": "Просьба к другим устройствам подождать…",
+  // Syncing with other devices…
+  "initializingSync": "Синхронизация с другими устройствами…",
+  // Another device is checking for new posts
+  "other": "Новые посты проверяет другое устройство",
+  // Saving media: {done}/{all}
+  "media": "Сохранение фото и видео: {done}/{all}",
+  // Saved media: {done}
+  "mediaDone": "Сохранено фото и видео: {done}",
+  // Media will be saved after posts update
+  "mediaWaiting": "Фото и видео сохранятся после проверки постов",
+  // New posts found
+  "postsLoaded": "Найдено новых постов",
+  // Check for new posts
+  "start": "Проверить новые посты",
+  // Stop updating
+  "stop": "Остановить проверку"
+}

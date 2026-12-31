@@ -1,0 +1,12 @@
+{
+  // Slow Reader is open in another tab. Close it and reload.
+  "appOpen": "Slow Reader открыт в другой вкладке. Закройте её и перезагрузите страницу.",
+  // Copy demo DB
+  "copying": "Копирование демо-базы",
+  // Demo files are from different builds. Reload the page.
+  "differentBuilds": "Файлы демо из разных сборок. Перезагрузите страницу.",
+  // Failed to copy the demo: {error}
+  "failed": "Не удалось скопировать демо: {error}",
+  // Slow Reader has data here. Delete it in Storage settings.
+  "hasData": "Здесь уже есть данные Slow Reader. Удалите их в настройках хранилища."
+}

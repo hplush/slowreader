@@ -39,7 +39,7 @@
 
 <Page busy={$loading} title={[$t.title, $navbar.slow]}>
   <Stack height="stretch">
-    <Stack align="center" justify="space-between" row>
+    <Stack align="center" justify="space-between" row wrap>
       <Title>{$t.title}</Title>
       <Stack gap="none" row width="auto">
         <Button

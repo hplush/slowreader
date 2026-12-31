@@ -82,7 +82,8 @@ const PUBLIC = join(import.meta.dirname, '..', 'public')
  * Language with own feeds has other names of categories.
  */
 const FAST: Partial<Record<Locale, string[]>> & { en: string[] } = {
-  en: ['Comics', 'Art', 'Mastodon', 'Bluesky', 'Short Facts']
+  en: ['Comics', 'Art', 'Mastodon', 'Bluesky', 'Short Facts'],
+  ru: ['Комиксы', 'Картинки', 'Mastodon', 'Bluesky', 'Коротко']
 }
 
 /**
@@ -121,6 +122,8 @@ const ABANDONED = { disliked: 0, liked: 0, opened: 0.1, quit: 30, read: 0.6 }
  * The rest of the feeds get the habit by the hash of their URL.
  */
 const BY_HAND: Record<string, Habit> = {
+  'https://archi.ru/rss.xml': { ...USUAL, disliked: 20, liked: 4 },
+  'https://bsky.app/profile/aldragon.net': { ...FAVOURITE, liked: 16 },
   'https://slowreader.app/releases.atom': FAVOURITE
 }
 
@@ -147,6 +150,13 @@ function seededRandom(seed: number): () => number {
     mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296
   }
+}
+
+function getSeenTime(days: NewView['days'], next: () => number): number {
+  return (
+    days[Math.floor(next() * days.length)]!.day * 86400 +
+    Math.floor(next() * 86400)
+  )
 }
 
 let locale = LOCALES.find(i => i === process.argv[2])
@@ -399,28 +409,27 @@ for (let feed of followed) {
     )
   })
   if (old.length === 0) old = posts.slice(0, Math.floor(posts.length / 4))
-  for (let post of old
-    .filter(i => i.url && !i.threadId)
-    .slice(0, habit.liked + habit.disliked)) {
+  let seen = days.reduce((sum, day) => sum + day.count, 0)
+  let reacted = habit.liked + habit.disliked
+  let loaded = old.filter(i => i.url && !i.threadId).slice(0, reacted)
+  // Feeds with few loaded posts get the rest of reactions on posts, which
+  // were deleted long ago
+  let count = Math.max(loaded.length, Math.min(reacted, Math.floor(seen / 2)))
+  for (let i = 0; i < count; i++) {
+    let post = loaded[i]
     reactions.push({
-      at: Math.min(now, post.sortedAt + 86400),
+      at: post ? Math.min(now, post.sortedAt + 86400) : getSeenTime(days, next),
       feedId: feed.id,
-      id: post.id,
-      type:
-        next() < habit.disliked / (habit.liked + habit.disliked)
-          ? 'dislike'
-          : 'like',
-      url: post.url
+      id: post?.id ?? randomUUID(),
+      type: next() < habit.disliked / reacted ? 'dislike' : 'like',
+      url: post?.url
     })
-    read.push(post.id)
+    if (post) read.push(post.id)
   }
 
-  let seen = days.reduce((sum, day) => sum + day.count, 0)
   for (let i = 0; i < Math.round(seen * habit.opened); i++) {
     reactions.push({
-      at:
-        days[Math.floor(next() * days.length)]!.day * 86400 +
-        Math.floor(next() * 86400),
+      at: getSeenTime(days, next),
       feedId: feed.id,
       id: randomUUID(),
       type: next() < 0.7 ? 'open' : 'link'

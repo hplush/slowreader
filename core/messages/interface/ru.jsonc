@@ -1,0 +1,58 @@
+{
+  // Application
+  "applicationGroup": "Приложение",
+  // Floating menu
+  "floatingMenu": "Плавающее меню",
+  // Font
+  "fontGroup": "Шрифт",
+  // Haptics
+  "haptics": "Виброотклик",
+  // Hotkey hints
+  "hotkeyHints": "Подсказки горячих клавиш",
+  // Language
+  "language": "Язык",
+  // Interface
+  "pageTitle": "Интерфейс",
+  // Line spacing
+  "postLineHeight": "Межстрочный интервал",
+  // Compact
+  "postLineHeightCompact": "Плотный",
+  // Normal
+  "postLineHeightNormal": "Обычный",
+  // Relaxed
+  "postLineHeightRelaxed": "Широкий",
+  // Post font
+  "postFont": "Шрифт постов",
+  // Other
+  "postFontCustom": "Другой",
+  // Font name
+  "postFontCustomName": "Название шрифта",
+  // Default
+  "postFontDefault": "По умолчанию",
+  // Read less, but better. Pick the font that is easy for your eyes and keeps long posts calm.
+  "postFontPreviewText": "Читайте меньше, но лучше. Выберите шрифт, от которого не устают глаза и с которым спокойно читаются длинные посты.",
+  // Font preview
+  "postFontPreviewTitle": "Пример шрифта",
+  // System
+  "postFontSystem": "Системный",
+  // Animations are disabled in system
+  "systemDisabledAnimations": "Анимации отключены в системе",
+  // Text size
+  "textSize": "Размер текста",
+  // Smaller text
+  "textSizeDecrease": "Уменьшить текст",
+  // Bigger text
+  "textSizeIncrease": "Увеличить текст",
+  // Theme
+  "theme": "Тема",
+  // Dark
+  "themeDark": "Тёмная",
+  // Light
+  "themeLight": "Светлая",
+  // System
+  "themeSystem": "Системная",
+  // Animations
+  "useAnimations": "Анимации",
+  // Cursor effects
+  "usePointer": "Менять курсор над кнопками"
+}

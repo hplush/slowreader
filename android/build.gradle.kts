@@ -12,7 +12,7 @@ android {
   buildToolsVersion = "37.0.0"
 
   androidResources {
-    localeFilters += listOf("en")
+    localeFilters += listOf("en", "ru")
   }
 
   defaultConfig {

@@ -3,3 +3,4 @@ node_modules/
 tsconfig.tsbuildinfo
 .mex
 .translations/
+FIX_FOR_TRANSLATE.md

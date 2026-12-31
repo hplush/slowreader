@@ -4,6 +4,8 @@
     type FeedPopup,
     type FeedStats,
     type FeedStatsType,
+    formatPercent,
+    formatStatsCount,
     getFeedStatsBar,
     i18nFormat,
     organizeMessages as t
@@ -32,11 +34,9 @@
 
   let bar = $derived(getFeedStatsBar(stats))
   let likedOrOpenedShare = $derived(
-    $i18nFormat.number(bar.likedOrOpenedShare, { style: 'percent' })
+    formatPercent($i18nFormat, bar.likedOrOpenedShare)
   )
-  let dislikedShare = $derived(
-    $i18nFormat.number(bar.dislikedShare, { style: 'percent' })
-  )
+  let dislikedShare = $derived(formatPercent($i18nFormat, bar.dislikedShare))
 
   function getLabel(type: FeedStatsType, count: number): string {
     if (type === 'liked') {
@@ -60,7 +60,7 @@
     }}
     title={label}
   >
-    <span aria-hidden="true">{text}</span>
+    <span class="feed-stats_value" aria-hidden="true">{text}</span>
     <span class="sr-only">{label}</span>
   </li>
 {/snippet}
@@ -143,7 +143,7 @@
   {:else}
     <ul class="feed-stats_numbers" role="list">
       {@render number(
-        $i18nFormat.number(bar.total, { notation: 'compact' }),
+        formatStatsCount($t, $i18nFormat, bar.total),
         $t.statsSeen(bar.total)
       )}
       {@render number(
@@ -171,7 +171,7 @@
       &.is-stacked {
         flex-shrink: 0;
         gap: 0.25rem;
-        width: 5.5rem;
+        width: 5.625rem;
       }
 
       &.is-link {
@@ -279,6 +279,10 @@
       &.is-disliked {
         color: var(--dangerous-text-color);
       }
+    }
+
+    .feed-stats_value {
+      word-spacing: 0;
     }
 
     .feed-stats_legend {

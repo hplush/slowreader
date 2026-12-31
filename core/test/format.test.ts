@@ -8,11 +8,13 @@ import {
   formatActivity,
   formatFrequency,
   formatHour,
+  formatPercent,
   formatPublishedAt,
   formatPublishedDay,
   formatRelativeTime,
   formatShortHour,
   formatSize,
+  formatStatsCount,
   formatTime,
   formatTimeShort,
   getMediaFileName,
@@ -35,11 +37,14 @@ describe('format', () => {
     }
   }
 
-  test('formats size in kilobytes and megabytes', () => {
+  test('formats size and percent', () => {
     let format = createMockFormatter()
 
     equal(formatSize(format, 8192), '8 kilobyte')
     equal(formatSize(format, 5_500_000), '5.5 megabyte')
+
+    equal(formatPercent(formatter(atom('en')).get(), 0.25), '25%')
+    equal(formatPercent(formatter(atom('ru')).get(), 0.25), '25\u202F%')
   })
 
   test('formats duration in the biggest unit', () => {
@@ -146,7 +151,7 @@ describe('format', () => {
     equal(formatTime(format, Date.now()), 'time')
   })
 
-  test('formats frequency in the biggest period', () => {
+  test('formats frequency and stats shortly', () => {
     let t = organizeMessages.get()
     equal(formatFrequency(t, 10), '10 new\u00A0per\u00A0day')
     equal(formatFrequency(t, 1), '1 new\u00A0per\u00A0day')
@@ -154,6 +159,11 @@ describe('format', () => {
     equal(formatFrequency(t, 0.04), '1 new\u00A0per\u00A0month')
     equal(formatFrequency(t, 0.02), '7 new\u00A0per\u00A0year')
     equal(formatFrequency(t, 0.0009), '1 new\u00A0per\u00A0year')
+
+    let format = formatter(atom('en')).get()
+    equal(formatStatsCount(t, format, 999), '999')
+    equal(formatStatsCount(t, format, 1234), '1.2K')
+    equal(formatStatsCount(t, format, 12_345), '12K')
   })
   test('formats posts activity', () => {
     let t = organizeMessages.get()

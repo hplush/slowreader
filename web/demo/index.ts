@@ -123,7 +123,7 @@ async function copy(): Promise<void> {
   }
 
   let manifest = (await (
-    await load(locale === 'en' ? '/demo.json' : `/demo.${String(locale)}.json`)
+    await load(locale === 'en' ? '/demo.json' : `/demo.${locale}.json`)
   ).json()) as Manifest
   let bytes = new Uint8Array(
     await (await load(`/${manifest.database.file}`)).arrayBuffer()

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>SlowReader Demo Feeds</title>
+    <dateCreated>2026-12-30T00:00:00.000Z</dateCreated>
+  </head>
+  <body>
+    <outline text="Комиксы">
+      <outline text="xkcd" type="rss" xmlUrl="https://xkcd.com/rss.xml" />
+      <outline text="Saturday Morning Breakfast Cereal" type="rss" xmlUrl="https://www.smbc-comics.com/comic/rss" />
+      <outline text="War and Peas" type="rss" xmlUrl="https://warandpeas.com/feed/" />
+    </outline>
+    <outline text="Картинки">
+      <outline text="Элементы: картинки дня" type="rss" xmlUrl="https://elementy.ru/rss/kartinka_dnya" />
+      <outline text="NASA Image of the Day" type="rss" xmlUrl="https://www.nasa.gov/feeds/iotd-feed/" />
+      <outline text="Colossal" type="rss" xmlUrl="https://www.thisiscolossal.com/feed/" />
+    </outline>
+    <outline text="Коротко">
+      <outline text="N + 1" type="rss" xmlUrl="https://nplus1.ru/rss" />
+    </outline>
+    <outline text="Наука">
+      <outline text="О вирусах, вакцинах и не только" type="rss" xmlUrl="https://prof-afv.livejournal.com/data/rss" />
+      <outline text="ПостНаука" type="rss" xmlUrl="https://postnauka.org/feed" />
+    </outline>
+    <outline text="Технологии">
+      <outline text="The Scope" type="rss" xmlUrl="https://thescope.substack.com/feed" />
+      <outline text="Вастрик" type="rss" xmlUrl="https://vas3k.blog/rss/" />
+      <outline text="Вастрик.Клуб" type="rss" xmlUrl="https://vas3k.club/posts.rss" />
+    </outline>
+    <outline text="Дизайн">
+      <outline text="Дайджест продуктового дизайна" type="rss" xmlUrl="https://jvetrau.com/digest/rss.xml" />
+      <outline text="Оди" type="rss" xmlUrl="https://awdee.ru/feed/" />
+    </outline>
+    <outline text="Культура">
+      <outline text="Arzamas" type="rss" xmlUrl="https://arzamas.academy/feed_v1.rss" />
+      <outline text="Архи.ру" type="rss" xmlUrl="https://archi.ru/rss.xml" />
+    </outline>
+    <outline text="Блоги">
+      <outline text="Илья Бирман" type="rss" xmlUrl="https://ilyabirman.ru/meanwhile/rss/" />
+      <outline text="Евгений Степанищев" type="rss" xmlUrl="https://bolknote.ru/rss/" />
+    </outline>
+  </body>
+</opml>

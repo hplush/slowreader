@@ -1,0 +1,52 @@
+{
+  // Always
+  "autoplayAlways": "Всегда",
+  // Wi-Fi
+  "autoplayFree": "Wi-Fi",
+  // Never
+  "autoplayNever": "Никогда",
+  // Save Data mode is on. Videos do not autoplay.
+  "autoplaySaveData": "Экономия трафика включена. Видео не запускаются сами.",
+  // Autoplay videos without sound
+  "autoplayVideos": "Автозапуск видео без звука",
+  // Starts when you scroll to the video
+  "autoplayVideosNote": "Начинается, когда видео появляется на экране",
+  // Use in-app browser
+  "inAppBrowser": "Использовать встроенный браузер",
+  // For post links
+  "inAppBrowserLimit": "Для ссылок из постов",
+  // Mark as read on
+  "markReadOn": "Отмечать прочитанным",
+  // None
+  "markReadOnNone": "Вручную",
+  // Open
+  "markReadOnOpen": "При открытии",
+  // Add latest posts of new feeds
+  "newFeedPosts": "Добавлять последние посты новых подписок",
+  // Last 10 posts when you follow
+  "newFeedPostsNote": "10 последних постов сразу после подписки",
+  // Open {service} links in app
+  "openLinksInApp": "Открывать ссылки {service} в приложении",
+  // Needs the {service} app on this device
+  "openLinksInAppNote": "Нужно приложение {service} на этом устройстве",
+  // Open content warnings
+  "openWarnings": "Сразу открывать посты под спойлером",
+  // Spoilers in the text open too
+  "openWarningsNote": "Спойлеры в тексте тоже",
+  // Posts
+  "pageTitle": "Посты",
+  // Remove trackers from posts
+  "removeTrackers": "Удалять трекеры из постов",
+  // Invisible read-tracking images
+  "removeTrackersNote": "Невидимые картинки, которые следят за чтением",
+  // Show read feeds and categories
+  "showReadFeeds": "Показывать прочитанные подписки и категории",
+  // Feeds where you read all posts
+  "showReadFeedsNote": "Подписки, в которых не осталось новых постов",
+  // Show sensitive media without blur
+  "showSensitiveMedia": "Не размывать фото и видео 18+",
+  // Can be changed only in the web client
+  "showSensitiveMediaIos": "Можно изменить только в веб-версии",
+  // Nudity, violence, or spoilers
+  "showSensitiveMediaNote": "Обнажённое тело, насилие или спойлеры"
+}

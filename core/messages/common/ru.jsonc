@@ -1,0 +1,92 @@
+{
+  // Add category…
+  "addCategory": "Добавить категорию…",
+  // Category
+  "category": "Категория",
+  // Category name
+  "categoryName": "Название категории",
+  // Close popup
+  "closePopup": "Закрыть окно",
+  // Copied
+  "copied": "Скопировано",
+  // Copy
+  "copy": "Скопировать",
+  // Copy to clipboard
+  "copyToClipboard": "Скопировать",
+  // Creating local database
+  "creatingDatabase": "Создание базы данных",
+  // The domain of this site does not exist anymore
+  "domainError": "Домена этого сайта больше не существует",
+  // Do not close the app until it is finished
+  "dontClose": "Не закрывайте приложение до завершения",
+  // Downloading your data from the cloud
+  "downloadingData": "Загрузка данных из облака",
+  // The value is required
+  "empty": "Заполните это поле",
+  // The site blocks feed readers
+  "error202": "Сайт блокирует читалки",
+  // Bad request
+  "error400": "Неверный запрос",
+  // The server shows it only to signed-in users
+  "error401": "Сервер показывает это только после входа",
+  // The server refused to show it
+  "error403": "Сервер отказался это показать",
+  // Not Found
+  "error404": "Не найдено",
+  // Other server blocked it by the law
+  "error451": "Другой сервер заблокировал это по закону",
+  // Other server is not working
+  "error5xx": "Другой сервер не работает",
+  // Feed server error: {status}
+  "errorOther": "Ошибка сервера подписки: {status}",
+  // Fun
+  "fast": "Забава",
+  // General
+  "generalCategory": "Общее",
+  // The app crashed. Please try again later while we fix it.
+  "internalError": "В приложении сбой. Попробуйте позже, а мы пока его исправим.",
+  // No user found with this credentials
+  "invalidCredentials": "Нет пользователя с такими данными для входа",
+  // Password must contain 65 letters, digits, - or _
+  "invalidPassword": "В пароле должно быть 65 букв, цифр, - или _",
+  // This doesn’t look like a valid web address
+  "invalidUrl": "Это не похоже на адрес сайта",
+  // User ID must contain 16 digits
+  "invalidUserId": "В ID пользователя должно быть 16 цифр",
+  // Loading…
+  "loading": "Загрузка…",
+  // Reading local database
+  "loadingData": "Чтение базы данных",
+  // Migrating local database
+  "migratingDatabase": "Обновление базы данных",
+  // Can’t reach the server. Please check your internet connection.
+  "networkError": "Нет связи с сервером. Проверьте подключение к интернету.",
+  // Syntax error in the feed file
+  "parseError": "Синтаксическая ошибка в файле RSS",
+  // Your passkey provider already has a passkey for this account. Use another provider or device.
+  "passkeyExists": "У этого провайдера уже есть passkey для аккаунта. Используйте другого провайдера или другое устройство.",
+  // Your passkey provider can’t protect encrypted data. Sign in with password.
+  "passkeyNoPrf": "Провайдер passkey не умеет защищать зашифрованные данные. Войдите с паролем.",
+  // Not found
+  "popupNotFound": "Не найдено",
+  // Open feed link
+  "popupOpenFeed": "Открыть ссылку подписки",
+  // Not enough disk space
+  "quotaError": "На устройстве не хватает места",
+  // Useful
+  "slow": "Польза",
+  // Signing out
+  "signingOut": "Выход",
+  // Too many attempts. Please try again later.
+  "tooManyRequests": "Слишком много попыток. Попробуйте позже.",
+  // Unknown error
+  "unknownError": "Неизвестная ошибка",
+  // This passkey was deleted from your account. Sign in with password.
+  "unknownPasskey": "Этот passkey удалён из аккаунта. Войдите с паролем.",
+  // Uploading your data to the cloud
+  "uploadingData": "Отправка данных в облако",
+  // Waiting for connection to download
+  "waitingConnection": "Ожидание связи для загрузки",
+  // yesterday, {time}
+  "yesterdayAt": "вчера, {time}"
+}

@@ -183,8 +183,9 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				ru,
 				Base,
-			);
+	);
 			mainGroup = 5A0000000000000000000018;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;

@@ -99,7 +99,7 @@
     <li class="welcome-todo_step">
       {@render checkbox(['clean'], $t.clean)}
       {#if !todo.done.has('clean')}
-        <Stack gap="s" row>
+        <Stack gap="s" row wrap>
           <Button icon={mdiRestart} onclick={deleteDemoWithBusy}>
             {$t.drop}
           </Button>
@@ -253,6 +253,7 @@
     }
 
     .welcome-todo_text {
+      flex-shrink: 1;
       font: var(--control-font);
       overflow-wrap: anywhere;
 

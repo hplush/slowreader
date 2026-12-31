@@ -24,6 +24,7 @@ export const filtersMessages = i18n('filters', {
     many: 'Can’t check {count} disliked posts',
     one: 'Can’t check {count} disliked post'
   }),
+  disliked: 'Disliked',
   errorAt: params('{error}, char {position}'),
   depthError: 'More than 20 nested parentheses',
   emptyError: 'Write which posts to filter',
@@ -65,6 +66,7 @@ export const filtersMessages = i18n('filters', {
     many: 'Can’t check {count} liked posts',
     one: 'Can’t check {count} liked post'
   }),
+  liked: 'Liked',
   moveDown: params('Move down, now {number} of {count}'),
   moved: params('Now {number} of {count}'),
   moveUp: params('Move up, now {number} of {count}'),
@@ -84,6 +86,7 @@ export const filtersMessages = i18n('filters', {
     many: 'Can’t check {count} opened posts',
     one: 'Can’t check {count} opened post'
   }),
+  opened: 'Opened',
   query: 'Query',
   save: 'Save',
   slow: 'Move to Useful',

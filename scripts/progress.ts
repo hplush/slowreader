@@ -32,7 +32,7 @@ function rendered(): boolean {
 }
 
 export function startProgress(steps: number): void {
-  enabled = isatty(2) && !process.env.CI
+  enabled = isatty(2) && !process.env.CI && steps > 0
   if (!enabled) return
   total = steps
   current = 0

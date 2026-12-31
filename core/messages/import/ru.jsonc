@@ -1,0 +1,40 @@
+{
+  // File is corrupted
+  "brokenFileError": "Файл повреждён",
+  // Unable to read the file
+  "cannotReadError": "Не удалось прочитать файл",
+  // Replace the demo feeds
+  "demoSubmit": "Заменить демо-подписки",
+  // **OPML** file can be exported from your previous RSS reader. See settings or feeds management sections.\n\nSlow Reader **backup** can be generated in [Export] page.
+  "description": "Файл **OPML** можно экспортировать из прежней RSS-читалки. Поищите экспорт в её настройках или в управлении подписками.\n\n**Резервную копию** Slow Reader можно сделать на странице [Экспорт].",
+  // Feed already added
+  "existsError": "Подписка уже добавлена",
+  // {count} feeds imported | {count} feed imported
+  "feedsAdded": {
+    "one": "{count} подписка импортирована",
+    "few": "{count} подписки импортированы",
+    "many": "{count} подписок импортировано"
+  },
+  // Go to feeds
+  "goToFeeds": "Перейти к подпискам",
+  // Importing the feeds
+  "importing": "Импорт подписок",
+  // Feed Errors
+  "loadError": "Ошибки подписок",
+  // Backup is from a newer version. Update the app to import it
+  "newBackupError": "Резервная копия из более новой версии. Чтобы её импортировать, обновите приложение",
+  // No feeds found in the file
+  "noFeedsError": "В файле нет подписок",
+  // Backup is from an old version and can’t be imported
+  "oldBackupError": "Резервная копия из старой версии, её нельзя импортировать",
+  // Import OPML or backup
+  "submit": "Импортировать OPML или копию",
+  // Import
+  "title": "Импорт",
+  // Feed was not found at this URL
+  "unknownError": "По этому адресу нет подписки",
+  // File is not OPML or app backup
+  "unknownFormatError": "Это не OPML и не резервная копия приложения",
+  // Can't open feed's website
+  "unloadableError": "Не удалось открыть сайт подписки"
+}

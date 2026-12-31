@@ -26,6 +26,12 @@ export function formatSize(format: Formatter, bytes: number): string {
   })
 }
 
+export function formatPercent(format: Formatter, share: number): string {
+  return format
+    .number(share, { style: 'percent' })
+    .replace('\u00A0%', '\u202F%')
+}
+
 const MINUTE = 60 * 1000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
@@ -121,6 +127,19 @@ export function formatTimeShort(format: Formatter, date: Date): string {
     return format.time(date, { timeStyle: 'short' })
   }
   return format.time(date, { dateStyle: 'medium' })
+}
+
+export function formatStatsCount(
+  t: StoreValue<typeof organizeMessages>,
+  format: Formatter,
+  count: number
+): string {
+  if (count < 1000) return format.number(count)
+  return t.statsThousands({
+    count: format.number(count / 1000, {
+      maximumFractionDigits: count < 10_000 ? 1 : 0
+    })
+  })
 }
 
 export function formatFrequency(

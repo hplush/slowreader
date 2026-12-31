@@ -1,0 +1,12 @@
+{
+  // All feeds work and posted within a year
+  "empty": "Все подписки работают, и в каждой есть посты за последний год",
+  // Errors
+  "missing": "Ошибки",
+  // Dead feeds
+  "title": "Мёртвые подписки",
+  // No posts for 2 years
+  "twoYears": "Нет постов 2 года",
+  // No posts for 1 year
+  "year": "Нет постов 1 год"
+}

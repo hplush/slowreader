@@ -1,0 +1,2 @@
+/* To save pictures from posts, when you ask for it. */
+"NSPhotoLibraryAddUsageDescription" = "Чтобы сохранять фото из постов по запросу.";

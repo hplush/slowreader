@@ -1,15 +1,13 @@
 #!/usr/bin/env node
 // Script to translate new and changed texts by an agent and to review them
-// on screenshots by another one. It uses Claude Code, or Codex
-// with `AGENT=codex`. See docs/development/translations.md.
+// on screenshots by another one. `check LANG` only reviews all texts
+// of the language. It uses Claude Code, or Codex with `AGENT=codex`.
+// See docs/development/translations.md.
 
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import {
-  execFileSync,
-  spawn,
-  spawnSync,
-  type SpawnSyncOptions
-} from 'node:child_process'
-import {
+  appendFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -20,8 +18,8 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
+import { createInterface } from 'node:readline'
 import { setTimeout } from 'node:timers/promises'
-import { styleText } from 'node:util'
 
 import { LOCALES } from '../api/index.ts'
 import {
@@ -38,6 +36,12 @@ import {
   toBlock
 } from './check-translations.ts'
 import {
+  nextProgress,
+  printAboveProgress,
+  setProgress,
+  startProgress
+} from './progress.ts'
+import {
   findStories,
   getStoryViewport,
   inParallel,
@@ -47,6 +51,7 @@ import {
 
 const ROOT = join(import.meta.dirname, '..')
 const GUIDE = 'docs/development/translations.md'
+const FIXES = 'FIX_FOR_TRANSLATE.md'
 const AGENT = process.env.AGENT === 'codex' ? 'codex' : 'claude'
 const PHONE = { height: 844, width: 390 }
 const DESKTOP = { height: 800, width: 1280 }
@@ -69,53 +74,91 @@ interface Server {
   url: string
 }
 
-function print(
-  message: string,
-  color: 'gray' | 'red' | 'yellow' = 'gray'
-): void {
-  process.stderr.write(styleText(color, `${message}\n`))
-}
-
 function getName(locale: string): string {
   return new Intl.DisplayNames('en', { type: 'language' }).of(locale)!
 }
 
-function startAgent(args: string[], options: SpawnSyncOptions): number | null {
-  let { error, status } = spawnSync(AGENT, args, { cwd: ROOT, ...options })
-  if (error && 'code' in error && error.code === 'ENOENT') {
+function checkAgent(): void {
+  if (spawnSync(AGENT, ['--version'], { stdio: 'ignore' }).error) {
     let other = AGENT === 'codex' ? 'claude' : 'codex'
-    print(`Install ${AGENT} or run AGENT=${other} pnpm translate`, 'red')
+    printAboveProgress(
+      `Install ${AGENT} or run AGENT=${other} pnpm translate`,
+      'error'
+    )
     process.exit(1)
   }
-  return status
 }
 
-function runAgent(prompt: string, pictures: string[] = []): void {
-  let status = startAgent(
+function readAnswer(output: string[]): string {
+  if (AGENT === 'codex') return output.join('\n')
+  let last = output.findLast(i => i.includes('"type":"result"')) ?? '{}'
+  return (JSON.parse(last) as { result?: string }).result ?? ''
+}
+
+function saveFixes(locale: string, answer: string): void {
+  for (let i of answer.matchAll(/<fix-code>([\s\S]*?)<\/fix-code>/g)) {
+    appendFileSync(
+      join(ROOT, FIXES),
+      `- ${locale}: ${i[1]!.trim().replaceAll('\n', '\n  ')}\n`
+    )
+  }
+}
+
+async function runAgent(
+  locale: string,
+  prompt: string,
+  onOutput: (line: string) => Promise<void> | void = () => {},
+  pictures: string[] = []
+): Promise<void> {
+  let agent = spawn(
+    AGENT,
     AGENT === 'codex'
       ? ['exec', '--full-auto', ...pictures.flatMap(i => ['--image', i]), '-']
       : [
           '-p',
+          '--output-format',
+          'stream-json',
+          '--verbose',
           '--permission-mode',
           'acceptEdits',
           '--allowedTools',
           'Read,Grep,Glob,Edit,Write'
         ],
-    {
-      input:
-        `${prompt}\n\n` +
-        'Nobody can answer during this run, so do not ask questions or offer ' +
-        'next steps: decide by yourself. Change only translations and the ' +
-        'list of words. If a text can not be fixed there, finish all others ' +
-        'and list the problem at the end of your answer as a short note ' +
-        'for the human review.',
-      stdio: ['pipe', 'inherit', 'inherit']
-    }
+    { cwd: ROOT }
   )
+  let closed = once(agent, 'close') as Promise<[number | null]>
+  let errors = ''
+  agent.stderr.on('data', (data: Buffer) => {
+    errors += data.toString()
+  })
+  let known = readFile(FIXES)
+  agent.stdin.end(
+    `${prompt}\n\n` +
+      'Nobody can answer during this run, so do not ask questions or offer ' +
+      'next steps: decide by yourself. Change only translations and the ' +
+      'list of words. If a problem needs changes in code, layout, or English ' +
+      'text, or you can not find a good solution, finish all other texts ' +
+      'and describe every such problem in your last answer in this format:\n' +
+      '<fix-code>File or picture, what is wrong, and how to fix it</fix-code>' +
+      '\nUser will see only these blocks, not the rest of the answer.' +
+      (known ? ` Do not repeat problems, which we already know:\n${known}` : '')
+  )
+  let output: string[] = []
+  for await (let line of createInterface({ input: agent.stdout })) {
+    output.push(line)
+    await onOutput(line)
+  }
+  let [status] = await closed
+  let answer = readAnswer(output)
   if (status !== 0) {
-    print('Agent failed. Run pnpm translate again to continue', 'red')
+    printAboveProgress(errors + answer)
+    printAboveProgress(
+      'Agent failed. Run pnpm translate again to continue',
+      'error'
+    )
     process.exit(1)
   }
+  saveFixes(locale, answer)
 }
 
 function isCommitted(file: string): boolean {
@@ -134,7 +177,9 @@ function getStyle(locale: string): string {
 function writeStyle(locale: string): void {
   let style = getStyle(locale)
   if (!existsSync(join(ROOT, style))) {
-    startAgent(
+    checkAgent()
+    spawnSync(
+      AGENT,
       [
         `We are adding ${getName(locale)} to Slow Reader. Do not translate ` +
           `the texts yet. Read ${GUIDE}, core/messages/*/en.ts, ` +
@@ -144,10 +189,13 @@ function writeStyle(locale: string): void {
           '`## Style` and `## Words` titles in English. Ask me about style ' +
           'and words, where you see a few good options, with an example of each.'
       ],
-      { stdio: 'inherit' }
+      { cwd: ROOT, stdio: 'inherit' }
     )
   }
-  print(`Edit and commit ${style}, then run pnpm translate again`, 'yellow')
+  printAboveProgress(
+    `Edit and commit ${style}, then run pnpm translate again`,
+    'warning'
+  )
 }
 
 /**
@@ -203,21 +251,29 @@ async function translate(locale: string): Promise<void> {
   for (let attempt = 1; attempt <= 3; attempt++) {
     let problems = (await checkTranslations(locale)).map(i => printProblem(i))
     if (problems.length === 0) return
-    let batches = split(problems, i => i.join('').length > 60_000)
-    for (let [index, batch] of batches.entries()) {
-      print(
-        `${getName(locale)}: translating ${batch.length} texts` +
-          (batches.length > 1 ? `, part ${index + 1} of ${batches.length}` : '')
-      )
-      runAgent(
+    printAboveProgress(
+      `${getName(locale)}: translating ${problems.length} texts` +
+        (attempt > 1 ? `, attempt ${attempt} of 3` : ''),
+      'status'
+    )
+    startProgress(problems.length)
+    for (let batch of split(problems, i => i.join('').length > 60_000)) {
+      await runAgent(
+        locale,
         `Translate texts of Slow Reader to ${getName(locale)} (${locale}). ` +
           `Read ${GUIDE} and ${getStyle(locale)} first. ` +
           'Our script found these missing, outdated, or broken texts. ' +
           'Fix all of them and only them. Do not run any commands.\n\n' +
-          batch.join('\n\n')
+          batch.join('\n\n'),
+        async () => {
+          // Agent can leave a broken JSON between edits
+          let rest = await checkTranslations(locale).catch(() => undefined)
+          if (rest) setProgress(Math.max(0, problems.length - rest.length))
+        }
       )
       writeLists()
     }
+    setProgress(problems.length)
   }
 }
 
@@ -400,18 +456,23 @@ async function takePictures(locale: string, texts: Text[]): Promise<Picture[]> {
       texts.filter(i => i.area === 'app').map(i => [i.id, i])
     )
     if (messages.size > 0) {
-      print('Starting Storybook')
+      printAboveProgress('Starting Storybook', 'status')
       let storybook = await startStorybook()
       try {
         let stories = await findStories(browser, storybook.url, [
           ...messages.keys()
         ])
-        print(`Taking screenshots of ${stories.size} stories`)
+        printAboveProgress(
+          `Taking screenshots of ${stories.size} stories`,
+          'status'
+        )
+        startProgress(stories.size)
         await inParallel(browser, [...stories], async (page, [id, shown]) => {
           let files = await saveStory(page, storybook.url, id, locale, dir)
           for (let file of files) {
             pictures.push({ file, texts: shown.map(i => messages.get(i)!) })
           }
+          nextProgress()
         })
       } finally {
         storybook.close()
@@ -430,7 +491,7 @@ async function takePictures(locale: string, texts: Text[]): Promise<Picture[]> {
       for (let i of paths) pages.set(i, [...(pages.get(i) ?? []), text])
     }
     if (pages.size > 0) {
-      print(`Taking screenshots of ${pages.size} pages`)
+      printAboveProgress(`Taking screenshots of ${pages.size} pages`, 'status')
       let dist = mkdtempSync(join(tmpdir(), 'slowreader-landings-'))
       execFileSync(
         'pnpm',
@@ -444,10 +505,12 @@ async function takePictures(locale: string, texts: Text[]): Promise<Picture[]> {
         { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] }
       )
       let server = await serve(dist)
+      startProgress(pages.size)
       try {
         await inParallel(browser, [...pages], async (page, [path, shown]) => {
           let files = await saveLanding(page, server.url, path, locale, dir)
           pictures.push(...files.map(file => ({ file, texts: shown })))
+          nextProgress()
         })
       } finally {
         server.close()
@@ -467,30 +530,54 @@ function printText(text: Text): string {
   return `- ${text.file}: ${text.english} → ${text.current}`
 }
 
-function review(locale: string, texts: Text[], pictures: Picture[]): void {
+async function review(
+  locale: string,
+  texts: Text[],
+  pictures: Picture[]
+): Promise<void> {
   let intro =
     `Review ${getName(locale)} (${locale}) translation of Slow Reader. ` +
     `Another agent wrote it. Read ${GUIDE} and ${getStyle(locale)} first. ` +
     'Look for cut text, broken layout, wrong meaning in this place, ' +
     'and words which differ from the list. Fix mistakes right in the files, ' +
     'but do not change good texts. Do not run any commands.\n\n'
+  let done = 0
+  if (pictures.length > 0) {
+    printAboveProgress(
+      `${getName(locale)}: reviewing ${pictures.length} pictures`,
+      'status'
+    )
+    startProgress(pictures.length)
+  }
   for (let batch of split(pictures, i => i.length >= 25)) {
     let files = batch.map(i => relative(ROOT, i.file))
     let shown = new Set(batch.flatMap(i => i.texts))
-    print(`${getName(locale)}: reviewing ${files.length} pictures`)
-    runAgent(
+    let opened = new Set<string>()
+    await runAgent(
+      locale,
       intro +
         'Open every picture. English and the translation are side by side ' +
         `or one above another:\n${files.join('\n')}\n\n` +
         `Texts on them:\n${[...shown].map(printText).join('\n')}`,
+      line => {
+        for (let i of files) if (line.includes(i)) opened.add(i)
+        // Agent still thinks after opening the last picture
+        setProgress(done + Math.min(opened.size, files.length - 1))
+      },
       files
     )
+    done += files.length
+    setProgress(done)
   }
   let seen = new Set(pictures.flatMap(i => i.texts))
   let hidden = texts.filter(i => !seen.has(i))
   if (hidden.length > 0) {
-    print(`${getName(locale)}: reviewing ${hidden.length} texts`)
-    runAgent(
+    printAboveProgress(
+      `${getName(locale)}: reviewing ${hidden.length} texts without pictures`,
+      'status'
+    )
+    await runAgent(
+      locale,
       intro +
         'These texts have no picture. Find in the code, where we use them:\n' +
         hidden.map(printText).join('\n')
@@ -498,35 +585,73 @@ function review(locale: string, texts: Text[], pictures: Picture[]): void {
   }
 }
 
-for (let locale of TRANSLATIONS) {
-  let name = getName(locale)
-  if (!isCommitted(getStyle(locale))) {
-    writeStyle(locale)
-    continue
-  }
-  let problems = await checkTranslations(locale)
-  if (problems.length === 0) {
-    print(`${name} is up to date`)
-    continue
-  }
-  for (let problem of problems) print(printProblem(problem, 200))
-
-  await translate(locale)
-  let texts = findChanged(readTexts(locale, readCommitted), locale)
+async function reviewUntilStable(
+  locale: string,
+  texts: Text[],
+  afterReview: () => Promise<void> | void = () => {}
+): Promise<void> {
   rmSync(join(ROOT, '.translations', locale), { force: true, recursive: true })
-  for (let round = 1; round <= 3 && texts.length > 0; round++) {
+  let changed = texts
+  for (let round = 1; round <= 3 && changed.length > 0; round++) {
     let before = readTexts(locale, readFile)
-    review(locale, texts, await takePictures(locale, texts))
-    await translate(locale)
-    texts = findChanged(before, locale)
+    await review(locale, changed, await takePictures(locale, changed))
+    await afterReview()
+    changed = findChanged(before, locale)
   }
 
   for (let problem of await checkTranslations(locale)) {
-    print(printProblem(problem, 200), 'red')
+    printAboveProgress(printProblem(problem, 200), 'error')
   }
-  if (texts.length > 0) {
-    print('Nobody reviewed the last fixes of these texts:', 'yellow')
-    print(texts.map(printText).join('\n'), 'yellow')
+  if (changed.length > 0) {
+    printAboveProgress(
+      'Nobody reviewed the last fixes of these texts:\n' +
+        changed.map(printText).join('\n'),
+      'warning'
+    )
   }
-  print(`Look at .translations/${locale}/ and git diff, then commit`, 'yellow')
+  printAboveProgress(
+    `Look at .translations/${locale}/ and git diff, then commit`,
+    'warning'
+  )
+}
+
+async function translateNew(locale: string): Promise<void> {
+  if (!isCommitted(getStyle(locale))) {
+    writeStyle(locale)
+    return
+  }
+  let problems = await checkTranslations(locale)
+  if (problems.length === 0) {
+    printAboveProgress(`${getName(locale)} is up to date`, 'status')
+    return
+  }
+  checkAgent()
+  for (let problem of problems) {
+    printAboveProgress(printProblem(problem, 200), 'status')
+  }
+  await translate(locale)
+  await reviewUntilStable(
+    locale,
+    findChanged(readTexts(locale, readCommitted), locale),
+    () => translate(locale)
+  )
+}
+
+let [command, checked = ''] = process.argv.slice(2)
+if (!command) {
+  for (let locale of TRANSLATIONS) await translateNew(locale)
+} else if (command === 'check' && TRANSLATIONS.some(i => i === checked)) {
+  checkAgent()
+  await reviewUntilStable(checked, findChanged(new Map(), checked))
+} else {
+  printAboveProgress(
+    'Usage:\n' +
+      '  pnpm translate\n' +
+      TRANSLATIONS.map(i => `  pnpm translate check ${i}`).join('\n'),
+    'error'
+  )
+  process.exit(1)
+}
+if (existsSync(join(ROOT, FIXES))) {
+  printAboveProgress(`Fix problems from ${FIXES} and delete it`, 'warning')
 }

@@ -16,6 +16,7 @@
     disableHaptics,
     disableHotkeyHints,
     floatingMenu,
+    formatPercent,
     getLanguageName,
     i18nFormat,
     layoutType,
@@ -82,7 +83,7 @@
           oninput={value => {
             textSize.set(value)
           }}
-          output={$i18nFormat.number($textSize / 100, { style: 'percent' })}
+          output={formatPercent($i18nFormat, $textSize / 100)}
           step={10}
           value={$textSize}
         />
