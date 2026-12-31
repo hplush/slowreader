@@ -1,5 +1,9 @@
 // Bind browser’s API to client core API.
 
+// Environment has top-level await, so without this import stores below
+// will be subscribed before the database is created
+import './environment.ts'
+
 import { confirm } from '@logux/client'
 import {
   busy,
