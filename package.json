@@ -13,7 +13,7 @@
     "build": "pnpm run -r build",
     "size": "pnpm -F landings build --bypass-lock && pnpm -F web build:web && pnpm -F web size",
     "changelog": "./scripts/changelog.sh",
-    "prepare-release": "./scripts/prepare-release.sh",
+    "prepare-release": "node ./scripts/prepare-release.ts",
     "translate": "node --no-experimental-webstorage ./scripts/translate.ts",
     "message-stories": "node ./scripts/check-message-stories.ts",
     "update-browsers": "node web/scripts/update-browsers.ts",

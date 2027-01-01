@@ -1,6 +1,6 @@
 #!/bin/bash
 # Print changelog of the next release for pnpm changelog
-# and prepare-release.sh.
+# and prepare-release.ts.
 
 set -euo pipefail
 shopt -s nullglob

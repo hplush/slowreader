@@ -1,6 +1,6 @@
 # Unreleased Changes
 
-Each user-visible change adds a file here, and [`pnpm prepare-release`](../scripts/prepare-release.sh) moves them to [`CHANGELOG.md`](../CHANGELOG.md) and GitHub Release.
+Each user-visible change adds a file here, and [`pnpm prepare-release`](../scripts/prepare-release.ts) moves them to [`CHANGELOG.md`](../CHANGELOG.md) and GitHub Release.
 
 - `feature-NAME.md`: big feature with `# Title` heading and a short description for users.
 - `improvement-NAME.md`: small feature in the same format, which goes after big features.

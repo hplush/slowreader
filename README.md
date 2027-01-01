@@ -362,18 +362,19 @@ We release every week. Version is `MAJOR.DATE.PATCH` like `0.20261012.1`: `DATE`
    - Quick fix with all changes from `main`: `git switch release && git pull && git merge --ff-only origin/main`.
    - Quick fix without unreleased features from `main`: `git switch release && git pull` and `git cherry-pick COMMIT` for every fix from `main`.
 2. Run `pnpm prepare-release` in Dev Container, or `pnpm prepare-release fix` for a quick fix:
+   - It stops if Node.js has a newer security release in the same major version. Update it by `pnpm update-tools`.
+   - On weekly release it waits for staging to deploy `main`, and stops if `main` is not pushed or its CI failed.
    - It moves [`unreleased-changes/`](./unreleased-changes/) to [`CHANGELOG.md`](./CHANGELOG.md), updates the version, and [translates](#translations) new texts.
    - On weekly release it compares SBOM of the previous release and staging, finds CVEs fixed by dependencies’ updates in [OSV](https://osv.dev/), Node.js and nginx changelogs, and adds them to the changelog.
    - It asks you to check changes in the editor and pictures in `.translations/`, and commits them.
    - If something failed in the middle, run it again.
 3. Run `./scripts/release.sh` outside Dev Container, or `./scripts/release.sh fix` for a quick fix. Weekly release moves `release` branch to `main`. Quick fix merges `release` back to `main`. If merge has conflicts, resolve them and push `main`.
-4. It stops if Node.js has a newer security release in the same major version.
-5. On weekly release it asks you to click `Run workflow` in [Demo Database workflow](./.github/workflows/demo-db.yml) and pins the new demo image in the release commit. Quick fixes keep the pinned demo.
-6. It tags the release and waits for the image from [release workflow](./.github/workflows/release.yml).
-7. It asks to touch the hardware key from [`verifier/allowed_signers`](./verifier/allowed_signers) to sign the image.
-8. It asks to paste the signature as a comment to `release` environment approval.
-9. It waits for [verifier](./verifier/) to check the image.
-10. It asks to open SSH in Hetzner Cloud Firewall and asks the server to deploy the version. The server checks the verifier’s signature by itself.
+4. On weekly release it asks you to click `Run workflow` in [Demo Database workflow](./.github/workflows/demo-db.yml) and pins the new demo image in the release commit. Quick fixes keep the pinned demo.
+5. It tags the release and waits for the image from [release workflow](./.github/workflows/release.yml).
+6. It asks to touch the hardware key from [`verifier/allowed_signers`](./verifier/allowed_signers) to sign the image.
+7. It asks to paste the signature as a comment to `release` environment approval.
+8. It waits for [verifier](./verifier/) to check the image.
+9. It asks to open SSH in Hetzner Cloud Firewall and asks the server to deploy the version. The server checks the verifier’s signature by itself.
 
 ### Translations
 

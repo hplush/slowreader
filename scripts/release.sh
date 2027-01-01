@@ -134,20 +134,6 @@ for file in "$ROOT"/CHANGELOG*.md; do
   fi
 done
 
-# It is not a CVE database check: Node.js marks releases with security fixes,
-# so a newer one in the same line means that our version has known issues
-NODE=$(cat "$ROOT/.node-version")
-NODE_FIX=$(curl -fsS https://nodejs.org/dist/index.json | jq -r --arg node "$NODE" '
-  ($node | split(".") | map(tonumber)) as $current
-  | [.[] | select(.security)
-    | (.version | ltrimstr("v") | split(".") | map(tonumber)) as $version
-    | select($version[0] == $current[0] and $version > $current)][0].version
-  // empty')
-if [ -n "$NODE_FIX" ]; then
-  error "Node.js $NODE_FIX is a security release, update by pnpm update-tools"
-fi
-success "Node.js $NODE has no newer security release"
-
 grep -v 'valid-before=' "$ROOT/verifier/allowed_signers" \
   | grep -oE '[^ ]+ AAAA[^ ]+' | tac \
   | while read -r key; do ssh-add -L | grep -F "$key" && break; done \
