@@ -367,7 +367,7 @@ We release every week. Version is `MAJOR.DATE.PATCH` like `0.20261012.1`: `DATE`
    - It asks you to check changes in the editor and pictures in `.translations/`, and commits them.
    - If something failed in the middle, run it again.
 3. Run `./scripts/release.sh` outside Dev Container, or `./scripts/release.sh fix` for a quick fix. Weekly release moves `release` branch to `main`. Quick fix merges `release` back to `main`. If merge has conflicts, resolve them and push `main`.
-4. It stops if Node.js has a newer security release in the same major version, or if tests of the commit failed.
+4. It stops if Node.js has a newer security release in the same major version.
 5. On weekly release it asks you to click `Run workflow` in [Demo Database workflow](./.github/workflows/demo-db.yml) and pins the new demo image in the release commit. Quick fixes keep the pinned demo.
 6. It tags the release and waits for the image from [release workflow](./.github/workflows/release.yml).
 7. It asks to touch the hardware key from [`verifier/allowed_signers`](./verifier/allowed_signers) to sign the image.

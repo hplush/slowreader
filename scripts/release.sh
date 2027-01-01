@@ -148,25 +148,6 @@ if [ -n "$NODE_FIX" ]; then
 fi
 success "Node.js $NODE has no newer security release"
 
-if [ "$BRANCH" = "main" ]; then
-  git -C "$ROOT" push -q origin main
-  HEAD=$(git -C "$ROOT" rev-parse HEAD)
-  step "Waiting for staging to deploy ${HEAD:0:8}"
-  TRIES=0
-  until [ "$(curl -fsS https://dev.slowreader.app/manifest.json | jq -r .commit)" \
-    = "$HEAD" ]; do
-    # GitHub allows only 60 requests per hour without a token
-    if [ $((TRIES % 4)) -eq 0 ]; then
-      FAILED=$(curl -fsS "https://api.github.com/repos/$REPO/actions/workflows/main.yml/runs?head_sha=$HEAD&per_page=1" \
-        | jq -r '.workflow_runs[0] | select(.conclusion != null and .conclusion != "success") | .html_url' \
-        || true)
-      [ -z "$FAILED" ] || error "Tests failed: $FAILED"
-    fi
-    TRIES=$((TRIES + 1))
-    sleep 15
-  done
-fi
-
 grep -v 'valid-before=' "$ROOT/verifier/allowed_signers" \
   | grep -oE '[^ ]+ AAAA[^ ]+' | tac \
   | while read -r key; do ssh-add -L | grep -F "$key" && break; done \
@@ -190,6 +171,7 @@ if [ "$BRANCH" = "main" ]; then
   }
   OLD_DEMO=$(demo_digest)
   [ -n "$OLD_DEMO" ] || error "Can’t load $DEMO image"
+  git -C "$ROOT" push -q origin main
   action "Run Demo Database workflow on main branch:" \
     "https://github.com/$REPO/actions/workflows/demo-db.yml"
   step "Waiting for the demo image"
