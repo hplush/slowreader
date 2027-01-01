@@ -10,7 +10,9 @@
     router,
     laterMessages as t
   } from '@slowreader/core'
+  import { onMount } from 'svelte'
 
+  import { startByArrow } from '../lib/start-by-arrow.ts'
   import { getPopupLink } from '../stores/url-router.ts'
   import Announce from '../ui/announce.svelte'
   import Button from '../ui/button.svelte'
@@ -35,6 +37,8 @@
     posts,
     userPostUrl
   } = $derived(page)
+
+  onMount(() => startByArrow(() => $posts.length > 0))
 </script>
 
 <Page busy={$loading} title={[$t.title, $navbar.slow]}>

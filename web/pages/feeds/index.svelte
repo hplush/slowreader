@@ -31,11 +31,12 @@
     visibleSlowMenu,
     welcomeMessages as welcome
   } from '@slowreader/core'
-  import { jumpTo } from 'keyux'
+  import { onMount } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
   import { HOTKEYS } from '../../lib/hotkeys.ts'
+  import { startByArrow } from '../../lib/start-by-arrow.ts'
   import { tabStop } from '../../lib/tab-stop.ts'
   import { getPopupLink, getURL } from '../../stores/url-router.ts'
   import Button from '../../ui/button.svelte'
@@ -96,24 +97,7 @@
     return reader?.readPage()
   }
 
-  // Chromium makes focus after the click visible on any key before `keydown`
-  let visibleFocus = false
-
-  function startReading(e: KeyboardEvent): void {
-    if (e.key !== 'ArrowDown' || e.isComposing) return
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
-    if (!reader || $router.popups.length > 0) return
-    let focused = document.activeElement
-    if (
-      focused === document.body ||
-      (!visibleFocus && focused?.closest('.navbar'))
-    ) {
-      e.preventDefault()
-      // Menu moves the focus even on prevented event
-      e.stopPropagation()
-      jumpTo(window, 'page')
-    }
-  }
+  onMount(() => startByArrow(() => !!reader))
 
   function keepMenuScroll(reading: FeedsPage['reading']): Attachment {
     return element => {
@@ -131,13 +115,6 @@
     }
   }
 </script>
-
-<svelte:window
-  onfocusin={e => {
-    visibleFocus = (e.target as Element).matches(':focus-visible')
-  }}
-  onkeydowncapture={startReading}
-/>
 
 {#if $menu}
   <Page
