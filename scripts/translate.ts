@@ -32,7 +32,6 @@ import {
   checkTranslations,
   parseMessages,
   printProblem,
-  splitReleases,
   toBlock
 } from './check-translations.ts'
 import {
@@ -57,7 +56,7 @@ const PHONE = { height: 844, width: 390 }
 const DESKTOP = { height: 800, width: 1280 }
 
 interface Text {
-  area: 'app' | 'docs' | 'landings' | 'releases'
+  area: 'app' | 'docs' | 'landings'
   current: string
   english: string
   file: string
@@ -302,11 +301,6 @@ function readTexts(
     let file = id.replace(/\.md$/, `.${locale}.md`)
     texts.push({ area: 'docs', current: read(file), english: id, file, id })
   }
-  let file = `CHANGELOG.${locale}.md`
-  for (let [id, current] of splitReleases(read(file))) {
-    let english = 'CHANGELOG.md'
-    texts.push({ area: 'releases', current, english, file, id })
-  }
   return new Map(texts.map(i => [`${i.file} ${i.id}`, i]))
 }
 
@@ -523,9 +517,7 @@ async function takePictures(locale: string, texts: Text[]): Promise<Picture[]> {
 }
 
 function printText(text: Text): string {
-  if (text.area === 'docs' || text.area === 'releases') {
-    return `- ${text.file}: ${text.id}`
-  }
+  if (text.area === 'docs') return `- ${text.file}: ${text.id}`
   return `- ${text.file}: ${text.english} → ${text.current}`
 }
 

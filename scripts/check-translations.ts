@@ -326,7 +326,7 @@ function checkDocs(locale: string): Problem[] {
     })
 }
 
-export function splitReleases(markdown: string): Map<string, string> {
+function splitReleases(markdown: string): Map<string, string> {
   return new Map(
     markdown
       .split(/\n(?=## )/)

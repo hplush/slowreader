@@ -59,6 +59,7 @@
 - Mark read — Прочитано. Mark read & next — Прочитано, дальше. Это исключение из правила про инфинитив, иначе кнопка слишком длинная.
 - check for new posts, refresh — проверить новые посты.
 - repost, quote, reply, thread — репост, цитата, ответ, тред.
+- story (Telegram) — история, как в самом Telegram.
 - content warning — спойлер, пост под спойлером: “Open content warnings” → «Сразу открывать посты под спойлером». Скрытый кусок внутри текста — «спойлер в тексте».
 - sensitive media — фото и видео 18+: “Sensitive media” → «18+», “Show sensitive media without blur” → «Не размывать фото и видео 18+».
 - media — фото и видео. Если нет места — «медиа».
@@ -91,6 +92,8 @@
 - proxy — прокси.
 - popup — окно.
 - hotkeys — горячие клавиши.
+- command palette — палитра команд.
+- screen reader — скринридер.
 - database, DB — база данных, база.
 - local data — данные на устройстве.
 - Save Data — экономия трафика, как в Android.
