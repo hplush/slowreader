@@ -6,7 +6,7 @@ export const SUBPROTOCOL = 5
 /**
  * Project’s version to use in UI.
  */
-export const VERSION = '0.20261224.0'
+export const VERSION = '0.20270101.0'
 
 /**
  * Official languages of the app, landings, and docs.

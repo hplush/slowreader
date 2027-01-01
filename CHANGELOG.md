@@ -1,5 +1,85 @@
 # Change Log
 
+## 0.20270101.0
+
+_2027-01-01 · +18640 −3921_
+
+### Reading by Keyboard
+
+You can now read everything without a mouse. You don’t need to learn the keys: when you use a keyboard, the app shows the next keys near the focus. <kbd>?</kbd> shows all of them.
+
+To move around the app:
+
+- Command palette by <kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd> on Mac) or the button at the bottom of the menu. Type a few letters to open any feed, category, or settings, or to run an action, like checking for new posts.
+- <kbd>↓</kbd> goes to the first post of the opened feed, then <kbd>↑</kbd> and <kbd>↓</kbd> move between posts. <kbd>←</kbd> and <kbd>→</kbd> move between the menu, posts, and the opened post.
+- <kbd>Alt</kbd> + <kbd>U</kbd> opens Useful, <kbd>Alt</kbd> + <kbd>N</kbd> opens Fun, <kbd>Alt</kbd> + <kbd>M</kbd> opens feeds and settings.
+- <kbd>Alt</kbd> + <kbd>↑</kbd> and <kbd>Alt</kbd> + <kbd>↓</kbd> open the previous and next feed.
+
+To read posts:
+
+- <kbd>Enter</kbd> opens the post in focus, <kbd>P</kbd> opens its first photo or video, <kbd>O</kbd> opens the site.
+- <kbd>=</kbd> likes the post, <kbd>-</kbd> dislikes, <kbd>R</kbd> marks as read, <kbd>L</kbd> saves to read later, <kbd>S</kbd> shares.
+- Video autoplay follows the focus: the video starts when you move to its post and stops when you leave it.
+- <kbd>Alt</kbd> + <kbd>Enter</kbd> marks the page as read and opens the next one.
+
+To manage feeds:
+
+- <kbd>Alt</kbd> + <kbd>F</kbd> opens details of the current feed, where you can unfollow it.
+- <kbd>Alt</kbd> + <kbd>C</kbd> opens settings of the current feed or category, <kbd>Alt</kbd> + <kbd>I</kbd> opens stats of the feed.
+- <kbd>-</kbd> and <kbd>=</kbd> hide and show feeds of the category in the menu. <kbd>E</kbd> edits the category on the Categories page.
+
+Keys work the same way on all keyboard layouts. When you know them, you can hide the hints in Interface settings.
+
+Screen readers tell the name of the opened feed or category, whether the post was liked, read, or saved, and keys of the post.
+
+### Telegram Stories
+
+Stories of your Telegram channels are now in Fun, next to other posts. They disappear after 48 hours, if the channel didn’t save them to its profile.
+
+To hide stories, add a filter `is:story` with the delete action to one channel or to all feeds.
+
+### Russian Translation
+
+Slow Reader now supports different languages, and Russian is the first one. We translated the app, its Android and iOS versions, the browser extension, the website, docs, and release notes starting from this one. The demo in Russian has its own feeds.
+
+The app and the website take the language from your browser or system. You can change it in Interface settings of the app or in the language menu of the website.
+
+### New Menu for Phones and Tablets
+
+The menu now floats above posts in Android style and has bigger buttons. Popups have the same panel.
+
+If you want more space for posts, disable Floating menu in Interface settings: menu and popup buttons will be in a thin panel at the bottom of the screen.
+
+On tablets, the menu and feed list moved to the left, and popup buttons moved to the bottom, closer to the thumb.
+
+### Android Scroll Effect
+
+Lists, posts, menu, and popups stretch at the end, like in other Android apps.
+
+### Next Feed on Phones and Tablets
+
+“Mark read” on the last page now opens the next unread feed, like on desktop, instead of the menu. The menu opens only when everything is read.
+
+### Better Pull to Refresh
+
+Pull to refresh works like in other Android apps: the icon moves further with your finger and stays for a moment after release. The Android app also gives a small vibration when you can let go.
+
+### New Photo Switching Animation
+
+On swipe, album photos are now in a stack instead of a row.
+
+Arrow keys switch photos instantly.
+
+### Fixes
+
+- Fixed wrong syntax error and missing feed mark, when the site blocks feed readers by bot protection.
+- Fixed Copy errors, which missed real errors and listed harmless browser warnings.
+- Fixed error page being hidden under the opened popup on phones.
+- Fixed link to the Firefox extension, which opened the Russian page for everyone.
+- Fixed import of the backup, which did not restore Cursor effects, Animations, and Haptics settings.
+- Fixed empty space on the side without a camera on Android phones in landscape.
+- Fixed lost scroll position in the feed or post, when you open another popup from it and return back.
+
 ## 0.20261224.0
 
 _2026-12-24 · +3483 −757_
