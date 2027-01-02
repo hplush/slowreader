@@ -17,14 +17,15 @@ import {
 import { NotFoundError, TelegramError, UserFacingError } from '../errors.ts'
 import { escapeXml } from '../lib/html.ts'
 import { accountsMessages as t } from '../messages/index.ts'
-import type {
-  LoadedAuthor,
-  MediaSize,
-  ParsedPost,
-  PostAuthor,
-  PostMedia,
-  PostPoll,
-  PostPreview
+import {
+  type LoadedAuthor,
+  loadLaterLinkByMedia,
+  type MediaSize,
+  type ParsedPost,
+  type PostAuthor,
+  type PostMedia,
+  type PostPoll,
+  type PostPreview
 } from '../post.ts'
 import {
   createPostsList,
@@ -2124,6 +2125,33 @@ async function loadStory(
   }
 }
 
+async function loadMediaChat(
+  name: string,
+  chatId: number,
+  url: string,
+  urgency: Urgency,
+  signal?: AbortSignal
+): Promise<TelegramObject> {
+  try {
+    return await loadChat(name, chatId, urgency, signal)
+  } catch (e) {
+    if (!TelegramError.is(e) || e.code !== 400) throw e
+    let link = await loadLaterLinkByMedia(url)
+    // Not `/c/` links of private channels
+    let username = /^https:\/\/t\.me\/(\w{4,})/.exec(link ?? '')?.[1]
+    if (!username) throw e
+    let chat = await sendToTelegram(
+      name,
+      { '@type': 'searchPublicChat', username },
+      urgency,
+      signal
+    )
+    // Another channel could take the username
+    if (Number(chat.id) !== chatId) throw e
+    return chat
+  }
+}
+
 function loadMedia(
   url: string,
   signal: AbortSignal | undefined,
@@ -2142,7 +2170,7 @@ function loadMedia(
     let { files, sponsored } = getSession(name)
     let file = range && files.get(url)
     if (!file) {
-      await loadChat(name, chatId, urgency, signal)
+      await loadMediaChat(name, chatId, url, urgency, signal)
       let message =
         match[2] === 'story/'
           ? await loadStory(name, chatId, messageId, urgency, signal)
@@ -2173,6 +2201,7 @@ function loadMedia(
 }
 
 function loadAvatar(
+  url: string,
   user: boolean,
   id: number,
   urgency: Urgency
@@ -2184,7 +2213,7 @@ function loadAvatar(
           { '@type': 'getUser', 'user_id': id },
           urgency
         )
-      : await loadChat(name, -1e12 - id, urgency)
+      : await loadMediaChat(name, -1e12 - id, url, urgency)
     let photo = owner.profile_photo ?? owner.photo
     let file = toMediaFile(
       isObject(photo) ? photo.small : undefined,
@@ -2727,7 +2756,7 @@ export const telegram: Loader = {
 
   getMedia(url, signal, range, urgency = 'now') {
     let avatar = /^telegram:(user\/)?(\d+)\/avatar\/[\w-]*$/.exec(url)
-    if (avatar) return loadAvatar(!!avatar[1], Number(avatar[2]), urgency)
+    if (avatar) return loadAvatar(url, !!avatar[1], Number(avatar[2]), urgency)
     return loadMedia(url, signal, range, urgency)
   },
 

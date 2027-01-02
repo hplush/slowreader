@@ -22,9 +22,9 @@ import {
   toFullTextChanges
 } from '../full-text.ts'
 import {
-  canReturnFromLater,
   deleteFromLater,
   getPageAuthor,
+  loadSavedSource,
   moveToLater,
   returnFromLater,
   saveOriginForLater,
@@ -258,6 +258,7 @@ export const post = definePopup('post', async loader => {
       $laterSaving.set(false)
     })
   }
+  let source = stored?.later ? await loadSavedSource(stored) : undefined
   if (stored) {
     let $stored = $post as ReadableAtom<PostValue>
     later = viewOf(
@@ -266,16 +267,17 @@ export const post = definePopup('post', async loader => {
       value => {
         let current = $stored.get()
         if ($laterSaving.get() || value === !!current.later) return
-        saveLater(() => {
-          return value
-            ? moveToLater(current)
-            : returnFromLater(current, !!stored.later)
+        saveLater(async () => {
+          if (value) {
+            await moveToLater(current)
+          } else if (!(await returnFromLater(current, !!stored.later))) {
+            closeLastPopup()
+          }
         })
       }
     )
-    // Post, which was added by a link, has no feed to move back
     $laterLocked = computed($stored, value => {
-      return !!value.later && !canReturnFromLater(value)
+      return !!value.later && !!stored.later && !source
     })
   } else {
     let $saved = atom(false)
@@ -300,9 +302,13 @@ export const post = definePopup('post', async loader => {
     // Post in Read later keeps its source in the author
     let feedId = postValue.feedId ?? postValue.author?.feedId
     let accountId = postValue.accountId ?? postValue.author?.accountId
-    let feedValue = feedId ? await loadFeed(feedId) : undefined
+    let feedValue = postValue.feedId
+      ? await loadFeed(postValue.feedId)
+      : source?.feed
     if (feedValue) $feed = atom(feedValue)
-    let account = accountId ? await loadAccount(accountId) : undefined
+    let account = postValue.accountId
+      ? await loadAccount(postValue.accountId)
+      : source?.account
     service = feedValue?.loader ?? account?.service
     let threadId = postValue.threadId ?? postValue.originId
     if (postValue.threadId) {

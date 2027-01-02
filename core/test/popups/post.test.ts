@@ -11,6 +11,7 @@ import {
   addPost,
   closeLastPopup,
   commonMessages,
+  deleteFeed,
   deletePost,
   formatDuration,
   formatPublishedAt,
@@ -1033,6 +1034,13 @@ describe('post popup', () => {
     await waitUntil(() => !loaded.laterSaving.get())
     equal((await loadPost(id))?.feedId, feed)
     equal((await loadPost(id))?.read, 1)
+
+    loaded.later.set(true)
+    await waitUntil(() => !loaded.laterSaving.get())
+    await deleteFeed(feed)
+    loaded.later.set(false)
+    await waitUntil(() => openedPopups.get().length === 1)
+    equal(await loadPost(id), undefined)
   })
 
   test('loads parts of saved thread', async () => {
@@ -1109,6 +1117,19 @@ describe('post popup', () => {
     equal(reading.removing.get(), false)
     deepEqual(openedPopups.get(), [opened])
     equal(await loadPost(id), undefined)
+
+    let orphan = await addPost(
+      testPost({
+        author: { feedId: 'deleted', loader: 'rss', title: 'Blog' },
+        feedId: null,
+        later: 1
+      })
+    )
+    let withoutFeed = openTestPopup('post', `id:${orphan}`)
+    await waitLoading(withoutFeed.loading)
+    let { laterLocked } = checkLoadedPopup(withoutFeed)
+    keepMount(laterLocked)
+    equal(laterLocked.get(), true)
   })
 
   test('shows thread added by link to Read later', async () => {

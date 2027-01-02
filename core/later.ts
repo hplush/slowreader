@@ -3,7 +3,12 @@ import { atom, computed, type ReadableAtom } from 'nanostores'
 
 import { loadAccount } from './account.ts'
 import { isRemoteError, UserFacingError, warn } from './errors.ts'
-import { type FeedValue, getFeedReading, loadFeed } from './feed.ts'
+import {
+  type FeedValue,
+  getFeedReading,
+  loadFeed,
+  loadFeedByUrl
+} from './feed.ts'
 import { downloadArticle } from './full-text.ts'
 import { nowInSeconds } from './lib/date.ts'
 import { createDownloadTask, type DownloadTask } from './lib/download.ts'
@@ -29,6 +34,7 @@ import {
 } from './post.ts'
 import { trackInterest } from './reactions.ts'
 import {
+  type AccountValue,
   getCrdt,
   getDatabase,
   getTables,
@@ -210,52 +216,73 @@ export function withoutFeedAuthor(
   return hasFeedAuthor(post) ? { ...post, author: null } : post
 }
 
-export function canReturnFromLater(post: {
-  author?: null | Pick<PostAuthor, 'accountId' | 'feedId'>
-  later?: null | number
-}): boolean {
-  return !!post.later && !!(post.author?.feedId || post.author?.accountId)
+type SavedSource =
+  | { account: AccountValue; feed?: undefined }
+  | { account?: undefined; feed: FeedValue }
+
+/**
+ * Without the source post popup shows Delete instead of Read later switch.
+ */
+export async function loadSavedSource(
+  post: PostValue
+): Promise<SavedSource | undefined> {
+  let { accountId, feedId, loader, url } = post.author ?? {}
+  if (feedId) {
+    let feed = await loadFeed(feedId)
+    // Feed, which was deleted and added again, has a new ID
+    if (!feed && loader && url) feed = await loadFeedByUrl(url)
+    if (feed) return { feed }
+  }
+  let account = accountId ? await loadAccount(accountId) : undefined
+  return account && { account }
 }
 
+function loadSavedParts(post: PostValue): Promise<PostValue[]> {
+  if (!post.threadId) return Promise.resolve([post])
+  let sourceId = post.author?.feedId ?? post.author?.accountId
+  return loadThreadPosts(sourceId, post.threadId)
+}
+
+/**
+ * Post popup closes on `false`: the post had no feed to return and was deleted.
+ */
 export async function returnFromLater(
   post: PostValue,
   read: boolean
-): Promise<void> {
-  let feedId = post.author?.feedId
-  let accountId = post.author?.accountId
-  let feed = feedId ? await loadFeed(feedId) : undefined
-  let account = accountId ? await loadAccount(accountId) : undefined
-  if (!feed && !account) return
-  let reading: PostValue['reading'] =
-    feed && !post.story
-      ? getFeedReading(
-          feed,
-          feed.accountId ? await loadAccount(feed.accountId) : undefined
-        )
-      : 'fast'
-  let parts = post.threadId
-    ? await loadThreadPosts((feed ?? account)!.id, post.threadId)
-    : [post]
-  await updateParts(
-    parts,
-    part => {
-      return part.author && part.author.url !== feed?.url
-        ? cleanAuthor(part.author)
-        : null
-    },
-    {
-      accountId: account ? account.id : null,
-      feedId: feed ? feed.id : null,
-      later: null,
-      read: 0,
-      reading
-    }
-  )
-  if (read) await changeRead([post.id], true)
-  emitMoved(
-    parts.map(part => part.id),
-    false
-  )
+): Promise<boolean> {
+  let source = await loadSavedSource(post)
+  let parts = await loadSavedParts(post)
+  let ids = parts.map(part => part.id)
+  if (source) {
+    let { account, feed } = source
+    let reading: PostValue['reading'] =
+      feed && !post.story
+        ? getFeedReading(
+            feed,
+            feed.accountId ? await loadAccount(feed.accountId) : undefined
+          )
+        : 'fast'
+    await updateParts(
+      parts,
+      part => {
+        return part.author && part.author.url !== feed?.url
+          ? cleanAuthor(part.author)
+          : null
+      },
+      {
+        accountId: account ? account.id : null,
+        feedId: feed ? feed.id : null,
+        later: null,
+        read: 0,
+        reading
+      }
+    )
+    if (read) await changeRead([post.id], true)
+  } else {
+    await deletePost(ids)
+  }
+  emitMoved(ids, false)
+  return !!source
 }
 
 export async function returnFromLaterById(
@@ -267,10 +294,7 @@ export async function returnFromLaterById(
 }
 
 export async function deleteFromLater(post: PostValue): Promise<void> {
-  let sourceId = post.author?.feedId ?? post.author?.accountId
-  let parts = post.threadId
-    ? await loadThreadPosts(sourceId, post.threadId)
-    : [post]
+  let parts = await loadSavedParts(post)
   await deletePost(parts.map(part => part.id))
 }
 

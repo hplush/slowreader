@@ -2319,6 +2319,61 @@ describe('telegram loader', () => {
       })
     }
     await rejects(getMedia!('telegram:5/9')!, { name: 'TelegramError' })
+
+    await addPost([
+      testPost({
+        author: {
+          avatar: 'telegram:7/avatar/a',
+          title: 'Source',
+          url: 'https://t.me/source'
+        },
+        feedId: null,
+        later: 1,
+        media: [{ type: 'image', url: 'telegram:5/4' }],
+        preview: { image: 'telegram:5/5/preview', url: 'https://a.com/' },
+        repostedBy: {
+          avatar: 'telegram:5/avatar/a',
+          title: 'News',
+          url: 'https://t.me/news'
+        },
+        url: 'https://t.me/news/4'
+      }),
+      testPost({
+        feedId: null,
+        later: 1,
+        media: [{ type: 'image', url: 'telegram:6/4' }],
+        url: 'https://t.me/c/6/4'
+      }),
+      testPost({
+        feedId: null,
+        later: 1,
+        media: [{ type: 'image', url: 'telegram:8/4' }],
+        url: 'https://t.me/taken/4'
+      })
+    ])
+    let channels: Record<string, number> = { news: 5, source: 7, taken: 9 }
+    testTelegram.answers.getChat = fail('Chat not found')
+    testTelegram.answers.loadChats = fail('Not Found', 404)
+    testTelegram.answers.searchPublicChat = ({ username }) => ({
+      '@type': 'chat',
+      'id': -1e12 - channels[String(username)]!,
+      'photo': { '@type': 'chatPhotoInfo', 'small': { id: 12 } }
+    })
+    for (let [url, text] of [
+      ['telegram:5/4', 'phot'],
+      ['telegram:5/5/preview', 'prev'],
+      ['telegram:5/avatar/a', 'phot'],
+      ['telegram:7/avatar/a', 'phot']
+    ] as const) {
+      equal(await (await getMedia!(url)!).text(), text)
+    }
+    await rejects(getMedia!('telegram:8/4')!, { message: 'Chat not found' })
+    testTelegram.requests = []
+    await rejects(getMedia!('telegram:6/4')!, { message: 'Chat not found' })
+    testTelegram.answers.getChat = fail('Too Many Requests', 429)
+    await rejects(getMedia!('telegram:5/4')!, { message: 'Too Many Requests' })
+    equal(getRequestTypes().includes('searchPublicChat'), false)
+    await account.cancelSignIn!({ name: 'name' })
   })
 
   test('downloads file once for parallel requests', async () => {

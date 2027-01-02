@@ -9,10 +9,10 @@ import {
   addLaterPost,
   addPost,
   addSharedLinks,
-  canReturnFromLater,
   changeFeed,
   changePost,
   createDownloadTask,
+  deleteAccount,
   deleteFeed,
   deleteFromLater,
   getTables,
@@ -21,6 +21,7 @@ import {
   loaders,
   loadPost,
   loadPosts,
+  loadSavedSource,
   loadThreadPosts,
   moveToLater,
   moveToLaterById,
@@ -134,7 +135,7 @@ describe('read later', () => {
       url: 'https://b.com/'
     })
     equal((await getTables().reactions.get('start'))?.type, 'open')
-    equal(canReturnFromLater(start), true)
+    equal((await loadSavedSource(start))?.feed?.id, feedId)
 
     await changeFeed(feedId, { reading: 'fast' })
     await changePost(['start', 'part'], { read: 1 })
@@ -186,7 +187,8 @@ describe('read later', () => {
   })
 
   test('moves post to Read later and back by ID', async () => {
-    let feedId = await addFeed(testFeed({ reading: 'slow', title: 'Blog' }))
+    let blog = testFeed({ reading: 'slow', title: 'Blog' })
+    let feedId = await addFeed(blog)
     await addPost(testPost({ feedId, id: 'post' }))
     await addPost(testPost({ feedId, id: 'story', story: true }))
     await moveToLaterById('post')
@@ -209,6 +211,14 @@ describe('read later', () => {
 
     await moveToLaterById('unknown')
     await returnFromLaterById('unknown', false)
+
+    await moveToLaterById('post')
+    await deleteFeed(feedId)
+    await addFeed({ ...blog, id: 'again' })
+    await returnFromLaterById('post', false)
+    back = await load('post')
+    equal(back.feedId, 'again')
+    equal(back.author, null)
   })
 
   test('moves account’s post back to the account', async () => {
@@ -247,29 +257,47 @@ describe('read later', () => {
     })
   })
 
-  test('keeps posts without a source in Read later', async () => {
+  test('always removes posts from Read later', async () => {
     let feedId = await addFeed(testFeed())
+    await addFeed(testFeed({ url: 'https://b.com/' }))
+    let accountId = await addAccount(testAccount())
     await addPost([
       testPost({ feedId: null, id: 'link', later: 1 }),
-      testPost({ feedId, id: 'saved' })
+      testPost({
+        author: { title: 'Other', url: 'https://b.com/' },
+        feedId,
+        id: 'start',
+        originId: 's',
+        threadId: 's'
+      }),
+      testPost({ feedId, id: 'part', merged: true, threadId: 's' }),
+      testPost({
+        accountId,
+        author: { title: 'Alice' },
+        feedId: null,
+        id: 'own'
+      })
     ])
-    let link = await load('link')
-    equal(canReturnFromLater(link), false)
-    await moveToLater(link)
-    await returnFromLater(link, false)
-    equal((await load('link')).later, 1)
-
-    await moveToLater(await load('saved'))
+    await moveToLater(await load('link'))
+    await moveToLater(await load('start'))
+    await moveToLater(await load('own'))
+    equal((await laterPosts()).length, 4)
     await deleteFeed(feedId)
-    await returnFromLater(await load('saved'), false)
-    equal((await load('saved')).feedId, null)
-    ok((await load('saved')).later)
+    await deleteAccount(accountId)
+    equal((await laterPosts()).length, 4)
 
-    await deleteFromLater(link)
-    deepEqual(
-      (await laterPosts()).map(post => post.id),
-      ['saved']
-    )
+    let returned: string[] = []
+    let unbind = onPostsMoved((ids, later) => {
+      if (!later) returned.push(...ids)
+    })
+    for (let id of ['link', 'start', 'own']) {
+      let post = await load(id)
+      equal(await loadSavedSource(post), undefined)
+      equal(await returnFromLater(post, false), false)
+    }
+    unbind()
+    deepEqual(await laterPosts(), [])
+    deepEqual(returned.toSorted(), ['link', 'own', 'part', 'start'])
   })
 
   test('saves post, which is not in the database', async () => {
@@ -307,7 +335,7 @@ describe('read later', () => {
     equal(created?.publishedAt, 10)
     deepEqual(created?.author, { title: 'Alice' })
     ok(created)
-    equal(canReturnFromLater(created), false)
+    equal(await loadSavedSource(created), undefined)
   })
 
   test('adds web page by a link', async () => {
@@ -347,7 +375,7 @@ describe('read later', () => {
     deepEqual(post.media, [
       { fromText: true, type: 'image', url: 'https://a.com/image.png' }
     ])
-    equal(canReturnFromLater(post), false)
+    equal(await loadSavedSource(post), undefined)
 
     equal(await addLaterPost(task, 'https://a.com/post'), 'already')
   })

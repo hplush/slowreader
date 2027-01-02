@@ -287,6 +287,29 @@ export function loadPostByUrl(url: string): Promise<PostValue | undefined> {
   )
 }
 
+/**
+ * Telegram loader takes the username from this link to load files of channels,
+ * which user does not follow anymore.
+ */
+export async function loadLaterLinkByMedia(
+  url: string
+): Promise<null | string | undefined> {
+  let json = JSON.stringify(url)
+  let rows = await getCrdt().select<{ link: null | string }>`
+    SELECT CASE ${url}
+      WHEN "author" ->> 'avatar' THEN "author" ->> 'url'
+      WHEN "repostedBy" ->> 'avatar' THEN "repostedBy" ->> 'url'
+      ELSE "url" END AS "link"
+    FROM "posts" INDEXED BY "posts_later_id"
+    WHERE "later" IS NOT NULL AND (
+      ${url} IN ("author" ->> 'avatar', "repostedBy" ->> 'avatar')
+      OR instr("media", ${json}) OR instr("preview", ${json})
+    )
+    LIMIT 1
+  `
+  return rows[0]?.link
+}
+
 export function loadPosts(): Promise<PostValue[]> {
   return getTables().posts.load`ORDER BY "publishedAt" DESC`
 }
