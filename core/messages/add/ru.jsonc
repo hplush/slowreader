@@ -30,7 +30,7 @@
   // Telegram
   "telegramLoader": "Telegram",
   // Add
-  "title": "Добавить",
+  "title": "Новая подписка",
   // This user was not found on supported social networks.
   "unknownHandle": "Такого пользователя нет в поддерживаемых соцсетях.",
   // Can’t open this website

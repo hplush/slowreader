@@ -16,7 +16,7 @@
   // Asking other devices to wait…
   "initializingLock": "Просьба к другим устройствам подождать…",
   // Syncing with other devices…
-  "initializingSync": "Синхронизация с другими устройствами…",
+  "initializingSync": "Синхронизация устройств…",
   // Another device is checking for new posts
   "other": "Новые посты проверяет другое устройство",
   // Saving media: {done}/{all}
@@ -24,7 +24,7 @@
   // Saved media: {done}
   "mediaDone": "Сохранено фото и видео: {done}",
   // Media will be saved after posts update
-  "mediaWaiting": "Фото и видео сохранятся после проверки постов",
+  "mediaWaiting": "Фото и видео загружаются после проверки",
   // New posts found
   "postsLoaded": "Найдено новых постов",
   // Check for new posts

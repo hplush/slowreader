@@ -36,7 +36,7 @@
   // Disliked
   "disliked": "Дизлайк",
   // {error}, char {position}
-  "errorAt": "{error}, символ {position}",
+  "errorAt": "{error}, символ\u00a0{position}",
   // More than 20 nested parentheses
   "depthError": "Больше 20 вложенных скобок",
   // Write which posts to filter

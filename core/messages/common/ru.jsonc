@@ -48,11 +48,11 @@
   // No user found with this credentials
   "invalidCredentials": "Нет пользователя с такими данными для входа",
   // Password must contain 65 letters, digits, - or _
-  "invalidPassword": "В пароле должно быть 65 букв, цифр, - или _",
+  "invalidPassword": "В пароле должно быть 65 букв, цифр,\u00a0- или _",
   // This doesn’t look like a valid web address
   "invalidUrl": "Это не похоже на адрес сайта",
   // User ID must contain 16 digits
-  "invalidUserId": "В ID пользователя должно быть 16 цифр",
+  "invalidUserId": "В ID пользователя должно быть 16\u00a0цифр",
   // Loading…
   "loading": "Загрузка…",
   // Reading local database
@@ -64,7 +64,7 @@
   // Syntax error in the feed file
   "parseError": "Синтаксическая ошибка в файле RSS",
   // Your passkey provider already has a passkey for this account. Use another provider or device.
-  "passkeyExists": "У этого провайдера уже есть passkey для аккаунта. Используйте другого провайдера или другое устройство.",
+  "passkeyExists": "У провайдера уже есть passkey для этого аккаунта. Используйте другого провайдера или другое устройство.",
   // Your passkey provider can’t protect encrypted data. Sign in with password.
   "passkeyNoPrf": "Провайдер passkey не умеет защищать зашифрованные данные. Войдите с паролем.",
   // Not found

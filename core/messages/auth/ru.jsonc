@@ -46,7 +46,7 @@
   // Sign in to your account
   "oldUser": "Войти в аккаунт",
   // After the beta, sync will need a small monthly fee. Self-hosting stays free.
-  "payWarning": "После беты синхронизация будет стоить небольшую сумму в месяц. На своём сервере\u00A0— бесплатно.",
+  "payWarning": "После беты синхронизация будет стоить небольшую сумму в месяц. На\u00A0своём сервере\u00A0— бесплатно.",
   // Your data is encrypted. We can’t read it or track you.
   "privacyNote": "Данные зашифрованы. Мы не можем ни прочитать их, ни следить за пользователями.",
   // Privacy Policy

@@ -60,7 +60,7 @@
   // Wrong password
   "invalidPassword": "Неверный пароль",
   // Enter a phone number with country code like +1 (212) 555-0123
-  "invalidPhone": "Нужен номер телефона с кодом страны, например +1 (212) 555-0123",
+  "invalidPhone": "Нужен номер телефона с кодом страны, например +1\u00a0(212)\u00a0555-0123",
   // Enter a server like mastodon.social
   "invalidServer": "Нужен адрес сервера, например mastodon.social",
   // Mastodon sign in
@@ -72,7 +72,7 @@
   // Not signed in on this device
   "notSignedInHere": "Нет входа на этом устройстве",
   // Your server runs Mastodon older than 4.3. Ask its admin to update it.
-  "oldMastodon": "На сервере стоит Mastodon старее 4.3. Попросите администратора обновить его.",
+  "oldMastodon": "На сервере стоит Mastodon старее 4.3. Обновить его может администратор.",
   // Social Accounts
   "pageTitle": "Аккаунты соцсетей",
   // Two-step verification password
@@ -98,7 +98,7 @@
   // Sign in to {service} again
   "signInAgainTitle": "Повторный вход в {service}",
   // Sign in expired
-  "signInExpired": "Вход устарел",
+  "signInExpired": "Сеанс истёк",
   // The service did not accept the sign in. Try again.
   "signInFailed": "Сервис не принял вход. Попробуйте ещё раз.",
   // Sign in on this device

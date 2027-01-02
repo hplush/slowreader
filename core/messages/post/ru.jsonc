@@ -32,7 +32,7 @@
   // Hide
   "hideWarning": "Скрыть",
   // Hide images
-  "hideThumbnails": "Скрыть фото",
+  "hideThumbnails": "Скрыть список фото",
   // {current} / {total}
   "imageCounter": "{current} / {total}",
   // Image description

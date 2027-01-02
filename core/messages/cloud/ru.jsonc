@@ -1,6 +1,6 @@
 {
   // Connecting… Unsaved changes.
-  "connectingAfterWaitStatus": "Подключение… Есть несохранённые изменения.",
+  "connectingAfterWaitStatus": "Подключение… Не\u00a0всё сохранено.",
   // Connecting…
   "connectingStatus": "Подключение…",
   // Create cloud account
@@ -18,7 +18,7 @@
   // Sign out on this device
   "exit": "Выйти на этом устройстве",
   // Delete unsaved data and sign out
-  "exitWaitSync": "Удалить несохранённые данные и выйти",
+  "exitWaitSync": "Удалить несохранённое и выйти",
   // You don’t have a cloud account. Your data is stored only on this device.
   "noCloudDesc1": "Облачного аккаунта пока нет. Данные хранятся только на этом устройстве.",
   // To use the same account on another device or back up your data, create a cloud account.
@@ -36,7 +36,7 @@
   // Downloading…
   "receivingStatus": "Загрузка…",
   // Sending unsaved changes…
-  "sendingAfterWaitStatus": "Отправка несохранённых изменений…",
+  "sendingAfterWaitStatus": "Отправка изменений…",
   // Syncing…
   "sendingStatus": "Синхронизация…",
   // Stable server
@@ -46,13 +46,13 @@
   // Sync status
   "status": "Синхронизация",
   // Online. All changes saved.
-  "synchronizedAfterWaitStatus": "Онлайн. Все изменения сохранены.",
+  "synchronizedAfterWaitStatus": "Онлайн. Всё сохранено.",
   // Online
   "synchronizedStatus": "Онлайн",
   // User ID
   "userId": "ID пользователя",
   // Offline. Unsaved changes.
-  "waitStatus": "Офлайн. Есть несохранённые изменения.",
+  "waitStatus": "Офлайн. Не всё сохранено.",
   // Wrong credentials error
   "wrongCredentialsStatus": "Неверные данные для входа",
   // Passkeys
@@ -92,9 +92,9 @@
   // You sign in only with passkeys. A backup password helps if you lose access to all of them.
   "passkeyOnlyDesc": "Сейчас войти можно только с passkey. Запасной пароль поможет, если не останется ни одного доступного passkey.",
   // All other devices were signed out.
-  "firstPasswordDesc": "На всех других устройствах выполнен выход.",
+  "firstPasswordDesc": "На других устройствах выполнен выход.",
   // Old password stopped working. All other devices were signed out.
-  "newPasswordDesc": "Старый пароль больше не работает. На всех других устройствах выполнен выход.",
+  "newPasswordDesc": "Старый пароль больше не работает. На других устройствах выполнен выход.",
   // Devices
   "sessionsTitle": "Устройства",
   // {browser} on {os}
@@ -124,9 +124,9 @@
   // Confirm password change
   "reauthNewPassword": "Подтвердите смену пароля",
   // Confirm that it is you with the current password or a passkey.
-  "reauthDesc": "Для защиты аккаунта нужен текущий пароль или passkey.",
+  "reauthDesc": "Для подтверждения нужен текущий пароль или passkey.",
   // Confirm that it is you with a passkey.
-  "reauthByPasskeyDesc": "Для защиты аккаунта нужен passkey.",
+  "reauthByPasskeyDesc": "Для подтверждения нужен passkey.",
   // Confirm password creation
   "reauthCreatePassword": "Подтвердите создание пароля",
   // Without passkeys, you can sign in only with a password. Create a backup password first.

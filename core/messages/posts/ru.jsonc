@@ -44,7 +44,7 @@
   // Feeds where you read all posts
   "showReadFeedsNote": "Подписки, в которых не осталось новых постов",
   // Show sensitive media without blur
-  "showSensitiveMedia": "Не размывать фото и видео 18+",
+  "showSensitiveMedia": "Не размывать фото и видео\u00a018+",
   // Can be changed only in the web client
   "showSensitiveMediaIos": "Можно изменить только в веб-версии",
   // Nudity, violence, or spoilers

@@ -16,7 +16,7 @@
   "See <a1>the app code</a1> and <a2>the infrastructure code</a2> on GitHub.": "На GitHub есть <a1>код приложения</a1> и <a2>код инфраструктуры</a2>.",
   "<span>Security-first</span> we protect your data at every step": "<span>Безопасность</span> мы реально криптопанки",
   "Reproducible build: anyone can check what we run": "Воспроизводимая сборка: каждый может проверить, что именно у нас запущено",
-  "<a>Independent verifier</a> compares slowreader.app with the public source code every hour": "<a>Независимая проверка</a> каждый час сравнивает slowreader.app с открытым исходным кодом",
+  "<a>Independent verifier</a> compares slowreader.app with the public source code every hour": "<a>Независимая проверка</a> каждый час сравнивает slowreader.app с нашим открытым кодом",
   "Servers deploy only releases signed by the verifier: a stolen deploy key is not enough": "Серверы принимают только релизы с подписью этой проверки: одного украденного ключа для деплоя мало",
   "Advanced <a>protection from supply chain attacks</a> with more than 40 measures": "Серьёзная <a>защита от атак через зависимости</a>: больше 40 мер",
   "Browser keeps the encryption key non‑extractable: scripts use it, but can’t read it": "Браузер не отдаёт ключ шифрования: скрипты могут им пользоваться, но не могут его прочитать",
