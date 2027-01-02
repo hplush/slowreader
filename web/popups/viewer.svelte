@@ -195,7 +195,14 @@
     }
   }
 
-  function zoomAt(next: number, x: number, y: number): void {
+  function isPhotoShown(): boolean {
+    let media = slides[index]?.querySelector('.viewer_media')
+    return media instanceof HTMLVideoElement
+      ? media.videoWidth > 0
+      : media instanceof HTMLImageElement && media.naturalWidth > 0
+  }
+
+  function setZoom(next: number, x: number, y: number): void {
     let slide = slides[index]
     let fit = getFit(item)
     if (!slide || !fit || isPlayer(item)) return
@@ -210,6 +217,10 @@
     flushSync()
     slide.scrollLeft = target.left
     slide.scrollTop = target.top
+  }
+
+  function zoomAt(next: number, x: number, y: number): void {
+    if (next <= zoom || isPhotoShown()) setZoom(next, x, y)
   }
 
   function toggleZoom(x: number, y: number): void {
@@ -455,7 +466,7 @@
     if (gesture?.type !== 'pinch' || !fit || isPlayer(item)) return
     let next = Math.min(
       Math.max((gesture.zoom * getDistance()) / gesture.distance, 1),
-      getViewerMaxZoom(fit, screen)
+      isPhotoShown() ? getViewerMaxZoom(fit, screen) : gesture.zoom
     )
     let { scroll: target, ...view } = getViewerPinch(
       gesture.before,
@@ -861,7 +872,7 @@
       openerSize &&
       fit
     ) {
-      zoomAt(getViewerOpenZoom(fit, openerSize, screen), width / 2, height / 2)
+      setZoom(getViewerOpenZoom(fit, openerSize, screen), width / 2, height / 2)
     }
     return () => {
       clearTimeout(closing)
@@ -1482,15 +1493,21 @@
       html:not(.is-quiet-cursor)
         .viewer_strip:not(.is-grabbing)
         .viewer_slide:not(.is-zoomed)
-        & {
+        &:not(:has(.viewer_loader)) {
         cursor: zoom-in;
       }
 
       html:not(.is-quiet-cursor)
         .viewer_strip:not(.is-grabbing):has(.viewer_slide ~ .viewer_slide)
         .viewer_slide:not(.is-zoomed)
-        & {
+        &:not(:has(.viewer_loader)) {
         cursor: grab;
+      }
+
+      html:not(.is-quiet-cursor)
+        .viewer_strip:not(.is-grabbing)
+        &:has(.viewer_loader) {
+        cursor: progress;
       }
     }
 
