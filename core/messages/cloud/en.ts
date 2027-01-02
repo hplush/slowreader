@@ -23,7 +23,7 @@ export const cloudMessages = i18n('cloud', {
     'Your passkey provider can’t protect encrypted data. Use another provider.',
   wrongPassword: 'Wrong password',
   wrongProof: 'Server did not accept the proof. Try again.',
-  pageTitle: 'Profile',
+  pageTitle: 'Cloud Account',
   receivingStatus: 'Downloading…',
   sendingAfterWaitStatus: 'Sending unsaved changes…',
   sendingStatus: 'Syncing…',

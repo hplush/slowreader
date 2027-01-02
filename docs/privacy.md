@@ -24,7 +24,7 @@ The server needs some data unencrypted to sync your devices. This is all the une
 
 Sync can’t work without this data, so there is no way to have a cloud account with less data.
 
-We keep this data until you delete it. The _Delete your data from the cloud_ button on the _Profile_ page deletes all of it immediately. Encrypted database backups keep a copy for up to 30 more days. Deleting your account doesn’t change totals already saved, because they don’t contain your data.
+We keep this data until you delete it. The _Delete your data from the cloud_ button on the _Cloud Account_ page deletes all of it immediately. Encrypted database backups keep a copy for up to 30 more days. Deleting your account doesn’t change totals already saved, because they don’t contain your data.
 
 ## Loading Feeds
 
@@ -64,8 +64,8 @@ Encrypted database backups are stored at <a href="https://www.scaleway.com/en/pr
 You can access, export, and delete your data in the app:
 
 - _Export_ page saves your feeds, posts, and settings to a file.
-- _Profile_ page shows your devices and passkeys and lets you remove them.
-- _Delete your data from the cloud_ button on the _Profile_ page deletes your cloud account.
+- _Cloud Account_ page shows your devices and passkeys and lets you remove them.
+- _Delete your data from the cloud_ button on the _Cloud Account_ page deletes your cloud account.
 
 We don’t know who you are, so we can’t confirm your identity by email. If you lose your password and all passkeys, we can’t give you access to the account or its data.
 
@@ -79,4 +79,4 @@ If you email us, we use your email address and message only to answer you. We de
 
 ## Changes
 
-We may change this policy at any time. Check this page for the latest version. Last change: December 31, 2026. See <a href="https://github.com/hplush/slowreader/commits/main/docs/privacy.md" target="_blank">the history of changes</a> of this policy.
+We may change this policy at any time. Check this page for the latest version. Last change: January 2, 2027. See <a href="https://github.com/hplush/slowreader/commits/main/docs/privacy.md" target="_blank">the history of changes</a> of this policy.

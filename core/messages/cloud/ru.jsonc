@@ -31,8 +31,8 @@
   "wrongPassword": "Неверный пароль",
   // Server did not accept the proof. Try again.
   "wrongProof": "Сервер не принял подтверждение. Попробуйте ещё раз.",
-  // Profile
-  "pageTitle": "Профиль",
+  // Cloud Account
+  "pageTitle": "Облачный аккаунт",
   // Downloading…
   "receivingStatus": "Загрузка…",
   // Sending unsaved changes…
