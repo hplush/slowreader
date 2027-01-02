@@ -70,3 +70,14 @@
     <LaterPage page={pages.later()} />
   </Scene>
 </Story>
+
+<Story
+  name="Empty Mobile"
+  asChild
+  globals={{ viewport: { value: 'mobile2' } }}
+  parameters={{ layout: 'fullscreen' }}
+>
+  <Scene feeds={[{}]} route="later">
+    <LaterPage page={pages.later()} />
+  </Scene>
+</Story>

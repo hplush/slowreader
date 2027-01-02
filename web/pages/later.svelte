@@ -6,6 +6,7 @@
   } from '@mdi/js'
   import {
     type LaterPage,
+    layoutType,
     navbarMessages as navbar,
     router,
     laterMessages as t
@@ -50,6 +51,7 @@
           {...getPopupLink($router, 'later', '1')}
           icon={mdiPlusCircleOutline}
           joined={$pasteable ? 'start' : undefined}
+          size={$layoutType === 'mobile' ? 'icon' : 'inline'}
         >
           {$t.add}
         </Button>
@@ -59,6 +61,7 @@
             joined="end"
             loader={$adding}
             onclick={page.addFromClipboard}
+            size={$layoutType === 'mobile' ? 'icon' : 'inline'}
           >
             {$t.paste}
           </Button>
