@@ -1,5 +1,10 @@
 import type { TestServer } from '@logux/server'
 import {
+  addedPasskeyAction,
+  loadedPasskeysAction,
+  type PasskeyValue
+} from '@slowreader/api'
+import {
   buildTestServer,
   cleanAllTables,
   closeDb,
@@ -15,10 +20,13 @@ import {
   getEnvironment,
   cloudMessages,
   currentSessionId,
+  getClient,
   hasCloud,
   NetworkError,
+  passkeysList,
   router,
   serverInfo,
+  sessionsList,
   signInByPassword,
   type CloudPage,
   signOut,
@@ -59,6 +67,18 @@ async function signUpCloud(): Promise<{
   await waitFor(page.passkeys, list => ready(list)?.length === 1)
   await waitFor(page.sessions, list => ready(list)?.length === 1)
   return { page, password }
+}
+
+function otherPasskey(): PasskeyValue {
+  return {
+    createdAt: 0,
+    id: 'other',
+    lockedKey: '',
+    name: 'Other',
+    provider: null,
+    synced: true,
+    usedAt: 0
+  }
 }
 
 let savedPasswords: string[] | undefined
@@ -212,6 +232,79 @@ describe('cloud page', () => {
     page.reauthPassword.set(password)
     await page.confirmByPassword()
     await waitFor(page.passkeys, list => ready(list)?.length === 0)
+  })
+
+  test('opens without loading', async () => {
+    let signupPage = openPage({ params: {}, route: 'signUp' })
+    await signupPage.submit()
+    signupPage.finish()
+    await waitUntil(() => {
+      return (
+        passkeysList.get().status === 'ready' &&
+        sessionsList.get().status === 'ready'
+      )
+    })
+    let page = openPage({ params: {}, route: 'cloud' })
+    equal(ready(page.passkeys.get())?.length, 1)
+    equal(ready(page.sessions.get())?.length, 1)
+    await waitFor(page.sessionsOutdated, outdated => !outdated)
+    openRoute({ params: {}, route: 'fatal' })
+
+    await server.process(
+      addedPasskeyAction({ ...otherPasskey(), userId: userId.get()! })
+    )
+    await waitUntil(() => ready(passkeysList.get())?.length === 2)
+
+    getClient().node.connection.disconnect()
+    let signals = testSignals.length
+    page = openPage({ params: {}, route: 'cloud' })
+    equal(ready(page.passkeys.get())?.length, 2)
+    equal(testSignals.length, signals)
+    equal(ready(page.sessions.get())?.length, 1)
+    await waitFor(page.sessionsOutdated, outdated => outdated)
+  })
+
+  test('keeps new passkey in password manager', async () => {
+    let { page } = await signUpCloud()
+    let env = getEnvironment()
+    let create = env.createPasskey
+    env.createPasskey = async opts => {
+      let created = await create(opts)
+      await getClient().log.add(loadedPasskeysAction({ passkeys: [] }))
+      return created
+    }
+    let signals = testSignals.length
+    page.addPasskey()
+    await page.confirmByPasskey()
+    equal(page.reauth.get(), undefined)
+    equal(testSignals.length, signals)
+
+    await getClient().log.add(loadedPasskeysAction({ passkeys: [] }))
+    equal(testSignals.length, signals + 1)
+  })
+
+  test('asks password if another device deleted other passkeys', async () => {
+    authenticator.synced = true
+    let signupPage = openPage({ params: {}, route: 'signUp' })
+    await signupPage.submit()
+    let page = openPage({ params: {}, route: 'cloud' })
+    await waitFor(page.passkeys, list => ready(list)?.length === 1)
+    let id = ready(page.passkeys.get())![0]!.id
+    await server.process(
+      addedPasskeyAction({ ...otherPasskey(), userId: userId.get()! })
+    )
+    await waitFor(page.passkeys, list => ready(list)?.length === 2)
+
+    page.deletePasskey(id)
+    equal(page.reauth.get()?.passwordOnly, false)
+    await page.confirmByPasskey()
+    deepEqual(page.reauth.get(), {
+      passkeyId: id,
+      passwordOnly: true,
+      type: 'deletePasskey'
+    })
+    equal(page.reauthError.get(), undefined)
+    equal(ready(page.passkeys.get())?.length, 2)
   })
 
   test('denies passkey without PRF', async () => {

@@ -1,4 +1,5 @@
-import { deleteUser } from '@slowreader/api'
+import { LoguxUndoError } from '@logux/client'
+import { deleteUser, LAST_PASSKEY } from '@slowreader/api'
 import { atom, computed } from 'nanostores'
 
 import { generateNewPassword, RECOVERY_SUBJECT, signOut } from '../auth.ts'
@@ -9,8 +10,7 @@ import {
   addPasskey,
   deletePasskey,
   getLoadedPasskeys,
-  passkeysList,
-  signalAcceptedPasskeys
+  passkeysList
 } from '../passkeys.ts'
 import { router } from '../router.ts'
 import { sessionsList, signOutOtherDevices } from '../sessions.ts'
@@ -41,11 +41,19 @@ export const cloudPage = createPage('cloud', () => {
     if (request.type === 'addPasskey') {
       await addPasskey(proof)
     } else if (request.type === 'deletePasskey') {
-      await deletePasskey(
-        request.passkeyId,
-        proof,
-        getLoadedPasskeys().map(i => i.id)
-      )
+      try {
+        await deletePasskey(
+          request.passkeyId,
+          proof,
+          getLoadedPasskeys().map(i => i.id)
+        )
+      } catch (e) {
+        if (LoguxUndoError.is(e, LAST_PASSKEY)) {
+          reauth.askReauth({ ...request, passwordOnly: true })
+        } else {
+          throw e
+        }
+      }
     } else {
       let first = passkeyOnly.get()
       $newPassword.set(await generateNewPassword(proof))
@@ -54,17 +62,6 @@ export const cloudPage = createPage('cloud', () => {
       void saveNewPassword()
     }
   })
-
-  let signaled = false
-  let unbinds = [
-    passkeysList.subscribe(list => {
-      if (list.status === 'ready' && !signaled) {
-        signaled = true
-        signalAcceptedPasskeys(list.value.map(i => i.id))
-      }
-    }),
-    sessionsList.listen(() => {})
-  ]
 
   return {
     ...reauth,
@@ -90,9 +87,7 @@ export const cloudPage = createPage('cloud', () => {
         type: 'deletePasskey'
       })
     },
-    exit() {
-      for (let unbind of unbinds) unbind()
-    },
+    exit() {},
     /**
      * Account had no password before, so there is no old password
      * to warn about.
@@ -127,6 +122,9 @@ export const cloudPage = createPage('cloud', () => {
     passkeyOnly,
     passkeySupport,
     sessions: sessionsList,
+    sessionsOutdated: computed(syncStatus, status => {
+      return !status.startsWith('synchronized')
+    }),
     stagingServer: getEnvironment().server === 'dev.slowreader.app',
     suggestSecondPasskey: computed(passkeysList, list => {
       return (

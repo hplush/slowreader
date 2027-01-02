@@ -30,6 +30,7 @@
   import { reportLoader, commonMessages as t } from '@slowreader/core'
 
   let {
+    align = 'center',
     delayed = false,
     finished = false,
     label = $t.loading,
@@ -38,6 +39,7 @@
     value,
     variant = 'auto'
   }: {
+    align?: 'center' | 'end'
     delayed?: boolean
     finished?: boolean
     label?: string
@@ -52,6 +54,7 @@
   class={{
     'is-accent': variant === 'accent',
     'is-delayed': delayed,
+    'is-end': align === 'end',
     'is-finished': finished,
     'is-wide': size === 'wide',
     'loader': true
@@ -74,6 +77,10 @@
     .loader.is-accent {
       --loader-background: oklch(1 0 0 / 20%);
       --loader-bar: oklch(1 0 0);
+    }
+
+    .loader.is-end {
+      margin-inline-end: 0;
     }
 
     .loader.is-wide {

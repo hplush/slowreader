@@ -89,6 +89,11 @@ export function isDeletePasskeyAction(
   )
 }
 
+/**
+ * Reason of `logux/undo` for the only sign-in method of the user.
+ */
+export const LAST_PASSKEY = 'lastPasskey'
+
 export interface DeletedPasskeyAction {
   id: string
   type: 'passkeys/deleted'

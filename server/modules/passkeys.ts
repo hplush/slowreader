@@ -7,14 +7,15 @@ import {
   isAddPasskeyAction,
   isDeletePasskeyAction,
   isRenamePasskeyAction,
+  LAST_PASSKEY,
   loadedPasskeysAction,
   type PasskeyValue,
   renamePasskeyAction
 } from '@slowreader/api'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, ne } from 'drizzle-orm'
 
 import { getProvider } from '../aaguids/utils.ts'
-import { db, passkeys } from '../db/index.ts'
+import { db, passkeys, users } from '../db/index.ts'
 import { checkProof } from '../lib/limits.ts'
 import type { AppServer } from '../lib/types.ts'
 import {
@@ -135,10 +136,31 @@ export default (server: AppServer): void => {
       if (!(await isOwner(ctx, action.id))) return false
       return !!(await checkProof(server, ctx, action.proof))
     },
-    async process(ctx, action) {
-      await db
-        .delete(passkeys)
-        .where(and(eq(passkeys.id, action.id), eq(passkeys.userId, ctx.userId)))
+    async process(ctx, action, meta) {
+      let deleted = await db.transaction(async tx => {
+        let [user] = await tx
+          .select({ passwordHash: users.passwordHash })
+          .from(users)
+          .where(eq(users.id, ctx.userId))
+          .for('update')
+        if (!user?.passwordHash) {
+          let others = await tx.$count(
+            passkeys,
+            and(eq(passkeys.userId, ctx.userId), ne(passkeys.id, action.id))
+          )
+          if (others === 0) return false
+        }
+        await tx
+          .delete(passkeys)
+          .where(
+            and(eq(passkeys.id, action.id), eq(passkeys.userId, ctx.userId))
+          )
+        return true
+      })
+      if (!deleted) {
+        await server.undo(action, meta, LAST_PASSKEY)
+        return
+      }
       await server.process(
         deletedPasskeyAction({ id: action.id, userId: ctx.userId })
       )

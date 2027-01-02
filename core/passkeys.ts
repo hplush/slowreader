@@ -9,7 +9,7 @@ import {
 } from '@slowreader/api'
 
 import { getPasskeyChallenge, type ReauthResult } from './auth.ts'
-import { getClient } from './client.ts'
+import { getClient, onClient } from './client.ts'
 import { getEnvironment } from './environment.ts'
 import { lockDataKey, passkeyUnlockKey } from './lib/keys.ts'
 import { channelList } from './lib/stores.ts'
@@ -43,11 +43,14 @@ function toItem(value: PasskeyValue): PasskeyItem {
   }
 }
 
+let adding = false
+
 export const passkeysList = channelList<PasskeyItem>(
   'passkeys',
   (logux, list) => [
     logux.type(loadedPasskeysAction, action => {
       list.set(action.passkeys.map(toItem))
+      if (!adding) signalAcceptedPasskeys(action.passkeys.map(i => i.id))
     }),
     logux.type(addedPasskeyAction, action => {
       list.update(items =>
@@ -65,6 +68,8 @@ export const passkeysList = channelList<PasskeyItem>(
   ]
 )
 
+onClient(() => passkeysList.listen(() => {}))
+
 export function getLoadedPasskeys(): PasskeyItem[] {
   let list = passkeysList.get()
   return list.status === 'ready' ? list.value : []
@@ -77,22 +82,27 @@ export async function addPasskey(
   reauth: ReauthResult,
   conditional?: boolean
 ): Promise<boolean> {
-  let challenge = await getPasskeyChallenge('add')
-  let created = await createWithPrf(challenge, userId.get()!, conditional)
-  if (created.type === 'cancelled') return false
-  if (created.type === 'noPrf') throw new PasskeyNoPrfError()
-  let lockedKey = await lockDataKey(
-    reauth.dataKey,
-    await passkeyUnlockKey(created.prf)
-  )
-  await getClient().sync(
-    addPasskeyAction({
-      lockedKey,
-      proof: filterProof(reauth.proof),
-      response: filterRegistration(created.response)
-    })
-  )
-  return true
+  adding = true
+  try {
+    let challenge = await getPasskeyChallenge('add')
+    let created = await createWithPrf(challenge, userId.get()!, conditional)
+    if (created.type === 'cancelled') return false
+    if (created.type === 'noPrf') throw new PasskeyNoPrfError()
+    let lockedKey = await lockDataKey(
+      reauth.dataKey,
+      await passkeyUnlockKey(created.prf)
+    )
+    await getClient().sync(
+      addPasskeyAction({
+        lockedKey,
+        proof: filterProof(reauth.proof),
+        response: filterRegistration(created.response)
+      })
+    )
+    return true
+  } finally {
+    adding = false
+  }
 }
 
 export async function renamePasskey(id: string, name: string): Promise<void> {
@@ -110,7 +120,7 @@ export async function deletePasskey(
   signalAcceptedPasskeys(left.filter(i => i !== id))
 }
 
-export function signalAcceptedPasskeys(ids: string[]): void {
+function signalAcceptedPasskeys(ids: string[]): void {
   getEnvironment().signalPasskeys({
     ids,
     type: 'accepted',

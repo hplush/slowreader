@@ -71,6 +71,7 @@
     reauthPassword,
     serverInfo,
     sessions,
+    sessionsOutdated,
     suggestSecondPasskey,
     unsavedData,
     userId
@@ -79,6 +80,16 @@
   let hasPasskeys = $derived(
     $passkeys.status === 'ready' && $passkeys.value.length > 0
   )
+
+  let statusText = $derived.by(() => {
+    if ($syncStatus === 'error') {
+      return $t.errorStatus({ details: $syncError })
+    } else if ($syncStatus === 'local') {
+      return undefined
+    } else {
+      return $t[`${$syncStatus}Status`]
+    }
+  })
 
   let titles = $derived({
     addPasskey: $t.reauthAddPasskey,
@@ -272,12 +283,8 @@
     {:else if $hasCloud}
       <Stack>
         <Output label={$t.userId} value={$userId} />
-        {#if $syncStatus === 'error'}
-          <Status label={$t.status}>
-            {$t.errorStatus({ details: $syncError })}
-          </Status>
-        {:else if $syncStatus !== 'local'}
-          <Status label={$t.status}>{$t[`${$syncStatus}Status`]}</Status>
+        {#if statusText}
+          <Status label={$t.status}>{statusText}</Status>
         {/if}
         {#if $unsavedData}
           <Button
@@ -366,7 +373,14 @@
         </Stack>
       {/if}
       <Stack>
-        <Title>{$t.sessionsTitle}</Title>
+        <Title>
+          {$t.sessionsTitle}
+          {#snippet action()}
+            {#if $sessionsOutdated && $sessions.status === 'ready'}
+              <Loader align="end" label={statusText} />
+            {/if}
+          {/snippet}
+        </Title>
         {#if $sessions.status === 'loading'}
           <Loader />
         {:else}

@@ -73,7 +73,8 @@ const SETTLE = 300
 async function logEntries(): Promise<[Action, ClientMeta][]> {
   let entries: [Action, ClientMeta][] = []
   await getClient().log.each({ order: 'added' }, (action, meta) => {
-    entries.unshift([action, meta])
+    // Passkeys and sessions lists could be still subscribing
+    if (action.type !== 'logux/subscribe') entries.unshift([action, meta])
   })
   return entries
 }

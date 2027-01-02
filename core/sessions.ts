@@ -9,7 +9,7 @@ import {
 } from '@slowreader/api'
 import { atom, computed } from 'nanostores'
 
-import { getClient } from './client.ts'
+import { getClient, onClient } from './client.ts'
 import { channelList, type Loadable } from './lib/stores.ts'
 import { cloudMessages } from './messages/index.ts'
 import { passkeysList } from './passkeys.ts'
@@ -62,6 +62,8 @@ let rawSessions = channelList<SessionValue>('sessions', (logux, list) => [
     currentSessionId.set(undefined)
   }
 ])
+
+onClient(() => rawSessions.listen(() => {}))
 
 /**
  * Current device first, then by last usage.

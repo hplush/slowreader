@@ -1,3 +1,4 @@
+import type { LoguxUndoAction } from '@logux/actions'
 import type { TestServer } from '@logux/server'
 import {
   addedPasskeyAction,
@@ -5,6 +6,7 @@ import {
   deletedPasskeyAction,
   deletePasskeyAction,
   deleteUser,
+  LAST_PASSKEY,
   loadedPasskeysAction,
   newPassword,
   passwordLockedKey,
@@ -363,6 +365,54 @@ describe('server passkeys', () => {
     )
     deepEqual(await names(), [])
     equal((await db.query.sessions.findMany()).length, 1)
+  })
+
+  test('keeps the last passkey of user without password', async () => {
+    await using server = buildTestServer()
+    let userId = '0000000000000000'
+    let passkey = new FakeAuthenticator()
+    let first = passkey.create({
+      challenge: await getChallenge(server, 'signUp'),
+      userId
+    })
+    let { session } = await testRequest(server, signUp, {
+      passkey: { lockedKey: PASSKEY_LOCKED_KEY, response: first.response },
+      userId
+    })
+    let id = first.response.id
+    let clientA = await server.connect(userId, { token: session })
+    let clientB = await server.connect(userId, { token: session })
+    await server.expectUndo(LAST_PASSKEY, async () => {
+      await clientA.process(
+        deletePasskeyAction({
+          id,
+          proof: await passkeyProof(server, passkey, session, id)
+        })
+      )
+    })
+
+    let second = await newPasskey(server, passkey, session, userId)
+    await clientA.process(
+      addPasskeyAction({
+        lockedKey: PASSKEY_LOCKED_KEY,
+        proof: await passkeyProof(server, passkey, session, id),
+        response: second.response
+      })
+    )
+    let otherId = second.response.id
+    let proofA = await passkeyProof(server, passkey, session, id)
+    let proofB = await passkeyProof(server, passkey, session, otherId)
+    let results = await Promise.allSettled([
+      clientA.process(deletePasskeyAction({ id, proof: proofA })),
+      clientB.process(deletePasskeyAction({ id: otherId, proof: proofB }))
+    ])
+    deepEqual(
+      results
+        .filter(i => i.status === 'rejected')
+        .map(i => (i.reason as { action: LoguxUndoAction }).action.reason),
+      [LAST_PASSKEY]
+    )
+    equal((await names()).length, 1)
   })
 
   test('does not allow to change passkeys of another user', async () => {

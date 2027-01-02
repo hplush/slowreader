@@ -83,6 +83,9 @@
   <Section height={100} width={100}>
     <Loader />
   </Section>
+  <Section width={300}>
+    <Loader align="end" />
+  </Section>
   <Section>
     <Loader finished />
   </Section>
