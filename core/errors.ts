@@ -336,6 +336,17 @@ export function isRemoteError(error: unknown): boolean {
   )
 }
 
+/**
+ * Throw it from user’s action instead of silent `return` on the state, which
+ * is possible only because of a bug. It opens the crash page.
+ */
+export class UnexpectedError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'UnexpectedError'
+  }
+}
+
 /* node:coverage disable */
 export function isNotFoundError(
   error: unknown
@@ -344,6 +355,18 @@ export function isNotFoundError(
 }
 /* node:coverage enable */
 
+/**
+ * Other errors could be from background tasks, like lost network. They should
+ * not stop the reading, or close the app again after every reload.
+ */
+function trackUncaught(error: unknown): void {
+  if (error instanceof UnexpectedError) {
+    showCrash(error)
+  } else {
+    trackError(error)
+  }
+}
+
 onEnvironment(({ baseRouter, errorEvents }) => {
   trackedErrors.set([])
   errorEvents.addEventListener('error', event => {
@@ -351,11 +374,11 @@ onEnvironment(({ baseRouter, errorEvents }) => {
       // Layout is correct, browser only moved notifications to the next frame
       event.preventDefault?.()
     } else {
-      trackError(event.error ?? event.message)
+      trackUncaught(event.error ?? event.message)
     }
   })
   errorEvents.addEventListener('unhandledrejection', event => {
-    trackError(event.reason)
+    trackUncaught(event.reason)
     if (isNotFoundError(event.reason)) {
       fatal.set({ type: 'notFound' })
     }

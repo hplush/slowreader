@@ -201,6 +201,15 @@ describe('viewer', () => {
       return !!status.fullscreen && status.fullscreen !== viewer
     })
     equal(popupsStatus.get().fullscreen!.current.get(), 0)
+
+    closeLastPopup()
+    openViewer((await loadViewerAlbum(param))!, 'https://a.com/old.jpg')
+    await waitFor(popupsStatus, status => {
+      return status.fullscreen?.album.items[0]?.url === 'https://a.com/old.jpg'
+    })
+    deepEqual(urls(popupsStatus.get().fullscreen!.album.items), [
+      'https://a.com/old.jpg'
+    ])
   })
 
   test('shares revealed sensitive media', async () => {

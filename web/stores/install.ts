@@ -1,4 +1,4 @@
-import { hasCloud } from '@slowreader/core'
+import { hasCloud, UnexpectedError } from '@slowreader/core'
 import { atom, computed } from 'nanostores'
 
 import { isIos } from '../wrapper/ios.ts'
@@ -32,7 +32,7 @@ standalone.addEventListener('change', () => {
 })
 
 export async function installApp(): Promise<void> {
-  if (!prompt) return
+  if (!prompt) throw new UnexpectedError('Browser has no install prompt')
   let current = prompt
   prompt = undefined
   installation.set('unavailable')

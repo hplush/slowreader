@@ -25,8 +25,8 @@ import {
   deleteFromLater,
   getPageAuthor,
   loadSavedSource,
-  moveToLater,
-  returnFromLater,
+  moveToLaterById,
+  returnFromLaterById,
   saveOriginForLater,
   withoutFeedAuthor
 } from '../later.ts'
@@ -269,8 +269,8 @@ export const post = definePopup('post', async loader => {
         if ($laterSaving.get() || value === !!current.later) return
         saveLater(async () => {
           if (value) {
-            await moveToLater(current)
-          } else if (!(await returnFromLater(current, !!stored.later))) {
+            await moveToLaterById(current.id)
+          } else if (!(await returnFromLaterById(current.id, !!stored.later))) {
             closeLastPopup()
           }
         })

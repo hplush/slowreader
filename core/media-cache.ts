@@ -3,7 +3,12 @@ import { atom, computed, effect, map } from 'nanostores'
 
 import { deviceSessions } from './device-sessions.ts'
 import { type CachedMedia, getEnvironment } from './environment.ts'
-import { HTTPStatusError, TelegramError, warn } from './errors.ts'
+import {
+  HTTPStatusError,
+  TelegramError,
+  UnexpectedError,
+  warn
+} from './errors.ts'
 import { getMediaFileName } from './format.ts'
 import { createDownloadTask } from './lib/download.ts'
 import { isLoaderMedia } from './lib/html.ts'
@@ -847,9 +852,9 @@ export function loadMediaBlob(
 export async function loadMediaFile(
   url: string,
   published: null | number | undefined
-): Promise<File | undefined> {
+): Promise<File> {
   let blob = await loadMediaBlob(url)
-  if (!blob) return undefined
+  if (!blob) throw new UnexpectedError(`Browser can load ${url} on its own`)
   let extension = blob.type.split('/')[1]?.replace('jpeg', 'jpg')
   let name = `${getMediaFileName(published)}.${String(extension)}`
   return new File([blob], name, { type: blob.type })

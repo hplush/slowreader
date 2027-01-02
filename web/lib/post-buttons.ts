@@ -103,9 +103,16 @@ export function createShareButton(
     void copy(getUrl())
   }
 
-  let attach = longPress(copyUrl, () => {
-    if (!copied.get()) void copy(getUrl())
-  })
+  let attach = longPress(
+    () => {
+      track()
+      // Some browsers deny it until the tap is finished
+      copy(getUrl()).catch(() => {})
+    },
+    () => {
+      if (!copied.get()) void copy(getUrl())
+    }
+  )
 
   return {
     copied,

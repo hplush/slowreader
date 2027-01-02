@@ -132,16 +132,20 @@ export function openViewer(
   reacted?: ReactedPost
 ): void {
   let index = album.items.findIndex(i => i.url === url)
-  if (index === -1) return
+  // Old versions saved posts with another URL for images with `srcset`
+  let alone = index === -1
   lastOpenedAlbum = {
-    items: album.items,
-    postId: album.postId ?? nanoid(),
+    items: alone ? [{ type: 'image', url }] : album.items,
+    postId: (!alone && album.postId) || nanoid(),
     protect: album.protect,
     published: album.published
   }
   if (album.revealed) revealMedia(album.items)
   if (reacted) trackInterest(reacted, 'open')
-  openPopup('viewer', stringifyViewerParam(index, lastOpenedAlbum.postId))
+  openPopup(
+    'viewer',
+    stringifyViewerParam(alone ? 0 : index, lastOpenedAlbum.postId)
+  )
 }
 
 type Size = { height: number; width: number }

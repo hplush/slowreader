@@ -14,11 +14,13 @@ import {
   summarizeLastErrors,
   TelegramError,
   trackError,
+  UnexpectedError,
   UserFacingError,
   warn
 } from '../errors.ts'
 import { currentTime, setCurrentTime } from '../lib/date.ts'
 import { commonMessages } from '../messages/index.ts'
+import { reportDatabaseError } from '../schema.ts'
 import {
   cleanClient,
   expectWarning,
@@ -52,7 +54,7 @@ describe('errors', () => {
     return listeners
   }
 
-  test('listens for not found error', () => {
+  test('opens fatal page only on listed errors', () => {
     let listener = listenErrors().unhandledrejection
 
     openRoute({
@@ -81,6 +83,32 @@ describe('errors', () => {
       reason: new NotFoundError()
     })
     deepEqual(fatal.get(), { type: 'notFound' })
+
+    for (let event of ['error', 'unhandledrejection'] as const) {
+      fatal.set(undefined)
+      let listeners = listenErrors()
+      let offline = new NetworkError(new Error('offline'))
+      listeners[event]({ error: offline, reason: offline })
+      equal(fatal.get(), undefined)
+
+      let error = new UnexpectedError('Post has no source')
+      expectWarning(() => {
+        listeners[event]({ error, reason: error })
+      }, [error])
+      equal(fatal.get()?.type, 'crash')
+    }
+
+    for (let [message, type] of [
+      ['SQLITE_BUSY: database is locked', undefined],
+      ['SQLITE_FULL: database or disk is full', 'crash']
+    ]) {
+      fatal.set(undefined)
+      let error = new Error(message)
+      expectWarning(() => {
+        reportDatabaseError(error)
+      }, [error])
+      equal(fatal.get()?.type, type)
+    }
   })
 
   test('checks HTTP error status', () => {

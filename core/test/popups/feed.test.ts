@@ -183,6 +183,14 @@ describe('feed popup', () => {
       'ParseError: No feed at https://a.com/feed'
     )
 
+    await checkFeedPopup(popup).remove()
+    equal(await checkFeedPopup(popup).add(), undefined)
+    equal(checkFeedPopup(popup).adding.get(), false)
+    equal(
+      getErrorText(checkFeedPopup(popup).accountError),
+      commonMessages.get().parseError
+    )
+
     await addFeed(testFeed({ url: 'https://b.com/feed' }))
     expectRequest('https://b.com/feed').andRespond(202, '', 'text/html')
     let blocked = openTestPopup('feed', 'https://b.com/feed')

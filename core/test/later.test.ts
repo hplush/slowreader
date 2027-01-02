@@ -1,5 +1,5 @@
 import { restoreAll, spyOn } from 'nanospy'
-import { deepEqual, equal, ok } from 'node:assert/strict'
+import { deepEqual, equal, ok, rejects } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 
@@ -209,9 +209,13 @@ describe('read later', () => {
     await returnFromLaterById('story', false)
     equal((await load('story')).reading, 'fast')
 
-    await moveToLaterById('unknown')
-    await returnFromLaterById('unknown', false)
+    await rejects(moveToLaterById('unknown'), { name: 'NotFoundError' })
+    await rejects(returnFromLaterById('unknown', false), {
+      name: 'NotFoundError'
+    })
 
+    equal(await returnFromLaterById('post', false), true)
+    equal((await load('post')).read, 1)
     await moveToLaterById('post')
     await deleteFeed(feedId)
     await addFeed({ ...blog, id: 'again' })
@@ -263,6 +267,7 @@ describe('read later', () => {
     let accountId = await addAccount(testAccount())
     await addPost([
       testPost({ feedId: null, id: 'link', later: 1 }),
+      testPost({ feedId: null, id: 'lost' }),
       testPost({
         author: { title: 'Other', url: 'https://b.com/' },
         feedId,
@@ -281,6 +286,9 @@ describe('read later', () => {
     await moveToLater(await load('link'))
     await moveToLater(await load('start'))
     await moveToLater(await load('own'))
+    await rejects(moveToLater(await load('lost')), {
+      name: 'UnexpectedError'
+    })
     equal((await laterPosts()).length, 4)
     await deleteFeed(feedId)
     await deleteAccount(accountId)

@@ -27,6 +27,7 @@
     getViewerSwipeStep,
     getViewerZoomScroll,
     i18nFormat,
+    ignoreAbortError,
     isLoaderMedia,
     isSensitiveHidden,
     isViewerCloseSwipe,
@@ -341,7 +342,6 @@
 
   async function save(): Promise<void> {
     let file = await loadMediaFile(visibleItem.url, album.published)
-    if (!file) return
     let link = document.createElement('a')
     link.href = URL.createObjectURL(file)
     link.download = file.name
@@ -353,8 +353,7 @@
 
   async function share(): Promise<void> {
     if (isLoaderMedia(visibleItem.url)) {
-      let file = await loadMediaFile(visibleItem.url, album.published)
-      if (file) await shareFile(file)
+      await shareFile(await loadMediaFile(visibleItem.url, album.published))
     } else {
       await shareUrl(visibleItem.url)
     }
@@ -695,7 +694,7 @@
           } else if (!gesture.axis && gesture.videoClick === 'viewer') {
             let video = slide.querySelector('video')!
             if (video.paused) {
-              video.play().catch(() => {})
+              video.play().catch(ignoreAbortError)
             } else {
               video.pause()
             }
@@ -773,7 +772,7 @@
       void document.exitFullscreen()
     } else if (document.fullscreenEnabled) {
       // Browsers forbid fullscreen for <dialog>
-      document.documentElement.requestFullscreen().catch(() => {})
+      void document.documentElement.requestFullscreen()
     }
   }
 
@@ -798,7 +797,7 @@
     ) {
       event.preventDefault()
       if (video.paused) {
-        video.play().catch(() => {})
+        video.play().catch(ignoreAbortError)
       } else {
         video.pause()
       }

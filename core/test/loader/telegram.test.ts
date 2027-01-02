@@ -3235,8 +3235,10 @@ describe('telegram loader', () => {
     testTelegram.files = { 12: new Blob(['photo'], { type: 'image/jpeg' }) }
 
     equal(loadMediaBlob('https://example.com/a.jpg'), undefined)
-    equal(await loadMediaFile('https://example.com/a.jpg', 0), undefined)
-    let saved = (await loadMediaFile('telegram:5/4', 0))!
+    await rejects(loadMediaFile('https://example.com/a.jpg', 0), {
+      name: 'UnexpectedError'
+    })
+    let saved = await loadMediaFile('telegram:5/4', 0)
     ok(/^\d+\.jpg$/.test(saved.name))
     equal(saved.type, 'image/jpeg')
     equal(await saved.text(), 'photo')

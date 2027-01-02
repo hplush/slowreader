@@ -2,7 +2,13 @@ import { nanoid } from 'nanoid'
 import { atom, computed, type ReadableAtom } from 'nanostores'
 
 import { loadAccount } from './account.ts'
-import { isRemoteError, UserFacingError, warn } from './errors.ts'
+import {
+  isRemoteError,
+  NotFoundError,
+  UnexpectedError,
+  UserFacingError,
+  warn
+} from './errors.ts'
 import {
   type FeedValue,
   getFeedReading,
@@ -160,8 +166,13 @@ async function updateParts(
 }
 
 export async function moveToLater(post: PostValue): Promise<void> {
+  // Another tab already did it
+  if (post.later) {
+    emitMoved([post.id], true)
+    return
+  }
   let sourceId = post.feedId ?? post.accountId
-  if (!sourceId) return
+  if (!sourceId) throw new UnexpectedError(`Post ${post.id} has no source`)
   let source: LaterSource = post.feedId
     ? { feedId: post.feedId }
     : { accountId: sourceId }
@@ -190,7 +201,8 @@ export async function moveToLater(post: PostValue): Promise<void> {
  */
 export async function moveToLaterById(id: string): Promise<void> {
   let post = await loadPost(id)
-  if (post) await moveToLater(post)
+  if (!post) throw new NotFoundError()
+  await moveToLater(post)
 }
 
 function hasFeedAuthor(post: OriginPost | PostValue): post is PostValue {
@@ -250,6 +262,11 @@ export async function returnFromLater(
   post: PostValue,
   read: boolean
 ): Promise<boolean> {
+  // Another tab already did it, and the post without a source is deleted below
+  if (!post.later) {
+    emitMoved([post.id], false)
+    return true
+  }
   let source = await loadSavedSource(post)
   let parts = await loadSavedParts(post)
   let ids = parts.map(part => part.id)
@@ -288,9 +305,10 @@ export async function returnFromLater(
 export async function returnFromLaterById(
   id: string,
   read: boolean
-): Promise<void> {
+): Promise<boolean> {
   let post = await loadPost(id)
-  if (post) await returnFromLater(post, read)
+  if (!post) throw new NotFoundError()
+  return returnFromLater(post, read)
 }
 
 export async function deleteFromLater(post: PostValue): Promise<void> {
@@ -340,9 +358,9 @@ function toLaterPost(
  */
 export async function saveOriginForLater(origin: OriginPost): Promise<void> {
   let stored = origin.url ? await loadPostByUrl(origin.url) : undefined
-  if (stored?.feedId || stored?.accountId) {
+  if (stored) {
     await moveToLater(stored)
-  } else if (!stored) {
+  } else {
     await addPost(
       toLaterPost(origin, undefined, origin.publishedAt ?? nowInSeconds())
     )

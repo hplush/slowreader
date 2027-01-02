@@ -32,7 +32,7 @@ import {
   resetDatabase
 } from './client.ts'
 import { getEnvironment } from './environment.ts'
-import { fatal, warn } from './errors.ts'
+import { fatal, showCrash, warn } from './errors.ts'
 import { warnIfOpened } from './lib/sign-out.ts'
 import { textOf, waitLoading } from './lib/stores.ts'
 import type { LoaderName } from './loader/index.ts'
@@ -634,6 +634,14 @@ export async function getTableActions(
 }
 
 export function reportDatabaseError(error: unknown): void {
+  if (
+    hasDatabase() &&
+    !hasCloud.get() &&
+    /SQLITE_(CORRUPT|FULL|IOERR|NOTADB)/.test(String(error))
+  ) {
+    showCrash(error)
+    return
+  }
   warn(error)
   if (
     hasDatabase() &&

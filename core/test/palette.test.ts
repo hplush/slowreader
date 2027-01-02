@@ -1,5 +1,5 @@
 import { atom, keepMount } from 'nanostores'
-import { deepEqual, equal } from 'node:assert/strict'
+import { deepEqual, equal, rejects } from 'node:assert/strict'
 import { afterEach, beforeEach, describe, test } from 'node:test'
 
 import {
@@ -7,6 +7,7 @@ import {
   addFeed,
   addPost,
   createPalette,
+  deleteFeed,
   laterMessages,
   loadPost,
   pages,
@@ -114,6 +115,10 @@ describe('palette', () => {
     deepEqual(router.get().popups, [
       { param: 'https://cafe.example.com/', popup: 'feed' }
     ])
+
+    let row = get(palette.found.get(), `fast:${fast}`)
+    await deleteFeed(fast)
+    await rejects(palette.run(row), { name: 'NotFoundError' })
 
     find(palette, 'filters')
     await palette.run(get(palette.found.get(), 'filters'))

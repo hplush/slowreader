@@ -341,9 +341,12 @@ export const feed = definePopup('feed', async url => {
   async function add(): Promise<string | void> {
     $adding.set(true)
     try {
-      await parsing
+      let loaded = await callAccountApi($accountError, async () => {
+        await parsing
+        if (!candidate) throw new ParseError(`No feed at ${url}`)
+      })
       let found = candidate
-      if (!found) return
+      if (!loaded || !found) return
       let account =
         accounts.find(i => i.follow) ??
         (noAnonymous ? accounts.find(canUseAccount) : undefined)

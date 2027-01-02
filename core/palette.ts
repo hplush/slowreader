@@ -8,6 +8,7 @@ import {
 } from 'nanostores'
 
 import { getEnvironment } from './environment.ts'
+import { NotFoundError } from './errors.ts'
 import { loadFeed } from './feed.ts'
 import { getLayoutVariants } from './lib/keyboard-layout.ts'
 import {
@@ -88,7 +89,8 @@ function placeRow(place: MenuPlace, general: string): PaletteRow {
       } else {
         // Fun has no page for a single feed
         let feed = await loadFeed(id)
-        if (feed) openPopup('feed', feed.url)
+        if (!feed) throw new NotFoundError()
+        openPopup('feed', feed.url)
       }
     },
     title: title || general

@@ -13,11 +13,7 @@ export function createClipboard(): {
   return {
     copied,
     async copy(text) {
-      try {
-        await navigator.clipboard.writeText(text)
-      } catch {
-        return
-      }
+      await navigator.clipboard.writeText(text)
       copied.set(true)
       clearTimeout(timer)
       timer = setTimeout(() => {
